@@ -66,7 +66,7 @@ python3 "$concept_art_skill_root/scripts/build_art_review.py" \
 
 For the offline fallback, open `index.html` in a browser. The pinned review bar stays visible at every viewport width and reports reviewed, accepted, rejected, and pending counts. It also keeps the pending-only filter, final-copy action, and live copy result in reach while the user reviews long pages. The user can Accept or Reject each exact candidate, add notes, filter to pending items, and resume the same batch in the same browser. Storage keys include the batch ID, candidate ID, and candidate digest, so a revised file cannot inherit an earlier decision.
 
-The export button remains disabled until every candidate is resolved. Do not treat browser-local state, screenshots, partial selections, or conversational phrases such as “approve the rest” as a verdict. Ask the user to copy the complete JSON export back to Codex.
+The export button remains disabled until every candidate is resolved. Do not treat browser-local state, screenshots, partial selections, or conversational phrases such as “approve the rest” as a verdict. Ask the user to copy the complete JSON export back to the agent.
 
 ## Validate the Export
 

@@ -69,7 +69,7 @@ python3 -m venv /tmp/trellis-gradio-client
 /tmp/trellis-gradio-client/bin/python "$trellis_skill_root/scripts/trellis_client.py" --setup-token
 ```
 
-In Codex Desktop on macOS this opens a hidden system dialog for the token. In a real interactive terminal it falls back to a hidden terminal prompt. If neither is available, tell the collaborator to run the same command from their local Terminal. Never ask them to paste a token into chat, and never commit a token.
+On macOS this opens a hidden system dialog for the token. In a real interactive terminal it falls back to a hidden terminal prompt. If neither is available, tell the collaborator to run the same command from their local Terminal. Never ask them to paste a token into chat, and never commit a token.
 
 7. Prepare sheet-style concept art before generation. Use `--crop-box` to select the object view, then feed the produced `_alpha.png` into generation:
 

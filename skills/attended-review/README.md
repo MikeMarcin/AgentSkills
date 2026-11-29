@@ -1,6 +1,6 @@
 # Attended review
 
-A portable Python/HTML companion for user-started human acceptance sessions. It shares one durable session between Claude and Codex drivers in a checkout, supports partial decisions without a waiting driver, and retains a pure local HTML fallback. MASK installs data and links; it never starts the controller during installation.
+A portable Python/HTML companion for user-started human acceptance sessions. It shares one durable session across agent drivers in a checkout, supports partial decisions without a waiting driver, and retains a pure local HTML fallback. MASK installs data and links; it never starts the controller during installation.
 
 See [SKILL.md](SKILL.md) for the agent workflow and [session contract](references/session-contract.md) for exact JSON and commands. The core runtime has no third-party dependencies, daemon, database, Git mutation, browser-triggered process execution, Bash or WSL requirement.
 

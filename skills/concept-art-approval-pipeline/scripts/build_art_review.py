@@ -358,7 +358,7 @@ def render_html(manifest: dict[str, Any], css: str, runtime: str) -> str:
   <header>
     <h1>{html.escape(manifest["title"])}</h1>
     <p class="lede">Project: {html.escape(manifest["project_id"])} · Gate: {html.escape(manifest["review_gate"])} · Batch: {html.escape(manifest["batch_id"])}</p>
-    <p class="scope-warning"><strong>Scope:</strong> This page records human visual-isolation decisions for this exact batch and gate only. It stores choices in this browser and cannot write repository evidence. Acceptance does not approve art-bible integration, generation, texture repair, runtime promotion, rights, or in-game use. Export the complete verdict and return it to Codex for validation.</p>
+    <p class="scope-warning"><strong>Scope:</strong> This page records human visual-isolation decisions for this exact batch and gate only. It stores choices in this browser and cannot write repository evidence. Acceptance does not approve art-bible integration, generation, texture repair, runtime promotion, rights, or in-game use. Export the complete verdict and return it to the agent for validation.</p>
   </header>
   <main>
     <section class="review-controls" aria-label="Review progress and export">
@@ -369,7 +369,7 @@ def render_html(manifest: dict[str, Any], css: str, runtime: str) -> str:
         </div>
         <div class="review-actions">
           <label><input id="pending-only" type="checkbox"> Show pending only</label>
-          <button id="export-verdict" type="button" disabled>Copy verdict for Codex</button>
+          <button id="export-verdict" type="button" disabled>Copy verdict for agent</button>
         </div>
       </div>
       <p id="review-status" role="status" aria-live="polite" aria-atomic="true">Resolve every exact candidate to unlock the final verdict.</p>

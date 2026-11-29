@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Claude Code and Codex custom agents from the portable role/routing data.
+"""Render Claude Code, Codex, and Gemini custom agents from the portable role/routing data.
 
 Generate optional role adapters in a selected consumer. This does not install
 or upgrade skills. Portable source manifests are a separate authoring operation.
@@ -188,8 +188,9 @@ def validate_routing(data, roles):
             raise ValueError("integrator requires its independent integration class")
         if (name == "rfc-implementer") != (model_class == "implementation"):
             raise ValueError("implementer requires its independent implementation class")
-    if not isinstance(providers, dict) or set(providers) != {"codex", "claude"}:
-        raise ValueError("routing providers must contain codex and claude only")
+    valid_provider_sets = ({"codex", "claude"}, {"codex", "claude", "gemini"}) if legacy else ({"codex", "claude", "gemini"},)
+    if not isinstance(providers, dict) or set(providers) not in valid_provider_sets:
+        raise ValueError("routing providers must contain codex, claude, and gemini only")
     for provider, definition in providers.items():
         if not isinstance(definition, dict) or set(definition) - {"classes", "minimum_cli_version"}:
             raise ValueError("invalid provider definition")
@@ -204,7 +205,7 @@ def validate_routing(data, roles):
             raise ValueError("routing requires the session-only rfc-coordinator route")
         coordinator = sessions["rfc-coordinator"]
         if not isinstance(coordinator, dict) or set(coordinator) != set(providers):
-            raise ValueError("coordinator session route requires both providers")
+            raise ValueError("coordinator session route requires all providers")
         for provider, route in coordinator.items():
             validate_route(route, f"{provider} coordinator")
     return assignments, providers["codex"]["classes"], providers["claude"]["classes"]
@@ -219,8 +220,11 @@ def select_routes(routing, roles, profiles, profile="baseline", capabilities=Non
     selected = profiles.get("profiles", {}).get(profile)
     if not isinstance(selected, dict):
         raise ValueError("unknown routing profile")
+    provider_classes = [("codex", codex), ("claude", claude)]
+    if "gemini" in routing.get("providers", {}):
+        provider_classes.append(("gemini", routing["providers"]["gemini"]["classes"]))
     routes = {p: {name: dict(classes[assignments[name]]) for name in roles}
-              for p, classes in (("codex", codex), ("claude", claude))}
+              for p, classes in provider_classes}
     origins = {p: {name: "integration_default" if name == INTEGRATOR else "baseline"
                    for name in roles} for p in routes}
     preserved = preserved_integrator_routes or {}
@@ -258,6 +262,7 @@ def select_routes(routing, roles, profiles, profile="baseline", capabilities=Non
                     "enforcement": {
                         "codex": "role agents.enabled; integrator child allowlist is policy",
                         "claude": "leaf Agent tool omitted; delegated integrator child allowlist is policy",
+                        "gemini": "leaf subagent omits invoke_subagent; delegated integrator child allowlist is policy",
                         "observed": None}}
 
 
@@ -346,7 +351,7 @@ def rendered_role_instructions(
             "addenda come from the assignment, not this personal role file."
         )
     if role.get("entrypoint"):
-        discovery = ".claude" if provider == "claude" else ".agents"
+        discovery = ".claude" if provider == "claude" else ".gemini" if provider == "gemini" else ".agents"
         prefix = "~/" if project.get("_personal_scope") else ""
         instructions.append(f"Read the assigned integrator entrypoint {prefix}{discovery}/skills/implement-rfc/{role['entrypoint']} before engineering; do not restart the outer coordinator loop.")
     children = role.get("delegation", {}).get("allowed_roles", [])
@@ -421,6 +426,43 @@ def render_claude_agent(
         "",
     ]
     for instruction in rendered_role_instructions(name, role, route, project, provider="claude"):
+        body.append(f"- {instruction}")
+    body.append("")
+    return "\n".join(frontmatter + body)
+
+
+def render_gemini_agent(
+    name: str, role: dict[str, Any], route: dict[str, Any], project: dict[str, Any], digest: str
+) -> str:
+    read_only = role["mutation"] == "read-only"
+    source_edit = role["mutation"] == "workspace-write"
+    tools = ["read_file", "grep_search", "run_command"]
+    if source_edit:
+        tools.extend(["edit_file", "write_file"])
+    if role.get("delegation", {}).get("allowed_roles", []):
+        tools.extend(["invoke_subagent", "send_message", "manage_subagents"])
+    frontmatter = [
+        "---",
+        f"name: {name}",
+        f"description: {q(role['description'])}",
+        f"model: {q(route['model'])}",
+        *([f"permissionMode: plan"] if read_only and name != INTEGRATOR else []),
+        *([f"max_turns: {role['max_turns']}"] if "max_turns" in role else []),
+        *(["mainAgent: true"] if name in UNCAPPED_ROLES else []),
+        "subagent: true",
+        "tools:",
+        *(f"  - {tool}" for tool in tools),
+        "---",
+        "",
+    ]
+    body = [
+        f"<!-- Generated by implement-rfc/scripts/render_runtime_adapters.py ({digest}). -->",
+        "<!-- Do not edit directly; update config/roles.json, config/routing.json, or the consumer project.json. -->",
+        "",
+        f"# {name}",
+        "",
+    ]
+    for instruction in rendered_role_instructions(name, role, route, project, provider="gemini"):
         body.append(f"- {instruction}")
     body.append("")
     return "\n".join(frontmatter + body)
@@ -723,7 +765,7 @@ def manifest_hashes(manifest, project):
     for item in files:
         relative, digest = item.get("path"), item.get("sha256")
         if (not isinstance(relative, str) or not re.fullmatch(
-                r"\.(?:codex/agents/rfc-[a-z-]+\.toml|claude/agents/rfc-[a-z-]+\.md)", relative)
+                r"\.(?:codex/agents/rfc-[a-z-]+\.toml|claude/agents/rfc-[a-z-]+\.md|gemini/agents/rfc-[a-z-]+\.md)", relative)
                 or relative in result or not isinstance(digest, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", digest)):
             raise ValueError("invalid consumer adapter manifest files")
@@ -755,7 +797,7 @@ def publish_adapters(root, generated, manifest_path, manifest, check):
     new = manifest_hashes(manifest, manifest["project"])
     retired = set(old) - set(new)
     for role in RETIRED_ROLES:
-        for family, suffix in (("codex", "toml"), ("claude", "md")):
+        for family, suffix in ROLE_SUFFIX.items():
             relative = f".{family}/agents/{role}.{suffix}"
             if relative not in new:
                 retired.add(relative)
@@ -819,7 +861,7 @@ def coupling_findings(relative: Path, text: str, identities: list[str]) -> list[
     return findings
 
 
-ROLE_SUFFIX = {"codex": "toml", "claude": "md"}
+ROLE_SUFFIX = {"codex": "toml", "claude": "md", "gemini": "md"}
 
 
 def role_relative(provider: str, name: str) -> str:
@@ -889,7 +931,7 @@ def generate_roles(
             validate_capability(provider, route, capabilities)
     preserved = load_json(preserved_route_path) if preserved_route_path else None
     explicit = load_json(integrator_route_path) if integrator_route_path else {}
-    if set(explicit) - {"codex", "claude"}:
+    if set(explicit) - set(ROLE_SUFFIX):
         raise ValueError("invalid explicit integrator providers")
     for path in (integrator_route_path, preserved_route_path):
         if path:
@@ -908,8 +950,11 @@ def generate_roles(
                                        preserved_integrator_routes=preserved)
     digest = hashlib.sha256((source_digest(*digest_paths) + json.dumps(provenance, sort_keys=True)).encode()).hexdigest()
     generated: dict[tuple[str, str], str] = {}
+    renderers = (("codex", render_codex_agent), ("claude", render_claude_agent), ("gemini", render_gemini_agent))
     for name, role in sorted(roles.items()):
-        for provider, render in (("codex", render_codex_agent), ("claude", render_claude_agent)):
+        for provider, render in renderers:
+            if provider not in routes:
+                continue
             # Other roles/providers/session choices do not change this request.
             route = routes[provider][name]
             role_digest = hashlib.sha256(json.dumps({

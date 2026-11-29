@@ -19,7 +19,7 @@ evidence and browser storage. Direct credential entry to the destination app.
 
 Run `scripts/wizard.py init --definition FILE --state STATE_DIR`. Choose a
 consumer-local ignored state directory, usually `.mask/sessions/wizard/NAME`.
-Both Claude and Codex use these same commands and attach to the same state.
+All agent hosts use these same commands and attach to the same state.
 Start `serve --state STATE_DIR --open` for a requested guided session. The
 temporary loopback host saves each response immediately; leave it running while
 the user works. A second host invocation attaches to that state instead of

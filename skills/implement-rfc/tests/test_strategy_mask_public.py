@@ -50,12 +50,15 @@ class StrategyMaskPublicTests(unittest.TestCase):
                     if strategy == 'coordinator-implementer':
                         roles = {(row['agent'], row['name']): row for row in result['roles']}
                         self.assertEqual(set(roles), {('codex', 'rfc-implementer'),
-                                                      ('claude', 'rfc-implementer')})
+                                                      ('claude', 'rfc-implementer'),
+                                                      ('gemini', 'rfc-implementer')})
                         self.assertTrue(all(row['state'] == 'ok' for row in roles.values()))
                         self.assertEqual(roles[('codex', 'rfc-implementer')]['route'],
                                          {'model': 'gpt-6.2-sol', 'model_reasoning_effort': 'xhigh'})
                         self.assertEqual(roles[('claude', 'rfc-implementer')]['route'],
                                          {'model': 'claude-opus-5-5', 'effort': 'medium'})
+                        self.assertEqual(roles[('gemini', 'rfc-implementer')]['route'],
+                                         {'model': 'pro'})
                     else:
                         self.assertEqual(result['roles'], [])
                 selected_roles = mask('status', '--project', root, '--check', '--workflow-profile', 'implement-rfc=planner-worker')
@@ -65,6 +68,10 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 self.assertEqual((base/'machine/state.json').read_bytes(),before)
                 self.assertTrue((root/'.codex/agents/rfc-implementer.toml').is_file())
                 self.assertTrue((root/'.claude/agents/rfc-implementer.md').is_file())
+                self.assertTrue((root/'.gemini/agents/rfc-implementer.md').is_file())
+                self.assertTrue((root/'.gemini/skills/implement-rfc').is_symlink())
+                self.assertTrue((root/'.agents/skills.json').is_file())
+                self.assertTrue((root/'.agents/agents.json').is_file())
                 # A plain invocation selects the provider-neutral default with its native role.
                 command=[sys.executable,'-B',str(script),'--repo-root',str(root),'--mask',os.environ['MASK_TEST_PROGRAM'],'--json']
                 done=subprocess.run(command,env=env,capture_output=True,text=True)
@@ -85,7 +92,7 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 self.assertEqual(result['state'], 'ready')
                 self.assertEqual(result['deployment_readiness'], 'ready_dev_link')
                 self.assertEqual({(row['agent'], row['name']) for row in result['roles']},
-                                 {('codex', 'rfc-implementer'), ('claude', 'rfc-implementer')})
+                                 {('codex', 'rfc-implementer'), ('claude', 'rfc-implementer'), ('gemini', 'rfc-implementer')})
                 self.assertEqual((base/'machine/state.json').read_bytes(),before)
                 (root/'.mask/skill-config/implement-rfc/project.md').unlink()
                 self.assertFalse(mask('status','--project',root,'--check','--workflow-profile','implement-rfc=direct')['ok'])

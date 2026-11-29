@@ -41,7 +41,7 @@ For each milestone:
    When human input is the sole dependency, obtain the durable checkpoint and release
    engineering writers. Check status from the consumed cursor, reconcile any handback,
    and otherwise arm the coordinator-owned handback-only wait from the checked cursor.
-   Follow the companion's race-safe intake and qualified Claude/Codex host procedures;
+   Follow the companion's race-safe intake and qualified host procedures;
    persist consumed cursor after reconciliation before dispatch. Reuse applicable
    qualification; explicit manual resume applies when that idle wait is unavailable.
    Partial decisions remain durable; no recurring model checks are required.

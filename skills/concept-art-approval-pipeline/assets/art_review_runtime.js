@@ -227,7 +227,7 @@
       totals.textContent = `${summary.accepted} accepted · ${summary.rejected} rejected · ${summary.pending} pending`;
       exportButton.disabled = summary.pending !== 0;
       if (summary.pending !== 0) {
-        exportButton.textContent = "Copy verdict for Codex";
+        exportButton.textContent = "Copy verdict for agent";
       }
       for (const card of cards) {
         const candidate = cardCandidate(card);
@@ -251,7 +251,7 @@
           controller.setDecision(candidate.candidate_id, candidate.candidate_digest, decision);
           exportOutput.value = "";
           reviewStatus.textContent = "Decision saved in this browser.";
-          exportButton.textContent = "Copy verdict for Codex";
+          exportButton.textContent = "Copy verdict for agent";
           render();
         });
       }
@@ -259,7 +259,7 @@
         controller.setNotes(candidate.candidate_id, candidate.candidate_digest, notes.value);
         exportOutput.value = "";
         reviewStatus.textContent = "Notes saved in this browser.";
-        exportButton.textContent = "Copy verdict for Codex";
+        exportButton.textContent = "Copy verdict for agent";
       });
     }
 
@@ -269,12 +269,12 @@
         const text = `${JSON.stringify(controller.buildVerdict(), null, 2)}\n`;
         exportOutput.value = text;
         const method = await copyText(text);
-        exportButton.textContent = "Copied — paste into Codex";
+        exportButton.textContent = "Copied — paste into the agent";
         reviewStatus.textContent = method === "clipboard"
-          ? "Complete verdict copied. Paste it into Codex."
-          : "Complete verdict copied with the local fallback. Paste it into Codex.";
+          ? "Complete verdict copied. Paste it into the agent."
+          : "Complete verdict copied with the local fallback. Paste it into the agent.";
       } catch (error) {
-        exportButton.textContent = "Copy verdict for Codex";
+        exportButton.textContent = "Copy verdict for agent";
         exportOutput.focus();
         exportOutput.select();
         reviewStatus.textContent = `${error.message}. The complete JSON below is selected for manual copy.`;

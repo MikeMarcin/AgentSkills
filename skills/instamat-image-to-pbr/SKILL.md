@@ -1,6 +1,6 @@
 ---
 name: instamat-image-to-pbr
-description: Generate reviewable PBR texture sets from concept art, material plates, scans, or reference-image crops with InstaMAT Materialize Image and the scriptable InstaMAT Pipeline CLI. Use when Codex needs to derive base color, normal, roughness, metalness, ambient occlusion, or height maps from an image; cancel baked lighting; make a source tileable; inspect the installed InstaMAT tooling; automate repeatable material generation; or prepare texture maps for later GLB/game-engine integration.
+description: Generate reviewable PBR texture sets from concept art, material plates, scans, or reference-image crops with InstaMAT Materialize Image and the scriptable InstaMAT Pipeline CLI. Use when the agent needs to derive base color, normal, roughness, metalness, ambient occlusion, or height maps from an image; cancel baked lighting; make a source tileable; inspect the installed InstaMAT tooling; automate repeatable material generation; or prepare texture maps for later GLB/game-engine integration.
 ---
 
 # InstaMAT Image to PBR

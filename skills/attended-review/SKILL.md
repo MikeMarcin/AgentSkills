@@ -5,7 +5,7 @@ description: Prepare and conduct resumable human review sessions with an HTML qu
 
 # Attended review
 
-Use this companion only for acceptance that actually needs human attention. Ordinary automated verification does not gain a new human checkpoint. `implement-rfc` owns card selection, acceptance judgment and Git operations; this skill owns candidate presentation, preparation and immediate decision intake. The same commands work for Claude and Codex.
+Use this companion only for acceptance that actually needs human attention. Ordinary automated verification does not gain a new human checkpoint. `implement-rfc` owns card selection, acceptance judgment and Git operations; this skill owns candidate presentation, preparation and immediate decision intake. The same commands work across agent hosts.
 
 Before preparing a new session, run `project-config` from the installed helper
 with the selected checkout. An enrolled project can opt in to

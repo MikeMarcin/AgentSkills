@@ -45,6 +45,19 @@ For the idle branch, arm `wait --after CHECKED_SEQUENCE --kind handed-back` thro
 path; a plain background shell command's ten-minute lifetime is too short for an
 overnight review. Qualify the actual host, not a rendered configuration.
 
+## Antigravity and Gemini CLI
+
+Manual resume is the default until an awake-host qualification is recorded.
+
+In Antigravity, the candidate idle-wait shape runs `attended_review.py wait --after
+CHECKED_SEQUENCE --kind handed-back --timeout 43200` via a single non-daemon background
+`run_command` (`IsDaemon: false`), then ends the turn so Antigravity's reactive task-completion
+wakeup resumes the driver once the waiter exits—with zero idle polling or scheduled checks.
+Qualify this full stack on a disposable review before relying on automatic continuation,
+verifying zero idle model calls, intermediate decisions leaving the waiter blocked, and
+maximum background-command lifetime. Use explicit manual resume (`Resume the attended review`)
+whenever qualification is absent or interrupted.
+
 ## Codex with code-mode tools
 
 In the idle branch, keep the coordinator's turn running on one pending call. The

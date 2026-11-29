@@ -100,7 +100,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             root = Path(temp)
             first = self.run_renderer(root)
             self.assertEqual(first.returncode, 0, first.stderr)
-            self.assertIn("rendered 19 files", first.stdout)
+            self.assertIn("rendered 28 files", first.stdout)
 
             for role, (model, effort, claude_model, claude_effort, mutation, nested) in expected.items():
                 with self.subTest(role=role):
@@ -140,7 +140,34 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                     self.assertTrue(body.startswith("- Before any analysis or tool call"))
                     self.assertIn(self.expected_banner(role, "claude"), body)
 
-            for provider, extension in (("codex", "toml"), ("claude", "md")):
+                    gemini = (root / f".gemini/agents/{role}.md").read_text()
+                    g_frontmatter = gemini.split("---", 2)[1].strip().splitlines()
+                    g_header = {}
+                    g_tools = []
+                    for line in g_frontmatter:
+                        if line.startswith("  - "):
+                            g_tools.append(line[4:])
+                        elif ": " in line:
+                            k, v = line.split(": ", 1)
+                            g_header[k] = v
+                    self.assertEqual(g_header["name"], role)
+                    expected_gemini_model = ROUTING["providers"]["gemini"]["classes"][ROUTING["assignments"][role]]["model"]
+                    self.assertEqual(json.loads(g_header["model"]), expected_gemini_model)
+                    self.assertEqual(g_header.get("subagent"), "true")
+                    self.assertEqual(g_header.get("mainAgent"), "true" if role in VALIDATOR_MODULE.renderer.UNCAPPED_ROLES else None)
+                    self.assertEqual(g_header.get("permissionMode"), "plan" if mutation == "read-only" and role != "rfc-integrator" else None)
+                    self.assertEqual(g_header.get("max_turns"), None if turns is None else str(turns))
+                    expected_g_tools = ["read_file", "grep_search", "run_command"]
+                    if mutation == "workspace-write":
+                        expected_g_tools.extend(["edit_file", "write_file"])
+                    if nested:
+                        expected_g_tools.extend(["invoke_subagent", "send_message", "manage_subagents"])
+                    self.assertEqual(g_tools, expected_g_tools)
+                    g_body = gemini.split(f"# {role}\n\n", 1)[1]
+                    self.assertTrue(g_body.startswith("- Before any analysis or tool call"))
+                    self.assertIn(self.expected_banner(role, "gemini"), g_body)
+
+            for provider, extension in (("codex", "toml"), ("claude", "md"), ("gemini", "md")):
                 for output_root in (root, SKILL_DIR.parents[2]):
                     self.assertFalse((output_root / f".{provider}/agents/rfc-verifier.{extension}").exists())
 
@@ -148,13 +175,14 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             manifest = json.loads((root / ".mask/generated/implement-rfc/runtime-adapters.json").read_text())
             self.assertEqual(manifest["schema"], "implement-rfc.runtime-adapters.v1")
             self.assertEqual(manifest["assignments"], ROUTING["assignments"])
-            self.assertEqual(len(manifest["files"]), 18)
+            self.assertEqual(len(manifest["files"]), 27)
             self.assertEqual(manifest["project"], PROJECT["project"])
 
             for worker in ("rfc-worker", "rfc-worker-deep"):
                 claude_worker = (root / f".claude/agents/{worker}.md").read_text()
+                gemini_worker = (root / f".gemini/agents/{worker}.md").read_text()
                 codex_worker = tomllib.loads((root / f".codex/agents/{worker}.toml").read_text())
-                for content in (claude_worker, codex_worker["developer_instructions"]):
+                for content in (claude_worker, gemini_worker, codex_worker["developer_instructions"]):
                     for addendum in PROJECT["role_addenda"].get("rfc-worker", []):
                         self.assertIn(addendum, content)
                     for addendum in PROJECT["role_addenda"].get(worker, []):
@@ -325,7 +353,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             # MASK publishes the same files under its own lock and never touches the
             # renderer's manifest; leave that manifest carrying digests from an older render.
             roles = []
-            for path in sorted([*root.glob(".claude/agents/rfc-*.md"), *root.glob(".codex/agents/rfc-*.toml")]):
+            for path in sorted([*root.glob(".claude/agents/rfc-*.md"), *root.glob(".codex/agents/rfc-*.toml"), *root.glob(".gemini/agents/rfc-*.md")]):
                 roles.append({"agent": path.parts[-3].lstrip("."), "name": path.stem,
                               "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()})
             lock_path = root / ".mask/future/implement-rfc/roles.json"
@@ -378,7 +406,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             self.assertEqual(self.run_renderer(root).returncode, 0)
             roles = [dict(agent=path.parts[-3].lstrip('.'), name=path.stem,
                           sha256=__import__('hashlib').sha256(path.read_bytes()).hexdigest())
-                     for path in [*root.glob('.claude/agents/*'), *root.glob('.codex/agents/*')]]
+                     for path in [*root.glob('.claude/agents/*'), *root.glob('.codex/agents/*'), *root.glob('.gemini/agents/*')]]
             legacy = root / '.mask/old/roles.json'
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps(dict(schema='mask.native-role-lock.v1', roles=roles)))

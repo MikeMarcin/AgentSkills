@@ -92,7 +92,7 @@ class ArtReviewPackageTests(unittest.TestCase):
         self.assertNotIn(str(self.root), manifest_text)
         self.assertNotIn("<script>alert(1)</script>", page)
         self.assertIn("Fixture &lt;script&gt;alert(1)&lt;/script&gt; Review", page)
-        self.assertIn("Copy verdict for Codex", page)
+        self.assertIn("Copy verdict for agent", page)
         self.assertIn('class="review-controls" aria-label="Review progress and export"', page)
         self.assertIn('class="review-controls-row"', page)
         self.assertIn('id="review-status" role="status" aria-live="polite" aria-atomic="true"', page)

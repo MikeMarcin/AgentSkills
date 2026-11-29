@@ -20,7 +20,7 @@ Prefer readable, explicit code over clever or overly compact code. Do not treat 
 
 2. Learn local standards.
    - Read nearby code before editing.
-   - Follow repository guidance such as `AGENTS.md`, `CLAUDE.md`, README files, formatter settings, lint rules, and existing tests when present.
+   - Follow repository guidance such as `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, README files, formatter settings, lint rules, and existing tests when present.
    - Prefer the project's existing idioms over generic preferences. Do not impose language-specific rules from another ecosystem unless they match the repo.
 
 3. Simplify for clarity.

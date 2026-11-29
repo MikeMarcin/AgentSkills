@@ -65,7 +65,9 @@ def main():
         assert not (consumer / '.mask.json').exists()
         assert preview['data']['setup']['actions'], preview
         installed = mask('bundle', 'install', 'agentskills/rfc', '--approve-plan', preview['data']['plan_hash'])
-        assert all((consumer / parent / name).is_symlink() for parent in ('.agents/skills', '.claude/skills') for name in names)
+        assert all((consumer / parent / name).is_symlink() for parent in ('.agents/skills', '.claude/skills', '.gemini/skills') for name in names)
+        assert (consumer / '.agents/skills.json').is_file()
+        assert (consumer / '.agents/agents.json').is_file()
         assert {row['id'] for row in json.loads((consumer / '.mask.json').read_text())['skills']} == set(names)
         assert all(row['state'] == 'published' for row in installed['data']['setup']['actions']), installed
         status = mask('status', '--check')

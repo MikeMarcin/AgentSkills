@@ -32,12 +32,22 @@
       "setup": "prepare-roles"
     },
     {
+      "agent": "gemini",
+      "name": "rfc-utility",
+      "setup": "prepare-roles"
+    },
+    {
       "agent": "codex",
       "name": "rfc-scout",
       "setup": "prepare-roles"
     },
     {
       "agent": "claude",
+      "name": "rfc-scout",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-scout",
       "setup": "prepare-roles"
     },
@@ -48,6 +58,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-test-runner",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-test-runner",
       "setup": "prepare-roles"
     },
@@ -58,6 +73,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-reviewer",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-reviewer",
       "setup": "prepare-roles"
     },
@@ -68,6 +88,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-worker",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-worker",
       "setup": "prepare-roles"
     },
@@ -78,6 +103,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-worker-deep",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-worker-deep",
       "setup": "prepare-roles"
     },
@@ -88,6 +118,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-reviewer-critical",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-reviewer-critical",
       "setup": "prepare-roles"
     },
@@ -98,6 +133,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-implementer",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-implementer",
       "setup": "prepare-roles"
     },
@@ -108,6 +148,11 @@
     },
     {
       "agent": "claude",
+      "name": "rfc-integrator",
+      "setup": "prepare-roles"
+    },
+    {
+      "agent": "gemini",
       "name": "rfc-integrator",
       "setup": "prepare-roles"
     }
@@ -151,12 +196,22 @@
           "setup": "prepare-roles"
         },
         {
+          "agent": "gemini",
+          "name": "rfc-utility",
+          "setup": "prepare-roles"
+        },
+        {
           "agent": "codex",
           "name": "rfc-scout",
           "setup": "prepare-roles"
         },
         {
           "agent": "claude",
+          "name": "rfc-scout",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-scout",
           "setup": "prepare-roles"
         },
@@ -167,6 +222,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-test-runner",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-test-runner",
           "setup": "prepare-roles"
         },
@@ -177,6 +237,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-reviewer",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-reviewer",
           "setup": "prepare-roles"
         },
@@ -187,6 +252,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-worker",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-worker",
           "setup": "prepare-roles"
         },
@@ -197,6 +267,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-worker-deep",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-worker-deep",
           "setup": "prepare-roles"
         },
@@ -207,6 +282,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-reviewer-critical",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-reviewer-critical",
           "setup": "prepare-roles"
         },
@@ -217,6 +297,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-implementer",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-implementer",
           "setup": "prepare-roles"
         },
@@ -227,6 +312,11 @@
         },
         {
           "agent": "claude",
+          "name": "rfc-integrator",
+          "setup": "prepare-roles"
+        },
+        {
+          "agent": "gemini",
           "name": "rfc-integrator",
           "setup": "prepare-roles"
         }
@@ -266,7 +356,8 @@
         "coordinator-implementer": {
           "native_roles": [
             "codex/rfc-implementer",
-            "claude/rfc-implementer"
+            "claude/rfc-implementer",
+            "gemini/rfc-implementer"
           ]
         }
       }
@@ -285,7 +376,8 @@
     "coordinator-implementer": {
       "native_roles": [
         "codex/rfc-implementer",
-        "claude/rfc-implementer"
+        "claude/rfc-implementer",
+        "gemini/rfc-implementer"
       ]
     }
   }

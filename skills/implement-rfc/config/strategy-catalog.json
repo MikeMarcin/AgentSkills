@@ -21,7 +21,8 @@
       "required_routes": [],
       "hosts": {
         "codex": "existing-baseline",
-        "claude": "existing-baseline"
+        "claude": "existing-baseline",
+        "gemini": "unverified"
       }
     },
     {
@@ -39,7 +40,8 @@
       "required_routes": [],
       "hosts": {
         "codex": "unverified",
-        "claude": "unverified"
+        "claude": "unverified",
+        "gemini": "unverified"
       }
     },
     {
@@ -94,7 +96,8 @@
       "required_routes": [],
       "hosts": {
         "codex": "unverified",
-        "claude": "unverified"
+        "claude": "unverified",
+        "gemini": "unverified"
       }
     }
   ],

@@ -58,6 +58,15 @@ only bounded lanes that materially help the current task.
 
 Claude Code officially discovers project skills from `.claude/skills/`; Codex uses the cross-client `.agents/skills/` location. Managed consumers link both discovery paths to their selected shared package. The renderer writes agent adapters referencing the provider-specific installed entrypoint; it does not replace the managed skill link or create another full skill copy.
 
+## Gemini (Antigravity and Gemini CLI)
+
+One `gemini` adapter serves both Gemini hosts:
+
+- **Skill discovery:** MASK links `.gemini/skills/<id>` (and `~/.gemini/skills/<id>`) for Gemini CLI and manages `.agents/skills.json` (project) and `~/.gemini/config/skills.json` (user) pointing to exact locked payload directories for Antigravity, because Antigravity skips workspace directory symlinks under `.agents/skills/`.
+- **Native roles:** Generated roles live in `.gemini/agents/rfc-*.md` (and `~/.gemini/agents/rfc-*.md`), using passive Markdown frontmatter (`name`, `description`, `model`, `tools`, `permissionMode`, `max_turns`, `subagent`, `mainAgent`) accepted by both hosts. MASK writes `.agents/agents.json` (project) and `~/.gemini/config/agents.json` (user) pointing to the managed `.gemini/agents` directory for Antigravity discovery.
+- **Delegation:** Read-only roles set `permissionMode: plan` and omit write/subagent tools; write leaves omit `invoke_subagent`; only `rfc-integrator` lists subagent coordination tools (`invoke_subagent`, `send_message`, `manage_subagents`). In Antigravity, dispatch uses `invoke_subagent` / `send_message`; in Gemini CLI, custom agents run via `@agent-name` or model delegation. Child allowlists remain policy where the host cannot enforce them.
+- **Qualification status:** `gemini` routes in `config/routing.json` default to tier aliases (`flash` for mechanical/balanced/coordinator, `pro` for standard/deep/review/integration/implementation) with `effort: null`. Override with exact model IDs via `--routing-override` or a profile when required. Live native serving and subagent isolation remain `unverified` until qualified in a fresh interactive Antigravity or Gemini CLI session.
+
 ### Long multi-commit sessions
 
 Where a runtime exposes only a user-invoked goal command, the agent cannot start

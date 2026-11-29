@@ -85,6 +85,42 @@
           "effort": "medium"
         }
       }
+    },
+    "gemini": {
+      "classes": {
+        "mechanical": {
+          "model": "flash",
+          "effort": null
+        },
+        "balanced": {
+          "model": "flash",
+          "effort": null
+        },
+        "standard": {
+          "model": "pro",
+          "effort": null
+        },
+        "deep": {
+          "model": "pro",
+          "effort": null
+        },
+        "critical": {
+          "model": "pro",
+          "effort": null
+        },
+        "review": {
+          "model": "pro",
+          "effort": null
+        },
+        "integration": {
+          "model": "pro",
+          "effort": null
+        },
+        "implementation": {
+          "model": "pro",
+          "effort": null
+        }
+      }
     }
   },
   "session_routes": {
@@ -96,6 +132,10 @@
       "claude": {
         "model": "claude-opus-5",
         "effort": "low"
+      },
+      "gemini": {
+        "model": "flash",
+        "effort": null
       }
     }
   }

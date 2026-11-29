@@ -4,7 +4,7 @@ The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when
 
 ## Portable package
 
-A shared skill is a plain package, which MASK links unchanged into Claude and Codex at project or personal scope:
+A shared skill is a plain package, which MASK deploys unchanged for Claude, Codex and Gemini at project or personal scope:
 
 - `SKILL.md` frontmatter carries a portable lowercase `name` equal to the package directory and a `description` on one plain or quoted line; multi-line block scalars fail validation. Quote a value containing `: ` or ` #`.
 - Supporting files stay inside the package as regular files, conventionally under `references/`, `scripts/`, `assets/` and `tests/`.

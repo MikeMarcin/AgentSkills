@@ -1,11 +1,11 @@
 ---
 name: writing-for-agents
-description: Writing documents for agents. Use when creating, editing or reviewing skills, AGENTS.md or CLAUDE.md, and agent role prompts.
+description: Writing documents for agents. Use when creating, editing or reviewing skills, AGENTS.md, CLAUDE.md or GEMINI.md, and agent role prompts.
 ---
 
 # Writing for agents
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for the portable package, selection and invocation, and splitting.
 

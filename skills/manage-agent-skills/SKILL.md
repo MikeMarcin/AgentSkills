@@ -72,9 +72,11 @@ cache preparation may remain and is disclosed. Do not approve effects outside th
 user's authorization. Ordinary owned effects need no additional permission.
 
 `project set-agents`, `user set-agents` and target setters reconcile immediately;
-there is no separate apply step. Inspect the Git diff and commit portable declarations
-or consumer context only within the project's authorized workflow. Those setters
-leave the Git commit to the caller.
+there is no separate apply step. Check `mask capabilities --json` for active
+targets (`claude`, `codex`, `gemini`) and exact paths; `gemini` manages both
+Gemini CLI links/roles and owned Antigravity discovery manifests. Inspect the
+Git diff and commit portable declarations or consumer context only within the
+project's authorized workflow. Those setters leave the Git commit to the caller.
 
 ## Updates, cleanup and recovery
 
@@ -89,7 +91,8 @@ cleanup is authorized. Current locks, referenced versions, pending recovery and
 unknown content remain protected. No age-only backup policy or automatic cleanup
 is implied. Lock-file existence is not evidence that a lock is stale.
 
-Use exit status and JSON `error.code`. Preserve colliding, edited or unknown content.
+Use exit status and JSON `error.code`. Preserve colliding, edited or unknown
+links, native roles, and discovery manifests.
 Never edit internal registry/journal files, force Git, delete real skill directories,
 elevate or provision credentials to bypass a refusal. For pending work, inspect
 `recover --inspect --json`, then choose `--complete` or `--rollback` only when the
