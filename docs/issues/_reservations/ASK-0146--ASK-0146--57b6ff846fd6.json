@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0146"
+  ],
+  "reserve_for": "gemini-support",
+  "purpose": "",
+  "created": "2026-11-29T05:41:29.035565+00:00",
+  "base": "5bf38528eee751abe7fd5b554674dd0f48330a66"
+}
