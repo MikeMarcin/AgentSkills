@@ -70,7 +70,7 @@
     },
     {
       "path": "mask-workflow.json",
-      "sha256": "6659ab54f4dc8e28fcf71f7c0f43b540289d4c86d62ac5fddf979237cfce9835"
+      "sha256": "14b7781373e38255d2e934a067960be4dcee7b5f955c05bcaf7188dfbe438f59"
     },
     {
       "path": "references/attendance.md",
@@ -158,7 +158,7 @@
     },
     {
       "path": "references/runtime-compatibility.md",
-      "sha256": "56bb6200d125988e6a5395b3b718340eac9a3de2566309d7411faad82d102a58"
+      "sha256": "12b99e4b4ee6da5ec347fb69a31b96a5a1e26ebcd0b8461631b7e7ed1333cd4e"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
@@ -322,7 +322,7 @@
     },
     {
       "path": "scripts/prepare_mask_roles.py",
-      "sha256": "dd807a6f0d60b23056c9d139af4c97efacfdba7e26834e07a574e99066d6dd91"
+      "sha256": "9a2a7897409353dd0df0cd2977d4fbecb082c7be682544f7eb60cd3a22d22de0"
     },
     {
       "path": "scripts/progress_trail.py",
@@ -342,7 +342,7 @@
     },
     {
       "path": "scripts/render_runtime_adapters.py",
-      "sha256": "d0cecc54ab58373e2060f92b0924465e357184cbdd952f027e187de10bb50184"
+      "sha256": "172a32f4780e11cfcbc19c65ccbf2bddecf87d2869704d2b817dad870c0f4b9c"
     },
     {
       "path": "scripts/role_usage.py",
@@ -422,7 +422,7 @@
     },
     {
       "path": "scripts/workflow_preflight.py",
-      "sha256": "dee945f83fd36fcdea7e2995896ce2b1a4e0c2784b48d445be77ec5079346342"
+      "sha256": "d12482876a60e792f65c7e3cc7c8bf4974d3c3a358c356d84466f424e9bdcccf"
     },
     {
       "path": "tests/project_fixtures.py",
@@ -462,7 +462,7 @@
     },
     {
       "path": "tests/test_mask_workflow.py",
-      "sha256": "cb2d2231d4ce30ccb06e348c10ef07d808df00b586b2be98cbb5ce66600b483a"
+      "sha256": "71d16af6c133ab1bcb62717ca02c0652bb822a843fe69705d390aa647d0981ff"
     },
     {
       "path": "tests/test_milestone_adaptive.py",
@@ -542,7 +542,7 @@
     },
     {
       "path": "tests/test_render_runtime_adapters.py",
-      "sha256": "5196aa80ca5d859a6254c1dc551473a64be074d2807d7563710d7489b6767392"
+      "sha256": "59590c171ac1acf4e73a2daf6e811746400cbd74c9c045046f567fd220a0dde7"
     },
     {
       "path": "tests/test_role_migration.py",
@@ -586,7 +586,7 @@
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "283a34c33c0b79f54cbb802e3238af99aa76cffdacf1739525ea8c717dfafb18"
+      "sha256": "abc62a0222238a5b27d75f2558757fdbc4aab1f7956915538fe022f54ed965fc"
     },
     {
       "path": "tests/test_strategy_study.py",
@@ -629,6 +629,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "94db01f147e53e9a",
+  "portable_digest": "8149dff70134b092",
   "schema": "implement-rfc.portable-manifest.v1"
 }

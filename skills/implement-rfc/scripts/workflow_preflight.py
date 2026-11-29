@@ -121,7 +121,8 @@ def preflight(root: Path, command: list[str], *, mode: str | None = None,
     report = next((skill for entry in entries if entry is selected_entry
                    for skill in entry.get("skills") or [] if skill.get("skill") == SKILL), None)
     if report is not None:
-        result["roles"] = [dict(agent=row["agent"], name=row["name"], state=row["state"], route=row.get("route") or {})
+        result["roles"] = [dict(agent=row["agent"], name=row["name"], state=row["state"], route=row.get("route") or {},
+                                **({"surface": row["surface"]} if row.get("surface") else {}))
                            for row in report.get("roles") or []]
         result["host_load"] = next((row.get("host_load") for row in report.get("roles") or [] if row.get("host_load")), "not_verified")
     error = ensure.get("error") or {}
@@ -174,7 +175,8 @@ def main() -> int:
     else:
         print(f"workflow preflight: {result['state']} - {result['detail']}")
         for row in result["roles"]:
-            print(f"  {row['agent']}/{row['name']}: {row['state']}")
+            label = f"{row['agent']}:{row['surface']}/{row['name']}" if row.get("surface") else f"{row['agent']}/{row['name']}"
+            print(f"  {label}: {row['state']}")
     return EXIT[result["state"]]
 
 

@@ -69,7 +69,7 @@ mask uninstall manage-agent-skills --project /absolute/path/to/project --dry-run
 `install` and `uninstall` preserve unrelated selections. `register` prepares an
 existing declaration in a fresh clone or worktree.
 
-Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts can restore the same selections and versions. Ignore generated entries under `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, `.agents/skills.json`, `.agents/agents.json` and generated agent role files (`.claude/agents/rfc-*.md`, `.codex/agents/rfc-*.toml`, `.gemini/agents/rfc-*.md`). Preserve unrelated real skills and unmanaged discovery manifests.
+Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts can restore the same selections and versions. Ignore generated entries under `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, `.agents/skills.json` and generated agent role files (`.agents/agents/rfc-*.md`, `.claude/agents/rfc-*.md`, `.codex/agents/rfc-*.toml`, `.gemini/agents/rfc-*.md`). Preserve unrelated real skills and unmanaged discovery manifests.
 
 For hosted art approvals, install the flat `agentskills/art-review` bundle. It selects `concept-art-approval-pipeline` and its required `attended-review` companion together. Run `mask bundle install agentskills/art-review --project /absolute/path/to/project --dry-run --json`, inspect the two selections, then apply the same command with `--approve-plan RETURNED_HASH` in place of `--dry-run`.
 
