@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0147"
+  ],
+  "reserve_for": "attended-review-strategy-assertion",
+  "purpose": "",
+  "created": "2026-11-29T08:06:30.584871+00:00",
+  "base": "daba207ecdb32c017efd2cf5d4d7a925bfe5f78c"
+}
