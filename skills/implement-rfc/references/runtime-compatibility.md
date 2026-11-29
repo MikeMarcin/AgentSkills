@@ -58,15 +58,13 @@ only bounded lanes that materially help the current task.
 
 Claude Code officially discovers project skills from `.claude/skills/`; Codex uses the cross-client `.agents/skills/` location. Managed consumers link both discovery paths to their selected shared package. The renderer writes agent adapters referencing the provider-specific installed entrypoint; it does not replace the managed skill link or create another full skill copy.
 
-## Gemini (Antigravity and Gemini CLI)
+## Gemini (Antigravity App and CLI)
 
-One `gemini` adapter serves both Gemini hosts with host-valid artifacts:
+The `gemini` target serves Antigravity (App and CLI):
 
-- **Skill discovery:** MASK links `.gemini/skills/<id>` (and `~/.gemini/skills/<id>`) for Gemini CLI and manages `.agents/skills.json` (project) and `~/.gemini/config/skills.json` (user) pointing to exact resolved payload parent directories (selecting each package's resolved directory basename via `include_only`) for Antigravity, because Antigravity skips workspace directory symlinks under `.agents/skills/`.
-- **Native roles:** Gemini CLI and Antigravity use separate native role files because Gemini CLI enforces a strict Zod frontmatter schema and distinct built-in tool names:
-  - **Gemini CLI:** `.gemini/agents/rfc-*.md` (project and user), emitting strict Gemini CLI fields (`name`, `description`, `model`, optional `max_turns`, `tools`) with Gemini CLI built-in tools (`read_file`, `grep_search`, `glob`, `list_directory`, `run_shell_command`, plus `replace`/`write_file` for workspace-write roles and `invoke_agent` for delegating roles).
-  - **Antigravity:** `.agents/agents/rfc-*.md` (project) and `~/.gemini/config/agents/rfc-*.md` (user) via MASK's `antigravity` role surface, emitting Antigravity custom agent fields (`name`, `description`, `model`, `mainAgent`, `subagent`, `tools`) with Antigravity native tools (`read_file`, `run_command`, `manage_task`, plus `edit_file`/`write_file` for workspace-write roles and `invoke_subagent`/`send_message`/`manage_subagents` for delegating roles).
-- **Qualification status:** `gemini` routes in `config/routing.json` default to tier aliases (`flash` for mechanical/balanced/coordinator, `pro` for standard/deep/review/integration/implementation) with `effort: null`. Override with exact model IDs via `--routing-override` or a profile when required. Live native serving and subagent isolation remain `unverified` until qualified in a fresh interactive Antigravity or Gemini CLI session.
+- **Skill discovery:** MASK links `.gemini/skills/<id>` (and `~/.gemini/skills/<id>`) and manages `.agents/skills.json` (project) and `~/.gemini/config/skills.json` (user) pointing to exact resolved payload parent directories (selecting each package's resolved directory basename via `include_only`), because Antigravity skips workspace directory symlinks under `.agents/skills/`.
+- **Native roles:** Generated roles live in `.agents/agents/rfc-*.md` (project) and `~/.gemini/config/agents/rfc-*.md` (user), emitting Antigravity custom agent frontmatter (`name`, `description`, `model`, `mainAgent`, `subagent`, `tools`) with Antigravity native tools (`read_file`, `run_command`, `manage_task`, plus `edit_file`/`write_file` for workspace-write roles and `invoke_subagent`/`send_message`/`manage_subagents` for delegating roles).
+- **Qualification status:** `gemini` routes in `config/routing.json` default to tier aliases (`flash` for mechanical/balanced/coordinator, `pro` for standard/deep/review/integration/implementation) with `effort: null`. Override with exact model IDs via `--routing-override` or a profile when required. Live native serving and subagent isolation remain `unverified` until qualified in a fresh interactive Antigravity session.
 
 ### Long multi-commit sessions
 

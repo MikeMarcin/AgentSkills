@@ -100,7 +100,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             root = Path(temp)
             first = self.run_renderer(root)
             self.assertEqual(first.returncode, 0, first.stderr)
-            self.assertIn("rendered 37 files", first.stdout)
+            self.assertIn("rendered 28 files", first.stdout)
 
             for role, (model, effort, claude_model, claude_effort, mutation, nested) in expected.items():
                 with self.subTest(role=role):
@@ -140,57 +140,14 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                     self.assertTrue(body.startswith("- Before any analysis or tool call"))
                     self.assertIn(self.expected_banner(role, "claude"), body)
 
-                    # Gemini CLI role (.gemini/agents/<role>.md): strict localAgentSchema + Gemini CLI built-in tools.
-                    gemini_cli_allowed_fields = {
-                        "kind", "name", "description", "display_name", "tools", "mcp_servers",
-                        "model", "temperature", "max_turns", "timeout_mins",
-                    }
-                    gemini_cli_builtin_tools = {
-                        "glob", "write_todos", "write_file", "google_web_search", "web_fetch", "replace",
-                        "run_shell_command", "grep_search", "read_many_files", "read_file", "list_directory",
-                        "activate_skill", "ask_user", "tracker_create_task", "tracker_update_task",
-                        "tracker_get_task", "tracker_list_tasks", "tracker_add_dependency", "tracker_visualize",
-                        "get_internal_docs", "enter_plan_mode", "exit_plan_mode", "update_topic",
-                        "complete_task", "invoke_agent", "read_mcp_resource", "list_mcp_resources",
-                        "search_file_content",
-                    }
-                    gemini = (root / f".gemini/agents/{role}.md").read_text()
-                    g_frontmatter = gemini.split("---", 2)[1].strip().splitlines()
-                    g_header = {}
-                    g_tools = []
-                    for line in g_frontmatter:
-                        if line.startswith("  - "):
-                            g_tools.append(line[4:])
-                        elif ": " in line:
-                            k, v = line.split(": ", 1)
-                            g_header[k] = v
-                        elif line.endswith(":"):
-                            g_header[line[:-1]] = ""
-                    self.assertTrue(set(g_header) <= gemini_cli_allowed_fields, (role, set(g_header) - gemini_cli_allowed_fields))
-                    self.assertEqual(g_header["name"], role)
-                    self.assertTrue(bool(json.loads(g_header["description"])))
-                    expected_gemini_model = ROUTING["providers"]["gemini"]["classes"][ROUTING["assignments"][role]]["model"]
-                    self.assertEqual(json.loads(g_header["model"]), expected_gemini_model)
-                    self.assertEqual(g_header.get("max_turns"), None if turns is None else str(turns))
-                    for forbidden in ("subagent", "mainAgent", "permissionMode"):
-                        self.assertNotIn(forbidden, g_header)
-                    expected_g_tools = ["read_file", "grep_search", "glob", "list_directory", "run_shell_command"]
-                    if mutation == "workspace-write":
-                        expected_g_tools.extend(["replace", "write_file"])
-                    if nested:
-                        expected_g_tools.append("invoke_agent")
-                    self.assertEqual(g_tools, expected_g_tools)
-                    self.assertTrue(set(g_tools) <= gemini_cli_builtin_tools, (role, set(g_tools) - gemini_cli_builtin_tools))
-                    g_body = gemini.split(f"# {role}\n\n", 1)[1]
-                    self.assertTrue(g_body.startswith("- Before any analysis or tool call"))
-                    self.assertIn(self.expected_banner(role, "gemini"), g_body)
-
                     # Antigravity custom agent (.agents/agents/<role>.md): Antigravity fields + native tools only.
+                    expected_gemini_model = ROUTING["providers"]["gemini"]["classes"][ROUTING["assignments"][role]]["model"]
                     agy_allowed_fields = {"name", "description", "model", "mainAgent", "subagent", "tools"}
                     agy_native_tools = {
                         "read_file", "edit_file", "write_file", "run_command", "manage_task",
                         "invoke_subagent", "send_message", "manage_subagents", "search_web",
                     }
+                    self.assertFalse((root / f".gemini/agents/{role}.md").exists())
                     agy = (root / f".agents/agents/{role}.md").read_text()
                     a_frontmatter = agy.split("---", 2)[1].strip().splitlines()
                     a_header = {}
@@ -205,6 +162,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                             a_header[line[:-1]] = ""
                     self.assertTrue(set(a_header) <= agy_allowed_fields, (role, set(a_header) - agy_allowed_fields))
                     self.assertEqual(a_header["name"], role)
+                    self.assertTrue(bool(json.loads(a_header["description"])))
                     self.assertEqual(json.loads(a_header["model"]), expected_gemini_model)
                     self.assertEqual(a_header.get("subagent"), "true")
                     self.assertEqual(a_header.get("mainAgent"), "true" if role in VALIDATOR_MODULE.renderer.UNCAPPED_ROLES else "false")
@@ -220,7 +178,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                     self.assertTrue(a_body.startswith("- Before any analysis or tool call"))
                     self.assertIn(self.expected_banner(role, "gemini"), a_body)
 
-            for directory, extension in ((".codex/agents", "toml"), (".claude/agents", "md"), (".gemini/agents", "md"), (".agents/agents", "md")):
+            for directory, extension in ((".codex/agents", "toml"), (".claude/agents", "md"), (".agents/agents", "md")):
                 for output_root in (root, SKILL_DIR.parents[2]):
                     self.assertFalse((output_root / f"{directory}/rfc-verifier.{extension}").exists())
 
@@ -228,15 +186,14 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             manifest = json.loads((root / ".mask/generated/implement-rfc/runtime-adapters.json").read_text())
             self.assertEqual(manifest["schema"], "implement-rfc.runtime-adapters.v1")
             self.assertEqual(manifest["assignments"], ROUTING["assignments"])
-            self.assertEqual(len(manifest["files"]), 36)
+            self.assertEqual(len(manifest["files"]), 27)
             self.assertEqual(manifest["project"], PROJECT["project"])
 
             for worker in ("rfc-worker", "rfc-worker-deep"):
                 claude_worker = (root / f".claude/agents/{worker}.md").read_text()
-                gemini_worker = (root / f".gemini/agents/{worker}.md").read_text()
                 agy_worker = (root / f".agents/agents/{worker}.md").read_text()
                 codex_worker = tomllib.loads((root / f".codex/agents/{worker}.toml").read_text())
-                for content in (claude_worker, gemini_worker, agy_worker, codex_worker["developer_instructions"]):
+                for content in (claude_worker, agy_worker, codex_worker["developer_instructions"]):
                     for addendum in PROJECT["role_addenda"].get("rfc-worker", []):
                         self.assertIn(addendum, content)
                     for addendum in PROJECT["role_addenda"].get(worker, []):
@@ -408,13 +365,10 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             # renderer's manifest; leave that manifest carrying digests from an older render.
             roles = []
             for path in sorted([*root.glob(".claude/agents/rfc-*.md"), *root.glob(".codex/agents/rfc-*.toml"),
-                                *root.glob(".gemini/agents/rfc-*.md"), *root.glob(".agents/agents/rfc-*.md")]):
+                                *root.glob(".agents/agents/rfc-*.md")]):
                 folder = path.parts[-3]
-                row = {"agent": "gemini" if folder == ".agents" else folder.lstrip("."), "name": path.stem,
-                       "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()}
-                if folder == ".agents":
-                    row["surface"] = "antigravity"
-                roles.append(row)
+                roles.append({"agent": "gemini" if folder == ".agents" else folder.lstrip("."), "name": path.stem,
+                              "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()})
             lock_path = root / ".mask/future/implement-rfc/roles.json"
             lock_path.parent.mkdir(parents=True, exist_ok=True)
             lock_path.write_text(json.dumps({"schema": "mask.native-role-lock.v1", "schema_version": 1, "roles": roles}), encoding="utf-8")
@@ -463,15 +417,9 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             root = Path(temp)
             self.set_mask_paths('.mask/new/roles.json', ['.mask/old/roles.json'])
             self.assertEqual(self.run_renderer(root).returncode, 0)
-            roles = []
-            for path in [*root.glob('.claude/agents/*'), *root.glob('.codex/agents/*'),
-                         *root.glob('.gemini/agents/*'), *root.glob('.agents/agents/*')]:
-                folder = path.parts[-3]
-                row = dict(agent='gemini' if folder == '.agents' else folder.lstrip('.'), name=path.stem,
-                           sha256=__import__('hashlib').sha256(path.read_bytes()).hexdigest())
-                if folder == '.agents':
-                    row['surface'] = 'antigravity'
-                roles.append(row)
+            roles = [dict(agent='gemini' if path.parts[-3] == '.agents' else path.parts[-3].lstrip('.'), name=path.stem,
+                          sha256=__import__('hashlib').sha256(path.read_bytes()).hexdigest())
+                     for path in [*root.glob('.claude/agents/*'), *root.glob('.codex/agents/*'), *root.glob('.agents/agents/*')]]
             legacy = root / '.mask/old/roles.json'
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps(dict(schema='mask.native-role-lock.v1', roles=roles)))

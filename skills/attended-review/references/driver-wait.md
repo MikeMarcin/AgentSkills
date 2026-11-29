@@ -45,7 +45,7 @@ For the idle branch, arm `wait --after CHECKED_SEQUENCE --kind handed-back` thro
 path; a plain background shell command's ten-minute lifetime is too short for an
 overnight review. Qualify the actual host, not a rendered configuration.
 
-## Antigravity and Gemini CLI
+## Antigravity (App and CLI)
 
 Manual resume is the default until an awake-host qualification is recorded.
 

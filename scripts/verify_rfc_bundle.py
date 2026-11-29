@@ -68,7 +68,7 @@ def main():
         assert all((consumer / parent / name).is_symlink() for parent in ('.agents/skills', '.claude/skills', '.gemini/skills') for name in names)
         assert (consumer / '.agents/skills.json').is_file()
         assert not (consumer / '.agents/agents.json').exists()
-        assert (consumer / '.gemini/agents/rfc-implementer.md').is_file()
+        assert not (consumer / '.gemini/agents').exists()
         assert (consumer / '.agents/agents/rfc-implementer.md').is_file()
         assert {row['id'] for row in json.loads((consumer / '.mask.json').read_text())['skills']} == set(names)
         assert all(row['state'] == 'published' for row in installed['data']['setup']['actions']), installed

@@ -45,7 +45,6 @@ def load_request(path: Path) -> dict:
     roles = request.get("native_roles")
     if not isinstance(roles, list) or not roles or any(
             not isinstance(row, dict) or row.get("agent") not in renderer.ROLE_SUFFIX
-            or (row.get("surface") is not None and row.get("surface") not in renderer.ROLE_SURFACES.get(row["agent"], ()))
             or not isinstance(row.get("name"), str) or not renderer.ROLE_NAME_RE.fullmatch(row["name"]) for row in roles):
         raise RequestError("request needs supported agent/name role pairs")
     if not isinstance(request.get("inputs"), list) or not isinstance(request.get("parameters", {}), dict):
@@ -97,15 +96,14 @@ def main() -> int:
         raise RequestError(f"output root is not a directory: {stage}")
     written = []
     for row in request["native_roles"]:
-        surface = row.get("surface")
-        key = (renderer.surface_key(row["agent"], surface), row["name"])
+        key = (row["agent"], row["name"])
         if key not in generated:
-            raise RequestError(f"role {key[0]}/{row['name']} is not defined by this package")
-        directory = stage / row["agent"] / surface if surface is not None else stage / row["agent"]
-        directory.mkdir(parents=True, exist_ok=True)
+            raise RequestError(f"role {row['agent']}/{row['name']} is not defined by this package")
+        directory = stage / row["agent"]
+        directory.mkdir(exist_ok=True)
         target = directory / f"{row['name']}.{renderer.ROLE_SUFFIX[row['agent']]}"
         target.write_text(generated[key].replace("\r\n", "\n"), encoding="utf-8", newline="\n")
-        written.append(f"{key[0]}/{target.name}")
+        written.append(f"{row['agent']}/{target.name}")
     print("staged " + ", ".join(written))
     return 0
 

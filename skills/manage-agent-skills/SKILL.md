@@ -73,10 +73,11 @@ user's authorization. Ordinary owned effects need no additional permission.
 
 `project set-agents`, `user set-agents` and target setters reconcile immediately;
 there is no separate apply step. Check `mask capabilities --json` for active
-targets (`claude`, `codex`, `gemini`) and exact paths; `gemini` manages both
-Gemini CLI links/roles and owned Antigravity discovery manifests. Inspect the
-Git diff and commit portable declarations or consumer context only within the
-project's authorized workflow. Those setters leave the Git commit to the caller.
+targets (`claude`, `codex`, `gemini`) and exact paths; `gemini` targets
+Antigravity (App and CLI), managing skill links, native roles, and owned
+discovery manifests. Inspect the Git diff and commit portable declarations or
+consumer context only within the project's authorized workflow. Those setters
+leave the Git commit to the caller.
 
 ## Updates, cleanup and recovery
 
