@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0022"
 title: "Gemini and Antigravity support for MASK, implement-rfc and attended-review"
-status: "Implementing"
+status: "Auto-Verified"
 ---
 
 # Gemini and Antigravity support for MASK, implement-rfc and attended-review
@@ -29,4 +29,4 @@ Extend the shared `AgentSkills` library to work cleanly on Gemini hosts (Antigra
 - **RFC-ASK-0022-AC02** — `manage-agent-skills` and `attended-review` instructions follow `writing-for-agents`, cover Gemini/Antigravity discovery manifests and driver-wait fallback honestly (without claiming unverified live qualification), and host-neutral wording updates pass all skill unit tests.
 - **RFC-ASK-0022-AC03** — Offline AgentSkills tests (`scripts/run_tests.py`, `scripts/verify_documentation.py`) and companion MASK integration checks (`scripts/verify_mask_examples.py`, `scripts/verify_rfc_bundle.py` against the `RFC-MASK-0028` checkout) pass in disposable fixtures.
 
-Closeout: [ASK-0146](../issues/30-in-progress/ASK-0146-gemini-support.md).
+Closeout: [ASK-0146](../issues/60-done/ASK-0146-gemini-support.md).
