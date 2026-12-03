@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0148"
+  ],
+  "reserve_for": "pocock-guidance-refresh",
+  "purpose": "",
+  "created": "2026-12-03T05:51:55.430205+00:00",
+  "base": "2edbce8d9100f7cf08997f60825508e0a4e84506"
+}
