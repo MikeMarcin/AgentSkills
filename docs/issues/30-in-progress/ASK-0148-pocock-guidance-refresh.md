@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0148"
 title: "Refresh grilling questions and pack-local glossary guidance"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"baseline":"2edbce8","requested_on":"2026-12-02"}
