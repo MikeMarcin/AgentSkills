@@ -48,9 +48,10 @@ Record focused coverage and explicit confirmation separately from validation.
 
 Keep a pack-local glossary when resolved domain language is needed. Read existing
 context maps/glossaries first; preserve different meanings across bounded contexts.
-Use concise definitions of domain concepts with preferred terms and avoided synonyms;
-implementation detail belongs in the RFC, not the glossary. Challenge overloaded or
-contradictory terms and concrete edge cases against code and domain usage.
+Use concise definitions of domain concepts with preferred terms and avoided synonyms.
+Bold mentions of other defined terms inside a definition and explain their relationships
+in prose. Keep implementation detail in the RFC. Challenge overloaded or contradictory
+terms and concrete edge cases against code and domain usage.
 
 Record a pack-local ADR only when a choice is hard to reverse, surprising without
 context and the result of a real tradeoff. A short context/decision/rationale paragraph

@@ -24,7 +24,9 @@ scenarios instead of silently rewriting one side.
 
 The **frontier** contains questions whose prerequisites are already settled. Ask up
 to three independent frontier questions per round, each with a clear recommendation
-and the relevant tradeoff. A question that depends on another unanswered question
+and the relevant tradeoff. Phrase a yes/no question so an explicit “yes” accepts the
+recommendation. Use named options when several viable alternatives need distinct
+answers. A question that depends on another unanswered question
 belongs to a later round. Prioritize material decisions and the user's requested
 focus; do not turn a focused review into a mandatory full design interview.
 

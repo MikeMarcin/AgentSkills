@@ -83,6 +83,13 @@ The artifact/readiness/amendment contract and composition with implement-rfc's
 existing offline kit are this library's additions. No selections, deployments or
 upstream edits are part of this source import.
 
+On 2026-12-02, ASK-0148 adapted yes/no recommendation wording into `grill-me`
+from [grilling #1193](https://github.com/mattpocock/skills/pull/1193) (`95249b0`).
+It also adapted bold cross-references within pack-local glossary definitions
+into `author-rfc` from
+[domain-modeling #1485](https://github.com/mattpocock/skills/pull/1485) (`6f7f783`).
+The adapted packages carry the upstream MIT notice in their `LICENSE` files.
+
 ## Frontend design
 
 On 2026-10-04, ASK-0107 added the original `skills/frontend-design` package. The
