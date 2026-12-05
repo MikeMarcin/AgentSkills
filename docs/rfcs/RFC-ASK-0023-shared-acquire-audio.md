@@ -1,14 +1,14 @@
 ---
 id: "RFC-ASK-0023"
 title: "One shared acquire-audio skill for AITO and Athens"
-status: "Implementing"
+status: "Auto-Verified"
 ---
 
 # One shared acquire-audio skill for AITO and Athens
 
 Imported from [RFC-DRAFT-0004](drafts/RFC-DRAFT-0004-acquire-audio.md) after a
 critical review on 2026-12-05; the owner directed implementation the same day.
-Work and closeout: [ASK-0149](../issues/30-in-progress/ASK-0149-shared-acquire-audio.md).
+Work and closeout: [ASK-0149](../issues/60-done/ASK-0149-shared-acquire-audio.md).
 
 ## Problem and grounded current behavior
 
