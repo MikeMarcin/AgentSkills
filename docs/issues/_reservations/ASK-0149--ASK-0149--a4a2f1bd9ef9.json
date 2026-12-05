@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0149"
+  ],
+  "reserve_for": "acquire-audio-shared-skill",
+  "purpose": "",
+  "created": "2026-12-05T19:55:07.057730+00:00",
+  "base": "cc19b194f134e4c42fc07ecb470d0bbac242ccf7"
+}
