@@ -48,13 +48,14 @@ class StrategyTests(unittest.TestCase):
     def test_attended_review_is_a_watched_fresh_context_boundary(self):
         recipe = (strategy.PACKAGE / 'references/strategies/coordinator-implementer.md').read_text()
         recipe = ' '.join(recipe.split())
-        wait = 'wait --after SEQUENCE --kind handed-back'
-        self.assertLess(recipe.index('start its loopback HTML server'), recipe.index(wait))
-        self.assertIn('keep one Codex tool call pending in a qualified runtime', recipe)
-        self.assertIn('the coordinator owns the wait', recipe.lower())
-        self.assertIn('partial decisions stay durable without releasing it', recipe.lower())
-        self.assertIn('explicit manual-resume instructions', recipe)
-        self.assertLess(recipe.index(wait), recipe.index('On return, verify the session'))
+        wait = 'arm the coordinator-owned handback-only wait'
+        self.assertLess(recipe.index('start its default private Tailscale Serve host'), recipe.index(wait))
+        self.assertLess(recipe.index('release engineering writers'), recipe.index(wait))
+        self.assertIn("follow the companion's race-safe intake and qualified host procedures", recipe.lower())
+        self.assertIn('partial decisions remain durable', recipe.lower())
+        self.assertIn('explicit manual resume applies when that idle wait is unavailable', recipe)
+        self.assertLess(recipe.index(wait),
+                        recipe.index('persist consumed cursor after reconciliation before dispatch'))
         self.assertIn('start a **fresh `rfc-implementer`**', recipe)
 
     def test_unknown_duplicate_escape_incompatible_and_stale(self):

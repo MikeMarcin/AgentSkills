@@ -446,7 +446,7 @@
     },
     {
       "path": "tests/test_execution_strategy.py",
-      "sha256": "3cf238cecf897ca78233d8796921d2d319e7ec5f38c32ea066d97a055b7a5877"
+      "sha256": "3d9ad35bf9856fb15415dcf792d1b54181c2fd0bbd6988c2aefad4ec41168745"
     },
     {
       "path": "tests/test_instruction_paths.py",
@@ -574,7 +574,7 @@
     },
     {
       "path": "tests/test_standard_worker_target.py",
-      "sha256": "7cac334c8c87a60bdc041643e691c8c21b7f933aacb6b89147d23dc0f9caf709"
+      "sha256": "efa8cf5f625382193c4492e2107c04a790b82dcead195ae7dd06be40f394b9ee"
     },
     {
       "path": "tests/test_station_forwarders.py",
@@ -629,6 +629,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "0f11ee286ca059d4",
+  "portable_digest": "374928fb46d5f30b",
   "schema": "implement-rfc.portable-manifest.v1"
 }
