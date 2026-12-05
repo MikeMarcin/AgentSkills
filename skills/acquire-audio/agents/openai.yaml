@@ -1,0 +1,4 @@
+interface:
+  display_name: "Acquire Audio"
+  short_description: "Library-first audio selection with frozen, verifiable evidence"
+  default_prompt: "Use $acquire-audio to fill a cue list library-first with rights-qualified, frozen and auditioned candidates."

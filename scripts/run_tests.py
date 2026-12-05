@@ -32,6 +32,7 @@ def main():
         ('trellis-image-to-3d', 'tests', 'test_*.py'),
         ('sprite-sheet-animation-updater', 'tests', 'test_*.py'),
         ('clang-split-refactor', 'tests', 'test_*.py'),
+        ('acquire-audio', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
         print(f'Testing {skill}', flush=True)
@@ -40,7 +41,9 @@ def main():
                                 cwd=root, env=environment)
         if result.returncode:
             return result.returncode
-    return 0
+    print('Checking shared package privacy', flush=True)
+    return subprocess.run([sys.executable, '-B', str(root / 'scripts' / 'check_package_privacy.py'),
+                           '--root', str(root)], cwd=root, env=environment).returncode
 
 
 if __name__ == '__main__':

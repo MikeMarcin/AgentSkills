@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "packages": {
+    "acquire-audio": "skills/acquire-audio",
     "attended-review": "skills/attended-review",
     "author-rfc": "skills/author-rfc",
     "bpr-cycle": "skills/bpr-cycle",

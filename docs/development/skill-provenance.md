@@ -118,3 +118,17 @@ update existing MASK selections or installed artifacts.
 On 2026-11-17, the paragraph-rhythm check in `skills/technical-book-humanizer/SKILL.md` was informed by [blader/humanizer](https://github.com/blader/humanizer/blob/main/SKILL.md), whose reviewed metadata version was 4.0.0. The addition uses original wording to check recurring paragraph shapes and formulaic openings while preserving technical meaning and useful repetition. No upstream files or other upstream rules were imported. This changes the canonical source only; it does not update existing MASK selections or installed artifacts.
 
 On 2026-11-17, `technical-book-humanizer` was renamed to `technical-humanizer`. The programming-book register remains the default for technical books and manuscripts; other formats follow their medium and supplied voice. The paragraph-rhythm guidance is unchanged. Live catalog, source-manifest, and coauthoring references use the new name; historical records retain the original name. Managed deployment outcomes are recorded in the rename maintenance card.
+
+## Acquire audio
+
+On 2026-12-05, RFC-ASK-0023 / ASK-0149 added `skills/acquire-audio`, merging two
+owner-authored sources: the project-local `acquire-audio` skill tracked in AITO
+and the draft package retained under Athens's RFC-ATH-0020 assets. The shared
+`SKILL.md` and references are rewritten for any consumer. `scripts/audio_selection.py`
+adapts the Athens draft's `selection.py`: the media root is a parameter, the
+platform-hosting grant is named `platform_host`, and a required receipt
+`platform` field selects the Roblox import-profile check. The package carries the
+original-contribution MIT notice; no third-party material is included. Each
+consumer's libraries, tooling, rights records and precedents moved to its own
+`.mask/skill-config/acquire-audio/project.md`; `scripts/check_package_privacy.py`
+keeps consumer names and native paths out of the package.
