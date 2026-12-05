@@ -14,7 +14,7 @@ the layout beneath it:
 | `sources/<source-sha256>.<ext>` | Unmodified bytes of one adopted original, content-addressed. |
 | `renders/<delivery-sha256>.wav` | The exact heard delivery, when a distinct PCM render was made. An identity edit points to the source. |
 | `rights/<note>.md` | The sanitized rights note. One note may cover several items when it names their pack edition, audience and use. |
-| `records/<cue>-v<N>.json` | The receipt, for example `records/yard.reject-v1.json`. A replacement takes the next version; a cue's first receipt is `v1`, even when it replaces unreceipted history. |
+| `records/<cue>-v<N>.json` | The receipt, for example `records/ui.confirm-v1.json`. A replacement takes the next version; a cue's first receipt is `v1`, even when it replaces unreceipted history. |
 
 Reuse an existing object by digest. Before copying a new original format, add a
 path-specific LFS rule and confirm it with
