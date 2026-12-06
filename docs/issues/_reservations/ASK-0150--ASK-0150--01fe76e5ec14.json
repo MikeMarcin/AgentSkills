@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0150"
+  ],
+  "reserve_for": "acquire-audio-layered-recipe",
+  "purpose": "",
+  "created": "2026-12-06T01:31:58.049321+00:00",
+  "base": "681a01c569979050e0c66d9fe53d51463c297a28"
+}
