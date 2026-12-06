@@ -54,3 +54,5 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 | RFC-ASK-0022 | Auto-Verified | Gemini and Antigravity support for MASK, implement-rfc and attended-review |
 
 | RFC-ASK-0023 | Auto-Verified | One shared acquire-audio skill for AITO and Athens |
+
+| RFC-ASK-0024 | Implementing | Layered multi-source deliveries in acquire-audio receipts |
