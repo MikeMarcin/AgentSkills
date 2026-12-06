@@ -1,14 +1,14 @@
 ---
 id: "RFC-ASK-0024"
 title: "Layered multi-source deliveries in acquire-audio receipts"
-status: "Implementing"
+status: "Auto-Verified"
 ---
 
 # Layered multi-source deliveries in acquire-audio receipts
 
 Imported from [RFC-DRAFT-0005](drafts/RFC-DRAFT-0005-acquire-audio-layered-recipe.md)
 on 2026-12-05; the owner answered Q1–Q3 and directed implementation the same day.
-Work and closeout: [ASK-0150](../issues/30-in-progress/ASK-0150-acquire-audio-layered-recipe.md).
+Work and closeout: [ASK-0150](../issues/60-done/ASK-0150-acquire-audio-layered-recipe.md).
 
 Extends [RFC-ASK-0023](RFC-ASK-0023-shared-acquire-audio.md) (Auto-Verified).
 RFC-ASK-0023 stays unchanged; this RFC adds a recipe kind to the helper it

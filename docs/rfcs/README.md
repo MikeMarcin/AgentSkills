@@ -55,4 +55,4 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 | RFC-ASK-0023 | Auto-Verified | One shared acquire-audio skill for AITO and Athens |
 
-| RFC-ASK-0024 | Implementing | Layered multi-source deliveries in acquire-audio receipts |
+| RFC-ASK-0024 | Auto-Verified | Layered multi-source deliveries in acquire-audio receipts |
