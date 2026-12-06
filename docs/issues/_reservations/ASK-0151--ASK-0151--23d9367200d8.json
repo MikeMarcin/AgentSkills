@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0151"
+  ],
+  "reserve_for": "cpp-architecture-rules-engine",
+  "purpose": "",
+  "created": "2026-12-06T09:29:40.141998+00:00",
+  "base": "06515938602848c3133bc14ba8804ea81a54e991"
+}
