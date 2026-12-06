@@ -1,0 +1,3 @@
+# The corpus is compared byte for byte (a hash rule pins one file): never
+# translate its line endings.
+* -text

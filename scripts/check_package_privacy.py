@@ -7,7 +7,10 @@ import sys
 
 # Packages whose consumers must stay out of the shared payload, with the consumer
 # repository names each one must not mention.
-CHECKED = {"acquire-audio": ("aito", "athens")}
+CHECKED = {
+    "acquire-audio": ("aito", "athens"),
+    "cpp-architecture-rules": ("betterpullreview", "bpr", "mikemarcin"),
+}
 
 NATIVE_PATH = re.compile(
     r"(?<![\w.<>$-])/(?:Users|home|Volumes|mnt|media|private|var|opt|srv|net)/[^\s`'\"]+"

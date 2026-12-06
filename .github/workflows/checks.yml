@@ -19,7 +19,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: '3.11'
+          # 3.11 is the default interpreter; 3.13 is on PATH for
+          # cpp-architecture-rules, whose floor is 3.13.
+          python-version: |
+            3.13
+            3.11
       - run: python -m pip install -r requirements-dev.txt
       - name: Documentation and portable source
         run: |

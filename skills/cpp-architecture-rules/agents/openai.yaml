@@ -1,0 +1,6 @@
+interface:
+  display_name: "C++ Architecture Rules"
+  short_description: "Fail-closed C++/CMake architecture gate engine"
+  default_prompt: "Use $cpp-architecture-rules to add or change an architecture rule, with a hostile contract case that fires it."
+policy:
+  allow_implicit_invocation: true

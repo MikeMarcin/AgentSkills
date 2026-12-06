@@ -14,7 +14,7 @@ When changing shared skill content, edit the canonical AgentSkills source throug
 
 ## Local checks
 
-Use Python 3.11 or newer and Git. Set up test dependencies in an isolated environment:
+Use Python 3.11 or newer and Git. The cpp-architecture-rules tests need Python 3.13 or newer; the test driver uses the running interpreter when it is new enough and otherwise a `python3.13` (or newer) on `PATH`, and fails when it finds none. Set up test dependencies in an isolated environment:
 
 ```sh
 python3 -m venv .venv

@@ -2,9 +2,21 @@
 """Run the shipped offline tests; optionally include real disposable MASK checks."""
 import argparse
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
+
+
+def modern_python():
+    """An interpreter for packages whose floor is Python 3.13: this one, or one on PATH."""
+    if sys.version_info >= (3, 13):
+        return sys.executable
+    for minor in range(20, 12, -1):
+        found = shutil.which(f'python3.{minor}')
+        if found:
+            return found
+    return None
 
 
 def main():
@@ -23,6 +35,11 @@ def main():
             parser.error('--mask-program must name a checkout containing mask.py.')
         environment['MASK_TEST_PROGRAM'] = str(program)
         environment['MASK_PROGRAM'] = str(program.parent)
+    modern = modern_python()
+    if modern is None:
+        print('cpp-architecture-rules needs Python 3.13 or newer: run this driver with one, '
+              'or put python3.13 (or newer) on PATH.', file=sys.stderr)
+        return 2
     for skill, directory, pattern in (
         ('implement-rfc', 'tests', 'test_*.py'),
         ('remote-station', 'tests', 'test_*.py'),
@@ -32,11 +49,13 @@ def main():
         ('trellis-image-to-3d', 'tests', 'test_*.py'),
         ('sprite-sheet-animation-updater', 'tests', 'test_*.py'),
         ('clang-split-refactor', 'tests', 'test_*.py'),
+        ('cpp-architecture-rules', 'tests', 'test_*.py'),
         ('acquire-audio', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
         print(f'Testing {skill}', flush=True)
-        result = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover',
+        python = modern if skill == 'cpp-architecture-rules' else sys.executable
+        result = subprocess.run([python, '-B', '-m', 'unittest', 'discover',
                                  '-s', str(root / 'skills' / skill / directory), '-p', pattern, '-v'],
                                 cwd=root, env=environment)
         if result.returncode:
