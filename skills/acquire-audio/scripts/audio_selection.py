@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure a recording, render a reviewed edit, or verify a repository-retained selection."""
 import argparse
+import array
 import hashlib
 import json
 import os
@@ -87,43 +88,172 @@ def exact_int(data, name, low, high):
     return value
 
 
-def check_recipe(recipe):
-    if recipe == {"kind": "identity"}:
-        return
-    fields = {"kind", "channels", "start_frame", "frames", "fade_in", "fade_out",
-              "gain_millidb", "tool_build"}
-    demand(isinstance(recipe, dict) and set(recipe) == fields
-           and recipe["kind"] == "pcm16-v1", "unsupported edit recipe")
-    exact_int(recipe, "channels", 1, 2)
-    exact_int(recipe, "start_frame", 0, 2**40)
-    n = exact_int(recipe, "frames", 1, 48000 * 420 - 1)
+MAX_FRAMES = 48000 * 420 - 1
+MAX_LAYERS = 16
+LAYER_FIELDS = {"source", "offset_frame", "start_frame", "frames", "rate_ppm", "gain_millidb",
+                "fade_in", "fade_out", "highpass_hz", "lowpass_hz"}
+
+
+def check_fades(recipe, n):
     a = exact_int(recipe, "fade_in", 0, n)
     b = exact_int(recipe, "fade_out", 0, n)
     demand(a + b <= n, "fades exceed selection")
-    exact_int(recipe, "gain_millidb", -60000, 18000)
-    demand(DIGEST.fullmatch(recipe["tool_build"]), "invalid renderer build signature")
+
+
+def check_layer(layer, total):
+    demand(isinstance(layer, dict) and set(layer) == LAYER_FIELDS, "unsupported layer fields")
+    demand(isinstance(layer["source"], str) and DIGEST.fullmatch(layer["source"]),
+           "layer source must be a sha256 digest")
+    exact_int(layer, "start_frame", 0, 2**40)
+    n = exact_int(layer, "frames", 1, total)
+    exact_int(layer, "offset_frame", 0, total - n)  # The layer ends within the output.
+    check_fades(layer, n)
+    exact_int(layer, "rate_ppm", 250_000, 4_000_000)
+    exact_int(layer, "gain_millidb", -60000, 18000)
+    high = exact_int(layer, "highpass_hz", 0, 20000)
+    low = exact_int(layer, "lowpass_hz", 0, 20000)
+    demand(high == 0 or high >= 20, "invalid highpass_hz")
+    demand(low == 0 or low >= 20, "invalid lowpass_hz")
+    demand(not (high and low) or high < low, "highpass_hz must be below lowpass_hz")
+
+
+def check_recipe(recipe):
+    if recipe == {"kind": "identity"}:
+        return
+    demand(isinstance(recipe, dict), "unsupported edit recipe")
+    if recipe.get("kind") == "layers-v1":
+        fields = {"kind", "channels", "frames", "gain_millidb", "tool_build", "layers"}
+        demand(set(recipe) == fields, "unsupported edit recipe")
+        exact_int(recipe, "channels", 1, 2)
+        n = exact_int(recipe, "frames", 1, MAX_FRAMES)
+        exact_int(recipe, "gain_millidb", -60000, 18000)
+        layers = recipe["layers"]
+        demand(isinstance(layers, list) and 1 <= len(layers) <= MAX_LAYERS,
+               f"layers-v1 needs 1 to {MAX_LAYERS} layers")
+        for layer in layers:
+            check_layer(layer, n)
+    else:
+        fields = {"kind", "channels", "start_frame", "frames", "fade_in", "fade_out",
+                  "gain_millidb", "tool_build"}
+        demand(set(recipe) == fields and recipe["kind"] == "pcm16-v1", "unsupported edit recipe")
+        exact_int(recipe, "channels", 1, 2)
+        exact_int(recipe, "start_frame", 0, 2**40)
+        check_fades(recipe, exact_int(recipe, "frames", 1, MAX_FRAMES))
+        exact_int(recipe, "gain_millidb", -60000, 18000)
+    demand(isinstance(recipe["tool_build"], str) and DIGEST.fullmatch(recipe["tool_build"]),
+           "invalid renderer build signature")
+
+
+def layer_sources(recipe):
+    return sorted({layer["source"] for layer in recipe["layers"]})
+
+
+BITEXACT = ["-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"]
+
+
+def gain(millidb):
+    return "volume={:.3f}dB".format(millidb / 1000)
+
+
+def fades(spec, n):
+    chain = []
+    if spec["fade_in"]:
+        chain.append("afade=t=in:ss=0:ns={}".format(spec["fade_in"]))
+    if spec["fade_out"]:
+        chain.append("afade=t=out:ss={}:ns={}".format(n - spec["fade_out"], spec["fade_out"]))
+    return chain
+
+
+def layout(channels):
+    return "mono" if channels == 1 else "stereo"
 
 
 def render(source, recipe, dest):
+    """Render SOURCE (a path; for layers-v1 a mapping of sha256 to path) to DEST."""
     check_recipe(recipe)
     if recipe["kind"] == "identity":
         shutil.copyfile(source, dest)
         return
+    if recipe["kind"] == "layers-v1":
+        render_layers(source, recipe, dest)
+        return
     n, start = recipe["frames"], recipe["start_frame"]
-    layout = "mono" if recipe["channels"] == 1 else "stereo"
-    filters = ["aresample=48000", f"aformat=channel_layouts={layout}",
+    filters = ["aresample=48000", f"aformat=channel_layouts={layout(recipe['channels'])}",
                f"atrim=start_sample={start}:end_sample={start+n}", "asetpts=PTS-STARTPTS",
-               "volume={:.3f}dB".format(recipe["gain_millidb"] / 1000)]
-    if recipe["fade_in"]:
-        filters.append("afade=t=in:ss=0:ns={}".format(recipe["fade_in"]))
-    if recipe["fade_out"]:
-        filters.append("afade=t=out:ss={}:ns={}".format(n - recipe["fade_out"], recipe["fade_out"]))
+               gain(recipe["gain_millidb"])] + fades(recipe, n)
     run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y", "-i", str(source.resolve()),
          "-map", "0:a:0", "-af", ",".join(filters), "-ar", "48000", "-ac", str(recipe["channels"]),
-         "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
-         "-c:a", "pcm_s16le", "-f", "wav", str(dest.resolve())])
+         *BITEXACT, "-c:a", "pcm_s16le", "-f", "wav", str(dest.resolve())])
     with wave.open(str(dest), "rb") as wav:
         demand(wav.getnframes() == n, "edit runs past end of source")
+
+
+def render_layer(path, layer, channels, dest):
+    """Render one layer to float WAV at 48 kHz so overloads survive until the final check."""
+    n, start = layer["frames"], layer["start_frame"]
+    chain = ["aresample=48000", f"aformat=sample_fmts=flt:channel_layouts={layout(channels)}"]
+    if layer["rate_ppm"] != 1_000_000:
+        # Play at the rate: relabel at the nearest integer rate, then resample back to 48 kHz.
+        chain += [f"asetrate={round(48000 * layer['rate_ppm'] / 1_000_000)}", "aresample=48000"]
+    chain += [f"atrim=start_sample={start}:end_sample={start+n}", "asetpts=PTS-STARTPTS"]
+    if layer["highpass_hz"]:
+        chain.append(f"highpass=f={layer['highpass_hz']}")
+    if layer["lowpass_hz"]:
+        chain.append(f"lowpass=f={layer['lowpass_hz']}")
+    chain += [gain(layer["gain_millidb"])] + fades(layer, n)
+    run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y", "-i", str(path.resolve()),
+         "-map", "0:a:0", "-af", ",".join(chain), "-ar", "48000", "-ac", str(channels),
+         *BITEXACT, "-c:a", "pcm_f32le", "-f", "wav", str(dest)])
+    demand(float_wav_frames(dest, channels) == n, "layer runs past end of its source")
+
+
+def float_wav_frames(path, channels):
+    # The wave module reads only integer PCM, so count the float data chunk directly.
+    data = path.read_bytes()
+    demand(data[:4] == b"RIFF" and data[8:12] == b"WAVE", "unexpected layer render")
+    offset = 12
+    while offset + 8 <= len(data):
+        size = int.from_bytes(data[offset + 4:offset + 8], "little")
+        if data[offset:offset + 4] == b"data":
+            return size // (4 * channels)
+        offset += 8 + size + (size & 1)
+    raise SelectionError("unexpected layer render")
+
+
+def render_layers(sources, recipe, dest):
+    demand(isinstance(sources, dict) and sorted(sources) == layer_sources(recipe),
+           "provide exactly the sources the layers name")
+    total, channels = recipe["frames"], recipe["channels"]
+    with tempfile.TemporaryDirectory() as tmp:
+        inputs, graph = [], []
+        for i, layer in enumerate(recipe["layers"]):
+            stem = Path(tmp) / f"layer{i}.wav"
+            render_layer(sources[layer["source"]], layer, channels, stem)
+            inputs += ["-i", str(stem)]
+            graph.append(f"[{i}:a]adelay=delays={layer['offset_frame']}S:all=1,"
+                         f"apad=whole_len={total}[l{i}]")
+        count = len(recipe["layers"])
+        labels = "".join(f"[l{i}]" for i in range(count))
+        mix = f"{labels}amix=inputs={count}:normalize=0:duration=longest," if count > 1 else "[l0]"
+        graph.append(f"{mix}atrim=end_sample={total},{gain(recipe['gain_millidb'])}[out]")
+        run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y", *inputs,
+             "-filter_complex", ";".join(graph), "-map", "[out]", "-ar", "48000",
+             "-ac", str(channels), *BITEXACT, "-c:a", "pcm_s16le", "-f", "wav", str(dest.resolve())])
+    with wave.open(str(dest), "rb") as wav:
+        demand(wav.getnframes() == total, "layered render has the wrong length")
+        samples = array.array("h", wav.readframes(total))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    demand(max(samples, default=0) < 32767 and min(samples, default=0) > -32768,
+           "layered render reaches PCM16 full scale; lower a gain")
+
+
+def source_arg(paths, recipe):
+    """Map CLI source paths to what render expects for the recipe kind."""
+    if isinstance(recipe, dict) and recipe.get("kind") == "layers-v1":
+        return {sha256(path): path for path in paths}
+    demand(len(paths) == 1, "this recipe takes exactly one source")
+    return paths[0]
 
 
 def render_new(source, recipe, destination):
@@ -222,27 +352,36 @@ def verify(root, record_path, ref, media, rebuild, media_root="audio"):
     note_bytes = at_revision(root, rev, note)
     demand(note_bytes.strip() and hashlib.sha256(note_bytes).hexdigest() == rights["note_sha256"],
            "rights evidence mismatch")
-    source, delivery, approval = record["source"], record["delivery"], record["approval"]
-    original = check_object(root, rev, source, f"{media_root}/sources")
-    recipe = record["recipe"]
+    delivery, approval, recipe = record["delivery"], record["approval"], record["recipe"]
     check_recipe(recipe)
+    layered = recipe["kind"] == "layers-v1"
+    if layered:
+        rows = check_layer_sources(record, recipe)
+        demand(approval.get("source_sha256s") == [row["sha256"] for row in rows]
+               and "source_sha256" not in approval, "approval does not cover these sources")
+    else:
+        demand("sources" not in record, "only layers-v1 receipts list several sources")
+        rows = [record["source"]]
+        demand(approval["source_sha256"] == rows[0]["sha256"],
+               "approval does not cover this source and delivery")
+    originals = [check_object(root, rev, row, f"{media_root}/sources") for row in rows]
     if recipe["kind"] == "identity":
-        demand(source == delivery, "identity edits reuse the complete source record")
-        export = original
+        demand(rows[0] == delivery, "identity edits reuse the complete source record")
+        export = originals[0]
     else:
         export = check_object(root, rev, delivery, f"{media_root}/renders")
         demand(export.suffix == ".wav", "PCM recipe requires a WAV export")
-    demand(approval["verdict"] == "approved" and approval["source_sha256"] == source["sha256"]
-           and approval["heard_sha256"] == delivery["sha256"] and approval["review_ref"].strip(),
-           "approval does not cover this source and delivery")
+    demand(approval["verdict"] == "approved" and approval["heard_sha256"] == delivery["sha256"]
+           and approval["review_ref"].strip(), "approval does not cover this source and delivery")
     demand(all(record[key].strip() for key in ("provider", "item", "revision", "toolchain")),
            "missing provenance")
-    check_measurement(source)
+    for row in rows:
+        check_measurement(row)
     check_measurement(delivery)
     if platform == "roblox":
         roblox_upload(export, delivery["measurement"])
     if media:
-        for path, entry in dict([(original, source), (export, delivery)]).items():
+        for path, entry in dict([*zip(originals, rows), (export, delivery)]).items():
             actual = measure(path)
             expected = dict(entry["measurement"])
             # Build identity is provenance. The decoded and measured result is the check.
@@ -250,12 +389,40 @@ def verify(root, record_path, ref, media, rebuild, media_root="audio"):
             expected.pop("meter_build")
             demand(actual == expected, "decoded facts or metering differ; inspect the recorded build")
     if rebuild:
+        source = ({row["sha256"]: path for row, path in zip(rows, originals)} if layered
+                  else originals[0])
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp) / "rebuilt"
-            render(original, recipe, out)
+            render(source, recipe, out)
             demand(sha256(out) == delivery["sha256"], "rebuilt delivery differs; use recorded toolchain")
-    return {"cue": cue, "revision": rev, "platform": platform, "source_sha256": source["sha256"],
-            "delivery_sha256": delivery["sha256"], "media_checked": media, "rebuilt": rebuild}
+    result = {"cue": cue, "revision": rev, "platform": platform}
+    if layered:
+        result["source_sha256s"] = [row["sha256"] for row in rows]
+    else:
+        result["source_sha256"] = rows[0]["sha256"]
+    result.update({"delivery_sha256": delivery["sha256"], "media_checked": media,
+                   "rebuilt": rebuild})
+    return result
+
+
+SOURCE_FIELDS = {"path", "sha256", "bytes", "measurement", "provider", "item", "revision"}
+
+
+def check_layer_sources(record, recipe):
+    """Return the receipt's source rows after checking them against the layers."""
+    demand("source" not in record, "layers-v1 receipts list sources, not source")
+    rows = record["sources"]
+    demand(isinstance(rows, list) and 1 <= len(rows) <= MAX_LAYERS, "invalid sources list")
+    for row in rows:
+        demand(isinstance(row, dict) and set(row) == SOURCE_FIELDS, "invalid source entry")
+        demand(all(isinstance(row[key], str) and row[key].strip()
+                   for key in ("provider", "item", "revision")), "missing source provenance")
+    digests = [row["sha256"] for row in rows]
+    demand(digests == sorted(set(digests)), "sources must be unique and sorted by sha256")
+    used = set(layer_sources(recipe))
+    demand(used <= set(digests), "a layer names an unlisted source")
+    demand(set(digests) <= used, "a listed source is unused by every layer")
+    return rows
 
 
 def main():
@@ -263,8 +430,9 @@ def main():
     subs = parser.add_subparsers(dest="cmd", required=True)
     p = subs.add_parser("measure")
     p.add_argument("file", type=Path)
-    p = subs.add_parser("render")
-    p.add_argument("source", type=Path)
+    p = subs.add_parser("render", description="render SOURCE [SOURCE ...] RECIPE DESTINATION; "
+                        "layers-v1 takes every source its layers name")
+    p.add_argument("source", type=Path, nargs="+")
     p.add_argument("recipe", type=Path)
     p.add_argument("destination", type=Path)
     p = subs.add_parser("verify")
@@ -278,7 +446,8 @@ def main():
     if args.cmd == "measure":
         result = measure(args.file)
     elif args.cmd == "render":
-        render_new(args.source, json.loads(args.recipe.read_text()), args.destination)
+        recipe = json.loads(args.recipe.read_text())
+        render_new(source_arg(args.source, recipe), recipe, args.destination)
         result = {"sha256": sha256(args.destination), "bytes": args.destination.stat().st_size}
     else:
         result = verify(args.repo, args.record, args.ref, args.media, args.rebuild, args.media_root)

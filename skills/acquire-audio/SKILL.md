@@ -12,7 +12,7 @@ upload and runtime binding belong to the owners the project names.
 
 The helper is `<skill>/scripts/audio_selection.py`, resolved against the
 directory containing this `SKILL.md`. It needs Python 3.11+ and prints JSON:
-`measure FILE` and `render SOURCE RECIPE.json NEW_OUTPUT.wav` use FFmpeg and
+`measure FILE` and `render SOURCE... RECIPE.json NEW_OUTPUT.wav` use FFmpeg and
 FFprobe; `verify` checks a repository-retained selection with Git.
 
 ## 1. Establish the consumer contract
@@ -87,7 +87,9 @@ Freeze by retention mode:
 Offer at most two frozen candidates per cue (A/B), level-matched with static gain
 only. Record the trim,
 gain, downmix, resampling and endpoint ramps; `render` applies a `pcm16-v1`
-recipe. Put auditions in the project's listening location with a README stating
+recipe to one source, or a `layers-v1` recipe that mixes trimmed, pitched,
+filtered layers of several retained sources
+([repository retention](references/repository-retention.md#layered-deliveries)). Put auditions in the project's listening location with a README stating
 the cue, candidates, measurements, rights and what is still unheard. Note
 clicks, start and end silence, repetition and small-speaker intelligibility.
 Hear loops across at least three wraps. Hear the exact delivery at its intended
