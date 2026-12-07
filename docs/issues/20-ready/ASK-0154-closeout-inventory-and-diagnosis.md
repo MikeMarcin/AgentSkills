@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0154"
 title: "Close out RFC-ASK-0025"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0025"]
 depends_on: ["ASK-0152", "ASK-0153"]
 closeout_for: ["RFC-ASK-0025"]
