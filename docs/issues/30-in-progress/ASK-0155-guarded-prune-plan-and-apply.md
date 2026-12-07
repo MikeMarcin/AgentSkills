@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0155"
 title: "Guarded prune plan/apply, worktree declutter and TTL salvage"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0026"]
 depends_on: ["ASK-0153"]
 metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans/agentic-disk-hygiene/milestone-plan.json"},"imported_from":"DRAFT-0004"}
