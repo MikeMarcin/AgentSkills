@@ -11,7 +11,7 @@ metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans
 
 # Close out RFC-ASK-0025
 
-RFC_BASE_SHA: pending-import-commit
+RFC_BASE_SHA: 05d86be0f0feeeda97bc264b37f09748ad2d9208
 
 Planned local cards: ASK-0152, ASK-0153, ASK-0154.
 

@@ -6,6 +6,7 @@ Imported on `main` on 2026-12-07 from the retained provenance pack under
 decisions S1–S5 and D1–D6 settled by the owner).
 
 Pre-import `main` HEAD: `9c0b7c12a5c09cecb1de9a8e5f21f84221c3ec4b`.
+RFC_BASE_SHA (import commit): `05d86be0f0feeeda97bc264b37f09748ad2d9208`.
 Reservation receipt: `docs/issues/_reservations/ASK-0152--ASK-0158--f5b7fa7e2352.json`.
 Adopted live milestone plan: [docs/rfcs/plans/agentic-disk-hygiene/milestone-plan.json](../plans/agentic-disk-hygiene/milestone-plan.json).
 
