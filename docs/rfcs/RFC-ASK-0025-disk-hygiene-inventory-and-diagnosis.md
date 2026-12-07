@@ -13,7 +13,7 @@ worktree decluttering and periodic watch build on this inventory in
 The companion `BetterPullReview` package-cache proposal (`RFC-DRAFT-0003`) is
 tracked separately in `BetterPullReview` per settled decision D5.
 Cards: [ASK-0152](../issues/60-done/ASK-0152-scanner-apfs-and-liveness.md),
-[ASK-0153](../issues/20-ready/ASK-0153-worktree-classification-and-multipliers.md),
+[ASK-0153](../issues/30-in-progress/ASK-0153-worktree-classification-and-multipliers.md),
 closeout [ASK-0154](../issues/10-backlog/ASK-0154-closeout-inventory-and-diagnosis.md).
 Canonical live plan: [milestone-plan.json](plans/agentic-disk-hygiene/milestone-plan.json).
 Decisions and terminology: [design record](assets/disk-hygiene-draft-v1/DECISIONS.md).

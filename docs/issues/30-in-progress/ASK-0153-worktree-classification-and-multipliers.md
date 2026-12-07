@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0153"
 title: "Worktree inventory, semantic classifier, multipliers and SKILL.md"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0025"]
 depends_on: ["ASK-0152"]
 metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans/agentic-disk-hygiene/milestone-plan.json"},"imported_from":"DRAFT-0002"}
