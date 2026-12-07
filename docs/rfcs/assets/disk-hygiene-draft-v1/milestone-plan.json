@@ -1,0 +1,102 @@
+{
+  "schema": "implement-rfc.milestone-plan.v1",
+  "id": "agentic-disk-hygiene",
+  "scope": {
+    "rfcs": [
+      "RFC-DRAFT-0001",
+      "RFC-DRAFT-0002",
+      "RFC-DRAFT-0003"
+    ]
+  },
+  "milestones": [
+    {
+      "id": "inventory-and-diagnosis",
+      "outcome": "The owner can run the read-only disk-hygiene skill from any configured consumer to get an APFS-clone-aware, liveness-protected inventory of growth deltas, all worktrees (regardless of size), durable reclaimables, bounded caches and structural duplication multipliers.",
+      "work": [
+        {
+          "rfc": "RFC-DRAFT-0001",
+          "criteria": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC04",
+            "AC05",
+            "AC06",
+            "AC07"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Offline fixture tests pass for config isolation, macOS APFS clone/private sizing, live process/lock protection, size-independent worktree and orphan inventory, semantic classification, structural multipliers, snapshot deltas and symlinked two-consumer MASK resolution."
+      ],
+      "boundary": "A complete read-only diagnosis skill package in AgentSkills with zero workspace mutations."
+    },
+    {
+      "id": "guarded-pruning-and-declutter",
+      "outcome": "The owner can preview a hash-locked prune, worktree declutter and cold-archive offload plan with set-level APFS reclaim estimates, safely retire clean or salvaged dirty worktrees with bounded TTL or NAS offload, and validate the workflow live against the untouched host clutter.",
+      "work": [
+        {
+          "rfc": "RFC-DRAFT-0002",
+          "criteria": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC04",
+            "AC05",
+            "AC06",
+            "AC09",
+            "AC10"
+          ]
+        }
+      ],
+      "depends_on": [
+        "inventory-and-diagnosis"
+      ],
+      "exit_criteria": [
+        "Fixture tests verify plan_hash approval, fail-closed live/dirty/symlink precondition re-checks, hard refusals on live-protected and bounded-cache targets, Git-native worktree declutter, compact TTL salvage, and fail-closed copy-verify-delete cold archiving with archive-index logging; live-machine validation against the untouched host clutter passes with owner approval."
+      ],
+      "boundary": "Full on-demand prune, declutter, salvage and cold-archive workflow verified on both fixtures and the real host."
+    },
+    {
+      "id": "periodic-watch-and-alerts",
+      "outcome": "The owner can catch overnight disk spikes and accumulating worktree clutter early through stateless threshold checks and opt-in non-daemon schedule templates.",
+      "work": [
+        {
+          "rfc": "RFC-DRAFT-0002",
+          "criteria": [
+            "AC07",
+            "AC08"
+          ]
+        }
+      ],
+      "depends_on": [
+        "guarded-pruning-and-declutter"
+      ],
+      "exit_criteria": [
+        "Fixture tests verify headroom, rapid-growth and stale-worktree alert triggers, quiet-window deduplication and valid rendered launchd/cron/prompt templates without modifying system scheduler directories."
+      ],
+      "boundary": "Complete disk-hygiene skill in AgentSkills with watch checks and closeout evidence."
+    },
+    {
+      "id": "bpr-shared-cpm-cache",
+      "outcome": "BetterPullReview worktrees share a single per-user CPM_SOURCE_CACHE for pinned source archives and Qt prefixes without duplicating ~1.9 GiB per worktree or compromising build/test isolation.",
+      "work": [
+        {
+          "rfc": "RFC-DRAFT-0003",
+          "criteria": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC04"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Two BetterPullReview worktrees configure against the shared per-user bpr-cpm-cache without creating build/.cpm-cache, explicit overrides and offline mode work, concurrent provider locking is verified, and compiled build/test outputs stay isolated per worktree."
+      ],
+      "boundary": "Companion BetterPullReview repository change, independently deployable from AgentSkills."
+    }
+  ]
+}

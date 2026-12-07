@@ -1,0 +1,16 @@
+{
+  "mapping": {
+    "DRAFT-0001": "ASK-0152",
+    "DRAFT-0002": "ASK-0153",
+    "DRAFT-0003": "ASK-0154",
+    "DRAFT-0004": "ASK-0155",
+    "DRAFT-0005": "ASK-0156",
+    "DRAFT-0006": "ASK-0158",
+    "DRAFT-0009": "ASK-0157",
+    "RFC-DRAFT-0001": "RFC-ASK-0025",
+    "RFC-DRAFT-0002": "RFC-ASK-0026"
+  },
+  "plan_path": "docs/rfcs/assets/disk-hygiene-draft-v1/milestone-plan.json",
+  "schema": "implement-rfc.plan-source.v1",
+  "source_sha256": "d9e6da868d0eaa8288d7e48f1e36f84a38cb7632efc4b913f601b3a118464ecb"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0152",
+    "ASK-0153",
+    "ASK-0154",
+    "ASK-0155",
+    "ASK-0156",
+    "ASK-0157",
+    "ASK-0158"
+  ],
+  "reserve_for": "disk-hygiene-pack",
+  "purpose": "",
+  "created": "2026-12-07T23:37:14.205958+00:00",
+  "base": "9c0b7c12a5c09cecb1de9a8e5f21f84221c3ec4b"
+}
