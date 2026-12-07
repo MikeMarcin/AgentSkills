@@ -41,6 +41,7 @@ and security-reporting preparation.
 | [sprite-sheet-animation-updater](skills/sprite-sheet-animation-updater/SKILL.md) | Preserve character identity and validate fixed-cell sprite animation layouts. |
 | [clang-split-refactor](skills/clang-split-refactor/SKILL.md) | Split oversized C++ files into responsibility-named files with libclang, keeping behavior, includes and guards correct. |
 | [cpp-architecture-rules](skills/cpp-architecture-rules/SKILL.md) | Check a C++/CMake project's architecture rules with a fail-closed Python engine over a declared rule table. Needs Python 3.13+. |
+| [disk-hygiene](skills/disk-hygiene/SKILL.md) | Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches via a read-only CLI. |
 | [acquire-audio](skills/acquire-audio/SKILL.md) | Fill a game or product cue list library-first with rights-qualified, frozen and auditioned recordings, optionally retained in Git LFS or bound as Roblox assets. Library locations and holdings stay in consumer context. |
 
 `implement-rfc` was imported first with the supplied seed provenance preserved. `manage-agent-skills` was added after the CLI contracts were verified. Source membership and deployment scope are separate. MASK user commands explicitly select personal skills; project declarations continue to select project workflows.
