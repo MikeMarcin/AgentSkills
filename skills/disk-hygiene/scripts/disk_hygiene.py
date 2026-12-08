@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic APFS-aware disk-hygiene diagnosis, guarded plan/apply, salvage, and archive CLI."""
+"""Deterministic APFS-aware disk-hygiene diagnosis, guarded plan/apply, salvage, archive, and watch CLI."""
 from __future__ import annotations
 
 import argparse
@@ -27,6 +27,7 @@ from dh_classify import (
 from dh_config import (
     ConfigError,
     DiskHygieneConfig,
+    WatchConfig,
     load_config,
     resolve_config_path,
     starter_config_template,
@@ -43,6 +44,7 @@ from dh_snapshots import (
     save_snapshot,
     utc_now,
 )
+from dh_watch import evaluate_watch_check, render_schedule
 from dh_worktrees import collect_worktrees_and_orphans
 
 SCAN_SCHEMA = "disk-hygiene.scan.v1"
@@ -450,6 +452,81 @@ def _cmd_archived(args: argparse.Namespace) -> int:
     return 0
 
 
+def _render_watch_text(payload: dict[str, Any]) -> str:
+    head = payload["headroom"]
+    wt = payload["worktree_clutter"]
+    if payload["alert"]:
+        status = "ALERT"
+    elif payload["suppressed_by_quiet_window"]:
+        status = "SUPPRESSED (quiet window)"
+    else:
+        status = "HEALTHY"
+    lines = [
+        f"Disk Hygiene Watch ({payload['checked_at']}): {status}",
+        f"Headroom: {_fmt_bytes(head['free_bytes'])} free / {_fmt_bytes(head['total_bytes'])} total "
+        f"({head['free_percent']}% free), stale worktrees: {wt['stale_total']} "
+        f"(merged_clean={wt['merged_clean_idle']}, missing={wt['missing_prunable']})",
+    ]
+    if payload["triggered_rules"]:
+        lines.append(f"Triggered rules ({len(payload['triggered_rules'])}):")
+        for rule in payload["triggered_rules"]:
+            lines.append(f"  [{rule['rule']}] {rule['message']}")
+    if payload["suppressed_rules"]:
+        lines.append(f"Suppressed rules ({len(payload['suppressed_rules'])}):")
+        for rule in payload["suppressed_rules"]:
+            lines.append(f"  [{rule['rule']}] {rule['message']}")
+    if payload["top_growth_deltas"]:
+        lines.append("Top growth deltas:")
+        for entry in payload["top_growth_deltas"]:
+            lines.append(f"  +{_fmt_bytes(entry['delta_bytes']):>10}  {entry['root']}")
+    if payload["top_durable_reclaimable"]:
+        lines.append("Top durable reclaimable:")
+        for it in payload["top_durable_reclaimable"]:
+            lines.append(
+                f"  {_fmt_bytes(it['reclaimable_bytes']):>10}  [{it['category']}] {it['path']}"
+            )
+    return "\n".join(lines)
+
+
+def _cmd_watch(args: argparse.Namespace) -> int:
+    if args.render_schedule is not None:
+        if args.interval_seconds is not None and args.interval_seconds < 1:
+            raise ConfigError("invalid_argument", "--interval-seconds must be a positive integer.")
+        cfg_path = resolve_config_path(args.config)
+        if cfg_path.exists():
+            config = load_config(cfg_path)
+            watch_cfg = config.watch
+            effective_cfg_path = config.config_path
+        else:
+            watch_cfg = WatchConfig()
+            effective_cfg_path = cfg_path
+        rendered = render_schedule(
+            args.render_schedule,
+            script_path=Path(__file__).resolve(),
+            config_path=effective_cfg_path,
+            watch_cfg=watch_cfg,
+            interval_seconds=args.interval_seconds,
+        )
+        if args.json:
+            _emit_json(rendered)
+        else:
+            sys.stdout.write(rendered["rendered"])
+        return 0
+
+    config = load_config(args.config)
+    scan_payload = _run_scan_payload(config, no_snapshot=False)
+    result = evaluate_watch_check(
+        scan_payload,
+        config,
+        ignore_quiet_window=bool(args.ignore_quiet_window),
+    )
+    if args.text:
+        print(_render_watch_text(result))
+    else:
+        _emit_json(result)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="disk_hygiene.py",
@@ -543,6 +620,37 @@ def build_parser() -> argparse.ArgumentParser:
     p_arch.add_argument("--limit", type=int, default=None, help="Maximum number of most-recent entries to return.")
     p_arch.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
     p_arch.add_argument("--text", action="store_true", help="Emit concise human-readable ledger table.")
+
+    p_watch = sub.add_parser(
+        "watch",
+        help="Run a stateless threshold check or render opt-in non-daemon schedule templates.",
+    )
+    p_watch.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    watch_mode = p_watch.add_mutually_exclusive_group(required=True)
+    watch_mode.add_argument(
+        "--check",
+        action="store_true",
+        help="Run a read-only scan, save one snapshot, and evaluate alert thresholds.",
+    )
+    watch_mode.add_argument(
+        "--render-schedule",
+        choices=("launchd", "cron", "prompt"),
+        default=None,
+        help="Render an opt-in non-daemon schedule template to stdout without modifying OS schedulers.",
+    )
+    p_watch.add_argument(
+        "--ignore-quiet-window",
+        action="store_true",
+        help="Emit alerts even if matching rules were already alerted within quiet_window_hours.",
+    )
+    p_watch.add_argument(
+        "--interval-seconds",
+        type=int,
+        default=None,
+        help="Optional schedule interval override in seconds for --render-schedule.",
+    )
+    p_watch.add_argument("--json", action="store_true", default=False, help="Emit structured JSON.")
+    p_watch.add_argument("--text", action="store_true", help="Emit concise human-readable watch summary.")
     return parser
 
 
@@ -562,6 +670,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_apply(args)
         if args.command == "archived":
             return _cmd_archived(args)
+        if args.command == "watch":
+            return _cmd_watch(args)
         parser.error(f"Unknown command: {args.command}")
     except (ConfigError, PlanRefusalError, ApplyError) as exc:
         _emit_json(exc.to_dict())

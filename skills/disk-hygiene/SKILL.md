@@ -1,6 +1,6 @@
 ---
 name: disk-hygiene
-description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, then run hash-approved guarded pruning, Git-native worktree decluttering, compact TTL salvage, and fail-closed cold-archive offloading through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, repeated dependency caches, or archiving cold artifacts off the local disk.
+description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, run hash-approved guarded pruning, Git-native worktree decluttering, compact TTL salvage, and fail-closed cold-archive offloading, and run stateless threshold watch checks or render opt-in schedule templates through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, repeated dependency caches, archiving cold artifacts, or configuring periodic disk-hygiene alerts.
 ---
 
 # Disk hygiene
@@ -99,6 +99,27 @@ Never delete files directly with `rm -rf`. Every mutation goes through two-phase
 
 Done when every applied/blocked/failed action is reported from actual CLI output.
 
+## Stateless periodic watch and opt-in schedule templates
+
+Catch overnight growth and worktree clutter early without installing a persistent daemon:
+
+```sh
+python3 -B <skill>/scripts/disk_hygiene.py watch --check --json
+python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule launchd
+python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule cron
+python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule prompt
+```
+
+- `watch --check --json` runs a read-only scan, saves one snapshot, and evaluates
+  `low_headroom`, `rapid_growth` (vs ~24h or previous snapshot), and
+  `stale_worktrees` (idle `MERGED, CLEAN` + `MISSING`, excluding `live-protected`).
+- Quiet-window deduplication suppresses duplicate alerts within `quiet_window_hours`
+  (`suppressed_by_quiet_window: true`, pass `--ignore-quiet-window` to override).
+  Exits `0` on healthy or alerted checks and modifies zero files inside watched roots.
+- `watch --render-schedule <launchd|cron|prompt>` prints an opt-in non-daemon
+  template to stdout (raw Apple XML plist for `launchd`, commented crontab line, or
+  `/schedule` prompt) without writing to `~/Library/LaunchAgents/` or OS schedulers.
+
 ## Hard safety boundaries
 
 - Treat `live-protected` items (running process CWDs, locked Git worktrees,
@@ -107,4 +128,5 @@ Done when every applied/blocked/failed action is reported from actual CLI output
 - Manage `bounded-cache` items through size caps (`cap_advice`); `plan` and `apply`
   hard-refuse deleting them.
 - Never store credentials in `cold_archive` config; reuse existing OS or SSH auth.
-- Never run ad-hoc `rm -rf` or bypass `plan_hash` approval.
+- Never run ad-hoc `rm -rf`, bypass `plan_hash` approval, or auto-write OS scheduler
+  files (`~/Library/LaunchAgents/`).

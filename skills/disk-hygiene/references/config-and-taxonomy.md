@@ -43,6 +43,12 @@ Key fields:
   `oversized_build_threshold_bytes` (10 GiB), `min_free_gib` (100),
   `min_free_percent` (15), `max_daily_growth_gib` (25), `max_stale_worktrees` (5),
   `alert_quiet_hours` (6).
+- `watch`: optional object overriding watch defaults (`min_free_gib`,
+  `min_free_percent`, `max_daily_growth_gib`, `max_stale_worktrees`,
+  `quiet_window_hours`, `interval_seconds` default `14400`, `state_path` default
+  `<snapshot_dir>/../watch-state.json`, `alerts_log_path` default
+  `<state_path_dir>/watch-alerts.jsonl`, `launchd_label` default
+  `"io.agentskills.disk-hygiene.watch"`). Omitted keys inherit from `thresholds`.
 
 ### Optional per-project config (`disk-hygiene.project.v1`)
 
@@ -117,3 +123,12 @@ Every classified item receives one primary `classification` and `reason_codes`:
   `rsync -a --partial --checksum`, and verify remote SHA-256 checksums before removing
   local files. Any preflight, transfer, or checksum failure aborts without modifying
   the local source.
+- **Periodic watch (`disk-hygiene.watch-check.v1` / `disk-hygiene.watch-schedule.v1`):**
+  `watch --check --json` runs a read-only scan, saves one snapshot, evaluates
+  `low_headroom`, `rapid_growth`, and `stale_worktrees`, records deduplicated alert
+  state in `watch-state.json` / `watch-alerts.jsonl` (suppressing covered repeats
+  within `quiet_window_hours`), exits `0`, and modifies nothing in watched roots.
+  `watch --render-schedule <launchd|cron|prompt>` emits opt-in non-daemon templates
+  (valid Apple XML plist via `plistlib` with `StartInterval` and no `KeepAlive`,
+  commented crontab entry, or `/schedule` prompt) to stdout without writing to
+  `~/Library/LaunchAgents/`.

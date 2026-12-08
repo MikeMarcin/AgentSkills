@@ -14,6 +14,9 @@ DEFAULT_CONFIG_PATH = Path("~/.config/disk-hygiene/config.json")
 DEFAULT_SNAPSHOT_DIR = Path("~/.local/state/disk-hygiene/snapshots")
 DEFAULT_SALVAGE_ROOT = Path("~/.local/state/disk-hygiene/salvage")
 DEFAULT_ARCHIVE_INDEX = Path("~/.local/state/disk-hygiene/archive-index.jsonl")
+DEFAULT_WATCH_STATE = Path("~/.local/state/disk-hygiene/watch-state.json")
+DEFAULT_LAUNCHD_LABEL = "io.agentskills.disk-hygiene.watch"
+DEFAULT_WATCH_INTERVAL_SECONDS = 14400
 
 DEFAULT_BUILD_DIR_PATTERNS = [
     "build",
@@ -105,6 +108,21 @@ class Thresholds:
 
 
 @dataclass(frozen=True)
+class WatchConfig:
+    min_free_gib: float = 100.0
+    min_free_percent: float = 15.0
+    max_daily_growth_gib: float = 25.0
+    max_stale_worktrees: int = 5
+    quiet_window_hours: float = 6.0
+    interval_seconds: int = DEFAULT_WATCH_INTERVAL_SECONDS
+    state_path: Path = field(default_factory=lambda: _expand_path(DEFAULT_WATCH_STATE))
+    alerts_log_path: Path = field(
+        default_factory=lambda: _expand_path(DEFAULT_WATCH_STATE).parent / "watch-alerts.jsonl"
+    )
+    launchd_label: str = DEFAULT_LAUNCHD_LABEL
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     repo_root: Path
     source_path: Path
@@ -133,6 +151,7 @@ class DiskHygieneConfig:
     shareable_cache_patterns: tuple[str, ...] = tuple(DEFAULT_SHAREABLE_CACHE_PATTERNS)
     version_series_patterns: tuple[str, ...] = tuple(DEFAULT_VERSION_SERIES_PATTERNS)
     thresholds: Thresholds = field(default_factory=Thresholds)
+    watch: WatchConfig = field(default_factory=WatchConfig)
 
     def watched_roots(self) -> list[Path]:
         roots: list[Path] = []
@@ -205,6 +224,15 @@ def starter_config_template() -> dict[str, Any]:
             "max_daily_growth_gib": 25,
             "max_stale_worktrees": 5,
             "alert_quiet_hours": 6,
+        },
+        "watch": {
+            "min_free_gib": 100,
+            "min_free_percent": 15,
+            "max_daily_growth_gib": 25,
+            "max_stale_worktrees": 5,
+            "quiet_window_hours": 6,
+            "interval_seconds": DEFAULT_WATCH_INTERVAL_SECONDS,
+            "state_path": str(DEFAULT_WATCH_STATE),
         },
     }
 
@@ -372,6 +400,102 @@ def _parse_cold_archive(raw: Any, config_path: Path) -> ColdArchiveConfig | None
     )
 
 
+def _parse_watch_config(
+    raw: Any,
+    *,
+    thresholds: Thresholds,
+    snapshot_dir: Path,
+    base_dir: Path,
+    config_path: Path,
+) -> WatchConfig:
+    default_state = _safe_resolve(snapshot_dir.parent / "watch-state.json")
+    if raw is None:
+        return WatchConfig(
+            min_free_gib=thresholds.min_free_gib,
+            min_free_percent=thresholds.min_free_percent,
+            max_daily_growth_gib=thresholds.max_daily_growth_gib,
+            max_stale_worktrees=thresholds.max_stale_worktrees,
+            quiet_window_hours=thresholds.alert_quiet_hours,
+            interval_seconds=DEFAULT_WATCH_INTERVAL_SECONDS,
+            state_path=default_state,
+            alerts_log_path=default_state.parent / "watch-alerts.jsonl",
+            launchd_label=DEFAULT_LAUNCHD_LABEL,
+        )
+    if not isinstance(raw, dict):
+        raise ConfigError("invalid_config", "Field 'watch' must be an object.", config_path=config_path)
+
+    min_free_gib = _expect_nonneg_float(raw, "min_free_gib", thresholds.min_free_gib, config_path)
+    min_free_percent = _expect_nonneg_float(raw, "min_free_percent", thresholds.min_free_percent, config_path)
+    max_daily_growth_gib = _expect_nonneg_float(
+        raw, "max_daily_growth_gib", thresholds.max_daily_growth_gib, config_path
+    )
+    max_stale_worktrees = _expect_nonneg_int(
+        raw, "max_stale_worktrees", thresholds.max_stale_worktrees, config_path
+    )
+    if "quiet_window_hours" in raw and raw["quiet_window_hours"] is not None:
+        quiet_window_hours = _expect_nonneg_float(
+            raw, "quiet_window_hours", thresholds.alert_quiet_hours, config_path
+        )
+    else:
+        quiet_window_hours = _expect_nonneg_float(
+            raw, "alert_quiet_hours", thresholds.alert_quiet_hours, config_path
+        )
+
+    interval_seconds = _expect_nonneg_int(
+        raw, "interval_seconds", DEFAULT_WATCH_INTERVAL_SECONDS, config_path
+    )
+    if interval_seconds < 1:
+        raise ConfigError(
+            "invalid_config",
+            "Field 'watch.interval_seconds' must be a positive integer.",
+            config_path=config_path,
+        )
+
+    raw_state = raw.get("state_path")
+    if raw_state is None:
+        state_path = default_state
+    elif isinstance(raw_state, str) and raw_state.strip():
+        state_path = _safe_resolve(_expand_path(raw_state, base_dir))
+    else:
+        raise ConfigError(
+            "invalid_config",
+            "Field 'watch.state_path' must be a non-empty string.",
+            config_path=config_path,
+        )
+
+    raw_alerts = raw.get("alerts_log_path")
+    if raw_alerts is None:
+        alerts_log_path = state_path.parent / "watch-alerts.jsonl"
+    elif isinstance(raw_alerts, str) and raw_alerts.strip():
+        alerts_log_path = _safe_resolve(_expand_path(raw_alerts, base_dir))
+    else:
+        raise ConfigError(
+            "invalid_config",
+            "Field 'watch.alerts_log_path' must be a non-empty string.",
+            config_path=config_path,
+        )
+
+    raw_label = raw.get("launchd_label", DEFAULT_LAUNCHD_LABEL)
+    if not isinstance(raw_label, str) or not raw_label.strip():
+        raise ConfigError(
+            "invalid_config",
+            "Field 'watch.launchd_label' must be a non-empty string.",
+            config_path=config_path,
+        )
+
+    return WatchConfig(
+        min_free_gib=min_free_gib,
+        min_free_percent=min_free_percent,
+        max_daily_growth_gib=max_daily_growth_gib,
+        max_stale_worktrees=max_stale_worktrees,
+        quiet_window_hours=quiet_window_hours,
+        interval_seconds=interval_seconds,
+        state_path=state_path,
+        alerts_log_path=alerts_log_path,
+        launchd_label=raw_label.strip(),
+    )
+
+
 def load_config(cli_config: str | Path | None = None) -> DiskHygieneConfig:
     config_path = resolve_config_path(cli_config)
     if not config_path.exists():
@@ -468,6 +592,15 @@ def load_config(cli_config: str | Path | None = None) -> DiskHygieneConfig:
         alert_quiet_hours=_expect_nonneg_float(th_raw, "alert_quiet_hours", 6.0, config_path),
     )
 
+    resolved_snapshot_dir = _safe_resolve(_expand_path(snapshot_raw, base_dir))
+    watch_cfg = _parse_watch_config(
+        raw.get("watch"),
+        thresholds=thresholds,
+        snapshot_dir=resolved_snapshot_dir,
+        base_dir=base_dir,
+        config_path=config_path,
+    )
+
     return DiskHygieneConfig(
         config_path=_safe_resolve(config_path),
         repo_roots=repo_roots,
@@ -478,13 +611,14 @@ def load_config(cli_config: str | Path | None = None) -> DiskHygieneConfig:
         bounded_caches=bounded_caches,
         protected_globs=protected_globs,
         salvage_root=_safe_resolve(_expand_path(salvage_raw, base_dir)),
-        snapshot_dir=_safe_resolve(_expand_path(snapshot_raw, base_dir)),
+        snapshot_dir=resolved_snapshot_dir,
         archive_index_path=_safe_resolve(_expand_path(archive_idx_raw, base_dir)),
         cold_archive=cold_archive,
         build_dir_patterns=build_dir_patterns,
         shareable_cache_patterns=shareable_cache_patterns,
         version_series_patterns=version_series_patterns,
         thresholds=thresholds,
+        watch=watch_cfg,
     )
 
 
