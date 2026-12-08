@@ -515,6 +515,58 @@ class TestDiskHygieneArchive(unittest.TestCase):
             self.assertEqual(_sha256(src_file), orig_sha)
             self.assertFalse(index_path.exists())
 
+    def test_ac09_ssh_tar_backend_end_to_end_with_mock_transport(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            staging = root / "staging"
+            remote_root = root / "remote-nas"
+            remote_root.mkdir(parents=True)
+            bin_dir = root / "mock-bin"
+            _install_mock_ssh_rsync(bin_dir, fail_ssh=False, corrupt_payload=False)
+
+            item_dir = staging / "synology-dump-2026"
+            (item_dir / "build").mkdir(parents=True)
+            (item_dir / "notes.md").write_text("archived via ssh-tar\n", encoding="utf-8")
+            (item_dir / "build" / "temp.o").write_bytes(b"O" * 8192)
+            _backdate_tree(root, days_ago=10)
+
+            index_path = root / "state" / "archive-index.jsonl"
+            cfg = _write_config(
+                root / "cfg-ssh-tar.json",
+                {
+                    "schema": "disk-hygiene.config.v1",
+                    "staging_globs": [str(staging / "*")],
+                    "snapshot_dir": str(root / "snaps"),
+                    "archive_index_path": str(index_path),
+                    "cold_archive": {
+                        "backend": "ssh-tar",
+                        "target": f"mock-nas:{remote_root}",
+                        "strip_builds_default": True,
+                        "min_free_bytes": 1024,
+                    },
+                },
+            )
+            scan_data = json.loads(_run_cli(["scan", "--config", str(cfg), "--no-snapshot", "--json"]).stdout)
+            item_id = scan_data["items"][0]["id"]
+            plan_path = root / "ssh-tar-plan.json"
+            p_data = json.loads(
+                _run_cli(["plan", "--config", str(cfg), "--archive-items", item_id, "--out", str(plan_path), "--json"]).stdout
+            )
+            ap = _run_cli(
+                ["apply", "--config", str(cfg), "--plan", str(plan_path), "--approve-plan", p_data["plan_hash"], "--json"],
+                env={"PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
+            )
+            self.assertEqual(ap.returncode, 0, msg=ap.stdout + ap.stderr)
+            ap_data = json.loads(ap.stdout)
+            self.assertTrue(ap_data["ok"])
+            self.assertFalse(item_dir.exists())
+            uri = ap_data["results"][0]["archive"]["archive_uri"]
+            self.assertTrue(uri.startswith("ssh://mock-nas/"))
+            dest_local = Path(uri.split("ssh://mock-nas", 1)[1])
+            self.assertTrue((dest_local / "manifest.json").is_file())
+            self.assertEqual((dest_local / "payload" / "notes.md").read_text(encoding="utf-8"), "archived via ssh-tar\n")
+            self.assertFalse((dest_local / "payload" / "build").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

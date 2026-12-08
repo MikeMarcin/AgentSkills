@@ -87,8 +87,9 @@ Never delete files directly with `rm -rf`. Every mutation goes through two-phase
   `--salvage-worktrees <ID>` (writes verified `commits.bundle`, `working-tree.patch`,
   non-ignored `untracked.tar.gz`, and `manifest.json` with `expires_at` TTL before
   removal) or explicit `--allow-dirty <ID>`.
-- `archive-and-remove` requires `cold_archive` in personal config (`rsync-ssh` or
-  `mounted-path` with mountpoint + free-space preflight), copies with optional
+- `archive-and-remove` requires `cold_archive` in personal config (`rsync-ssh`,
+  `ssh-tar` for SSH hosts with rsync disabled, or `mounted-path` with mountpoint +
+  free-space preflight), copies with optional
   `--strip-builds`, verifies destination `manifest.json` SHA-256 checksums before
   removing local files (failing closed with local files intact on any error), and
   appends to `archive-index.jsonl`. Search archived items with:

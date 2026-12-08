@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 import fnmatch
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import shutil
 import socket
 import stat
 import subprocess
+import tarfile
 import tempfile
 from typing import Any, Callable
 
@@ -416,7 +418,25 @@ def _execute_rsync_ssh_offload(
             )
 
     # 5. Verify remote manifest.json + every payload file SHA-256 over SSH before deleting local copy.
-    # Stream NUL-delimited relative paths over stdin to xargs -0 to avoid ARG_MAX on large trees.
+    _verify_remote_ssh_archive(
+        host=host,
+        remote_dest=remote_dest,
+        expected_files=expected_files,
+        manifest_sha256=manifest_sha256,
+        cold_cfg=cold_cfg,
+    )
+    return archive_uri, manifest_sha256
+
+
+def _verify_remote_ssh_archive(
+    *,
+    host: str,
+    remote_dest: str,
+    expected_files: dict[str, dict[str, Any]],
+    manifest_sha256: str,
+    cold_cfg: ColdArchiveConfig,
+) -> None:
+    """Verify remote manifest.json and every payload file SHA-256 over SSH via xargs -0."""
     rel_targets = ["manifest.json", *[f"payload/{rel}" for rel in sorted(expected_files)]]
     quoted_dest = shlex.quote(remote_dest)
     verify_cmd = (
@@ -463,6 +483,126 @@ def _execute_rsync_ssh_offload(
                 f"Remote checksum mismatch for {key}: expected {meta['sha256']}, got {remote_hashes.get(key)}",
             )
 
+
+def _execute_ssh_tar_offload(
+    *,
+    target: Path,
+    category: str,
+    machine: str,
+    date_str: str,
+    item_slug: str,
+    archived_at: datetime,
+    expected_files: dict[str, dict[str, Any]],
+    payload_bytes: int,
+    strip_builds: bool,
+    stripped_patterns: list[str],
+    cold_cfg: ColdArchiveConfig,
+) -> tuple[str, str]:
+    """Stream PAX tar payload + manifest over SSH (works when remote rsync service is disabled) and verify SHA-256."""
+    ssh_bin = shutil.which("ssh")
+    if not ssh_bin:
+        raise ArchiveError("ssh_missing", "ssh command not found on PATH for ssh-tar cold archive.")
+
+    host, remote_root = _parse_rsync_ssh_target(cold_cfg.target)
+
+    # 1. Preflight reachability + free space via ssh df -Pk
+    df_proc = _run_ssh(host, f"df -Pk {shlex.quote(remote_root)}", ssh_options=cold_cfg.ssh_options, timeout=20.0)
+    if df_proc.returncode != 0:
+        raise ArchiveError(
+            "destination_unreachable",
+            f"Cold-archive SSH host/path unreachable ({host}:{remote_root}): {df_proc.stderr.strip() or df_proc.returncode}",
+        )
+    free_bytes = _parse_df_pk_free_bytes(df_proc.stdout)
+    if free_bytes is None:
+        raise ArchiveError(
+            "destination_unreachable",
+            f"Unable to parse free space from remote df -Pk output on {host}:{remote_root}.",
+        )
+    needed = payload_bytes + cold_cfg.min_free_bytes
+    if free_bytes < needed:
+        raise ArchiveError(
+            "insufficient_destination_space",
+            f"Remote cold-archive {host}:{remote_root} has {free_bytes} bytes free, below required {needed} bytes.",
+        )
+
+    # 2. Allocate unique remote destination directory
+    stamp_suffix = archived_at.strftime("%H%M%SZ")
+    remote_dest = f"{remote_root}/{machine}/{date_str}/{_slug(category, max_len=32)}/{item_slug}-{stamp_suffix}"
+    remote_payload = f"{remote_dest}/payload"
+    mk_proc = _run_ssh(host, f"mkdir -p {shlex.quote(remote_payload)}", ssh_options=cold_cfg.ssh_options, timeout=20.0)
+    if mk_proc.returncode != 0:
+        raise ArchiveError(
+            "destination_unreachable",
+            f"Failed to create remote archive directory {host}:{remote_payload}: {mk_proc.stderr.strip()}",
+        )
+
+    archive_uri = f"ssh://{host}{remote_dest}"
+    manifest_obj = {
+        "schema": ARCHIVE_MANIFEST_SCHEMA,
+        "archived_at": format_iso(archived_at),
+        "machine": machine,
+        "backend": "ssh-tar",
+        "original_path": str(target),
+        "category": category,
+        "archive_uri": archive_uri,
+        "strip_builds": strip_builds,
+        "stripped_patterns": stripped_patterns if strip_builds else [],
+        "file_count": len(expected_files),
+        "payload_bytes": payload_bytes,
+        "files": expected_files,
+    }
+    manifest_bytes = (json.dumps(manifest_obj, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+
+    # 3. Stream manifest.json and every verified non-stripped regular file into remote tar -xf -
+    ssh_cmd = [
+        ssh_bin,
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=10",
+        *cold_cfg.ssh_options,
+        host,
+        f"tar -C {shlex.quote(remote_dest)} -xf -",
+    ]
+    proc = subprocess.Popen(ssh_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+    try:
+        with tarfile.open(fileobj=proc.stdin, mode="w|", format=tarfile.PAX_FORMAT) as tf:
+            m_info = tarfile.TarInfo(name="manifest.json")
+            m_info.size = len(manifest_bytes)
+            m_info.mode = 0o644
+            m_info.mtime = int(archived_at.timestamp())
+            tf.addfile(m_info, io.BytesIO(manifest_bytes))
+
+            for rel_posix in sorted(expected_files):
+                src_file = target if target.is_file() else (target / Path(rel_posix))
+                st = os.lstat(src_file)
+                info = tarfile.TarInfo(name=f"payload/{rel_posix}")
+                info.size = st.st_size
+                info.mode = stat.S_IMODE(st.st_mode) | 0o400
+                info.mtime = int(st.st_mtime)
+                with src_file.open("rb") as fh:
+                    tf.addfile(info, fh)
+        proc.stdin.close()
+        out_b, err_b = proc.communicate(timeout=7200)
+    except Exception as exc:
+        proc.kill()
+        proc.communicate()
+        raise ArchiveError("transfer_failed", f"ssh-tar stream failed: {exc}") from exc
+
+    if proc.returncode != 0:
+        msg = (err_b or out_b).decode("utf-8", errors="replace").strip()
+        raise ArchiveError("transfer_failed", f"ssh-tar exited {proc.returncode}: {msg}")
+
+    # 4. Verify remote manifest.json + every payload file SHA-256 over SSH before deleting local copy.
+    _verify_remote_ssh_archive(
+        host=host,
+        remote_dest=remote_dest,
+        expected_files=expected_files,
+        manifest_sha256=manifest_sha256,
+        cold_cfg=cold_cfg,
+    )
     return archive_uri, manifest_sha256
 
 
@@ -537,7 +677,22 @@ def _remove_local_after_verify(target: Path, *, category: str, repo_root: Path |
     if stat.S_ISLNK(st.st_mode):
         raise ArchiveError("symlink_source_refused", f"Refusing to follow symlink at removal time: {target}")
     if stat.S_ISDIR(st.st_mode):
-        shutil.rmtree(target)
+        resolved_target = target.resolve()
+
+        def _handle_readonly(func: Any, path_str: str, _exc: Any) -> None:
+            p = Path(path_str)
+            try:
+                p.resolve().relative_to(resolved_target)
+            except ValueError:
+                raise
+            for candidate in (p.parent, p):
+                try:
+                    os.chmod(candidate, os.lstat(candidate).st_mode | stat.S_IWUSR | stat.S_IXUSR)
+                except OSError:
+                    pass
+            func(path_str)
+
+        shutil.rmtree(target, onerror=_handle_readonly)
     else:
         target.unlink()
 
@@ -627,6 +782,20 @@ def execute_archive_and_remove(
 
     elif cold_cfg.backend == "rsync-ssh":
         archive_uri, manifest_sha256 = _execute_rsync_ssh_offload(
+            target=target,
+            category=category,
+            machine=machine,
+            date_str=date_str,
+            item_slug=item_slug,
+            archived_at=archived_at,
+            expected_files=expected_files,
+            payload_bytes=payload_bytes,
+            strip_builds=strip_builds,
+            stripped_patterns=strip_patterns,
+            cold_cfg=cold_cfg,
+        )
+    elif cold_cfg.backend == "ssh-tar":
+        archive_uri, manifest_sha256 = _execute_ssh_tar_offload(
             target=target,
             category=category,
             machine=machine,

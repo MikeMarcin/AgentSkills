@@ -355,6 +355,8 @@ def _parse_cold_archive(raw: Any, config_path: Path) -> ColdArchiveConfig | None
     backend_map = {
         "rsync-ssh": "rsync-ssh",
         "rsync_ssh": "rsync-ssh",
+        "ssh-tar": "ssh-tar",
+        "ssh_tar": "ssh-tar",
         "mounted-path": "mounted-path",
         "mounted_path": "mounted-path",
     }
@@ -362,12 +364,12 @@ def _parse_cold_archive(raw: Any, config_path: Path) -> ColdArchiveConfig | None
     if backend is None:
         raise ConfigError(
             "invalid_config",
-            "cold_archive.backend must be 'rsync-ssh' or 'mounted-path'.",
+            "cold_archive.backend must be 'rsync-ssh', 'ssh-tar', or 'mounted-path'.",
             config_path=config_path,
         )
     target = raw.get("target")
     if target is None:
-        if backend == "rsync-ssh" and isinstance(raw.get("host"), str) and isinstance(raw.get("remote_root"), str):
+        if backend in ("rsync-ssh", "ssh-tar") and isinstance(raw.get("host"), str) and isinstance(raw.get("remote_root"), str):
             host = raw["host"].strip()
             rroot = raw["remote_root"].strip()
             if host and rroot:

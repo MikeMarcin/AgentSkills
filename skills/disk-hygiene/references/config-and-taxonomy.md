@@ -32,8 +32,9 @@ Key fields:
 - `snapshot_dir`: directory storing compact `disk-hygiene.snapshot.v1` JSON records.
 - `cold_archive`: optional `null` or `{backend, target, require_mountpoint,
   strip_builds_default, min_free_bytes, ssh_options}` where `backend` is
-  `"rsync-ssh"` (target `"<host>:<remote_root>"`, or `{host, remote_root}`) or
-  `"mounted-path"` (target `"/Volumes/<share>/archive"`, or `{path}`).
+  `"rsync-ssh"`, `"ssh-tar"` (target `"<host>:<remote_root>"`, or
+  `{host, remote_root}`), or `"mounted-path"` (target `"/Volumes/<share>/archive"`,
+  or `{path}`).
   Credentials (`password`, `token`, `secret`) are refused.
 - `archive_index_path`: local JSONL ledger path (default
   `~/.local/state/disk-hygiene/archive-index.jsonl`) recording completed
@@ -118,10 +119,10 @@ Every classified item receives one primary `classification` and `reason_codes`:
   `archive-and-remove` writes to
   `<archive_root>/<machine>/<YYYY-MM-DD>/<category>/<item-slug>/` (`payload/` +
   `manifest.json`). Mounted-path destinations verify a non-root mountpoint (when
-  `require_mountpoint: true`), writability, and free space; `rsync-ssh` destinations
-  preflight reachability and `df -Pk` headroom via SSH, transfer with
-  `rsync -a --partial --checksum`, and verify remote SHA-256 checksums before removing
-  local files. Any preflight, transfer, or checksum failure aborts without modifying
+  `require_mountpoint: true`), writability, and free space; `rsync-ssh` and
+  `ssh-tar` destinations preflight reachability and `df -Pk` headroom via SSH,
+  transfer with `rsync -a --partial --checksum` or a streamed PAX tar over SSH,
+  and verify remote SHA-256 checksums via `xargs -0` before removing local files. Any preflight, transfer, or checksum failure aborts without modifying
   the local source.
 - **Periodic watch (`disk-hygiene.watch-check.v1` / `disk-hygiene.watch-schedule.v1`):**
   `watch --check --json` runs a read-only scan, saves one snapshot, evaluates
