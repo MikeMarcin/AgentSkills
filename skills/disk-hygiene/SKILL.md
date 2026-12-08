@@ -1,6 +1,7 @@
 ---
 name: disk-hygiene
-description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, run hash-approved guarded pruning, Git-native worktree decluttering, compact TTL salvage, and fail-closed cold-archive offloading, and run stateless threshold watch checks or render opt-in schedule templates through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, repeated dependency caches, archiving cold artifacts, or configuring periodic disk-hygiene alerts.
+description: Audit, safely prune, declutter worktrees, offload to cold archive, and watch agentic disk usage.
+disable-model-invocation: true
 ---
 
 # Disk hygiene

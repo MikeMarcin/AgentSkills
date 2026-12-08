@@ -1,0 +1,6 @@
+interface:
+  display_name: "Disk Hygiene"
+  short_description: "Audit, prune, declutter worktrees, offload to cold archive, and watch agentic disk usage"
+  default_prompt: "Use $disk-hygiene to scan disk usage and worktree clutter and preview a safe cleanup or cold-archive plan."
+policy:
+  allow_implicit_invocation: false
