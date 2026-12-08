@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0157"
 title: "Fail-closed cold-archive (NAS) offload and archive index"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0026"]
 depends_on: ["ASK-0155"]
 metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans/agentic-disk-hygiene/milestone-plan.json"},"imported_from":"DRAFT-0009"}
