@@ -265,12 +265,21 @@ def _run_ssh(
     *,
     ssh_options: tuple[str, ...],
     timeout: float = 30.0,
+    stdin_bytes: bytes | None = None,
 ) -> subprocess.CompletedProcess[str]:
     ssh_bin = shutil.which("ssh")
     if not ssh_bin:
         raise ArchiveError("ssh_missing", "ssh command not found on PATH for rsync-ssh cold archive.")
     cmd = [ssh_bin, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", *ssh_options, host, remote_cmd]
     try:
+        if stdin_bytes is not None:
+            raw = subprocess.run(cmd, input=stdin_bytes, capture_output=True, timeout=timeout, check=False)
+            return subprocess.CompletedProcess(
+                args=raw.args,
+                returncode=raw.returncode,
+                stdout=raw.stdout.decode("utf-8", errors="replace"),
+                stderr=raw.stderr.decode("utf-8", errors="replace"),
+            )
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ArchiveError("destination_unreachable", f"SSH command failed for {host}: {exc}") from exc
@@ -359,7 +368,7 @@ def _execute_rsync_ssh_offload(
         rsync_cmd.extend([str(target), f"{host}:{remote_payload}/"])
 
     try:
-        rs_proc = subprocess.run(rsync_cmd, capture_output=True, text=True, timeout=600, check=False)
+        rs_proc = subprocess.run(rsync_cmd, capture_output=True, text=True, timeout=7200, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ArchiveError("transfer_failed", f"rsync transfer failed: {exc}") from exc
     if rs_proc.returncode != 0:
@@ -406,17 +415,24 @@ def _execute_rsync_ssh_offload(
                 f"Failed to transfer archive manifest.json: {(m_proc.stderr or m_proc.stdout).strip()}",
             )
 
-    # 5. Verify remote manifest.json + every payload file SHA-256 over SSH before deleting local copy
+    # 5. Verify remote manifest.json + every payload file SHA-256 over SSH before deleting local copy.
+    # Stream NUL-delimited relative paths over stdin to xargs -0 to avoid ARG_MAX on large trees.
     rel_targets = ["manifest.json", *[f"payload/{rel}" for rel in sorted(expected_files)]]
     quoted_dest = shlex.quote(remote_dest)
-    quoted_files = " ".join(shlex.quote(rel) for rel in rel_targets)
     verify_cmd = (
         f"cd {quoted_dest} && "
-        f"(if command -v sha256sum >/dev/null 2>&1; then sha256sum {quoted_files}; "
-        f"elif command -v shasum >/dev/null 2>&1; then shasum -a 256 {quoted_files}; "
-        f"else exit 127; fi)"
+        "(if command -v sha256sum >/dev/null 2>&1; then xargs -0 sha256sum; "
+        "elif command -v shasum >/dev/null 2>&1; then xargs -0 shasum -a 256; "
+        "else exit 127; fi)"
     )
-    v_proc = _run_ssh(host, verify_cmd, ssh_options=cold_cfg.ssh_options, timeout=120.0)
+    stdin_payload = b"\0".join(rel.encode("utf-8") for rel in rel_targets) + b"\0"
+    v_proc = _run_ssh(
+        host,
+        verify_cmd,
+        ssh_options=cold_cfg.ssh_options,
+        timeout=3600.0,
+        stdin_bytes=stdin_payload,
+    )
     if v_proc.returncode != 0:
         raise ArchiveError(
             "checksum_verification_failed",
