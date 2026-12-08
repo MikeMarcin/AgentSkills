@@ -11,7 +11,7 @@ Part of the [agentic disk hygiene pack](assets/disk-hygiene-draft-v1/README.md)
 on the inventory, APFS-aware sizing and liveness model defined in
 [RFC-ASK-0025](RFC-ASK-0025-disk-hygiene-inventory-and-diagnosis.md).
 Cards: [ASK-0155](../issues/60-done/ASK-0155-guarded-prune-plan-and-apply.md),
-[ASK-0156](../issues/20-ready/ASK-0156-periodic-watch-and-alerts.md),
+[ASK-0156](../issues/30-in-progress/ASK-0156-periodic-watch-and-alerts.md),
 [ASK-0157](../issues/60-done/ASK-0157-cold-archive-offload.md),
 closeout [ASK-0158](../issues/10-backlog/ASK-0158-live-machine-validation-and-closeout-pruning.md).
 Canonical live plan: [milestone-plan.json](plans/agentic-disk-hygiene/milestone-plan.json).
