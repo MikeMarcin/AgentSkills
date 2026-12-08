@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0156"
 title: "Stateless periodic watch and opt-in schedule templates"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0026"]
 depends_on: ["ASK-0155"]
 metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans/agentic-disk-hygiene/milestone-plan.json"},"imported_from":"DRAFT-0005"}
