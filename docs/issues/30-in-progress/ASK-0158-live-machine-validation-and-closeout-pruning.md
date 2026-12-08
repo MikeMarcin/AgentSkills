@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0158"
 title: "Live-machine validation and closeout for RFC-ASK-0026"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0026"]
 depends_on: ["ASK-0155", "ASK-0156", "ASK-0157"]
 closeout_for: ["RFC-ASK-0026"]
