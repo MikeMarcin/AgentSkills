@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0158"
 title: "Live-machine validation and closeout for RFC-ASK-0026"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0026"]
 depends_on: ["ASK-0155", "ASK-0156", "ASK-0157"]
 closeout_for: ["RFC-ASK-0026"]
@@ -14,6 +14,14 @@ metadata: {"milestone_plan":{"id":"agentic-disk-hygiene","path":"docs/rfcs/plans
 RFC_BASE_SHA: 05d86be0f0feeeda97bc264b37f09748ad2d9208
 
 Planned local cards: ASK-0155, ASK-0156, ASK-0157, ASK-0158.
+
+## Frontier
+
+- Done: `ASK-0155` (AC01–AC05, impl `f82acfa198b30300da7412129637d9fc3990a420`),
+  `ASK-0157` (AC09–AC10, impl `c717845dd8c256899698a38e263d9997a88c7e8d`),
+  `ASK-0156` (AC07–AC08, impl `1621ff212473778a4078bdc9b87c9e908b8e9c78`).
+- Remaining: owner-attended live-machine validation (`AC06`) against the untouched
+  host clutter and final `RFC-ASK-0026` closeout (`AC01–AC10`).
 
 ## Scope and acceptance
 
