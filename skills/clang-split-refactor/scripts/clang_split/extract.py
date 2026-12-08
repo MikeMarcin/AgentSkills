@@ -6,11 +6,12 @@ changed and only the report is produced.
 import json, os, re, sys
 import subprocess
 from . import outliner
-from .cx import parse, in_file, ci, git_root, include_dirs, defined_macros, is_system, is_stdlib, parse_args_for
+from .cx import parse, in_file, ci, git_root, include_dirs, defined_macros, is_system, is_stdlib, parse_args_for, overloaded_decls, referenced_in
 from .outliner import outline_record, function_parts, is_outlinable, body_of, dedent, indent_of, toks
 from .includes import closure_index
+from .cx import kinds, KindSet
 
-K = ci.CursorKind
+K = kinds
 DIRECTIVE = re.compile(rb'^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$')
 
 
@@ -31,7 +32,13 @@ def _type_decl(t):
 def implied_refs(cursors):
     """Each cursor's referenced declaration, plus complete types its expression needs."""
     for k in cursors:
-        yield k, k.referenced
+        r = k.referenced
+        if r is not None and r.kind == K.OVERLOADED_DECL_REF:
+            # An unresolved call (template, generic lambda) may pick any candidate.
+            for d in overloaded_decls(r):
+                yield k, d
+            continue
+        yield k, r
         if k.kind == K.MEMBER_REF_EXPR:
             kids = list(k.get_children())
             # Look through implicit casts: a derived-to-base conversion needs
@@ -212,7 +219,7 @@ def line_start(data, off):
 
 PLATFORM_MACROS = {'_WIN32', '_WIN64', '__APPLE__', '__linux__', '__unix__', '__ANDROID__', '__FreeBSD__',
                    '_MSC_VER', '__clang__', '__GNUC__', '__MINGW32__', '__EMSCRIPTEN__'}
-HEADER_GLOBS = ['*.h', '*.hh', '*.hpp', '*.hxx', '*.inl']
+HEADER_GLOBS = ['*.h', '*.hh', '*.hpp', '*.hxx', '*.inl', '*.ipp']
 
 
 def enclosing_namespace(c):
@@ -223,6 +230,202 @@ def enclosing_namespace(c):
             parts.append(p.spelling)
         p = p.semantic_parent
     return '::'.join(reversed(parts))
+
+
+MARK = re.compile(r'/\*clang-split-qualify:([A-Za-z_][A-Za-z_0-9]*)\*/')
+REF_KINDS = ('DECL_REF_EXPR', 'OVERLOADED_DECL_REF', 'TYPE_REF', 'TEMPLATE_REF')
+FUNC_KINDS = KindSet('FUNCTION_DECL', 'CXX_METHOD', 'CONSTRUCTOR', 'DESTRUCTOR', 'CONVERSION_FUNCTION', 'FUNCTION_TEMPLATE')
+
+
+def frames_at(frames, cursor, src):
+    """Conditional frames active at `cursor`; () unless it lies in `src` itself.
+
+    A cursor reached from an entity can sit in another file (a header, an
+    included fragment); its line does not index the source's frames.
+    """
+    loc = cursor.location
+    if loc.file is None or os.path.realpath(loc.file.name) != os.path.realpath(src):
+        return ()
+    line = loc.line
+    return (frames[line] or ()) if 0 <= line < len(frames) else ()
+
+
+def unmark(text):
+    """Turn qualification marks into `detail::` qualifiers."""
+    if isinstance(text, bytes):
+        return MARK.sub(lambda m: m.group(1) + '::', text.decode('utf-8', 'surrogateescape')).encode('utf-8', 'surrogateescape')
+    return MARK.sub(lambda m: m.group(1) + '::', text)
+
+
+def snake(stem):
+    s = re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])', '_', stem)
+    return re.sub(r'[^A-Za-z0-9]+', '_', s).strip('_').lower()
+
+
+def detail_namespace(g):
+    """Named namespace that replaces the anonymous one for an inline group's helpers."""
+    return g.get('detail_namespace') or snake(g['stem']) + '_detail'
+
+
+def names_of(g):
+    return g.get('private', []) + g['entities'] + g.get('source_only', [])
+
+
+def is_anonymous(c):
+    p = c.semantic_parent
+    while p is not None and p.kind != K.TRANSLATION_UNIT:
+        if p.kind == K.NAMESPACE and not p.spelling:
+            return True
+        p = p.semantic_parent
+    return False
+
+
+def _qualified_before(data, off):
+    j = off
+    while j > 0 and data[j - 1:j] in (b' ', b'\t'):
+        j -= 1
+    return data[max(0, j - 2):j] in (b'::', b'->') or data[j - 1:j] == b'.'
+
+
+def qualify_marks(plan, ents, roots, src, data, notes):
+    """Source text with every outside use of an inline group's anonymous entities marked."""
+    moved, spans, names = {}, [], {}
+    for g in plan['groups']:
+        if not g.get('inline'):
+            continue
+        ns = detail_namespace(g)
+        for n in names_of(g):
+            c = ents.get(n)
+            if c is None:
+                continue
+            spans.append((c.extent.start.offset, c.extent.end.offset, ns))
+            if is_anonymous(c):
+                moved[c.extent.start.offset] = ns
+                names.setdefault(c.spelling, ns)
+    if not moved:
+        return data
+    inside = lambda off, ns: any(a <= off <= b and ns_ == ns for a, b, ns_ in spans)
+    inserts = {}
+    for root in roots:
+        for k in root.cursor.walk_preorder():
+            if k.kind.name not in REF_KINDS or not in_file(k, src):
+                continue
+            for d in referenced_in(k, src):
+                ns = next((moved[x.extent.start.offset] for x in (d, d.canonical)
+                           if x is not None and in_file(x, src) and x.extent.start.offset in moved), None)
+                if ns is None:
+                    continue
+                off = k.location.offset
+                name = d.spelling.encode()
+                if inside(off, ns) or data[off:off + len(name)] != name or _qualified_before(data, off):
+                    continue
+                if k.semantic_parent is not None and k.semantic_parent.kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) \
+                        and k.semantic_parent.location.offset > off and k.semantic_parent.extent.start.offset <= off \
+                        and k.kind == K.TYPE_REF and not inside(k.semantic_parent.extent.start.offset, ns):
+                    notes.append(f'out-of-line member {k.semantic_parent.spelling} (line {k.location.line}) of a hoisted '
+                                 f'type stays behind; add it to the inline group')
+                inserts[off] = ns
+    # Text the AST did not resolve (code under inactive #if): report, do not guess.
+    for m in re.finditer(rb'(?<![\w])(' + b'|'.join(re.escape(n.encode()) for n in names) + rb')\b', data):
+        off = m.start()
+        ns = names[m.group(1).decode()]
+        if off in inserts or inside(off, ns) or _qualified_before(data, off):
+            continue
+        line = data.count(b'\n', 0, off) + 1
+        notes.append(f'unresolved use of {m.group(1).decode()} on line {line}: qualify it as {ns}:: by hand if it names the moved entity')
+    out, pos = bytearray(), 0
+    for off in sorted(inserts):
+        out += data[pos:off] + f'/*clang-split-qualify:{inserts[off]}*/'.encode()
+        pos = off
+    out += data[pos:]
+    notes.append(f'qualified {len(inserts)} uses of inline-group helpers with their detail namespace')
+    return bytes(out)
+
+
+def inline_text(tu, c, data, base, text, n, stem, src):
+    """`text` (the entity's span starting at `base`) with `inline` added where a header needs it."""
+    if c.kind in FUNC_KINDS:
+        if not c.is_definition():
+            return text
+        canon = c.canonical
+        if not is_anonymous(c) and canon is not None and canon.location.file is not None \
+                and os.path.realpath(canon.location.file.name) != src:
+            raise SystemExit(f'inline group {stem}: {n} is declared non-inline in {canon.location.file.name}; '
+                             f'make that declaration inline too (clang-split ipp) or move {n} to a group with a .cpp')
+    elif c.kind != K.VAR_DECL:
+        return text
+    return inline_edit(tu, c, base, text)
+
+
+def inline_edit(tu, c, base, text):
+    """Add `inline` to the declaration `text` of function or variable `c` (text starts at `base`).
+
+    `static` becomes `inline`; templates, `constexpr`/`consteval` functions and
+    declarations already `inline` or `extern` are returned unchanged.
+    """
+    ts = [t for t in toks(tu, c.extent.start, c.location) if t.extent.start.offset < c.location.offset]
+    words = [t.spelling for t in ts]
+    done = {'inline', 'extern'} if c.kind == K.VAR_DECL else {'inline', 'extern', 'constexpr', 'consteval'}
+    if done & set(words):
+        return text
+    i = 0
+    while i < len(ts):
+        if words[i] == '[' and words[i + 1:i + 2] == ['[']:
+            j = i + 2
+            while j + 1 < len(ts) and not (words[j] == ']' and words[j + 1] == ']'):
+                j += 1
+            i = j + 2
+        elif words[i] == 'template':
+            if words[i + 1:i + 3] != ['<', '>']:
+                return text  # a template may already be defined in a header
+            i += 3  # explicit specialization: inline goes after template<>
+        else:
+            break
+    static = next((t for t in ts if t.spelling == 'static'), None)
+    if static is not None:
+        a, b = static.extent.start.offset - base, static.extent.end.offset - base
+        return text[:a] + b'inline' + text[b:]
+    if i >= len(ts):
+        return text
+    a = ts[i].extent.start.offset - base
+    return text[:a] + b'inline ' + text[a:]
+
+
+def reindent(text, cur, target):
+    """Shift every non-directive line from `cur` to `target` indentation levels."""
+    if cur > target:
+        return dedent_all(text, cur - target)
+    if cur < target:
+        pad = outliner.UNIT * (target - cur)
+        return b'\n'.join(pad + ln if ln.strip() and not ln.lstrip().startswith(b'#') else ln for ln in text.split(b'\n'))
+    return text
+
+
+def ns_wrap(blocks, unit, outer, step):
+    """blocks: (namespace path, frames, text) in order; nest each run in its namespaces.
+
+    Consecutive runs share their common namespace prefix. Namespace lines at
+    depth d sit at `outer + d * step` levels; text should already be indented
+    `outer + len(path) * step` levels.
+    """
+    out, cur, i = [], [], 0
+    while i < len(blocks):
+        path, run = list(blocks[i][0]), []
+        while i < len(blocks) and list(blocks[i][0]) == path:
+            run.append(blocks[i][1:])
+            i += 1
+        common = 0
+        while common < min(len(cur), len(path)) and cur[common] == path[common]:
+            common += 1
+        for d in reversed(range(common, len(cur))):
+            out.append(unit * (outer + d * step) + '}')
+        if out:
+            out.append('')
+        out += [unit * (outer + d * step) + f'namespace {path[d]} {{' for d in range(common, len(path))]
+        out.append(wrap(run))
+        cur = path
+    out += [unit * (outer + d * step) + '}' for d in reversed(range(len(cur)))]
+    return '\n'.join(out)
 
 
 def run(plan, write=False):
@@ -237,47 +440,61 @@ def run(plan, write=False):
     outliner.UNIT = unit.encode()
     NS = int(plan.get('namespace_indent', 1))
     IND = unit * NS
-    tu, errs = parse(build, src, detailed=True)
-    if errs:
-        raise SystemExit(f'parse errors: {errs[:3]}')
-    data = open(src, 'rb').read()
-    lines = data.split(b'\n')
-    frames = condition_frames(lines)
     cache = closure_index(build, src, plan['closures'])
     sized = sorted(cache.items(), key=lambda kv: len(kv[1]))
 
-    # Top-level entities.
-    ents = {}
-    def collect(c):
-        for k in c.get_children():
-            if not in_file(k, src):
-                continue
-            if k.kind == K.NAMESPACE:
-                collect(k)
-                continue
-            key = k.spelling
-            if key in ents:
-                key = f'{k.spelling}@{k.extent.start.line}'
-            ents[key] = k
-    collect(tu.cursor)
-    macros = [m for m in tu.cursor.get_children() if m.kind == K.MACRO_INSTANTIATION and in_file(m, src)]
-    alt_tus = []
-    for ab in plan.get('alt_builds', []):
-        atu, aerrs = parse(ab, src, detailed=True)
-        if aerrs:
-            raise SystemExit(f'alt parse errors in {ab}: {aerrs[:3]}')
-        alt_ents = {}
-        def acollect(c):
+    def load_tus(text):
+        """Parse the source (contents `text`) in every build; collect top-level entities."""
+        tu_, errs_ = parse(build, src, detailed=True, text=text)
+        if errs_:
+            raise SystemExit(f'parse errors: {errs_[:3]}')
+        ents_ = {}
+        def collect(c):
             for k in c.get_children():
                 if not in_file(k, src):
                     continue
                 if k.kind == K.NAMESPACE:
-                    acollect(k)
+                    collect(k)
                     continue
-                alt_ents[(k.spelling, k.extent.start.offset)] = k
-        acollect(atu.cursor)
-        amacros = [m for m in atu.cursor.get_children() if m.kind == K.MACRO_INSTANTIATION and in_file(m, src)]
-        alt_tus.append((alt_ents, amacros))
+                key = k.spelling
+                if key in ents_:
+                    key = f'{k.spelling}@{k.extent.start.line}'
+                ents_[key] = k
+        collect(tu_.cursor)
+        macros_ = [m for m in tu_.cursor.get_children() if m.kind == K.MACRO_INSTANTIATION and in_file(m, src)]
+        alt_tus_, alt_roots_ = [], []
+        for ab in plan.get('alt_builds', []):
+            atu, aerrs = parse(ab, src, detailed=True, text=text)
+            if aerrs:
+                raise SystemExit(f'alt parse errors in {ab}: {aerrs[:3]}')
+            alt_ents = {}
+            def acollect(c):
+                for k in c.get_children():
+                    if not in_file(k, src):
+                        continue
+                    if k.kind == K.NAMESPACE:
+                        acollect(k)
+                        continue
+                    alt_ents[(k.spelling, k.extent.start.offset)] = k
+            acollect(atu.cursor)
+            amacros = [m for m in atu.cursor.get_children() if m.kind == K.MACRO_INSTANTIATION and in_file(m, src)]
+            alt_tus_.append((alt_ents, amacros))
+            alt_roots_.append(atu)
+        return tu_, ents_, macros_, alt_tus_, alt_roots_
+
+    data = open(src, 'rb').read()
+    tu, ents, macros, alt_tus, alt_roots = load_tus(None)
+    # Inline groups move anonymous-namespace entities into a named detail
+    # namespace, so every use outside the group needs that qualifier. Mark the
+    # uses with comments (same AST, same lines), reparse, and turn the marks
+    # into qualifiers in the written text.
+    qualify_notes = []
+    marked = qualify_marks(plan, ents, [tu] + alt_roots, src, data, qualify_notes)
+    if marked != data:
+        data = marked
+        tu, ents, macros, alt_tus, alt_roots = load_tus(data)
+    lines = data.split(b'\n')
+    frames = condition_frames(lines)
 
     owner = {}  # entity key -> group stem
     for g in plan['groups']:
@@ -286,7 +503,8 @@ def run(plan, write=False):
                 raise SystemExit(f'unknown entity {n}')
             owner[n] = g['stem']
     ext_of = {n: (ents[n].extent.start.offset, ents[n].extent.end.offset) for n in owner}
-    source_only_names = {n for g_ in plan['groups'] for n in g_.get('source_only', [])}
+    # An inline group's definitions live in its header, wherever the plan lists them.
+    source_only_names = {n for g_ in plan['groups'] if not g_.get('inline') for n in g_.get('source_only', [])}
     header_of = {g_['stem']: g_.get('header', True) for g_ in plan['groups']}
 
     def owner_of_offset(off):
@@ -321,8 +539,20 @@ def run(plan, write=False):
     import glob as _glob
     namespace = plan.get('namespace')
     if namespace is None:
-        first = next((n for g_ in plan['groups'] for n in g_['entities'] + g_.get('private', []) + g_.get('source_only', [])), None)
-        namespace = enclosing_namespace(ents[first]) if first else ''
+        # The namespace the planned entities share. Anonymous-namespace helpers
+        # do not decide it: their namespace may be the global one while the
+        # definitions that use them live in a named namespace. Inline groups
+        # spell their own namespaces.
+        named = [n for g_ in plan['groups'] if not g_.get('inline') for n in names_of(g_) if not is_anonymous(ents[n])]
+        pool = named or [n for g_ in plan['groups'] if not g_.get('inline') for n in names_of(g_)]
+        spaces = [enclosing_namespace(ents[n]).split('::') for n in pool]
+        common = spaces[0] if spaces else []
+        for sp in spaces[1:]:
+            k_ = 0
+            while k_ < min(len(common), len(sp)) and common[k_] == sp[k_]:
+                k_ += 1
+            common = common[:k_]
+        namespace = '::'.join(p_ for p_ in common if p_)
     # Namespace aliases are not entities; each generated file that spells one
     # gets the source's declaration right after its namespace opens.
     aliases = []
@@ -336,7 +566,37 @@ def run(plan, write=False):
                 a_ = line_start(data, k_.extent.start.offset)
                 aliases.append((k_.spelling, data[a_:span_end_offset(data, k_)].decode().strip()))
     collect_aliases(tu.cursor)
+    # Using-directives and -declarations at namespace scope: moved code that
+    # followed one in the same scope may depend on it, so the generated file
+    # receiving that code repeats it (a declaration only where its name is spelled).
+    usings = []
+    def collect_usings(c_, scope_):
+        for k_ in c_.get_children():
+            if not in_file(k_, src):
+                continue
+            if k_.kind == K.NAMESPACE:
+                collect_usings(k_, k_)
+            elif k_.kind in (K.USING_DIRECTIVE, K.USING_DECLARATION):
+                a_ = line_start(data, k_.extent.start.offset)
+                usings.append({'text': data[a_:span_end_offset(data, k_)].decode().strip(),
+                               'name': k_.spelling if k_.kind == K.USING_DECLARATION else None,
+                               'start': k_.extent.start.offset,
+                               'scope': (scope_.extent.start.offset, scope_.extent.end.offset) if scope_ is not None else None,
+                               'anon': scope_ is not None and not scope_.spelling})
+    collect_usings(tu.cursor, None)
+    def usings_for(offsets, anon, body):
+        out_ = []
+        for u_ in usings:
+            if u_['anon'] != anon or u_['text'] in out_:
+                continue
+            if not any(u_['start'] < o_ and (u_['scope'] is None or u_['scope'][0] <= o_ <= u_['scope'][1]) for o_ in offsets):
+                continue
+            if u_['name'] and not re.search(rf'(?<![:\w]){re.escape(u_["name"])}\b', body):
+                continue
+            out_.append(u_['text'])
+        return out_
     ns_open = [f'namespace {namespace} {{'] if namespace else []
+    compact_ns = re.search(rb'^[ \t]*namespace[ \t]+\w+(::\w+)+[ \t]*\{', data, re.M) is not None
     def with_aliases(file_lines):
         text_ = '\n'.join(file_lines)
         used_ = [decl_ for name_, decl_ in aliases if re.search(rf'(?<![:\w]){re.escape(name_)}::', text_)]
@@ -447,10 +707,15 @@ def run(plan, write=False):
         return t
 
     removals = []
-    report = {'notes': [], 'files': {}}
+    report = {'notes': list(qualify_notes), 'files': {}}
     target_tabs = NS
     for g in plan['groups']:
         stem = g['stem']
+        inline_group = bool(g.get('inline'))
+        if inline_group and not g.get('header', True):
+            raise SystemExit(f'group {stem}: inline needs a header')
+        detail = detail_namespace(g)
+        inline_blocks = []
         header_blocks, source_blocks, private_blocks = [], [], []
         unit_of_name = {}
         for u, names in g.get('method_files', {}).items():
@@ -464,8 +729,8 @@ def run(plan, write=False):
         header_refs = set()
         hoist_blocks, hoist_ranges, hoist_refs = [], [], set()
         ref_frames = {}
-        def note_frames(key, line):
-            fr2 = frames[line] or ()
+        def note_frames(key, k_):
+            fr2 = frames_at(frames, k_, src)
             if key in ref_frames:
                 old = ref_frames[key]
                 n = 0
@@ -475,7 +740,13 @@ def run(plan, write=False):
             else:
                 ref_frames[key] = fr2
         header_offsets, body_ranges = [], []  # body_ranges: (a, b, unit)
-        for n in g.get('private', []) + g['entities'] + g.get('source_only', []):
+        unit_offs, priv_offs, inline_usings = {}, [], set()
+        # Private helpers keep source order whatever order the plan lists them in,
+        # so a helper is never emitted before one it calls.
+        order_ = sorted(g.get('private', []), key=lambda n_: ents[n_].extent.start.offset) + g['entities'] + g.get('source_only', [])
+        if inline_group:
+            order_ = sorted(order_, key=lambda n_: ents[n_].extent.start.offset)  # declare before use
+        for n in order_:
             c = ents[n]
             private = n in g.get('private', [])
             sline = leading_comment_start(lines, c.extent.start.line)
@@ -485,11 +756,27 @@ def run(plan, write=False):
             cur_indent = indent_of(data, c.extent.start.offset)
             fr = frames[c.extent.start.line]
             removals.append((soff, eoff, n))
+            if inline_group:
+                # Header-only: the whole definition moves, made inline, so every
+                # caller keeps it in its own translation unit.
+                ls_ = line_start(data, c.extent.start.offset)
+                text = inline_text(tu, c, data, ls_, data[ls_:eoff], n, stem, src)
+                full_ = enclosing_namespace(c)
+                path = (([full_] if compact_ns else full_.split('::')) if full_ else []) + ([detail] if is_anonymous(c) else [])
+                for ut_ in usings_for([c.extent.start.offset], is_anonymous(c), text.decode('utf-8', 'replace')):
+                    if (tuple(path), ut_) not in inline_usings:
+                        inline_usings.add((tuple(path), ut_))
+                        inline_blocks.append((tuple(path), (), unit * (NS * len(path)) + ut_))
+                        report['notes'].append(f'{stem}.hpp repeats `{ut_}` for {n}')
+                body = reindent(comment + text, cur_indent, NS * len(path))
+                inline_blocks.append((tuple(path), fr, body.decode().rstrip('\n')))
+                continue
             lead = dedent(b'\n' + comment, cur_indent - (2 if private else 1))[1:]
             if private:
                 text = data[line_start(data, c.extent.start.offset):eoff]
-                body = lead + dedent_all(text, cur_indent - NS - 1)
+                body = reindent(comment + text, cur_indent, NS + 1)  # inside the generated namespace {
                 private_blocks.append((fr, body.decode().rstrip('\n')))
+                priv_offs.append(c.extent.start.offset)
                 body_ranges.append((c.extent.start.offset, c.extent.end.offset, default_unit))
                 continue
             if c.kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) and c.is_definition() or n in g.get('source_only', []):
@@ -497,6 +784,7 @@ def run(plan, write=False):
                 u = unit_of_name.get(c.spelling, default_unit)
                 text = data[line_start(data, c.extent.start.offset):eoff]
                 units.setdefault(u, []).append((fr, (lead + dedent_all(text, cur_indent - NS)).decode().rstrip('\n')))
+                unit_offs.setdefault(u, []).append(c.extent.start.offset)
                 body_ranges.append((c.extent.start.offset, c.extent.end.offset, u))
                 continue
             if c.kind in (K.CLASS_DECL, K.STRUCT_DECL) and c.is_definition():
@@ -525,6 +813,7 @@ def run(plan, write=False):
                 for d in defs:
                     dfr = frames[d['line']]
                     u = route(d['name'], d['line'])
+                    unit_offs.setdefault(u, []).append(c.extent.start.offset)
                     units.setdefault(u, []).append((dfr, IND + d['text'].decode()))
                 for m in c.walk_preorder():
                     if m.kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION) and is_outlinable(m):
@@ -552,6 +841,7 @@ def run(plan, write=False):
                 header_blocks.append((fr, (lead + dedent_all(pre + decl, cur_indent - NS)).decode()))
                 u = unit_of_name.get(c.spelling, default_unit)
                 units.setdefault(u, []).append((fr, IND + dedent(definition, cur_indent - NS).decode()))
+                unit_offs.setdefault(u, []).append(c.extent.start.offset)
                 b = body_of(c)
                 body_ranges.append((b.extent.start.offset, b.extent.end.offset, u))
             else:
@@ -593,7 +883,7 @@ def run(plan, write=False):
                 rd = r.get_definition()
                 if rd is not None and rd.location.file is not None:
                     r = rd
-                where = body_unit(k.location.offset) or ('header' if n not in g.get('private', []) else default_unit)
+                where = 'header' if inline_group else body_unit(k.location.offset) or ('header' if n not in g.get('private', []) else default_unit)
                 if where == 'header' and any(a_ <= k.location.offset <= b_ for a_, b_ in hoist_ranges):
                     where = 'hoist'
                 f = os.path.realpath(r.location.file.name)
@@ -614,9 +904,9 @@ def run(plan, write=False):
                 canon = std_header(r) or qt_header(r, qt_dirs)
                 if canon:
                     (header_refs if where == 'header' else hoist_refs if where == 'hoist' else unit_refs.setdefault(where, set())).add('INC:' + canon)
-                    note_frames('INC:' + canon, k.location.line)
+                    note_frames('INC:' + canon, k)
                     continue
-                note_frames(f, k.location.line)
+                note_frames(f, k)
                 if is_system(f):
                     report.setdefault('std_fallback', {}).setdefault(stem, set()).add(r.displayname)
                     continue
@@ -733,13 +1023,16 @@ def run(plan, write=False):
                 htxt += ['// ' + l if l else '//' for l in g['hoist_doc'].split('\n')]
             htxt += ns_open + [qualify_text(wrap(hoist_blocks))] + ns_close + ['#endif', '']
             if write:
-                open(os.path.join(os.path.dirname(src), hname), 'w').write('\n'.join(with_aliases(htxt)))
+                open(os.path.join(os.path.dirname(src), hname), 'w').write(unmark('\n'.join(with_aliases(htxt))))
             report.setdefault('hoisted', {})[g['hoist_stem']] = len(htxt)
         hcross = sorted(f'"{pfx}{x}.hpp"' for x in cross['header'])
         header = [f'#ifndef {guard}', f'#define {guard}'] + inc_lines(hcross + hinc, None)
         if g.get('doc'):
             header += ['// ' + l if l else '//' for l in g['doc'].split('\n')]
-        header += ns_open + [qualify_text(wrap(header_blocks))] + ns_close + ['#endif', '']
+        if inline_group:  # absolute namespaces, one block per namespace run
+            header += [qualify_text(ns_wrap(inline_blocks, unit, 0, NS))] + ['#endif', '']
+        else:
+            header += ns_open + [qualify_text(wrap(header_blocks))] + ns_close + ['#endif', '']
         sources = {}
         if '__root__' in units:
             # Kept verbatim: the root keeps its own using-declarations.
@@ -763,19 +1056,25 @@ def run(plan, write=False):
             scross = sorted(f'"{pfx}{x}.hpp"' for x in cross.get(u, set()) - (cross['header'] if g.get('header', True) else set()))
             source = inc_lines(scross + sinc, hdr_name if g.get('header', True) else None)
             source += ns_open
+            body_ = '\n'.join(t_ for _, t_ in blocks + (private_blocks if u == default_unit else []))
+            named_use = usings_for(unit_offs.get(u, []) + (priv_offs if u == default_unit else []), False, body_)
+            if named_use:
+                source += [IND + t_ for t_ in named_use] + ['']
             if u == default_unit and private_blocks:
-                source += [IND + 'namespace {', qualify_text(wrap(private_blocks)), IND + '}', '']
+                anon_use = usings_for(priv_offs, True, body_)
+                source += [IND + 'namespace {'] + ([IND + unit + t_ for t_ in anon_use] + [''] if anon_use else [])
+                source += [qualify_text(wrap(private_blocks)), IND + '}', '']
             source += [qualify_text(wrap(blocks)).rstrip('\n')] + ns_close + ['']
             sources[u] = source
-        report['files'][stem] = {'header_lines': len('\n'.join(header).split('\n')), 'cross_header': sorted(cross['header']),
+        report['files'][stem] = {'inline': inline_group, 'header_lines': len('\n'.join(header).split('\n')), 'cross_header': sorted(cross['header']),
                                  'sources': {u: len('\n'.join(t).split('\n')) for u, t in sources.items()}}
         if write:
             if sub:
                 os.makedirs(os.path.join(os.path.dirname(src), sub), exist_ok=True)
             if g.get('header', True):
-                open(os.path.join(os.path.dirname(src), hdr_name), 'w').write('\n'.join(with_aliases(header)))
+                open(os.path.join(os.path.dirname(src), hdr_name), 'w').write(unmark('\n'.join(with_aliases(header))))
             for u, t in sources.items():
-                open(os.path.join(os.path.dirname(src), f'{pfx}{u}.cpp'), 'w').write('\n'.join(with_aliases(t)))
+                open(os.path.join(os.path.dirname(src), f'{pfx}{u}.cpp'), 'w').write(unmark('\n'.join(with_aliases(t))))
     # Remove spans from the source.
     removals.sort()
     out = bytearray()
@@ -821,14 +1120,15 @@ def run(plan, write=False):
         text = t2
     # Drop now-empty preprocessor blocks.
     empty = re.compile(rb'\n[ \t]*#[ \t]*if[^\n]*\n(?:[ \t]*\n)*[ \t]*#[ \t]*endif[^\n]*(?=\n)')
-    empty_ns = re.compile(rb'\n[ \t]*namespace[ \t]*\{[ \t]*\n(?:[ \t]*\n)*[ \t]*\}[^\n]*(?=\n)')
+    empty_ns = re.compile(rb'\n[ \t]*namespace(?:[ \t]+[A-Za-z_][\w:]*)?[ \t]*\{[ \t]*\n(?:[ \t]*\n)*[ \t]*\}[^\n]*(?=\n)')
     while True:
         t2 = empty_ns.sub(b'', empty.sub(b'', text))
         if t2 == text:
             break
         text = t2
     if write:
-        open(src, 'wb').write(text)
+        open(src, 'wb').write(unmark(text))
+    report['notes'] = list(dict.fromkeys(report['notes']))
     report['std_fallback'] = {k: sorted(v) for k, v in report.get('std_fallback', {}).items()}
     report['written'] = bool(write)
     return report

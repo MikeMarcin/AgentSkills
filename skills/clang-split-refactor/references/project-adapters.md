@@ -50,3 +50,7 @@ the pin exists to surface.
 `.mask/skill-config/clang-split-refactor/project.md` should state the two build
 presets, the formatter command, the round script, the registration hook and any
 files or spans that must not move.
+
+State there whether the consumer forbids runtime overhead (no LTO), which build
+is the Debug build for `xtu-gate`, and the include spelling for `.ipp` files.
+A consumer that adopts `ipp` installs `*.ipp` beside its headers.

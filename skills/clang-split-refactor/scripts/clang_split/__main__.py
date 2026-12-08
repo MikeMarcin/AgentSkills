@@ -55,11 +55,12 @@ def cmd_plan(a):
     names = json.load(open(a.names))
     base = json.load(open(a.base)) if a.base else {}
     support_max = a.ceiling - a.include_allowance if a.ceiling else None
-    plan, sizes = segments.plan(g, segs, names, a.support, base, support_max=support_max)
+    plan, sizes = segments.plan(g, segs, names, a.support, base, support_max=support_max,
+                                support_inline=a.support_inline, detail_namespace=a.detail_namespace)
     # Private helpers land beside their users and includes add ~150 lines, so
     # a file can exceed the segment budget; report stems over the ceiling.
     over = {s: n + a.include_allowance for s, n in sizes.items() if n + a.include_allowance > a.ceiling} if a.ceiling else {}
-    summary = {'lines_per_stem': sizes, 'over_ceiling': over}
+    summary = {'lines_per_stem': sizes, 'over_ceiling': over, 'cross_tu': segments.cross_tu(g, plan)}
     if a.output:
         _emit(plan, a.output)
         print(json.dumps(summary), file=sys.stderr)
@@ -72,14 +73,57 @@ def cmd_plan(a):
 def cmd_extract(a):
     from . import extract, register
     plan = _load_plan(a.plan)
+    if a.write and plan.get('register'):
+        # Refuse a bad registration spec before any file is written.
+        register.check(register.resolve_root(plan), plan['register'])
     report = extract.run(plan, write=a.write)
     if a.write and plan.get('register'):
-        from .cx import git_root
-        spec = plan['register']
-        root = os.path.join(plan['_dir'], plan['project_root']) if plan.get('project_root') else git_root(
-            os.path.join(plan['_dir'], plan['source']))
-        report['register'] = register.run(root, spec, write=True)
+        report['register'] = register.run(register.resolve_root(plan), plan['register'], write=True)
     _emit(report, a.report)
+
+
+def cmd_hoist(a):
+    from . import extract
+    base = json.load(open(a.base)) if a.base else {}
+    # Plan paths are relative to the saved plan, else to the base file, else to the working directory.
+    base_dir = os.path.dirname(a.base) if a.base else os.getcwd()
+    out_dir = os.path.dirname(a.output) if a.output else base_dir
+    for key in ('project_root', 'closures'):
+        if base.get(key):
+            base[key] = os.path.relpath(os.path.join(base_dir, base[key]), out_dir)
+    plan = dict(base, source=os.path.relpath(a.source, out_dir), build=os.path.relpath(a.build, out_dir))
+    if a.alt_build:
+        plan['alt_builds'] = [os.path.relpath(b, out_dir) for b in a.alt_build]
+    base_dir = out_dir
+    group = {'stem': a.stem, 'inline': True, 'entities': a.entities}
+    if a.detail_namespace:
+        group['detail_namespace'] = a.detail_namespace
+    if a.doc:
+        group['doc'] = a.doc
+    plan['groups'] = [group]
+    plan.pop('register', None)
+    if a.output:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(a.output, 'w', encoding='utf-8') as fh:
+            fh.write(json.dumps(plan, indent=1) + '\n')
+    plan['_dir'] = base_dir
+    report = extract.run(plan, write=a.write)
+    report['plan'] = {k: v for k, v in plan.items() if k != '_dir'}
+    _emit(report)
+
+
+def cmd_ipp(a):
+    from . import ipp
+    _emit(ipp.run(a.header, a.build, a.tu, names=a.entity, select_all=a.all, include=a.include,
+                  indent=a.indent, namespace_indent=a.namespace_indent, write=a.write))
+
+
+def cmd_xtu_gate(a):
+    from . import xtu
+    objects = xtu.objects_for(a.build, a.files) if a.build else a.files
+    result = xtu.gate(objects, nm=a.nm, allow=a.allow)
+    _emit(result)
+    return 1 if result['count'] else 0
 
 
 def cmd_prune(a):
@@ -162,6 +206,9 @@ def main(argv=None):
     s.add_argument('--base', help='plan fields to copy (source, build, namespace, register, ...)')
     s.add_argument('--ceiling', type=int, help='largest acceptable file; stems estimated above it are reported')
     s.add_argument('--include-allowance', type=int, default=150, help='lines added to each estimate for includes')
+    s.add_argument('--support-inline', action='store_true',
+                   help='write support groups header-only: whole inline definitions, no .cpp (no new cross-TU calls)')
+    s.add_argument('--detail-namespace', help='namespace for inline support helpers (default <stem_snake>_detail)')
     s.add_argument('-o', '--output')
     s.set_defaults(fn=cmd_plan)
 
@@ -182,6 +229,39 @@ def main(argv=None):
     s.add_argument('--dry-run', action='store_true')
     s.set_defaults(fn=cmd_register)
 
+    s = sub.add_parser('hoist-helpers', help='move named entities into a private header-only inline header')
+    s.add_argument('source')
+    s.add_argument('entities', nargs='+', help='entity keys from analyze')
+    s.add_argument('--build', required=True)
+    s.add_argument('--alt-build', action='append', default=[])
+    s.add_argument('--stem', required=True, help='stem of the private header')
+    s.add_argument('--detail-namespace', help='replaces the anonymous namespace (default <stem_snake>_detail)')
+    s.add_argument('--doc', help='comment placed before the header\'s namespace')
+    s.add_argument('--base', help='plan fields to copy (namespace, indent, guard_prefix, ...); paths stay relative to it')
+    s.add_argument('--write', action='store_true', help='write files; default is a dry run')
+    s.add_argument('-o', '--output', help='also save the generated plan')
+    s.set_defaults(fn=cmd_hoist)
+
+    s = sub.add_parser('ipp', help='move a header\'s function bodies into <Header>.ipp as inline definitions')
+    s.add_argument('header')
+    s.add_argument('--build', required=True)
+    s.add_argument('--tu', help='source whose compile command parses the header (default: same stem in the build)')
+    s.add_argument('--entity', action='append', help='candidate key to move (repeatable); default lists candidates')
+    s.add_argument('--all', action='store_true', help='move every eligible candidate')
+    s.add_argument('--include', help='spelling of the .ipp include, e.g. "<lib/Header.ipp>" (default: quoted basename)')
+    s.add_argument('--indent', default='\t', help='one indentation level (default tab); a number means spaces')
+    s.add_argument('--namespace-indent', type=int, default=1)
+    s.add_argument('--write', action='store_true')
+    s.set_defaults(fn=cmd_ipp)
+
+    s = sub.add_parser('xtu-gate', help='fail when split siblings call each other\'s non-inline functions')
+    s.add_argument('files', nargs='+', help='objects compiled from files that were one TU before the split '
+                                            '(sources with --build)')
+    s.add_argument('--build', help='map source files to their objects through compile_commands.json')
+    s.add_argument('--nm', default=os.environ.get('NM', 'nm'))
+    s.add_argument('--allow', action='append', default=[], help='regex of demangled symbols to accept')
+    s.set_defaults(fn=cmd_xtu_gate)
+
     s = sub.add_parser('outline', help='top-level entities with line spans, or one class\'s members')
     s.add_argument('source')
     s.add_argument('--build', required=True)
@@ -194,16 +274,15 @@ def main(argv=None):
         if getattr(a, attr, None):
             setattr(a, attr, os.path.abspath(getattr(a, attr)))
     a.alt_build = [os.path.abspath(b) for b in getattr(a, 'alt_build', [])]
-    for attr in ('output', 'report', 'graph', 'segments', 'names', 'base', 'plan', 'spec'):
+    for attr in ('output', 'report', 'graph', 'segments', 'names', 'base', 'plan', 'spec', 'header', 'tu'):
         if getattr(a, attr, None):
             setattr(a, attr, os.path.abspath(getattr(a, attr)))
     from .cx import SetupError
     try:
-        a.fn(a)
+        return a.fn(a) or 0
     except SetupError as exc:
         print(json.dumps({'error': str(exc)}))
         return 2
-    return 0
 
 
 if __name__ == '__main__':

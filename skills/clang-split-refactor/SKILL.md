@@ -19,8 +19,11 @@ picks the wrong LLVM.
 ## Establish the consumer contract
 
 Read `<consumer>/.mask/skill-config/clang-split-refactor/project.md` when
-present. It names the build presets, the formatter, the registration hook and
-any spans that must not move. Keep project scripts (manifests, pins, digests,
+present. It names the build presets, the formatter, the registration hook,
+any spans that must not move and whether a split may add runtime overhead.
+Without LTO, treat overhead as forbidden unless the consumer says otherwise:
+a split is then *zero-overhead*, keeping every call inlinable that was before
+(see [rules](references/rules.md)). Keep project scripts (manifests, pins, digests,
 post-processing) in the consumer; see
 [project adapters](references/project-adapters.md).
 
@@ -40,10 +43,16 @@ post-processing) in the consumer; see
    then `clang-split segment graph.json --max-lines 1500 -o segs.json`. Raise
    `--penalty` for fewer, larger files. Read the segments: they are a starting
    point for cohesion, not a design.
+   References resolve to the overload a call selects and to its definition.
 5. **Name and plan.** Write `names.json` mapping segment index to a
    responsibility name (equal names merge; `null` keeps a segment in the
    source), then
    `clang-split plan graph.json segs.json names.json --support STEM --base base.json -o plan.json`.
+   For a zero-overhead split add `--support-inline`: shared helpers then move
+   whole into a header-only group (`inline` definitions in
+   `<stem_snake>_detail`, call sites qualified, no `.cpp`). The summary's
+   `cross_tu` lists the calls the plan still moves between files; for a
+   zero-overhead split re-segment or regroup until it is empty.
    Edit the plan freely; the [schema](references/plan-schema.md) documents every
    field. Pass `--ceiling 2000`: private helpers land beside their only users,
    so files exceed the segment budget. Re-segment with a smaller `--max-lines`
@@ -59,9 +68,16 @@ post-processing) in the consumer; see
    understand. Then `clang-split extract plan.json --write`, which also runs the
    plan's registration hook.
 7. **Prune** the remaining source: `clang-split prune-includes plan.json --write`.
+   It keeps the source's own header.
 8. **Format** with the project's formatter.
 9. **Gate.** Build *both* configurations, then run the tests. Stop at the first
    failing build: a test run after a failed build exercises stale binaries.
+   For a zero-overhead split, build Debug and run
+   `clang-split xtu-gate --build <debug-build> SRC NEW.cpp...` over the source
+   and every `.cpp` the split created (or pass their objects). It lists each
+   function one of those objects calls and a sibling defines; `cross_tu` must
+   be empty (exit 0). Fix a hit by moving the callee beside its callers or
+   into an inline group; `--allow REGEX` accepts a call the consumer approved.
    Read each gate's full output or its exit status; never pipe a gate into
    `tail`/`head`, which replaces the gate's exit status with the pipe's.
    To tell a split failure from one already on the base, commit the split as
@@ -73,6 +89,17 @@ post-processing) in the consumer; see
    split.
 10. **Review the diff** as a move: every removed line should reappear verbatim
     apart from qualification, declarations and includes.
+
+**Hoist or slim without overhead.** To lift chosen anonymous-namespace
+helpers into a private inline header, run
+`clang-split hoist-helpers SRC NAME... --build B --stem STEM [--write] [-o plan.json]`
+(an inline group alone; dry run by default). To shorten a header, run
+`clang-split ipp HEADER --build B [--tu SRC]` to list its function bodies,
+then `--entity KEY` (repeatable) or `--all` with `--write`: bodies move to
+`<Header>.ipp`, marked `inline` and included at the end of the header; pass
+`--include "<lib/Header.ipp>"` to match the project's include spelling. The
+consumer must install `.ipp` files with its headers (package globs, install
+rules).
 
 Make each round reproducible: a script that resets the source and lists,
 deletes untracked generated files, extracts, post-processes, formats and
@@ -92,6 +119,8 @@ These come from splitting a 42k-line file; the reasons are in
 - Match anonymous-namespace helpers by text as well, since uses inside templates
   and generic lambdas are often unresolved; overloads move together.
 - Deduced-return and `constexpr` functions stay whole in headers (`inline`).
+- Without LTO, a caller and its non-inline callee share a translation unit,
+  or the callee becomes `inline` in a shared header; `xtu-gate` checks it.
 - Leave spans that a security review, digest or contract pins in place: list
   them in no group, or route their bodies to the `__root__` unit and check that
   the old span with one indentation level removed equals the new one.
@@ -107,10 +136,15 @@ These come from splitting a 42k-line file; the reasons are in
   text but get no include analysis; build on those platforms before merging.
 - Formatting assumes one indentation unit per level and namespace contents
   indented `namespace_indent` levels; run the formatter afterwards.
-- Code left in the source does not get qualified automatically. When moved
-  anonymous-namespace types go to a named namespace (pick one the project does
-  not already use, such as `<file>_detail`), qualify the remaining uses by hand.
-  Namespace aliases are re-declared in each generated file that spells them.
+- Only inline groups qualify call sites automatically, and only uses the AST
+  resolves; `extract` notes other textual uses. When moved anonymous-namespace
+  types go to a named namespace by other means, pick one the project does not
+  already use, such as `<file>_detail`, and qualify the remaining uses by hand.
+  Namespace aliases are re-declared in each generated file that spells them;
+  namespace-scope using-directives and -declarations are repeated where moved
+  code that followed them lands.
+- `xtu-gate` reads POSIX `nm` output (ELF, Mach-O); MSVC objects are
+  unsupported.
 - Macros that generate declarations, unusual preprocessor layouts and
   definitions split across `#if` branches may need manual post-processing.
 - Choosing responsibilities, names and API boundaries stays a human decision.

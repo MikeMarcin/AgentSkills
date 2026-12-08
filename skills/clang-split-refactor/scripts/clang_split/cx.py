@@ -201,18 +201,70 @@ def defined_macros(args):
     return names
 
 
-def parse(build_dir, source, detailed=False):
+def parse(build_dir, source, detailed=False, text=None):
+    """Parse `source` with its compile command; `text` (bytes) replaces its contents in memory."""
     ci, _ = load()
     args, directory = parse_args_for(build_dir, source)
     os.chdir(directory)
     opts = ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD if detailed else 0
-    tu = ci.Index.create().parse(os.path.realpath(source), args=args, options=opts)
+    real = os.path.realpath(source)
+    unsaved = [(real, text.decode('utf-8', 'surrogateescape'))] if text is not None else None
+    tu = ci.Index.create().parse(real, args=args, options=opts, unsaved_files=unsaved)
     errs = [d for d in tu.diagnostics if d.severity >= 3]
     return tu, errs
 
 
+@functools.lru_cache(maxsize=None)
+def _real(name):
+    return os.path.realpath(name)
+
+
 def in_file(c, path):
-    return c.location.file is not None and os.path.realpath(c.location.file.name) == os.path.realpath(path)
+    return c.location.file is not None and _real(c.location.file.name) == _real(path)
+
+
+def overloaded_decls(c):
+    """Candidate declarations of an unresolved overload set (dependent calls, generic lambdas)."""
+    lib = load()[0].conf.lib
+    try:
+        n = lib.clang_getNumOverloadedDecls(c)
+    except Exception:  # bindings without the entry point
+        return []
+    out = []
+    for i in range(n):
+        d = lib.clang_getOverloadedDecl(c, i)
+        d._tu = c._tu
+        out.append(d)
+    return out
+
+
+def referenced_in(c, path):
+    """Declarations in `path` that cursor `c` refers to.
+
+    A call resolves to the specific overload it selects, and to its definition
+    when the file defines it (the referenced cursor is often a forward or header
+    declaration). An unresolved overload set yields every candidate.
+    """
+    r = c.referenced
+    if r is None:
+        return []
+    K = load()[0].CursorKind
+    if r.kind == K.OVERLOADED_DECL_REF:
+        cands = overloaded_decls(r)
+    elif c.kind == K.OVERLOADED_DECL_REF:
+        cands = overloaded_decls(c)
+    else:
+        cands = [r]
+    out = []
+    for d in cands:
+        if d is None or d.kind == K.OVERLOADED_DECL_REF:
+            continue
+        dd = d.get_definition()
+        if dd is not None and in_file(dd, path):
+            out.append(dd)
+        elif in_file(d, path):
+            out.append(d)
+    return out
 
 
 class _Lazy:
@@ -223,6 +275,26 @@ class _Lazy:
 
 
 ci = _Lazy()
+
+
+class _LazyKinds:
+    """`CursorKind` that loads libclang on first attribute use, so modules import without it."""
+
+    def __getattr__(self, name):
+        return getattr(load()[0].CursorKind, name)
+
+
+kinds = _LazyKinds()
+
+
+class KindSet:
+    """Membership test over cursor kinds named as strings; needs no libclang to build."""
+
+    def __init__(self, *names):
+        self.names = frozenset(names)
+
+    def __contains__(self, kind):
+        return kind.name in self.names
 
 
 SYSTEM_DIRS = set()

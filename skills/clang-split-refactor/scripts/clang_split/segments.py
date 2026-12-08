@@ -1,15 +1,18 @@
 """Entity graph, cohesive segmentation and plan generation for one source.
 
 analyze: every top-level entity (inside named or anonymous namespaces) with the
-  same-file entities it references. Helpers in anonymous namespaces are also
-  matched by name in the text, because uses inside templates and generic
-  lambdas are not always resolved; same-named overloads are one node.
+  same-file entities it references. A reference resolves to the overload it
+  selects and to that overload's definition in the file, so qualified calls
+  and calls to header-declared functions count. Helpers in anonymous
+  namespaces are also matched by name in the text, because uses inside
+  templates and generic lambdas are not always resolved; such a text match
+  links every same-named overload.
 segment: contiguous runs of member definitions within a line budget, minimizing
   references that cross a cut (dynamic programming over source order).
 plan: turns named segments into an extract plan. Helpers used by one file stay
   private to it; helpers shared by several are declared in the support header.
 """
-import json, os, re
+import bisect, json, os, re
 
 RECORD_KINDS = ('STRUCT_DECL', 'CLASS_DECL', 'CLASS_TEMPLATE')
 # Movable units. Free functions count: a non-anonymous definition moves as a
@@ -18,7 +21,7 @@ METHOD_KINDS = ('CXX_METHOD', 'CONSTRUCTOR', 'DESTRUCTOR', 'CONVERSION_FUNCTION'
 
 
 def analyze(build, src, alt_builds=()):
-    from .cx import parse, in_file, ci
+    from .cx import parse, in_file, ci, referenced_in
     K = ci.CursorKind
     tu, errs = parse(build, src)
     if errs:
@@ -48,11 +51,12 @@ def analyze(build, src, alt_builds=()):
 
     collect(tu.cursor, False)
     spans = sorted((k.extent.start.offset, k.extent.end.offset, key) for key, k, _ in ents)
+    starts = [a for a, _, _ in spans]
 
     def owner(off):
-        for a, b, key in spans:
-            if a <= off <= b:
-                return key
+        i = bisect.bisect_right(starts, off) - 1
+        if i >= 0 and spans[i][0] <= off <= spans[i][1]:
+            return spans[i][2]
         return None
 
     lines = open(src).read().split('\n')
@@ -77,12 +81,10 @@ def analyze(build, src, alt_builds=()):
         refs = set()
         walks = [k] + alt_index.get((k.spelling, k.extent.start.offset), [])
         for x in (x for w in walks for x in w.walk_preorder()):
-            r = x.referenced
-            if r is None or r.location.file is None or not in_file(r, src):
-                continue
-            o = owner(r.extent.start.offset)
-            if o and o != key:
-                refs.add(o)
+            for r in referenced_in(x, src):
+                o = owner(r.extent.start.offset)
+                if o and o != key:
+                    refs.add(o)
         if word is not None:
             text = '\n'.join(lines[k.extent.start.line - 1:k.extent.end.line])
             for m in set(word.findall(text)):
@@ -135,7 +137,7 @@ def segment(g, max_lines, penalty=1.0, keys=None):
             for si, s_ in enumerate(segs)]
 
 
-def plan(g, segs, names, support, base, support_max=None, penalty=1.0):
+def plan(g, segs, names, support, base, support_max=None, penalty=1.0, support_inline=False, detail_namespace=None):
     segs = [s['entities'] if isinstance(s, dict) else s for s in segs]
     names = {str(k): v for k, v in names.items()}
     home = {}
@@ -235,6 +237,12 @@ def plan(g, segs, names, support, base, support_max=None, penalty=1.0):
                                        'private': [], 'source_only': []})
         else:
             base['groups'].append(sg)
+        if support_inline:
+            # Header-only support: shared helpers stay inlinable in every caller's TU.
+            for grp in base['groups']:
+                grp['inline'] = True
+                if detail_namespace:
+                    grp['detail_namespace'] = detail_namespace
     for stem, grp in groups.items():
         grp['header'] = False
         base['groups'].append(grp)
@@ -244,6 +252,30 @@ def plan(g, segs, names, support, base, support_max=None, penalty=1.0):
         sizes[stem] = sizes.get(stem, 0) + g[k]['end'] - g[k]['line'] + 1
     return base, sizes
 
+
+def cross_tu(g, plan_):
+    """Function references that a plan turns into calls between translation units.
+
+    Without LTO such a call can no longer be inlined. Inline groups and
+    references within one file are exempt; templates are not counted.
+    """
+    where, inline = {}, set()
+    for grp in plan_.get('groups', []):
+        for k in grp.get('entities', []) + grp.get('private', []) + grp.get('source_only', []):
+            where[k] = grp['stem']
+        if grp.get('inline'):
+            inline.add(grp['stem'])
+    calls = 'CXX_METHOD', 'CONSTRUCTOR', 'DESTRUCTOR', 'CONVERSION_FUNCTION', 'FUNCTION_DECL'
+    out = []
+    for k in sorted(g, key=lambda k: g[k]['line']):
+        a = where.get(k, '(source)')
+        for r in g[k]['refs']:
+            if r not in g or g[r]['kind'] not in calls:
+                continue
+            b = where.get(r, '(source)')
+            if a != b and b not in inline:
+                out.append({'caller': k, 'callee': r, 'from': a, 'to': b})
+    return out
 
 
 def analyze_class(build, src, line):

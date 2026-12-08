@@ -95,3 +95,58 @@ lands.
 keeps only includes and orphaned divider comments, and a new file duplicates its
 build entry. The planner keeps the constructor's segment (or a segment named
 `null`) in place, and the extractor drops `// ----` dividers whose section moved.
+
+**Zero overhead needs one translation unit per call.** Without LTO a compiler
+inlines only a callee whose definition is in the caller's translation unit. A
+split that put a helper's definition in a support `.cpp` turned every call to
+it from a sibling file into a real call. Keep each caller and its non-inline
+callee in the same file, or make the callee `inline` in a shared header (an
+inline group, `hoist-helpers`, `ipp`). Verify with `xtu-gate` on Debug objects:
+an undefined symbol in one object that a sibling defines is exactly such a call.
+
+**Inline groups name the anonymous namespace.** A helper moved from an
+anonymous namespace into a header needs a named home, or every includer gets
+its own internal copy and mutable state splits. The group's
+`<stem_snake>_detail` namespace holds it, and uses outside the group are
+qualified from the AST, including dependent calls in templates and generic
+lambdas. Qualification turns off argument-dependent lookup for those calls;
+an overload found only through ADL needs a hand fix. Out-of-line members of a
+hoisted class must join the group.
+
+**Resolve references to definitions and overloads.** libclang's referenced
+cursor for a call is the declaration lookup found: often a header or forward
+declaration, so a helper calling a header-declared `to_string` overload, or
+`detail::fn` declared above its definition, recorded no edge. References now
+resolve to the definition in the file and to the specific overload; an
+unresolved overload set links every candidate.
+
+**Never prune the source's own header.** The pruner compared include
+spellings, so `<lib/Flow.hpp>` in `Flow.cpp` did not match the generated
+`"lib/Flow.hpp"` and was dropped while another header still brought it in.
+Includes now match by name and by the file they open, and the header with the
+source's stem (or an associated first include) is always kept.
+
+**Register against the project root.** In a monorepo the CMake project sits
+below the git root. `register.dir` and `lists[].file` resolve against
+`register.root`, else `project_root`, else the git root, and a missing list is
+reported before `extract --write` changes anything.
+
+**Install `.ipp` files.** Bodies moved to `<Header>.ipp` are part of the
+header's interface. A consumer whose install rules glob `*.h`/`*.hpp` ships a
+header that includes a missing file; add `*.ipp` to every package glob.
+
+**Infer the namespace from public definitions.** Helpers in a global anonymous
+namespace that reach the public one through `using namespace` sat first in the
+plan, so moved public definitions landed at global scope. The generated
+namespace is the one the non-anonymous entities share; inline groups wrap each
+entity in its own namespace.
+
+**Repeat using-directives with the code that needs them.** A helper that
+followed `using namespace X;` in its anonymous namespace lost that directive
+in its new file. Namespace-scope using-directives, and using-declarations whose
+name the moved text spells, are repeated in each generated file that receives
+code from their scope.
+
+**Index frames only for the source.** A reference reached from a moved entity
+can sit in an included header; its line number indexed past the source's
+conditional frames and crashed. Such references count as unguarded.

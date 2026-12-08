@@ -4,11 +4,11 @@ Works on exact libclang extents and tokens of one translation unit. Text outside
 function bodies is preserved byte for byte in the generated class definition.
 """
 import os, sys
-from .cx import ci
+from .cx import ci, kinds, KindSet
 
-K = ci.CursorKind
-FUNCS = (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION)
-RECORDS = (K.CLASS_DECL, K.STRUCT_DECL)
+K = kinds
+FUNCS = KindSet('CXX_METHOD', 'CONSTRUCTOR', 'DESTRUCTOR', 'CONVERSION_FUNCTION')
+RECORDS = KindSet('CLASS_DECL', 'STRUCT_DECL')
 DROP_BEFORE_NAME = {'virtual', 'static', 'explicit', 'inline'}
 DROP_AFTER_PARAMS = {'override', 'final'}
 # One indentation level of the project's style; extract sets it from the plan.

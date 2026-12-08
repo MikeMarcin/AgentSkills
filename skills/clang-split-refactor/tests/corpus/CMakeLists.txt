@@ -7,6 +7,8 @@ option(DEMO_TESTING "Build testing probes" OFF)
 add_executable(demo
 	src/main.cpp
 	src/catalog.cpp
+	src/flow.cpp
+	src/timeline.cpp
 	src/widget.cpp
 )
 target_include_directories(demo PRIVATE src)

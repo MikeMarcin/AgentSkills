@@ -2,19 +2,56 @@
 
 The default hook inserts generated files after an anchor line in CMake (or any
 line-oriented) lists. Projects with manifests, digests or pins supply their own
-command through `register.command` in the plan; it runs from the project root
-with CLANG_SPLIT_FILES set to the new files (newline separated, root-relative).
+command through `register.command` in the plan; it runs from the registration
+root with CLANG_SPLIT_FILES set to the new files (newline separated,
+root-relative).
+
+`dir` and every `lists[].file` are relative to the registration root:
+`register.root` (relative to the plan file), else the plan's `project_root`,
+else the git root of `source`.
 """
 import os
 import re
 import subprocess
 from pathlib import Path
 
+from .cx import SetupError, git_root
 
-def generated_files(directory, prefix, extensions=('.cpp', '.hpp', '.h', '.cc', '.cxx', '.hh')):
+ROOT_ORDER = 'register.root, else project_root, else the git root of source'
+
+
+def resolve_root(plan):
+    """Registration root for a loaded plan (see the module docstring)."""
+    base = plan.get('_dir', os.getcwd())
+    spec = plan.get('register') or {}
+    if spec.get('root'):
+        return os.path.realpath(os.path.join(base, spec['root']))
+    if plan.get('project_root'):
+        return os.path.realpath(os.path.join(base, plan['project_root']))
+    return git_root(os.path.join(base, plan['source']))
+
+
+def check(root, spec):
+    """Refuse a spec whose lists are missing, before any file is written."""
+    for lst in spec.get('lists', []):
+        path = os.path.join(root, lst['file'])
+        if not os.path.isfile(path):
+            raise SetupError(f'register: list {lst["file"]!r} not found at {path}; '
+                             f'lists[].file and dir resolve against {ROOT_ORDER} (root used: {root})')
+
+
+def generated_files(directory, prefix, extensions=('.cpp', '.hpp', '.h', '.cc', '.cxx', '.hh', '.ipp')):
     if not os.path.isdir(directory):
         return []
     return sorted(f for f in os.listdir(directory) if f.startswith(prefix) and f.endswith(tuple(extensions)))
+
+
+def _generated(root, spec):
+    directory = os.path.join(root, spec['dir'])
+    if not os.path.isdir(directory):
+        raise SetupError(f'register: dir {spec["dir"]!r} not found at {directory}; '
+                         f'it resolves against {ROOT_ORDER} (root used: {root})')
+    return generated_files(directory, spec['prefix'])
 
 
 def insert_after_anchor(root, spec, write=True):
@@ -23,7 +60,8 @@ def insert_after_anchor(root, spec, write=True):
     Each list must contain its anchor exactly once. Earlier generated entries that
     directly follow the anchor are replaced, so re-running is idempotent.
     """
-    names = generated_files(os.path.join(root, spec['dir']), spec['prefix'])
+    check(root, spec)
+    names = _generated(root, spec)
     changed = []
     for lst in spec['lists']:
         path = os.path.join(root, lst['file'])
@@ -47,17 +85,17 @@ def insert_after_anchor(root, spec, write=True):
         if write:
             Path(path).write_text('\n'.join(out), encoding='utf-8')
         changed.append(lst['file'])
-    return {'files': names, 'lists': changed}
+    return {'root': root, 'files': names, 'lists': changed}
 
 
 def run(root, spec, write=True):
     if spec.get('command'):
-        names = generated_files(os.path.join(root, spec['dir']), spec['prefix'])
+        names = _generated(root, spec)
         env = dict(os.environ, CLANG_SPLIT_FILES='\n'.join(os.path.join(spec['dir'], n) for n in names))
         if not write:
-            return {'files': names, 'command': spec['command'], 'ran': False}
+            return {'root': root, 'files': names, 'command': spec['command'], 'ran': False}
         res = subprocess.run(spec['command'], shell=isinstance(spec['command'], str), cwd=root, env=env)
         if res.returncode:
             raise SystemExit(f'registration command failed with {res.returncode}')
-        return {'files': names, 'command': spec['command'], 'ran': True}
+        return {'root': root, 'files': names, 'command': spec['command'], 'ran': True}
     return insert_after_anchor(root, spec, write)

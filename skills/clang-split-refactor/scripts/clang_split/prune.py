@@ -1,6 +1,7 @@
 """Drop a source's include directives that nothing it still contains uses.
 
-Kept: includes chosen for declarations referenced in any configured build,
+Kept: the source's own header, includes chosen for declarations referenced in
+any configured build (matched by spelling or by the file the directive opens),
 headers defining macros the source tests in directives, includes under a
 platform guard (their branch was not parsed), and the plan's `keep_includes`.
 """
@@ -14,6 +15,26 @@ from .stdmap import std_header, qt_header
 from .extract import DIRECTIVE, HEADER_GLOBS, PLATFORM_MACROS
 
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"][^>"]+[>"])')
+HEADER_EXTS = ('.h', '.hh', '.hpp', '.hxx', '.h++', '.ipp', '.inl')
+
+
+def own_header(inc, src, first=False):
+    """True when `inc` names the header `src` implements.
+
+    Same stem (`<a/b/Flow.hpp>` for `Flow.cpp`), or, for the file's first
+    include, a stem the source's stem extends (`Flow.hpp` for `FlowPolicy.cpp`
+    or `flow_policy.cpp`), the associated-header convention of clang-format.
+    """
+    stem, ext = os.path.splitext(os.path.basename(inc[1:-1]))
+    if ext.lower() not in HEADER_EXTS:
+        return False
+    sstem = os.path.splitext(os.path.basename(src))[0]
+    if stem == sstem:
+        return True
+    if first and stem and sstem.startswith(stem):
+        rest = sstem[len(stem):]
+        return rest[0] in '_-.' or rest[0].isupper()
+    return False
 
 
 def run(plan, write=False):
@@ -43,10 +64,14 @@ def run(plan, write=False):
         return f'"{best}"' if best else None
 
     needed_files, needed = set(), set()
+    opened = {}  # line of a direct include -> file it opens, in any build
     for b in builds:
         tu, errs = parse(b, src, detailed=True)
         if errs:
             raise SystemExit(f'parse errors in {b}: {[str(e) for e in errs[:2]]}')
+        for inc_ in tu.get_includes():
+            if inc_.depth == 1 and inc_.source is not None and os.path.realpath(inc_.source.name) == src:
+                opened.setdefault(inc_.location.line, set()).add(os.path.realpath(inc_.include.name))
         for c in tu.cursor.walk_preorder():
             if c.location.file is None or os.path.realpath(c.location.file.name) != src:
                 continue
@@ -91,8 +116,10 @@ def run(plan, write=False):
             rel = project_include(os.path.realpath(os.path.join(root, path)))
             if rel:
                 needed.add(rel)
+    needed_names = {n[1:-1] for n in needed}
     kept_lines, dropped, stack = [], [], []
-    for ln in lines:
+    first_include = True
+    for line_no, ln in enumerate(lines, start=1):
         d = re.match(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)', ln)
         if d:
             if d.group(1) in ('if', 'ifdef', 'ifndef'):
@@ -105,7 +132,12 @@ def run(plan, write=False):
         if m:
             inc = m.group(1)
             guarded = any(set(re.findall(r'[A-Za-z_]\w*', s)) & platform_guards for s in stack)
-            if inc in needed or inc in keep or guarded:
+            own = own_header(inc, src, first_include)
+            first_include = False
+            # Spelling may differ (`<a/b.hpp>` versus a generated `"a/b.hpp"`),
+            # so compare names and the file the directive opens as well.
+            used = inc[1:-1] in needed_names or bool(opened.get(line_no, set()) & needed_files)
+            if own or used or inc in keep or guarded:
                 kept_lines.append(ln)
             else:
                 dropped.append(inc)

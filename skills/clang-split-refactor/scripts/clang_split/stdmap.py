@@ -4,8 +4,8 @@ Including the header a name is documented in, rather than the libc++/libstdc++
 internal file that declares it, keeps generated includes portable.
 """
 import os
-from .cx import ci, is_system, is_stdlib
-K = ci.CursorKind
+from .cx import ci, is_system, is_stdlib, kinds
+K = kinds
 T = {}
 def _a(h, names):
     for n in names.split():
