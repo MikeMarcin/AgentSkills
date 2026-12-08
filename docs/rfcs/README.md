@@ -57,4 +57,4 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 | RFC-ASK-0024 | Auto-Verified | Layered multi-source deliveries in acquire-audio receipts |
 | RFC-ASK-0025 | Auto-Verified | Semantic disk-hygiene inventory, APFS-aware sizing and diagnosis |
-| RFC-ASK-0026 | Implementing | Guarded pruning, worktree decluttering, salvage TTL and periodic watch |
+| RFC-ASK-0026 | Auto-Verified | Guarded pruning, worktree decluttering, salvage TTL and periodic watch |
