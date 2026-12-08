@@ -1,6 +1,6 @@
 ---
 name: disk-hygiene
-description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches through a read-only deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, or repeated dependency caches.
+description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, then run hash-approved guarded pruning, Git-native worktree decluttering, and compact TTL salvage through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, or repeated dependency caches.
 ---
 
 # Disk hygiene
@@ -51,15 +51,48 @@ and classification reason codes, read
    - **Structural findings (`structural_findings`):** repeated per-worktree caches
      and oversized build dirs presented as upstream configuration fixes.
 
-Done when every section above reflects the actual CLI output and zero watched-root
-files were modified.
+## Guarded prune, worktree declutter and compact salvage
+
+Never delete files directly with `rm -rf`. Every mutation goes through two-phase
+`plan` → user review → `apply --approve-plan <plan_hash>`:
+
+1. Preview a deterministic, hash-locked plan (read-only):
+
+   ```sh
+   python3 -B <skill>/scripts/disk_hygiene.py plan --tier safe-durable --out /tmp/dh-plan.json --json
+   python3 -B <skill>/scripts/disk_hygiene.py plan --worktrees-only --delete-merged-branches --out /tmp/dh-wt.json --json
+   python3 -B <skill>/scripts/disk_hygiene.py plan --salvage-worktrees <ITEM_ID> --out /tmp/dh-salvage.json --json
+   python3 -B <skill>/scripts/disk_hygiene.py plan --expired-salvage --out /tmp/dh-reap.json --json
+   ```
+
+   Review the ordered `actions`, set-level APFS `estimated_reclaim_bytes` (plus any
+   shared-clone warnings), and `plan_hash` with the user before applying.
+
+2. Apply only after explicit user approval of the exact `plan_hash`:
+
+   ```sh
+   python3 -B <skill>/scripts/disk_hygiene.py apply --plan /tmp/dh-plan.json --approve-plan <PLAN_HASH> --json
+   ```
+
+   `apply` verifies `plan_hash` and re-checks every safety precondition immediately
+   before each action (liveness, Git lock, dirty/merged status, watched-root
+   containment, symlink escape, and `(st_dev, st_ino)` identity). Failed preconditions
+   block that target without deleting anything.
+
+- Clean merged and `MISSING` worktrees use Git-native `git worktree prune` and
+  `git worktree remove` (with opt-in safe `git branch -d`, never `-D`).
+- Dirty or unmerged worktrees are refused unless explicitly selected via
+  `--salvage-worktrees <ID>` (writes verified `commits.bundle`, `working-tree.patch`,
+  non-ignored `untracked.tar.gz`, and `manifest.json` with `expires_at` TTL before
+  removal) or explicit `--allow-dirty <ID>`.
+
+Done when every applied/blocked action is reported from actual CLI output.
 
 ## Hard safety boundaries
 
 - Treat `live-protected` items (running process CWDs, locked Git worktrees,
-  recent-activity entries, pinned globs) as untouchable; report their `reason_codes`
-  and exclude them from cleanup recommendations.
-- Manage `bounded-cache` items through size caps (`cap_advice`), never by recommending
-  a cache wipe.
-- Never run ad-hoc `rm -rf` or mutate watched workspaces from this read-only diagnosis
-  workflow.
+  recent-activity entries, pinned globs) as untouchable; `plan` and `apply` hard-refuse
+  them with no override.
+- Manage `bounded-cache` items through size caps (`cap_advice`); `plan` and `apply`
+  hard-refuse deleting them.
+- Never run ad-hoc `rm -rf` or bypass `plan_hash` approval.

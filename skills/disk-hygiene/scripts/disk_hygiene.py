@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, read-only disk-hygiene scanner and worktree inventory CLI."""
+"""Deterministic APFS-aware disk-hygiene diagnosis, guarded plan/apply, salvage, and archive CLI."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,7 @@ if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
 from dh_apfs import measure_path
+from dh_apply import ApplyError, execute_plan, load_and_verify_plan
 from dh_classify import (
     CLASS_CACHE,
     CLASS_DURABLE,
@@ -30,6 +31,7 @@ from dh_config import (
     starter_config_template,
 )
 from dh_liveness import collect_liveness
+from dh_plan import PlanRefusalError, build_plan
 from dh_snapshots import (
     build_snapshot_record,
     collect_headroom,
@@ -240,16 +242,12 @@ def _cmd_worktrees(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_scan(args: argparse.Namespace) -> int:
-    config = load_config(args.config)
-    since_seconds: float | None = None
-    if args.since:
-        try:
-            since_seconds = parse_duration_seconds(args.since)
-        except ValueError as exc:
-            _emit_json(ConfigError("invalid_argument", str(exc)).to_dict())
-            return 2
-
+def _run_scan_payload(
+    config: DiskHygieneConfig,
+    *,
+    no_snapshot: bool,
+    since_seconds: float | None = None,
+) -> dict[str, Any]:
     generated_at = utc_now()
     liveness = collect_liveness(now_epoch=generated_at.timestamp())
     inventories, orphans = collect_worktrees_and_orphans(config, liveness)
@@ -282,14 +280,14 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     deltas = compute_deltas(snapshot_record, generated_at, prior_snapshots, since_seconds=since_seconds)
 
     saved_snapshot_path: str | None = None
-    if not args.no_snapshot:
+    if not no_snapshot:
         saved_snapshot_path = str(save_snapshot(config.snapshot_dir, snapshot_record, generated_at))
 
     sizing_modes = sorted({wt.size.sizing_mode for repo in inventories for wt in repo.worktrees if not wt.missing})
     if not sizing_modes:
         sizing_modes = [measure_path(anchor).sizing_mode] if anchor.exists() else ["posix-blocks"]
 
-    payload: dict[str, Any] = {
+    return {
         "ok": True,
         "schema": SCAN_SCHEMA,
         "generated_at": format_iso(generated_at),
@@ -307,6 +305,19 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         "items": items,
         "structural_findings": structural_findings,
     }
+
+
+def _cmd_scan(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    since_seconds: float | None = None
+    if args.since:
+        try:
+            since_seconds = parse_duration_seconds(args.since)
+        except ValueError as exc:
+            _emit_json(ConfigError("invalid_argument", str(exc)).to_dict())
+            return 2
+
+    payload = _run_scan_payload(config, no_snapshot=bool(args.no_snapshot), since_seconds=since_seconds)
     if args.text:
         print(_render_scan_text(payload))
     else:
@@ -314,10 +325,108 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _render_plan_text(plan: dict[str, Any]) -> str:
+    lines = [
+        f"Disk Hygiene Plan ({plan['generated_at']})",
+        f"plan_hash: {plan['plan_hash']}",
+        f"Estimated reclaim: {_fmt_bytes(plan['estimated_reclaim_bytes'])} "
+        f"(logical={_fmt_bytes(plan['estimated_logical_bytes'])}, "
+        f"private={_fmt_bytes(plan['estimated_private_bytes'])}, "
+        f"shared_external={_fmt_bytes(plan['estimated_shared_clone_bytes'])})",
+    ]
+    for warn in plan.get("warnings") or []:
+        lines.append(f"WARNING: {warn}")
+    lines.append(f"Actions ({len(plan['actions'])}):")
+    for act in plan["actions"]:
+        lines.append(
+            f"  [{act['action_id']}] {act['action']:28} "
+            f"{_fmt_bytes(act['estimated_bytes']['reclaimable_bytes']):>10}  {act['path']}"
+        )
+    return "\n".join(lines)
+
+
+def _render_apply_text(result: dict[str, Any]) -> str:
+    s = result["summary"]
+    lines = [
+        f"Disk Hygiene Apply ({result['applied_at']}) plan_hash={result['plan_hash']}",
+        f"Summary: applied={s['applied']} blocked={s['blocked']} failed={s['failed']} "
+        f"estimated_reclaim={_fmt_bytes(s['estimated_reclaim_bytes'])}",
+    ]
+    for row in result["results"]:
+        extra = ""
+        if row["status"] == "blocked":
+            extra = f" ({', '.join(row.get('blocking_preconditions') or [])})"
+        elif row["status"] == "failed":
+            extra = f" ({(row.get('error') or {}).get('message', '')})"
+        lines.append(f"  [{row['action_id']}] {row['status']:8} {row['action']:28} {row['path']}{extra}")
+    return "\n".join(lines)
+
+
+def _cmd_plan(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    if args.from_scan is not None:
+        scan_path = Path(args.from_scan)
+        if not scan_path.is_file():
+            raise PlanRefusalError("scan_not_found", f"Scan file not found: {scan_path}")
+        try:
+            scan_payload = json.loads(scan_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise PlanRefusalError("invalid_scan", f"Failed to parse scan JSON at {scan_path}: {exc}") from exc
+        if not isinstance(scan_payload, dict) or scan_payload.get("schema") != SCAN_SCHEMA:
+            raise PlanRefusalError("invalid_scan", f"Expected scan schema {SCAN_SCHEMA!r} in {scan_path}.")
+    else:
+        scan_payload = _run_scan_payload(config, no_snapshot=True)
+
+    strip_opt: bool | None = None
+    if getattr(args, "strip_builds", False):
+        strip_opt = True
+    elif getattr(args, "no_strip_builds", False):
+        strip_opt = False
+
+    plan = build_plan(
+        scan_payload=scan_payload,
+        config=config,
+        item_ids=args.items,
+        tier=args.tier,
+        worktrees_only=bool(args.worktrees_only),
+        expired_salvage=bool(args.expired_salvage),
+        salvage_worktrees=args.salvage_worktrees,
+        allow_dirty=args.allow_dirty,
+        archive_items=getattr(args, "archive_items", None),
+        delete_merged_branches=bool(args.delete_merged_branches),
+        strip_builds=strip_opt,
+    )
+
+    if args.out is not None:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = out_path.parent / f".{out_path.name}.tmp"
+        tmp_path.write_text(json.dumps(plan, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+        os.replace(tmp_path, out_path)
+        plan["plan_path"] = str(out_path.resolve())
+
+    if args.text:
+        print(_render_plan_text(plan))
+    else:
+        _emit_json(plan)
+    return 0
+
+
+def _cmd_apply(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    plan_data = load_and_verify_plan(args.plan, args.approve_plan)
+    result = execute_plan(plan_data=plan_data, config=config)
+    if args.text:
+        print(_render_apply_text(result))
+    else:
+        _emit_json(result)
+    return 0 if result["ok"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="disk_hygiene.py",
-        description="APFS-clone-aware, liveness-protected disk-hygiene inventory and diagnosis CLI.",
+        description="APFS-clone-aware, liveness-protected disk-hygiene diagnosis and guarded pruning CLI.",
     )
     parser.add_argument("--config", type=Path, default=None, help="Path to personal disk-hygiene config JSON.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -348,6 +457,53 @@ def build_parser() -> argparse.ArgumentParser:
         default=True,
         help="Include tiny and 0-byte worktrees (always on by default).",
     )
+
+    p_plan = sub.add_parser("plan", help="Preview a deterministic hash-locked prune, declutter, salvage, or archive plan.")
+    p_plan.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_plan.add_argument("--from-scan", type=Path, default=None, help="Use a previously saved scan --json file.")
+    p_plan.add_argument("--items", nargs="+", action="extend", default=[], help="Explicit scan item IDs to plan.")
+    p_plan.add_argument("--tier", type=str, default=None, help="Select tier (supported: safe-durable).")
+    p_plan.add_argument("--worktrees-only", action="store_true", help="Select durable-reclaimable worktrees and orphans.")
+    p_plan.add_argument("--expired-salvage", action="store_true", help="Select expired salvage bundles.")
+    p_plan.add_argument(
+        "--salvage-worktrees",
+        nargs="+",
+        action="extend",
+        default=[],
+        help="Dirty or unmerged worktree item IDs to salvage before removing.",
+    )
+    p_plan.add_argument(
+        "--allow-dirty",
+        nargs="+",
+        action="extend",
+        default=[],
+        help="Explicit per-item override for git-worktree-remove --force on dirty/unmerged worktrees.",
+    )
+    p_plan.add_argument(
+        "--delete-merged-branches",
+        action="store_true",
+        help="Opt-in safe 'git branch -d' (merged-only) after removing clean merged worktrees.",
+    )
+    p_plan.add_argument(
+        "--archive-items",
+        nargs="+",
+        action="extend",
+        default=[],
+        help="Explicit item IDs to offload via cold-archive archive-and-remove.",
+    )
+    p_plan.add_argument("--strip-builds", action="store_true", help="Exclude regenerable build dirs during cold-archive offload.")
+    p_plan.add_argument("--no-strip-builds", action="store_true", help="Include build dirs during cold-archive offload.")
+    p_plan.add_argument("--out", type=Path, default=None, help="Write canonical plan JSON atomically to PATH.")
+    p_plan.add_argument("--dry-run", action="store_true", help="Explicit preview flag (plan never mutates workspaces).")
+    p_plan.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
+    p_plan.add_argument("--text", action="store_true", help="Emit concise human-readable plan preview.")
+
+    p_apply = sub.add_parser("apply", help="Execute a hash-approved plan with fail-closed precondition re-checks.")
+    p_apply.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_apply.add_argument("--plan", type=Path, required=True, help="Path to plan JSON generated by 'plan --out'.")
+    p_apply.add_argument("--approve-plan", type=str, default=None, help="Canonical plan_hash approving execution.")
+    p_apply.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
+    p_apply.add_argument("--text", action="store_true", help="Emit concise human-readable apply report.")
     return parser
 
 
@@ -361,8 +517,12 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_worktrees(args)
         if args.command == "scan":
             return _cmd_scan(args)
+        if args.command == "plan":
+            return _cmd_plan(args)
+        if args.command == "apply":
+            return _cmd_apply(args)
         parser.error(f"Unknown command: {args.command}")
-    except ConfigError as exc:
+    except (ConfigError, PlanRefusalError, ApplyError) as exc:
         _emit_json(exc.to_dict())
         return 2
     return 0

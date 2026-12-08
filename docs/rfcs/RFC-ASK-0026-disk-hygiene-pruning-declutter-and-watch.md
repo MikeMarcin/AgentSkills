@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0026"
 title: "Guarded pruning, worktree decluttering, salvage TTL and periodic watch"
-status: "Accepted"
+status: "Implementing"
 ---
 
 # Guarded pruning, worktree decluttering, salvage TTL and periodic watch
