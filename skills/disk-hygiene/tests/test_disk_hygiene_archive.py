@@ -528,6 +528,11 @@ class TestDiskHygieneArchive(unittest.TestCase):
             (item_dir / "build").mkdir(parents=True)
             (item_dir / "notes.md").write_text("archived via ssh-tar\n", encoding="utf-8")
             (item_dir / "build" / "temp.o").write_bytes(b"O" * 8192)
+            # Hostile filenames with embedded newline, backslash, and trailing space (GNU sha256sum / shasum escaping)
+            hostile_nl = item_dir / "hostile-line1\nhostile-line2.txt"
+            hostile_nl.write_text("newline filename payload\n", encoding="utf-8")
+            hostile_bs = item_dir / "has\\backslash and trailing "
+            hostile_bs.write_text("backslash and trailing space\n", encoding="utf-8")
             _backdate_tree(root, days_ago=10)
 
             index_path = root / "state" / "archive-index.jsonl"
@@ -565,6 +570,14 @@ class TestDiskHygieneArchive(unittest.TestCase):
             dest_local = Path(uri.split("ssh://mock-nas", 1)[1])
             self.assertTrue((dest_local / "manifest.json").is_file())
             self.assertEqual((dest_local / "payload" / "notes.md").read_text(encoding="utf-8"), "archived via ssh-tar\n")
+            self.assertEqual(
+                (dest_local / "payload" / "hostile-line1\nhostile-line2.txt").read_text(encoding="utf-8"),
+                "newline filename payload\n",
+            )
+            self.assertEqual(
+                (dest_local / "payload" / "has\\backslash and trailing ").read_text(encoding="utf-8"),
+                "backslash and trailing space\n",
+            )
             self.assertFalse((dest_local / "payload" / "build").exists())
 
 

@@ -428,6 +428,50 @@ def _execute_rsync_ssh_offload(
     return archive_uri, manifest_sha256
 
 
+def _unescape_checksum_filename(raw: str) -> str:
+    """Decode GNU sha256sum / Perl shasum backslash escapes (\\n, \\r, \\\\)."""
+    out: list[str] = []
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = raw[i + 1]
+            if nxt == "n":
+                out.append("\n")
+                i += 2
+                continue
+            if nxt == "r":
+                out.append("\r")
+                i += 2
+                continue
+            if nxt == "\\":
+                out.append("\\")
+                i += 2
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _parse_sha256_output_line(line: str) -> tuple[str, str] | None:
+    """Parse one line of GNU sha256sum or shasum -a 256 output, preserving hostile filenames."""
+    raw = line.rstrip("\r\n")
+    if not raw:
+        return None
+    escaped = raw.startswith("\\")
+    body = raw[1:] if escaped else raw
+    if len(body) < 67 or body[64] != " " or body[65] not in (" ", "*"):
+        return None
+    digest = body[:64].lower()
+    if any(c not in "0123456789abcdef" for c in digest):
+        return None
+    fname = body[66:]
+    if escaped:
+        fname = _unescape_checksum_filename(fname)
+    return fname, digest
+
+
 def _verify_remote_ssh_archive(
     *,
     host: str,
@@ -436,12 +480,27 @@ def _verify_remote_ssh_archive(
     manifest_sha256: str,
     cold_cfg: ColdArchiveConfig,
 ) -> None:
-    """Verify remote manifest.json and every payload file SHA-256 over SSH via xargs -0."""
+    """Verify remote manifest.json and every payload file SHA-256 over SSH."""
     rel_targets = ["manifest.json", *[f"payload/{rel}" for rel in sorted(expected_files)]]
     quoted_dest = shlex.quote(remote_dest)
+    py_hasher = "\n".join(
+        [
+            "import hashlib, sys",
+            "out = sys.stdout.buffer",
+            "for p in sys.stdin.buffer.read().split(b'\\0'):",
+            "    if not p:",
+            "        continue",
+            "    h = hashlib.sha256()",
+            "    with open(p, 'rb') as f:",
+            "        for chunk in iter(lambda: f.read(1048576), b''):",
+            "            h.update(chunk)",
+            "    out.write(h.hexdigest().encode() + b'\\0' + p + b'\\0')",
+        ]
+    )
     verify_cmd = (
         f"cd {quoted_dest} && "
-        "(if command -v sha256sum >/dev/null 2>&1; then xargs -0 sha256sum; "
+        f"(if command -v python3 >/dev/null 2>&1; then printf 'NULFMT\\0'; python3 -c {shlex.quote(py_hasher)}; "
+        "elif command -v sha256sum >/dev/null 2>&1; then xargs -0 sha256sum; "
         "elif command -v shasum >/dev/null 2>&1; then xargs -0 shasum -a 256; "
         "else exit 127; fi)"
     )
@@ -460,15 +519,20 @@ def _verify_remote_ssh_archive(
         )
 
     remote_hashes: dict[str, str] = {}
-    for line in v_proc.stdout.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        parts = line.split(None, 1)
-        if len(parts) != 2:
-            continue
-        digest, fname = parts[0].lower(), parts[1].lstrip("*").strip()
-        remote_hashes[fname] = digest
+    if v_proc.stdout.startswith("NULFMT\0"):
+        tokens = v_proc.stdout[len("NULFMT\0") :].split("\0")
+        for idx in range(0, len(tokens) - 1, 2):
+            digest = tokens[idx].lower()
+            fname = tokens[idx + 1]
+            if digest and fname:
+                remote_hashes[fname] = digest
+    else:
+        for line in v_proc.stdout.splitlines():
+            parsed = _parse_sha256_output_line(line)
+            if parsed is None:
+                continue
+            fname, digest = parsed
+            remote_hashes[fname] = digest
 
     if remote_hashes.get("manifest.json") != manifest_sha256:
         raise ArchiveError(
