@@ -1,18 +1,18 @@
 ---
 name: disk-hygiene
-description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, then run hash-approved guarded pruning, Git-native worktree decluttering, and compact TTL salvage through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, or repeated dependency caches.
+description: Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches, then run hash-approved guarded pruning, Git-native worktree decluttering, compact TTL salvage, and fail-closed cold-archive offloading through a deterministic CLI. Use when investigating low disk space, overnight growth, stale or tiny Git worktrees, build clutter, repeated dependency caches, or archiving cold artifacts off the local disk.
 ---
 
 # Disk hygiene
 
 Run the bundled stdlib script beside this `SKILL.md` (`<skill>/scripts/disk_hygiene.py`,
 Python 3.11+) before inspecting folders by hand or suggesting cleanup. Keep machine
-paths in personal config (`~/.config/disk-hygiene/config.json`, `--config PATH`, or
-`DISK_HYGIENE_CONFIG`) and repository-specific patterns in optional
-`<repo>/.mask/skill-config/disk-hygiene/project.json`.
+paths and optional `cold_archive` destinations in personal config
+(`~/.config/disk-hygiene/config.json`, `--config PATH`, or `DISK_HYGIENE_CONFIG`) and
+repository-specific patterns in optional `<repo>/.mask/skill-config/disk-hygiene/project.json`.
 
-Before writing or modifying personal/project config or interpreting APFS clone fields
-and classification reason codes, read
+Before writing or modifying personal/project config or interpreting APFS clone fields,
+classification reason codes, salvage manifests, or cold-archive config, read
 [config and taxonomy](references/config-and-taxonomy.md).
 
 ## Diagnose disk usage and worktree clutter
@@ -51,7 +51,7 @@ and classification reason codes, read
    - **Structural findings (`structural_findings`):** repeated per-worktree caches
      and oversized build dirs presented as upstream configuration fixes.
 
-## Guarded prune, worktree declutter and compact salvage
+## Guarded prune, worktree declutter, salvage and cold-archive offload
 
 Never delete files directly with `rm -rf`. Every mutation goes through two-phase
 `plan` → user review → `apply --approve-plan <plan_hash>`:
@@ -63,6 +63,8 @@ Never delete files directly with `rm -rf`. Every mutation goes through two-phase
    python3 -B <skill>/scripts/disk_hygiene.py plan --worktrees-only --delete-merged-branches --out /tmp/dh-wt.json --json
    python3 -B <skill>/scripts/disk_hygiene.py plan --salvage-worktrees <ITEM_ID> --out /tmp/dh-salvage.json --json
    python3 -B <skill>/scripts/disk_hygiene.py plan --expired-salvage --out /tmp/dh-reap.json --json
+   python3 -B <skill>/scripts/disk_hygiene.py plan --archive-items <ITEM_ID> --strip-builds --out /tmp/dh-archive.json --json
+   python3 -B <skill>/scripts/disk_hygiene.py plan --archive-salvage --out /tmp/dh-archive-salvage.json --json
    ```
 
    Review the ordered `actions`, set-level APFS `estimated_reclaim_bytes` (plus any
@@ -85,8 +87,17 @@ Never delete files directly with `rm -rf`. Every mutation goes through two-phase
   `--salvage-worktrees <ID>` (writes verified `commits.bundle`, `working-tree.patch`,
   non-ignored `untracked.tar.gz`, and `manifest.json` with `expires_at` TTL before
   removal) or explicit `--allow-dirty <ID>`.
+- `archive-and-remove` requires `cold_archive` in personal config (`rsync-ssh` or
+  `mounted-path` with mountpoint + free-space preflight), copies with optional
+  `--strip-builds`, verifies destination `manifest.json` SHA-256 checksums before
+  removing local files (failing closed with local files intact on any error), and
+  appends to `archive-index.jsonl`. Search archived items with:
 
-Done when every applied/blocked action is reported from actual CLI output.
+  ```sh
+  python3 -B <skill>/scripts/disk_hygiene.py archived --search <TERM> --json
+  ```
+
+Done when every applied/blocked/failed action is reported from actual CLI output.
 
 ## Hard safety boundaries
 
@@ -95,4 +106,5 @@ Done when every applied/blocked action is reported from actual CLI output.
   them with no override.
 - Manage `bounded-cache` items through size caps (`cap_advice`); `plan` and `apply`
   hard-refuse deleting them.
+- Never store credentials in `cold_archive` config; reuse existing OS or SSH auth.
 - Never run ad-hoc `rm -rf` or bypass `plan_hash` approval.

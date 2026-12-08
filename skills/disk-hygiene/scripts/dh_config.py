@@ -87,6 +87,7 @@ class ColdArchiveConfig:
     require_mountpoint: bool = True
     strip_builds_default: bool = True
     min_free_bytes: int = 10 * 1024 * 1024 * 1024
+    ssh_options: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -316,24 +317,39 @@ def _parse_cold_archive(raw: Any, config_path: Path) -> ColdArchiveConfig | None
             "Field 'cold_archive' must be an object or null.",
             config_path=config_path,
         )
-    backend = raw.get("backend")
-    target = raw.get("target")
-    if backend not in {"rsync-ssh", "mounted-path"}:
+    if "password" in raw or "token" in raw or "secret" in raw:
+        raise ConfigError(
+            "invalid_config",
+            "cold_archive must not store credentials; reuse existing OS or SSH authentication.",
+            config_path=config_path,
+        )
+    raw_backend = raw.get("backend") if "backend" in raw else raw.get("type")
+    backend_map = {
+        "rsync-ssh": "rsync-ssh",
+        "rsync_ssh": "rsync-ssh",
+        "mounted-path": "mounted-path",
+        "mounted_path": "mounted-path",
+    }
+    backend = backend_map.get(raw_backend) if isinstance(raw_backend, str) else None
+    if backend is None:
         raise ConfigError(
             "invalid_config",
             "cold_archive.backend must be 'rsync-ssh' or 'mounted-path'.",
             config_path=config_path,
         )
+    target = raw.get("target")
+    if target is None:
+        if backend == "rsync-ssh" and isinstance(raw.get("host"), str) and isinstance(raw.get("remote_root"), str):
+            host = raw["host"].strip()
+            rroot = raw["remote_root"].strip()
+            if host and rroot:
+                target = f"{host}:{rroot}"
+        elif backend == "mounted-path" and isinstance(raw.get("path"), str):
+            target = raw["path"].strip()
     if not isinstance(target, str) or not target.strip():
         raise ConfigError(
             "invalid_config",
             "cold_archive.target must be a non-empty string.",
-            config_path=config_path,
-        )
-    if "password" in raw or "token" in raw or "secret" in raw:
-        raise ConfigError(
-            "invalid_config",
-            "cold_archive must not store credentials; reuse existing OS or SSH authentication.",
             config_path=config_path,
         )
     req_mount = raw.get("require_mountpoint", True)
@@ -345,12 +361,14 @@ def _parse_cold_archive(raw: Any, config_path: Path) -> ColdArchiveConfig | None
             config_path=config_path,
         )
     min_free = _expect_nonneg_int(raw, "min_free_bytes", 10 * 1024 * 1024 * 1024, config_path)
+    ssh_opts = tuple(_expect_str_list(raw, "ssh_options", config_path, []))
     return ColdArchiveConfig(
         backend=backend,
         target=target.strip(),
         require_mountpoint=req_mount,
         strip_builds_default=strip_default,
         min_free_bytes=min_free,
+        ssh_options=ssh_opts,
     )
 
 

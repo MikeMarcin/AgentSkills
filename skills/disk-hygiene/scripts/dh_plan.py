@@ -363,6 +363,7 @@ def build_plan(
     tier: str | None = None,
     worktrees_only: bool = False,
     expired_salvage: bool = False,
+    archive_salvage: bool = False,
     salvage_worktrees: list[str] | None = None,
     allow_dirty: list[str] | None = None,
     archive_items: list[str] | None = None,
@@ -382,13 +383,20 @@ def build_plan(
         )
 
     has_any_selector = bool(
-        item_ids or tier or worktrees_only or expired_salvage or salvage_worktrees or allow_dirty or archive_items
+        item_ids
+        or tier
+        or worktrees_only
+        or expired_salvage
+        or archive_salvage
+        or salvage_worktrees
+        or allow_dirty
+        or archive_items
     )
     if not has_any_selector:
         raise PlanRefusalError(
             "no_selection",
             "Specify at least one selection filter (--tier safe-durable, --worktrees-only, "
-            "--expired-salvage, --items, --salvage-worktrees, --allow-dirty, or --archive-items).",
+            "--expired-salvage, --archive-salvage, --items, --salvage-worktrees, --allow-dirty, or --archive-items).",
         )
 
     all_items: list[dict[str, Any]] = list(scan_payload.get("items") or [])
@@ -425,6 +433,16 @@ def build_plan(
         for it in all_items:
             if it["classification"] == CLASS_DURABLE and it["category"] == "salvage-bundle":
                 selected[it["id"]] = (it, "prune")
+
+    if archive_salvage:
+        if config.cold_archive is None:
+            raise PlanRefusalError(
+                "cold_archive_not_configured",
+                "Cannot plan --archive-salvage because 'cold_archive' is not configured.",
+            )
+        for it in all_items:
+            if it["category"] == "salvage-bundle" and it["classification"] != CLASS_LIVE:
+                selected[it["id"]] = (it, "archive")
 
     # Explicit ID selectors — validate every requested target and refuse violations fail-closed
     allow_dirty_set = set(allow_dirty)

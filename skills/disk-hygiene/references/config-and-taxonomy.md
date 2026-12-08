@@ -31,8 +31,13 @@ Key fields:
   (`expires_at` ISO-8601 timestamp).
 - `snapshot_dir`: directory storing compact `disk-hygiene.snapshot.v1` JSON records.
 - `cold_archive`: optional `null` or `{backend, target, require_mountpoint,
-  strip_builds_default, min_free_bytes}` where `backend` is `"rsync-ssh"` or
-  `"mounted-path"`. Credentials (`password`, `token`, `secret`) are refused.
+  strip_builds_default, min_free_bytes, ssh_options}` where `backend` is
+  `"rsync-ssh"` (target `"<host>:<remote_root>"`, or `{host, remote_root}`) or
+  `"mounted-path"` (target `"/Volumes/<share>/archive"`, or `{path}`).
+  Credentials (`password`, `token`, `secret`) are refused.
+- `archive_index_path`: local JSONL ledger path (default
+  `~/.local/state/disk-hygiene/archive-index.jsonl`) recording completed
+  `archive-and-remove` offloads for `archived --search`.
 - `thresholds`: `recent_activity_minutes` (60), `idle_build_days` (7),
   `salvage_ttl_days` (14), `duplicate_cache_threshold_bytes` (256 MiB),
   `oversized_build_threshold_bytes` (10 GiB), `min_free_gib` (100),
@@ -86,3 +91,29 @@ Every classified item receives one primary `classification` and `reason_codes`:
   claiming all targets are idle.
 - Git worktree `locked` attributes protect the locked worktree and its build dirs.
 - Entries modified within `recent_activity_minutes` are protected by the grace window.
+
+## Plan, apply, salvage and cold-archive contracts
+
+- **Plan (`disk-hygiene.plan.v1`):** `plan_hash` is a deterministic SHA-256 over
+  canonical ordered actions and `(st_dev, st_ino, kind)` target identities.
+  `estimated_reclaim_bytes` combines selected targets' APFS clone groups so extents
+  shared externally credit `0` with a warning while fully-selected clone groups credit
+  once.
+- **Apply (`disk-hygiene.apply.v1`):** requires `--approve-plan <plan_hash>` matching
+  the recomputed plan hash. Before each action, `apply` re-verifies watched-root
+  containment, symlink-parent escapes, target identity, live protection, bounded-cache
+  exclusion, and Git clean/merged/orphan/expiry preconditions, failing closed per
+  target on any violation.
+- **Salvage (`disk-hygiene.salvage-manifest.v1`):** `salvage-and-remove-worktree`
+  writes `commits.bundle`, `working-tree.patch`, non-ignored `untracked.tar.gz`, and
+  `manifest.json` (`expires_at` = `created_at + salvage_ttl_days`) and verifies every
+  SHA-256 before removing the worktree.
+- **Cold archive (`disk-hygiene.archive-manifest.v1` / `archive-index.jsonl`):**
+  `archive-and-remove` writes to
+  `<archive_root>/<machine>/<YYYY-MM-DD>/<category>/<item-slug>/` (`payload/` +
+  `manifest.json`). Mounted-path destinations verify a non-root mountpoint (when
+  `require_mountpoint: true`), writability, and free space; `rsync-ssh` destinations
+  preflight reachability and `df -Pk` headroom via SSH, transfer with
+  `rsync -a --partial --checksum`, and verify remote SHA-256 checksums before removing
+  local files. Any preflight, transfer, or checksum failure aborts without modifying
+  the local source.

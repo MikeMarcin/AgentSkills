@@ -16,6 +16,7 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from dh_apfs import measure_path
 from dh_apply import ApplyError, execute_plan, load_and_verify_plan
+from dh_archive import query_archive_index
 from dh_classify import (
     CLASS_CACHE,
     CLASS_DURABLE,
@@ -390,6 +391,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         tier=args.tier,
         worktrees_only=bool(args.worktrees_only),
         expired_salvage=bool(args.expired_salvage),
+        archive_salvage=bool(args.archive_salvage),
         salvage_worktrees=args.salvage_worktrees,
         allow_dirty=args.allow_dirty,
         archive_items=getattr(args, "archive_items", None),
@@ -421,6 +423,31 @@ def _cmd_apply(args: argparse.Namespace) -> int:
     else:
         _emit_json(result)
     return 0 if result["ok"] else 1
+
+
+def _render_archived_text(payload: dict[str, Any]) -> str:
+    header = f"Cold-archive index ({payload['count']} entries"
+    if payload.get("query"):
+        header += f", search={payload['query']!r}"
+    header += f"): {payload['archive_index_path']}"
+    lines = [header]
+    for entry in payload["entries"]:
+        lines.append(
+            f"  {entry.get('archived_at', '-')}  [{entry.get('backend', '-')}] "
+            f"{_fmt_bytes(int(entry.get('bytes_freed', 0))):>10}  "
+            f"{entry.get('original_path', '-')} -> {entry.get('archive_uri', '-')}"
+        )
+    return "\n".join(lines)
+
+
+def _cmd_archived(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    payload = query_archive_index(config.archive_index_path, search=args.search, limit=args.limit)
+    if args.text:
+        print(_render_archived_text(payload))
+    else:
+        _emit_json(payload)
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -466,6 +493,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--worktrees-only", action="store_true", help="Select durable-reclaimable worktrees and orphans.")
     p_plan.add_argument("--expired-salvage", action="store_true", help="Select expired salvage bundles.")
     p_plan.add_argument(
+        "--archive-salvage",
+        action="store_true",
+        help="Offload non-live salvage bundles to configured cold_archive via archive-and-remove.",
+    )
+    p_plan.add_argument(
         "--salvage-worktrees",
         nargs="+",
         action="extend",
@@ -504,6 +536,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_apply.add_argument("--approve-plan", type=str, default=None, help="Canonical plan_hash approving execution.")
     p_apply.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
     p_apply.add_argument("--text", action="store_true", help="Emit concise human-readable apply report.")
+
+    p_arch = sub.add_parser("archived", help="Search the local cold-archive ledger (archive-index.jsonl).")
+    p_arch.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_arch.add_argument("--search", type=str, default=None, help="Case-insensitive substring search filter.")
+    p_arch.add_argument("--limit", type=int, default=None, help="Maximum number of most-recent entries to return.")
+    p_arch.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
+    p_arch.add_argument("--text", action="store_true", help="Emit concise human-readable ledger table.")
     return parser
 
 
@@ -521,6 +560,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_plan(args)
         if args.command == "apply":
             return _cmd_apply(args)
+        if args.command == "archived":
+            return _cmd_archived(args)
         parser.error(f"Unknown command: {args.command}")
     except (ConfigError, PlanRefusalError, ApplyError) as exc:
         _emit_json(exc.to_dict())

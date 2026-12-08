@@ -489,16 +489,15 @@ def execute_plan(
                 _remove_path_permanently(target)
 
             elif act_type == "archive-and-remove":
-                try:
-                    import dh_archive  # type: ignore[import-not-found]
-                except ImportError as exc:
-                    raise RuntimeError("Cold-archive backend module (dh_archive) is not installed.") from exc
-                archive_res = dh_archive.execute_archive_and_remove(
+                from dh_archive import execute_archive_and_remove
+
+                archive_res = execute_archive_and_remove(
                     target=target,
                     category=action["category"],
                     strip_builds=bool(action.get("strip_builds", False)),
                     estimated_reclaim_bytes=est_bytes,
                     config=config,
+                    repo_root=repo_root,
                 )
                 entry_result["archive"] = archive_res
 
