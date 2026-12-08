@@ -19,7 +19,7 @@ Keep consumer facts out of the package: a consumer's paths, commands and rules l
 A package chooses between **model-invoked** and **user-invoked** (manual-only):
 
 - **Model-invoked (default):** omit `disable-model-invocation` (or set `false`). The `description` is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability, and the human can still type the skill's name. Write it model-facing, carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full). A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it.
-- **User-invoked (manual-only):** set `disable-model-invocation: true` in `SKILL.md` frontmatter (for Claude) and `policy: { allow_implicit_invocation: false }` in `agents/openai.yaml` (for Codex). Strip trigger lists from `description` and write a concise one-line human-facing summary instead. Keep in mind that hosts without a manual-only switch (such as Gemini) still see `description`, so keep it short.
+- **User-invoked (manual-only):** set `disable-model-invocation: true` in `SKILL.md` frontmatter (honored by Claude and Gemini/Antigravity) and `policy: { allow_implicit_invocation: false }` in `agents/openai.yaml` (for Codex). Strip trigger lists from `description` and write a concise one-line human-facing summary instead.
 
 Selection still carries the primary context-load decision: select a skill only where its work happens, through a project declaration for one project's workflow or a personal selection for work done everywhere; a scope that does not select a skill pays nothing for it.
 
