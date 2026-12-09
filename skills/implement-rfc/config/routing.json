@@ -89,35 +89,35 @@
     "gemini": {
       "classes": {
         "mechanical": {
-          "model": "flash",
+          "model": "inherit",
           "effort": null
         },
         "balanced": {
-          "model": "flash",
+          "model": "inherit",
           "effort": null
         },
         "standard": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         },
         "deep": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         },
         "critical": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         },
         "review": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         },
         "integration": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         },
         "implementation": {
-          "model": "pro",
+          "model": "inherit",
           "effort": null
         }
       }
@@ -134,7 +134,7 @@
         "effort": "low"
       },
       "gemini": {
-        "model": "flash",
+        "model": "inherit",
         "effort": null
       }
     }

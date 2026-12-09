@@ -64,7 +64,7 @@ The `gemini` target serves Antigravity (App and CLI):
 
 - **Skill discovery:** MASK links `.gemini/skills/<id>` (and `~/.gemini/skills/<id>`) and manages `.agents/skills.json` (project) and `~/.gemini/config/skills.json` (user) pointing to exact resolved payload parent directories (selecting each package's resolved directory basename via `include_only`), because Antigravity skips workspace directory symlinks under `.agents/skills/`.
 - **Native roles:** Generated roles live in `.agents/agents/rfc-*.md` (project) and `~/.gemini/config/agents/rfc-*.md` (user), emitting Antigravity custom agent frontmatter (`name`, `description`, `model`, `mainAgent`, `subagent`, `tools`) with Antigravity native tools (`read_file`, `run_command`, `manage_task`, plus `edit_file`/`write_file` for workspace-write roles and `invoke_subagent`/`send_message`/`manage_subagents` for delegating roles).
-- **Qualification status:** `gemini` routes in `config/routing.json` default to tier aliases (`flash` for mechanical/balanced/coordinator, `pro` for standard/deep/review/integration/implementation) with `effort: null`. Override with exact model IDs via `--routing-override` or a profile when required. Live native serving and subagent isolation remain `unverified` until qualified in a fresh interactive Antigravity session.
+- **Qualification status:** `gemini` routes in `config/routing.json` default to `inherit` (inheriting the active Antigravity session model) with `effort: null`. Override with explicit model selectors via `--routing-override` or a profile when required. Live native serving and subagent isolation remain `unverified` until qualified in a fresh interactive Antigravity session.
 
 ### Long multi-commit sessions
 

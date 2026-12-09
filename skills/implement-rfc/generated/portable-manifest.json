@@ -34,7 +34,7 @@
     },
     {
       "path": "config/routing.json",
-      "sha256": "133f645d022e252026a48c7a5afd1500da58650203801d0c14cd14dbea6cb6d6"
+      "sha256": "bba8bb84b23a947cabab5348e9de9dac1d969a0e57a54de811bf66a8aed783c2"
     },
     {
       "path": "config/strategy-catalog.json",
@@ -158,7 +158,7 @@
     },
     {
       "path": "references/runtime-compatibility.md",
-      "sha256": "f1d31ac8bbd5f671157325f20ea14c9106514fcab10041e4e25db15da708a8c8"
+      "sha256": "88027058c2a3db00656ae88420171568f87d1574ec223af40b40ac90d3cbce4e"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
@@ -586,7 +586,7 @@
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "70187dc5ba04f0d5dfce67b00d17a0e2b8bfab98442ede7b87ce436d2793b783"
+      "sha256": "e332355127d48bf22f2eda58c7a94baf7ac1602b1e10ad4bdf1f50c25c29f1c8"
     },
     {
       "path": "tests/test_strategy_study.py",
@@ -629,6 +629,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "374928fb46d5f30b",
+  "portable_digest": "4ba2c459159de7e3",
   "schema": "implement-rfc.portable-manifest.v1"
 }

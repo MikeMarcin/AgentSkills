@@ -58,7 +58,7 @@ class StrategyMaskPublicTests(unittest.TestCase):
                         self.assertEqual(roles[('claude', 'rfc-implementer')]['route'],
                                          {'model': 'claude-opus-5-5', 'effort': 'medium'})
                         self.assertEqual(roles[('gemini', 'rfc-implementer')]['route'],
-                                         {'model': 'pro'})
+                                         {'model': 'inherit'})
                     else:
                         self.assertEqual(result['roles'], [])
                 selected_roles = mask('status', '--project', root, '--check', '--workflow-profile', 'implement-rfc=planner-worker')
