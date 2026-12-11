@@ -12,7 +12,8 @@ import sys
 import tempfile
 import time
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "scripts"
@@ -23,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import cpp_architecture_rules  # noqa: E402
 import sample_rules  # noqa: E402
 from cpp_architecture_rules import cmake_text, lexer  # noqa: E402
-from cpp_architecture_rules.engine import RuleSet, RuleSetError, run  # noqa: E402
+from cpp_architecture_rules.engine import Context, RuleSet, RuleSetError, run  # noqa: E402
 from cpp_architecture_rules.harness import Coverage, run_check, timing_sweep  # noqa: E402
 from cpp_architecture_rules.rules import Count, Forbid, Lit, Procedure, Require, Sha256  # noqa: E402
 from cpp_architecture_rules.tree import MemoryTree, SourceFile  # noqa: E402
@@ -347,6 +348,55 @@ class CMakeTextTests(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0].arguments, ("core", "PRIVATE", "a b", "c)d", "$<IF:$<BOOL:x>,y,z>"))
         self.assertEqual([c.name for c in cmake_text.commands(text)], ["target_link_libraries", "if", "endif"])
+
+
+class ScopeTests(unittest.TestCase):
+    def test_globs_and_exclusions_match_normalized_posix_paths(self):
+        paths = (
+            "src/one/deep/z1.cpp",
+            "./src//.hidden.cpp",
+            "src/one/Case.CPP",
+            "src/one/part[1].cpp",
+            "src/top.cpp",
+            "src/one/b2.cpp",
+            "src/one/win\\name.cpp",
+        )
+        cases = (
+            ("src//./**/*.cpp/", ()),
+            ("src/**/[a-z]?.cpp", ("src/one/**",)),
+            ("src/**/*.CPP", ()),
+            ("src/**/part[[]1].cpp", ()),
+            ("src/**", ("src/.hidden.cpp", "src/**/win\\*.cpp")),
+            ("src/***/?.cpp", ()),
+            ("src/**/absent*.cpp", ()),
+        )
+        rules = RuleSet("scope", ("src",))
+        tree = MemoryTree({"README.md": "", ".": ""}, rules.scan_roots)
+        context = Context(rules, tree, prefilter=True)
+
+        # Use an unsorted listing with noncanonical spelling to verify that
+        # matching normalizes both inputs while the result retains tree paths.
+        with patch.object(tree, "listing", return_value=paths) as listing:
+            for pattern, exclude in cases:
+                with self.subTest(pattern=pattern, exclude=exclude):
+                    selected = {"README.md"}
+                    selected.update(path for path in paths if PurePosixPath(path).full_match(pattern))
+                    expected = tuple(sorted(
+                        path for path in selected
+                        if not any(PurePosixPath(path).full_match(item) for item in exclude)
+                    ))
+                    self.assertEqual(context.scope((pattern, "README.md"), exclude), expected)
+            listing.assert_called_once_with()
+
+    def test_explicit_paths_use_exact_lookup_and_posix_exclusions(self):
+        rules = RuleSet("scope", ("src",))
+        tree = MemoryTree({"src/a.cpp": "", ".": ""}, rules.scan_roots)
+        context = Context(rules, tree, prefilter=True)
+        with patch.object(tree, "listing", side_effect=AssertionError("explicit paths must not scan")):
+            self.assertEqual(context.scope(("./src/a.cpp",)), ())
+            self.assertEqual(context.scope(("src/a.cpp",), ("src/./a.cpp/",)), ())
+            self.assertEqual(context.scope((".",), ("*",)), (".",))
+            self.assertEqual(context.scope((".",), ("./",)), ())
 
 
 class CommandLineTests(unittest.TestCase):

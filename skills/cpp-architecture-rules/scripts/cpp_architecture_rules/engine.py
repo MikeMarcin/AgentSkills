@@ -15,15 +15,27 @@ rules that need it are skipped and still count as evaluated.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from glob import translate
 from pathlib import PurePosixPath
 
 from .rules import Rule
 from .tree import STANDARD_VIEWS, SourceFile, Tree, is_glob, normalize_scan_root
 
 MISSING_FILE_MESSAGE = "required file is missing: {path}"
+
+
+def _glob_path(path: str) -> str:
+    normalized = PurePosixPath(path).as_posix()
+    return "" if normalized == "." else normalized
+
+
+def _compile_glob(pattern: str) -> re.Pattern[str]:
+    # PurePosixPath.full_match uses this translation on normalized paths.
+    return re.compile(translate(_glob_path(pattern), recursive=True, include_hidden=True, seps="/"))
 
 
 class RuleSetError(ValueError):
@@ -142,6 +154,7 @@ class Context:
         self.failures: list[str] = []
         self._sources: dict[str, SourceFile | None] = {}
         self._listing: tuple[str, ...] | None = None
+        self._glob_paths: tuple[tuple[str, str], ...] | None = None
         self._scopes: dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[str, ...]] = {}
 
     def listing(self) -> tuple[str, ...]:
@@ -174,19 +187,25 @@ class Context:
         if cached is not None:
             return cached
         selected: set[str] = set()
-        globs = [pattern for pattern in patterns if is_glob(pattern)]
+        globs = []
         for pattern in patterns:
-            if not is_glob(pattern) and self.tree.exists(pattern):
+            if is_glob(pattern):
+                globs.append(pattern)
+            elif self.tree.exists(pattern):
                 selected.add(pattern)
         if globs:
-            for path in self.listing():
-                posix = PurePosixPath(path)
-                if any(posix.full_match(pattern) for pattern in globs):
+            if self._glob_paths is None:
+                self._glob_paths = tuple((path, _glob_path(path)) for path in self.listing())
+            matchers = tuple(_compile_glob(pattern).match for pattern in globs)
+            for path, normalized in self._glob_paths:
+                if any(match(normalized) for match in matchers):
                     selected.add(path)
-        if exclude:
-            selected = {
-                path for path in selected if not any(PurePosixPath(path).full_match(pattern) for pattern in exclude)
-            }
+        if exclude and selected:
+            exclusions = tuple(_compile_glob(pattern).match for pattern in exclude)
+            for path in tuple(selected):
+                normalized = _glob_path(path)
+                if any(match(normalized) for match in exclusions):
+                    selected.remove(path)
         result = tuple(sorted(selected))
         self._scopes[key] = result
         return result
