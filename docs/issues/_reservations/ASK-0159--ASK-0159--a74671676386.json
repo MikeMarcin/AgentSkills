@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0159"
+  ],
+  "reserve_for": "cpp-architecture-rules-optimization",
+  "purpose": "",
+  "created": "2026-12-11T06:17:04.746051+00:00",
+  "base": "1bcc30c84c25e018160120d09d08c4d63c9e0eac"
+}
