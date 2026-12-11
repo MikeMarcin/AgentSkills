@@ -26,6 +26,14 @@ sys.dont_write_bytecode = True
 
 SCHEMA = "implement-rfc.workflow-preflight.v1"
 SKILL = "implement-rfc"
+HOSTS = {
+    "codex": {"tool": "collaboration.spawn_agent", "selector": "agent_type",
+              "recovery": "Open a new thread on the same registered checkout and branch. If needed, prepare the checkout and open it as an existing project."},
+    "claude": {"tool": "Agent", "selector": "subagent_type",
+               "recovery": "Open a fresh Claude Code session and check project or personal agent discovery."},
+    "gemini": {"tool": "invoke_subagent",
+               "recovery": "Open a fresh Antigravity session, then check agent discovery and the configured model tier."},
+}
 REQUIRED_READINESS = "workflow_readiness_v1"
 EXIT = {"ready": 0, "incomplete": 1, "unsupported": 1, "error": 2}
 
@@ -57,8 +65,10 @@ def run(command: list[str], *args: str, cwd: Path | None = None) -> tuple[int, d
 
 def preflight(root: Path, command: list[str], *, mode: str | None = None,
               workflow_root: Path | None = None, strategy: str | None = None,
-              selection: dict | None = None) -> dict:
+              selection: dict | None = None, agent: str | None = None) -> dict:
     result = dict(schema=SCHEMA, state="error", root=str(root), program=command, detail=None, roles=[], host_load="not_verified")
+    if agent:
+        result["agent"] = agent
     import execution_strategy
     try:
         chosen = execution_strategy.resolve(strategy, preserved=selection)
@@ -105,6 +115,8 @@ def preflight(root: Path, command: list[str], *, mode: str | None = None,
         return result
     selected = ("--user",) if context.mode == "personal" else ("--project", str(root))
     profile_args = ('--workflow-profile', f'{SKILL}={profile}') if profile is not None else ()
+    if agent and profile is not None and workflow.get("profile_agent_selection") == "--workflow-agent":
+        profile_args += ("--workflow-agent", agent)
     commands = {entry.get("name") for entry in (caps.get("data") or {}).get("commands", [])}
     inspection = "status" if "status" in commands else "ensure"
     code, ensure, text = run(command, inspection, *selected, "--check", *profile_args)
@@ -122,8 +134,14 @@ def preflight(root: Path, command: list[str], *, mode: str | None = None,
                    for skill in entry.get("skills") or [] if skill.get("skill") == SKILL), None)
     if report is not None:
         result["roles"] = [dict(agent=row["agent"], name=row["name"], state=row["state"], route=row.get("route") or {})
-                           for row in report.get("roles") or []]
-        result["host_load"] = next((row.get("host_load") for row in report.get("roles") or [] if row.get("host_load")), "not_verified")
+                           | ({"path": row["path"]} if row.get("path") else {})
+                           | ({"sha256": row["observed_sha256"]} if row.get("observed_sha256") else {})
+                           for row in report.get("roles") or [] if not agent or row["agent"] == agent]
+        if agent:
+            result["host_dispatch"] = dict(HOSTS[agent], state="check_current_session", root=str(selected_root),
+                                           roles=[row["name"] for row in result["roles"]])
+    if workflow.get("worktree_setup"):
+        result["worktree_preparation"] = workflow["worktree_setup"]
     error = ensure.get("error") or {}
     if profile is not None and report is not None and report.get('selected_profile') != profile:
         result.update(state='unsupported', detail='MASK did not examine the selected requirement profile')
@@ -131,19 +149,23 @@ def preflight(root: Path, command: list[str], *, mode: str | None = None,
     if scope is None or report is None or report.get("workflow") != "declared":
         if error:
             # The program supports the contract but could not examine this consumer (unregistered, unapproved, drifted...).
-            result.update(state="incomplete", detail=f"{error.get('code')}: {error.get('message')}")
+            result.update(state="incomplete", detail=f"{error.get('code')}: {error.get('message')}",
+                          remediation=error.get("remediation") or [], blocker=error)
             return result
         result.update(state="unsupported", detail="MASK returned success without examining a declared implement-rfc workflow "
                       f"for this consumer (scope workflow: {scope.get('workflow') if scope else 'absent'}); "
                       "link-only success is not workflow readiness")
         return result
     if ensure.get("ok") and scope.get("workflow") == "complete" and report.get("complete") and data.get("readiness") in ("ready_pinned", "ready_legacy_unpinned", "ready_dev_link"):
+        if agent and any(row["state"] in ("not_applicable", "target_disabled") for row in result["roles"]):
+            result.update(state="incomplete", detail=f"the selected profile's {agent} role target is disabled")
+            return result
         result['deployment_readiness'] = data['readiness']
         result.update(state="ready", detail="selected declared requirements and inputs match the scope and source/tracker binding; host loading is not verified by this check")
         return result
     rows = (error.get("details") or {}).get("workflow") or []
     result.update(state="incomplete", detail=error.get("message") or f"workflow {scope.get('workflow')}; readiness {data.get('readiness')}",
-                  blockers=rows)
+                  blockers=rows, remediation=error.get("remediation") or [])
     return result
 
 
@@ -154,6 +176,7 @@ def main() -> int:
     parser.add_argument("--workflow-root", type=Path, help="Explicit external tracker worktree for personal mode")
     parser.add_argument('--strategy', help='Explicit registered strategy/preset; separate from storage --mode')
     parser.add_argument('--selection', type=Path, help='Preserved resolved strategy snapshot')
+    parser.add_argument("--agent", choices=tuple(HOSTS), help="Select requirements for the current host")
     parser.add_argument("--mask", help="MASK launcher on PATH or an absolute mask.py; default MASK_PROGRAM or 'mask'")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -166,7 +189,7 @@ def main() -> int:
         try:
             selection = execution_strategy.read_json(args.selection) if args.selection else None
             result = preflight(root, command, mode=args.mode, workflow_root=args.workflow_root,
-                               strategy=args.strategy, selection=selection)
+                               strategy=args.strategy, selection=selection, agent=args.agent)
         except (ValueError, OSError) as exc:
             result = dict(state='error', detail=str(exc), roles=[])
     if args.json:

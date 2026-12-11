@@ -61,6 +61,20 @@ class StrategyMaskPublicTests(unittest.TestCase):
                                          {'model': 'inherit'})
                     else:
                         self.assertEqual(result['roles'], [])
+                for agent, tool, file in (
+                        ('codex', 'collaboration.spawn_agent', '.codex/agents/rfc-implementer.toml'),
+                        ('claude', 'Agent', '.claude/agents/rfc-implementer.md'),
+                        ('gemini', 'invoke_subagent', '.agents/agents/rfc-implementer.md')):
+                    done = subprocess.run([sys.executable, '-B', str(script), '--repo-root', str(root),
+                                           '--mask', os.environ['MASK_TEST_PROGRAM'], '--agent', agent, '--json'],
+                                          env=env, capture_output=True, text=True)
+                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                    result = json.loads(done.stdout)
+                    self.assertEqual(result['host_load'], 'not_verified')
+                    self.assertEqual((result['host_dispatch']['tool'], result['host_dispatch']['state']),
+                                     (tool, 'check_current_session'))
+                    self.assertEqual([(row['agent'], row['path']) for row in result['roles']], [(agent, file)])
+                    self.assertEqual(len(result['roles'][0]['sha256']), 64)
                 selected_roles = mask('status', '--project', root, '--check', '--workflow-profile', 'implement-rfc=planner-worker')
                 self.assertTrue(selected_roles['ok'], selected_roles)
                 default=mask('status','--project',root,'--check')

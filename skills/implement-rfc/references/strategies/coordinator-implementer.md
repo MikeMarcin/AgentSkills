@@ -7,13 +7,15 @@ milestone** below; it does not run the coordinator loop.
 
 ## Coordinate
 
-Run `workflow_preflight.py --repo-root ROOT --selection FILE --json` for the resolved
-selection. Add `--mode personal` only for personal tracker storage. This recipe needs
-the native `rfc-implementer` role for the active host. Use its generated exact route
-and the independently configured coordinator session route; an unavailable model or
-explicit effort control is a capability blocker, not a reason to substitute another
-route. Preserve an explicitly chosen coordinator session route.
-[Host controls](../strategy-host-controls.md) covers scoped setup.
+Run `workflow_preflight.py --repo-root ROOT --selection FILE --agent HOST --json`
+for the resolved selection and active host (`codex`, `claude` or `gemini`). Add
+`--mode personal` for personal tracker storage. When file readiness fails, surface
+MASK’s checkout remedy and recheck after preparation. Use the independently
+configured coordinator session route and the generated route for the child.
+Unavailable required model or effort controls block dispatch under this strategy.
+
+Before releasing an assignment, follow [Native dispatch](../native-role-dispatch.md)
+for `rfc-implementer`. This check is required even when the file preflight succeeds.
 
 For each milestone:
 
