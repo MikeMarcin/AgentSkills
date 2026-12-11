@@ -2,7 +2,7 @@
 schema: implement-rfc.card.v1
 id: ASK-0159
 title: Optimize cpp-architecture-rules
-status: Ready
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"baseline":"1bcc30c84c25e018160120d09d08c4d63c9e0eac","reservation":"docs/issues/_reservations/ASK-0159--ASK-0159--a74671676386.json","mandate_revision":1}
