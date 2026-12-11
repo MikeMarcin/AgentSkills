@@ -14,8 +14,8 @@ import test_usage_report as report_fixture
 
 
 def fixture():
-    arm=dict(arm_id='native',strategy='native-astra-ultra',topology_id='native',recipe_revision='1',
-             requested_routing={'primary':dict(provider='codex',model='gpt-6-astra',effort='ultra')},
+    arm=dict(arm_id='native',strategy='native-astra-max',topology_id='native',recipe_revision='1',
+             requested_routing={'primary':dict(provider='codex',model='gpt-6.3-astra',effort='max')},
              child_route_ownership='native_system',effective_configuration_reference='fixture:config',
              observed_serving_reference=None,source_worktree='fixture:source',tracker_worktree=None)
     return dict(schema=study.SCHEMA,status='frozen',study_id='fixture-study',
@@ -27,7 +27,7 @@ def fixture():
 def assignment(session='s',**changes):
     return dict(session=session,task_id='fixture-study:native:task',attempt_id='initial-1',evidence_ref='fixture:assignment',
         since='2026-09-19T00:00:00Z',until='2026-09-20T00:00:00Z',study_id='fixture-study',arm_id='native',
-        strategy='native-astra-ultra',topology_id='native',recipe_revision='1',phase='initial',cost_bucket='arm',
+        strategy='native-astra-max',topology_id='native',recipe_revision='1',phase='initial',cost_bucket='arm',
         coverage='partial',route_ownership='system',**changes)
 
 
@@ -138,5 +138,5 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(result['study']['total_observed_tokens'],120)
             self.assertEqual(result['study']['arms'][0]['attempts'][0]['observed_components_tokens'],15)
             ledger=(self.root/'report/ledger.csv').read_text()
-            self.assertIn('native-astra-ultra',ledger);self.assertIn('route_ownership',ledger)
+            self.assertIn('native-astra-max',ledger);self.assertIn('route_ownership',ledger)
             self.assertEqual(result['acceptance_unit'],'experiment_alternative')

@@ -1,3 +1,11 @@
+# Astra 6.3 routing, 2026-12-11
+
+The Codex model catalog lists `gpt-6.3-astra` with xhigh and max.
+The owner prefers to cap strategy presets at max.
+Keeping the existing Astra assignments targets difficult implementation,
+critical review and the three explicit strategy presets. No comparative
+quality, cost or latency measurements informed this update.
+
 # Codex 6.2 owner-directed promotion, 2026-11-18
 
 Michael approved updating the Codex role allocation to Sol 6.2 and Astra 6.2,

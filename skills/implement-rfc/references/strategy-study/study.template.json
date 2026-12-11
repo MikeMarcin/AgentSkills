@@ -23,7 +23,7 @@
       "requested_routing": {
         "primary": {
           "provider": "codex",
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "effort": "max"
         }
       },
@@ -35,14 +35,14 @@
     },
     {
       "arm_id": "native",
-      "strategy": "native-astra-ultra",
+      "strategy": "native-astra-max",
       "topology_id": "native",
       "recipe_revision": null,
       "requested_routing": {
         "primary": {
           "provider": "codex",
-          "model": "gpt-6-astra",
-          "effort": "ultra"
+          "model": "gpt-6.3-astra",
+          "effort": "max"
         }
       },
       "child_route_ownership": "native_system",

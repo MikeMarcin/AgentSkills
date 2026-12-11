@@ -13,9 +13,9 @@ The coordinator's current route is never an implicit engineering override.
 | `rfc-worker` | standard | Sol 6.2 high | Opus 5.5 medium |
 | `rfc-implementer` | implementation | Sol 6.2 xhigh | Opus 5.5 medium |
 | `rfc-integrator` | integration | Sol 6.2 high | Opus 5.5 high |
-| `rfc-worker-deep` | deep | Astra 6.2 xhigh | Fable 5.2 high |
+| `rfc-worker-deep` | deep | Astra 6.3 xhigh | Fable 5.2 high |
 | `rfc-reviewer` | review | Sol 6.2 xhigh | Opus 5.5 xhigh |
-| `rfc-reviewer-critical` | critical | Astra 6.2 xhigh | Fable 5.2 xhigh |
+| `rfc-reviewer-critical` | critical | Astra 6.3 xhigh | Fable 5.2 xhigh |
 
 Standard is broad engineering; deep addresses named unresolved difficulty.
 Review is independently configurable from deep implementation. Critical review
@@ -53,6 +53,12 @@ fallback for max is documented in [codex-lanes.md](codex-lanes.md). No automatic
 client upgrade, other effort clamp, reset or credit purchase is authorized.
 The bounded Fable quota fallback below is the approved model substitution.
 Preserve processing speed.
+
+## Astra 6.3 routing, 2026-12-11
+
+The deep worker and critical reviewer use Astra 6.3 at xhigh. The direct, native
+and planner presets all use Astra 6.3 at max.
+Routine engineering stays on Sol 6.2 and mechanical tasks stay on Luna.
 
 ## Codex 6.2 promotion, 2026-11-18
 

@@ -113,19 +113,19 @@
       "routing": {
         "primary": {
           "provider": "codex",
-          "model": "gpt-6.2-astra",
+          "model": "gpt-6.3-astra",
           "effort": "max"
         }
       }
     },
     {
-      "id": "native-astra-ultra",
+      "id": "native-astra-max",
       "topology_id": "native",
       "routing": {
         "primary": {
           "provider": "codex",
-          "model": "gpt-6.2-astra",
-          "effort": "ultra"
+          "model": "gpt-6.3-astra",
+          "effort": "max"
         }
       }
     },
@@ -135,7 +135,7 @@
       "routing": {
         "primary": {
           "provider": "codex",
-          "model": "gpt-6.2-astra",
+          "model": "gpt-6.3-astra",
           "effort": "max"
         }
       }

@@ -1,7 +1,7 @@
 # Native recipe
 
 The primary delivers the authorized task and common engineering/bookkeeping contract.
-For native-astra-ultra, request Astra Ultra. Native behavior owns whether to delegate,
+For native-astra-max, request Astra Max. Native behavior owns whether to delegate,
 partitioning, contexts and child routes. Zero children is a valid native outcome.
 Use normal built-in capabilities; this path adds no outer coordinator, RFC custom-role
 policy, worker quota, prescribed pipeline or mandatory context renewal.
@@ -16,8 +16,8 @@ Before a new session, read [Scoped host controls](../strategy-host-controls.md).
 Inspect project/user/plugin instructions, custom agents and inherited child-route
 defaults for treatment leakage. Use supported task-scoped settings or an isolated
 task environment; preserve project correctness, permissions and global configuration.
-If exclusion cannot be established, record contamination/uncertainty. A Max request
-plus hand-written role orchestration is not a substitute for native Ultra.
+If exclusion cannot be established, record contamination/uncertainty. Leave delegation
+decisions to the native runtime.
 
 Keep requested, effective and observed routes separate. Native routes may remain
 system-owned and unobservable. Use existing usage capture/reporting; retain partial

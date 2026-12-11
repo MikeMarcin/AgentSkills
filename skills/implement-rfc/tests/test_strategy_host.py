@@ -11,13 +11,13 @@ import strategy_host as host
 
 
 class HostTests(unittest.TestCase):
-    def test_astra_presets_use_62_with_preserved_efforts(self):
+    def test_astra_presets_use_63_at_max(self):
         for preset, effort in [('direct-astra-max', 'max'),
-                               ('native-astra-ultra', 'ultra'),
+                               ('native-astra-max', 'max'),
                                ('planner-cheaper-worker-strict', 'max')]:
             with self.subTest(preset=preset):
                 self.assertEqual(strategy.resolve(preset)['routing']['primary'],
-                                 {'provider': 'codex', 'model': 'gpt-6.2-astra', 'effort': effort})
+                                 {'provider': 'codex', 'model': 'gpt-6.3-astra', 'effort': effort})
 
     def test_default_coordinator_and_leaf_implementer_controls(self):
         selected = strategy.resolve()
@@ -40,10 +40,10 @@ class HostTests(unittest.TestCase):
             host.render_implementer(strategy.resolve('direct-astra-max'))
 
     def test_direct_native_controls_and_zero_child_is_not_an_error(self):
-        direct=strategy.resolve('direct-astra-max');native=strategy.resolve('native-astra-ultra')
+        direct=strategy.resolve('direct-astra-max');native=strategy.resolve('native-astra-max')
         self.assertFalse(tomllib.loads(host.render(direct))['agents']['enabled'])
         rendered=tomllib.loads(host.render(native))
-        self.assertEqual(rendered['model_reasoning_effort'],'ultra')
+        self.assertEqual(rendered['model_reasoning_effort'],'max')
         self.assertEqual(rendered['agents'],{'enabled':True})
         self.assertEqual(native['instruction_paths'],['references/engineering-contract.md','references/strategies/native.md'])
         self.assertEqual(native['owners']['engineering'],'primary')
@@ -78,7 +78,7 @@ class HostTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);inherited=root/'global.toml';scoped=root/'scoped.toml';instructions=root/'AGENTS.md';agents=root/'agents';agents.mkdir()
             inherited.write_text('[agents]\ndefault_subagent_model="custom"\ndefault_subagent_reasoning_effort="low"\n')
-            selected=strategy.resolve('native-astra-ultra');scoped.write_text(host.render(selected))
+            selected=strategy.resolve('native-astra-max');scoped.write_text(host.render(selected))
             instructions.write_text('You are the coordinator. Dispatch an rfc-integrator.\n')
             (agents/'rfc-worker.toml').write_text('name="rfc-worker"\n')
             result=host.inspect(selected,[inherited,scoped],[instructions],[agents],complete_inputs=True)

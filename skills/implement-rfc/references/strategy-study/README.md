@@ -3,7 +3,7 @@
 Status: preparation only; M4 has not run. This kit selects no product task, baseline,
 budget, exact judge route or worktree location. Copy the [draft template](study.template.json)
 only when the owner authorizes a future study. Default arms are Direct Astra Max,
-Native Astra Ultra and the existing coordinated baseline. Planner-worker is optional;
+Native Astra Max and the existing coordinated baseline. Planner-worker is optional;
 its missing worker route never blocks an independently selected three-arm study.
 
 ## Freeze the study before implementation
@@ -58,7 +58,7 @@ Run these commands against the installed skill package, substituting task-owned 
 ```sh
 python3 scripts/strategy_study.py --study references/strategy-study/study.template.json
 python3 scripts/execution_strategy.py resolve --strategy direct-astra-max --json
-python3 scripts/execution_strategy.py resolve --strategy native-astra-ultra --json
+python3 scripts/execution_strategy.py resolve --strategy native-astra-max --json
 python3 scripts/strategy_host.py render --selection SELECTION.json
 python3 scripts/strategy_host.py inspect --selection SELECTION.json --config SCOPED.toml
 python3 scripts/strategy_study.py --study FROZEN-STUDY.json --require-frozen

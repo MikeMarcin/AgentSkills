@@ -25,9 +25,9 @@ Use direct-astra-max. You own engineering, product edits, verification and bookk
 Model delegation is disabled; do not invoke other models through any alternate tool.
 Use primary checkpoints. Report missing enforcement/serving evidence honestly.
 
-## Native Astra Ultra addendum
+## Native Astra Max addendum
 
-Use native-astra-ultra. You own delivery with native delegation available; native
+Use native-astra-max. You own delivery with native delegation available; native
 controls determine whether to delegate and the child routes. Zero children is valid.
 Use no outer RFC coordinator or custom RFC role policy. Report inherited policy/route
 contamination or unavailable capability. Use supported native lifecycle observations;
