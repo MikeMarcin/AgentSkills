@@ -2,7 +2,7 @@
 schema: implement-rfc.card.v1
 id: ASK-0162
 title: Keep generated link inventories out of routine RFC context
-status: Ready
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"reservation":"docs/issues/_reservations/ASK-0162--ASK-0162--ee243b387574.json","strategy":"direct"}
