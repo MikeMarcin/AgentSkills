@@ -5,7 +5,7 @@ title: Review and streamline the canonical skill library
 status: "In Progress"
 rfcs: []
 depends_on: []
-metadata: {"baseline":"74029cde11a5d3368ad40843fde281e6502bcfea","reservation":"docs/issues/_reservations/ASK-0160--ASK-0160--e09af654caba.json","strategy":"direct"}
+metadata: {"baseline":"74029cde11a5d3368ad40843fde281e6502bcfea","reservation":"docs/issues/_reservations/ASK-0160--ASK-0160--e09af654caba.json","strategy":"direct","mandate_revision":2}
 ---
 
 # Review and streamline the canonical skill library
@@ -20,3 +20,11 @@ and third-party notices. Live deployment and consumer changes are outside scope.
   common paths and keep specialized procedures and helpers reachable.
 - AC3. Verify package, workflow and catalog integrity, including disposable
   consumers and the public MASK command paths. Record limitations.
+
+The owner requested evals for every retained skill and asked to keep live
+import details off ordinary RFC execution paths.
+
+- AC4. Provide behavioral and discovery evals for each current catalog ID.
+  Check coverage and scoring, including failures, without deploying test data.
+- AC5. Keep RFC intake conditional. Distinguish import-only from execution
+  and verify the cost of resuming an adopted plan.
