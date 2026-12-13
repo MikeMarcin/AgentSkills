@@ -2,8 +2,8 @@
 
 Use only to bring supplied work onto the live board or resume that operation.
 The project integrator owns import on `main`. For personal storage use the
-selected tracker and its guards. Resolve the keys below from the consumer's
-`project.json`. Drafting, interviewing or inspecting a pack grants no live
+selected tracker and its guards. Use the keys in the resolved compact
+`config`. Drafting, interviewing or inspecting a pack grants no live
 write authority.
 
 1. Inventory the original RFCs, cards, manifest, entrypoint, order and support

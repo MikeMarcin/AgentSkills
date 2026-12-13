@@ -103,6 +103,46 @@ class ConsumerContextTests(unittest.TestCase):
             self.assertIn(str(root), result.stdout)
             self.assertIn(root.name, result.stdout)
 
+    def test_compact_context_preserves_rules_and_isolates_linked_consumers(self):
+        config = write_context(self.a, token="alpha")
+        config["bookkeeping"] = {
+            "deferring_lanes": ["10-backlog"], "parked_on": ["human-review"],
+            "blocked_by_forbidden_prefixes": ["platform-"],
+            "protected_globs": ["capture/**"], "editable_globs": ["capture/live.md"],
+            "link_roots": [f"inventory/{i}.md" for i in range(1000)],
+        }
+        write_context(self.a, config=config)
+        entry = self.base / "shared"
+        entry.symlink_to(SKILL_DIR, target_is_directory=True)
+        for root in (self.a, self.b):
+            context = module.resolve_context(repo_root=root)
+            before = context.project_config_path.read_bytes()
+            command = [sys.executable, str(entry / "scripts/project_config.py"), "--repo-root", str(root)]
+            identity = json.loads(subprocess.check_output([*command, "--json"], cwd=self.b))
+            self.assertNotIn("config", identity)
+            expected = copy.deepcopy(context.config)
+            if root == self.a:
+                self.assertEqual(expected, config)
+                del expected["bookkeeping"]["link_roots"]
+                expected["bookkeeping"]["link_root_count"] = 1000
+            self.assertEqual(module.compact_config(context.config), expected)
+            self.assertEqual(context.config, json.loads(before))
+            output = subprocess.check_output([*command, "--compact"], cwd=self.b)
+            self.assertEqual(json.loads(output), {
+                **identity, "project_rules_path": str(context.project_rules_path), "config": expected,
+            })
+            self.assertEqual(context.project_config_path.read_bytes(), before)
+
+        config["bookkeeping"]["link_roots"] = []
+        self.assertEqual(module.compact_config(config)["bookkeeping"]["link_root_count"], 0)
+        config["bookkeeping"]["link_roots"] = ["docs", "../escape"]
+        write_context(self.a, config=config)
+        refused = subprocess.run([sys.executable, str(SCRIPT), "--repo-root", str(self.a), "--compact"],
+                                 text=True, capture_output=True)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("bookkeeping.link_roots", refused.stderr)
+        self.assertEqual(refused.stdout, "")
+
     def test_explicit_environment_and_invalid_explicit_never_fall_through(self):
         os.environ[module.PROJECT_ROOT_ENV] = str(self.b)
         self.assertEqual(module.resolve_context(cwd=self.a).repo_root, self.b)

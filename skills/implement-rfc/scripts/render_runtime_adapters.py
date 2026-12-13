@@ -346,7 +346,7 @@ def rendered_role_instructions(
     if project.get("_personal_scope"):
         instructions.append(
             "For an assignment in personal mode, use its source root, tracker root, "
-            "runtime root and project facts. Read the tracker project.json/project.md "
+            "runtime root and compact project facts. Read the tracker's project.md "
             "and the shared personal-storage reference before acting. Project-specific "
             "addenda come from the assignment, not this personal role file."
         )

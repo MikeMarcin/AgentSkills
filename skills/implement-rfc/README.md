@@ -154,9 +154,16 @@ roles, and rendering does not select or hot-switch the current session.
 Invoke the physical shared script or either skill link from the consumer:
 
 ```sh
-python3 /path/to/implement-rfc/scripts/project_config.py --repo-root /path/to/consumer
+python3 /path/to/implement-rfc/scripts/project_config.py --repo-root /path/to/consumer --compact
 python3 /path/to/implement-rfc/scripts/audit_board.py --repo-root /path/to/consumer
 ```
+
+`--compact` validates the full file and displays the `--json` identity fields,
+`project_rules_path` and `config`. Only `bookkeeping.link_roots` changes, to
+`link_root_count`. Protection and edit rules stay visible. Read the reported
+`project.md`. For link work, query the relevant paths in the original
+`project.json`. Never write the display back to the file. Board tools use the
+full validated config.
 
 Explicit `--repo-root PATH` (API `repo_root=PATH`) takes precedence over
 `IMPLEMENT_RFC_PROJECT_ROOT`, then Git's root for invocation CWD. Nested CWD

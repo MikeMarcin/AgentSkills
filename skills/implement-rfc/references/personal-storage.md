@@ -22,8 +22,8 @@ Git common-directory identity under `IMPLEMENT_RFC_HOME` (default
 For status, call `scripts/personal_tracker.py --repo-root SOURCE --json status`.
 It reads the remembered mode and creates nothing. `--mode project` or
 `--mode personal` overrides the remembered selection for that invocation.
-`scripts/project_config.py --repo-root SOURCE --json` exposes `source_root`,
-`workflow_root`, `runtime_root` and `mode` for subsequent helper calls. An
+`scripts/project_config.py --repo-root SOURCE --compact` reports the selected
+roots, mode, tracker facts and `project.md` path for subsequent work. An
 explicit `--mode personal --workflow-root TRACKER` can inspect an already
 configured tracker without a binding, but must agree with one if present; it
 never writes a new binding.

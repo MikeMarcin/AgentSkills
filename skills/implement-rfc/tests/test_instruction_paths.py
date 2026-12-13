@@ -11,6 +11,19 @@ from project_fixtures import CONFIG
 
 
 class InstructionPaths(unittest.TestCase):
+    def test_compact_startup_retains_project_rules(self):
+        for path in ('SKILL.md', 'references/strategies/coordinator-integrator.md'):
+            guide = (ROOT / path).read_text()
+            self.assertIn('project_config.py --repo-root ROOT --compact', guide)
+            self.assertIn('project.md', guide)
+        roles = renderer.validate_roles(json.loads((ROOT / 'config/roles.json').read_text()))
+        for name in ('rfc-implementer', 'rfc-integrator'):
+            for facts in (CONFIG, dict(CONFIG, _personal_scope=True)):
+                prompt = renderer.role_prompt(name, roles[name], {'model': 'fixture', 'effort': 'high'}, facts)
+                self.assertIn('project_config.py --repo-root ROOT --compact', prompt)
+                self.assertIn('project.md', prompt)
+                self.assertNotIn('project.json', prompt)
+
     def test_plan_first_projection_and_checked_continuation_in_both_hosts(self):
         skill=(ROOT/'SKILL.md').read_text()
         self.assertIn('**only the selected recipe entrypoint**',skill)

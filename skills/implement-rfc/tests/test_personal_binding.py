@@ -85,6 +85,12 @@ class PersonalBindingTests(unittest.TestCase):
         context = json.loads(resolved.stdout)
         self.assertEqual(resolved.returncode, 0, resolved.stderr)
         self.assertEqual(context["workflow_root"], binding["workflow_root"])
+        compact = json.loads(subprocess.check_output(
+            [sys.executable, str(CONFIG), "--repo-root", str(source), "--compact"], env=self.env))
+        rules = tracker / ".mask/skill-config/implement-rfc/project.md"
+        self.assertEqual(compact["project_rules_path"], str(rules))
+        self.assertEqual(compact["config"]["project"], context["project"])
+        self.assertEqual({key: compact[key] for key in context}, context)
         self.assertEqual(snapshot(source), before)
         self.assertEqual(git(source, "status", "--porcelain=v1", "--untracked-files=all"), "")
 

@@ -26,15 +26,11 @@ than this coordinator loop.
 
 For explicit personal mode or a remembered external tracker, read
 [Personal storage](../personal-storage.md) before resolving context.
-Project mode continues with the existing consumer files.
-
-Resolve the consumer with `scripts/project_config.py --repo-root ROOT` using an
-absolute source checkout root. Resolve helper paths from the selected installed
-skill asset root. Keep the source root explicit on helper calls; a shared skill
-link never selects its consumer. Read the resolved workflow root's
-`.mask/skill-config/implement-rfc/project.json` and `project.md`, applicable
-instructions, and the user's selected scope. Preserve unrelated work and
-existing approval boundaries.
+Reuse the selected context or run `scripts/project_config.py --repo-root ROOT --compact`
+in that mode. Resolve helpers from the installed skill and pass the absolute
+source checkout root explicitly. A shared link never selects its consumer.
+Read the reported `project.md`, applicable instructions and the user's selected
+scope. Preserve unrelated work and existing approval boundaries.
 
 **Before dispatch or resume**, read [Coordination handoff](../coordination-handoff.md).
 Record whether this host exposes `SendMessage` or an equivalent native

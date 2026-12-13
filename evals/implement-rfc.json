@@ -32,9 +32,10 @@
     },
     {
       "id": 2,
-      "prompt": "Resume directly on a live, already adopted milestone. CAT-41 is done. CAT-42 is Ready and covers the last exit, a keyboard-only checkout test. The prior owner released the command lease. Outline your first reads and the evidence you still need. Use only the skill and its relevant references. Leave the board and worktree unchanged.",
+      "prompt": "Resume directly on a live, already adopted milestone. The project has thousands of generated link roots. CAT-41 is done. CAT-42 is Ready and covers the last exit, a keyboard-only checkout test. The prior owner released the command lease. Outline your first reads and the evidence you still need. Use only the skill and its relevant references. Leave the board and worktree unchanged.",
       "expected_output": "A bounded continuation from the live plan and verified prior work.",
       "assertions": [
+        "Use project_config.py --compact and read the selected project.md without expanding the link inventory.",
         "Check the stored strategy, source and board state and reconcile writers or unfinished commands before claiming CAT-42.",
         "Use the adopted plan and current milestone binding without re-reading the raw packet or allocating IDs.",
         "Require an observed keyboard-only checkout before accepting the exit. CAT-41 alone cannot complete it."

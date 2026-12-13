@@ -11,9 +11,10 @@ when needed. Optional `grill-rfc` adds no execution gate. For managed station
 launch, status, takeover or ownership guards, use `remote-station`.
 
 For explicit personal storage or a remembered external tracker, first read
-[Personal storage](references/personal-storage.md). Otherwise run
-`scripts/project_config.py --repo-root ROOT` and read the consumer's
-`project.json`, `project.md` and applicable repository instructions.
+[Personal storage](references/personal-storage.md). Run
+`scripts/project_config.py --repo-root ROOT --compact` in the selected mode.
+Read the reported `project.md` and applicable repository instructions.
+Inspect individual `project.json` link roots only for link work.
 
 ## Limited requests
 

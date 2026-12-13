@@ -347,16 +347,25 @@ def closeout_card_matcher(config: dict[str, Any]):
     return lambda _path, matter: bool(matter.get("closeout_for"))
 
 
+def compact_config(config: dict[str, Any]) -> dict[str, Any]:
+    """Summarize validated facts for display, leaving the board's inputs intact."""
+    view = config.copy()
+    if "bookkeeping" in config:
+        rules = config["bookkeeping"].copy()
+        rules["link_root_count"] = len(rules.pop("link_roots"))
+        view["bookkeeping"] = rules
+    return view
+
 
 if __name__ == "__main__":
-    import sys
-
     try:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--repo-root", type=Path)
         parser.add_argument("--mode", choices=("project", "personal"))
         parser.add_argument("--workflow-root", type=Path)
         parser.add_argument("--json", action="store_true")
+        parser.add_argument("--compact", action="store_true",
+                            help="show resolved roots, rules path and validated facts as JSON, counting link roots")
         args = parser.parse_args()
         context = resolve_context(repo_root=args.repo_root, mode=args.mode,
                                   workflow_root=args.workflow_root)
@@ -364,13 +373,19 @@ if __name__ == "__main__":
     except ProjectConfigError as error:
         print(f"error: {error}", file=sys.stderr)
         raise SystemExit(2)
-    if args.json:
-        print(json.dumps({"mode": context.mode, "source_root": str(context.source_root),
-                          "source_common_dir": str(context.source_common_dir),
-                          "workflow_root": str(context.workflow_root),
-                          "workflow_common_dir": str(context.workflow_common_dir),
-                          "runtime_root": str(context.runtime_root) if context.runtime_root else None,
-                          "project": loaded["project"]}))
+    if args.json or args.compact:
+        result = {
+            "mode": context.mode, "source_root": str(context.source_root),
+            "source_common_dir": str(context.source_common_dir),
+            "workflow_root": str(context.workflow_root),
+            "workflow_common_dir": str(context.workflow_common_dir),
+            "runtime_root": str(context.runtime_root) if context.runtime_root else None,
+            "project": loaded["project"],
+        }
+        if args.compact:
+            result["project_rules_path"] = str(context.project_rules_path)
+            result["config"] = compact_config(loaded)
+        print(json.dumps(result, separators=(",", ":") if args.compact else None))
     else:
         print(f"consumer: {context.source_root}")
         print(f"workflow: {context.workflow_root} ({context.mode})")
