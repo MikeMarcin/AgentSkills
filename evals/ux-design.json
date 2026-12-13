@@ -1,0 +1,43 @@
+{
+  "skill_name": "ux-design",
+  "should_trigger": [
+    "Critique our Qt inspector layout for keyboard and narrow-panel use.",
+    "Improve the interaction design of a mobile checkout form."
+  ],
+  "should_skip": [
+    "Refactor the database layer behind the checkout form.",
+    "Calculate the aspect ratio of a 1920 by 1080 screenshot."
+  ],
+  "decision": {
+    "prompt": "A browser-based editor has a desktop-style inspector but runs entirely in the browser. Which references best cover it?",
+    "options": [
+      "Native desktop and Qt widgets.",
+      "Web plus editors and tools.",
+      "Web plus mobile and game UI."
+    ],
+    "answer": "B",
+    "reason": "Choose the actual delivery surface and the relevant specialization."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Critique only. Our Qt property editor has a fixed 300 px panel. At 150% scale, translated labels cover fields and the delete icon slides under the pointer when validation text arrives. Give prioritized fixes and how you would verify them.",
+      "expected_output": "A targeted critique of two observable interaction hazards.",
+      "assertions": [
+        "Address accidental deletion from unstable targets, for example by reserving space or stabilizing the action area.",
+        "Offer an adaptive label and field layout that preserves full names, keyboard access and discoverable icon purpose.",
+        "Verify long translated labels, scaled rendering, narrow widths and validation transitions, with no claim of an unseen render."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Sketch the interaction for a phone checkout. A save takes four seconds and may fail offline. The user entered a long address and uses a screen reader. What changes across states?",
+      "expected_output": "A concrete accessible flow for pending, error and successful states.",
+      "assertions": [
+        "Acknowledge submission immediately and guard against accidental duplicate orders.",
+        "Keep input on failure, explain what happened and offer a retry without losing the address.",
+        "Provide accessible feedback and focus behavior and distinguish completed checkout from a still-pending request."
+      ]
+    }
+  ]
+}

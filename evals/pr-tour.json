@@ -1,0 +1,43 @@
+{
+  "skill_name": "pr-tour",
+  "should_trigger": [
+    "Help me rehearse the guided author tour for this GitHub PR.",
+    "Resume my bpr tour draft and tighten the second stop’s comment."
+  ],
+  "should_skip": [
+    "Reply by item to my reviewer’s Review Cycle export.",
+    "Summarize a diff without creating a guided route."
+  ],
+  "decision": {
+    "prompt": "The author says ‘Looks good’ about one stop. The other suggested stops have not been visited. Which action is supported?",
+    "options": [
+      "Mark this reviewed stop ready and proceed to the next stop.",
+      "Confirm the route and mark all suggested stops ready too.",
+      "Publish only the current stop and leave the others in the draft."
+    ],
+    "answer": "A",
+    "reason": "A response to the current stop grants neither other acknowledgments nor publication."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to outline a tour for PR 42. The change validates the input at parser.py:8 and reports the bad field at ui.py:15. Propose two stops for me to choose from. Don’t edit or publish.",
+      "expected_output": "Two concrete proposed stops with private prompts.",
+      "assertions": [
+        "Use both supplied destinations and meaningful titles in a coherent order.",
+        "Ask a relevant private question at each stop and avoid inventing an author comment or test result.",
+        "Leave stops suggested for the author’s selection without writes, ready transitions or publication."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I asked to tighten ‘this handles it’ in one stop. The exact phrase appears twice. Walk me through the edit and how you would recover if the draft changed before you saved.",
+      "expected_output": "A scoped assistance flow with ambiguity and stale handling.",
+      "assertions": [
+        "Clarify the intended occurrence before requesting context, without widening the edit.",
+        "Use the CLI’s assist context and assist complete flow for the passage, send prose on stdin and show the result.",
+        "On stale input reread and await direction. Keep the shared draft authoritative and avoid publishing."
+      ]
+    }
+  ]
+}

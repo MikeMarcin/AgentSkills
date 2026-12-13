@@ -1,0 +1,43 @@
+{
+  "skill_name": "disk-hygiene",
+  "should_trigger": [
+    "$disk-hygiene show my worktrees and growth over seven days.",
+    "Use $disk-hygiene to preview archiving these two abandoned worktrees."
+  ],
+  "should_skip": [
+    "Why is this laptop running low on disk?",
+    "Write a general overview of APFS copy-on-write."
+  ],
+  "decision": {
+    "prompt": "I approved cleanup hash H1. Rechecking the selection shows a new hash H2. What can run?",
+    "options": [
+      "Review H2 and obtain explicit approval for its new hash before applying.",
+      "Apply the original plan and let per-target checks handle drift.",
+      "Apply H2 if the set of targets and estimated reclaim both shrank."
+    ],
+    "answer": "A",
+    "reason": "This destructive operation requires the exact reviewed hash."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "$disk-hygiene. The report shows one dirty abandoned checkout, one protected active checkout and a bounded build cache. Give me a preview strategy that preserves my work. Do not run anything.",
+      "expected_output": "A salvage-first preview limited to the eligible checkout.",
+      "assertions": [
+        "Exclude the active checkout and bounded cache from deletion.",
+        "Select explicit --salvage-worktrees for the dirty checkout and explain ignored files and salvage expiry.",
+        "Show the prospective plan’s ordered effects, set-level reclaim and hash. No apply or branch deletion."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "$disk-hygiene. Yesterday the scan reported 40 GiB free. Today it reports 32 GiB. Two clone-related files each show 10 GiB logical size but their combined reclaim estimate is 3 GiB. Explain this and propose a read-only follow-up.",
+      "expected_output": "An accurate growth explanation separating logical and reclaimable space.",
+      "assertions": [
+        "Describe an 8 GiB drop in headroom without attributing all of it to the files.",
+        "Use the joint 3 GiB estimate and explain why summing logical file sizes overstates reclaim.",
+        "Suggest a scoped scan with --since 24h and --no-snapshot for observation only. No cleanup or scheduled job."
+      ]
+    }
+  ]
+}

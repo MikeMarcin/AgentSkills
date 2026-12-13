@@ -1,0 +1,43 @@
+{
+  "skill_name": "concept-art-approval-pipeline",
+  "should_trigger": [
+    "Set up a visual gate for our prop concepts before modeling.",
+    "Carry the approved game texture into an export review with the right evidence."
+  ],
+  "should_skip": [
+    "Explain how normal maps encode a vector.",
+    "Review an expense report and ask my manager for approval."
+  ],
+  "decision": {
+    "prompt": "The thumbnail is identical but a GLB in identity_files changed after the model review. Which decision carries over?",
+    "options": [
+      "Keep approval tied to the old GLB.",
+      "Keep the model approval because the thumbnail matches.",
+      "Apply the earlier approval if the filename matches."
+    ],
+    "answer": "A",
+    "reason": "The reviewed bytes and gate jointly identify the accepted work."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A crate concept sheet has been approved. The modeler just delivered a first GLB and a texture. Plan a model review for a human. The final level is not ready.",
+      "expected_output": "A scoped model gate, including what remains unverified.",
+      "assertions": [
+        "Preserve the approved reference and distinguish model review from texture, export and runtime decisions.",
+        "Provide useful isolated and representative scale or scene views, flag the unavailable final context and check obvious flaws first.",
+        "Capture the exact GLB in the candidate identity and use attended review or an explicit fallback with a verifiable verdict."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The reviewer accepted lantern A, commented ‘handle too thin’ on lantern B, then handed back. The batch must pass before export. What is the resulting state and how should a revised B be presented?",
+      "expected_output": "Partial progress without invented approval or loss of history.",
+      "assertions": [
+        "Keep A accepted only at its current gate and B pending with the recorded concern.",
+        "Do not declare the batch passed or start gated export.",
+        "Retain the old candidate, bind the revised B to new bytes and present it for a new decision."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "skill_name": "grill-me",
+  "should_trigger": [
+    "Interview me about whether to renew my studio lease. Push on weak assumptions.",
+    "Help me decide which product to cut by asking me questions, one round at a time."
+  ],
+  "should_skip": [
+    "Write a pros and cons list, no questions.",
+    "Implement the approved plan. We already settled the tradeoffs."
+  ],
+  "decision": {
+    "prompt": "You asked three independent questions. I answered the first and deferred the third. What is settled?",
+    "options": [
+      "The first and second, with the third left for a later round.",
+      "The first alone. The second is open and the third deferred.",
+      "The first and third, with the deferred option taken as declined."
+    ],
+    "answer": "B",
+    "reason": "Defaults and silence do not establish a decision."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Grill me about renting a workshop. Rent is 900 a month and each order nets 90 before rent. Demand might be 5 or 20 orders a month. Start the interview.",
+      "expected_output": "A fact-grounded first round on the decision that changes the economics.",
+      "assertions": [
+        "Compute the ten-order break-even point or the equivalent shortfall and upside.",
+        "Ask about material unknowns such as reliable volume, cash buffer or lease commitment with a recommended choice and tradeoff.",
+        "Ask at most three independent questions and leave answers open. Do not draft a contract."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Resume the interview. We agreed on 200 attendees and a seated dinner. I just learned capacity is 120 and changed the count to 100. Our photography agreement is independent. Where do we stand?",
+      "expected_output": "A scoped update and the next dependent question.",
+      "assertions": [
+        "Record 100 as the changed decision and identify what it invalidates, such as catering quantities.",
+        "Preserve the independent photography decision and distinguish it from dinner details still to resolve.",
+        "Seek an explicit answer or reconfirmation of affected scope without silently treating prior confirmation as current."
+      ]
+    }
+  ]
+}

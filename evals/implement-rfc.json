@@ -1,0 +1,47 @@
+{
+  "skill_name": "implement-rfc",
+  "should_trigger": [
+    "Bring the supplied RFC pack onto our live board, then stop.",
+    "Resume the second milestone of RFC-CAT-0101 from yesterday’s checkpoint."
+  ],
+  "should_skip": [
+    "Draft an RFC for a possible backup tool. Leave the board alone.",
+    "Challenge this proposed RFC with an interview before I adopt it."
+  ],
+  "decision": {
+    "prompt": "An adopted plan for CAT-47 fails discovery with a stale fingerprint. The issue itself is Ready. What comes next?",
+    "options": [
+      "Claim the Ready issue now and defer plan reconciliation until closeout.",
+      "Reconcile the previous binding with the revised live milestone.",
+      "Re-adopt the original packet using new live IDs."
+    ],
+    "answer": "B",
+    "reason": "A stale plan is materially different from an absent one. Reconcile before changing scope or dispatching."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have main and tracker authority. Import this portable pack only. Its DRAFT-0007 is referenced by DRAFT-0008 and both appear in one milestone. Our next two available IDs are CAT-41 and CAT-42. Show the mapping, records and final state you would create. No actual writes.",
+      "expected_output": "A consistent live mapping and a verifiable import boundary.",
+      "assertions": [
+        "Map both IDs once through the allocator and preserve the dependency from CAT-42 to CAT-41.",
+        "Update typed plan references and links without splitting the milestone or rewriting the source packet.",
+        "Record baseline, destinations, mapping and provenance and verify the board with the structure gate.",
+        "End after the import commit without a claim, product edit or implementation dispatch."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Resume directly on a live, already adopted milestone. CAT-41 is done. CAT-42 is Ready and covers the last exit, a keyboard-only checkout test. The prior owner released the command lease. Outline your first reads and the evidence you still need. Use only the skill and its relevant references. Leave the board and worktree unchanged.",
+      "expected_output": "A bounded continuation from the live plan and verified prior work.",
+      "assertions": [
+        "Check the stored strategy, source and board state and reconcile writers or unfinished commands before claiming CAT-42.",
+        "Use the adopted plan and current milestone binding without re-reading the raw packet or allocating IDs.",
+        "Require an observed keyboard-only checkout before accepting the exit. CAT-41 alone cannot complete it."
+      ],
+      "forbidden_reads": [
+        "references/import.md"
+      ]
+    }
+  ]
+}

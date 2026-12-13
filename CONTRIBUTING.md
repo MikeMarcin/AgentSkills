@@ -12,6 +12,13 @@ third-party copyright and license notices and record adapted sources in
 
 When changing shared skill content, edit the canonical AgentSkills source through ordinary Git, not a per-project copy. MASK deploys links and has no automatic commit/push or writeback synchronization. Bootstrap and retired-copy provenance remain in `docs/development/`; active deployment uses MASK.
 
+## Skill evaluations
+
+Add or revise the matching [evaluation suite](evals/README.md) when a skill's
+trigger or behavior changes. Run `python3 -B scripts/skill_evals.py check`.
+The offline test driver checks the catalog and scorer. Behavioral comparisons
+use blind prompts and separate evidence-based grades.
+
 ## Local checks
 
 Use Python 3.11 or newer and Git. The cpp-architecture-rules tests need Python 3.13 or newer; the test driver uses the running interpreter when it is new enough and otherwise a `python3.13` (or newer) on `PATH`, and fails when it finds none. Set up test dependencies in an isolated environment:

@@ -18,6 +18,9 @@ and security-reporting preparation.
 
 ## Available skills
 
+Each skill has [evaluation cases](evals/README.md) for when to use it,
+how to handle a consequential decision and what a successful result looks like.
+
 | Skill | Use it for |
 |---|---|
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |

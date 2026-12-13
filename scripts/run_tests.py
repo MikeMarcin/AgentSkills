@@ -40,6 +40,11 @@ def main():
         print('cpp-architecture-rules needs Python 3.13 or newer: run this driver with one, '
               'or put python3.13 (or newer) on PATH.', file=sys.stderr)
         return 2
+    print('Checking skill evaluation coverage and scoring', flush=True)
+    result = subprocess.run([sys.executable, '-B', str(root / 'scripts' / 'test_skill_evals.py')],
+                            cwd=root, env=environment)
+    if result.returncode:
+        return result.returncode
     for skill, directory, pattern in (
         ('implement-rfc', 'tests', 'test_*.py'),
         ('remote-station', 'tests', 'test_*.py'),

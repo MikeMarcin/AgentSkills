@@ -1,0 +1,43 @@
+{
+  "skill_name": "technical-humanizer",
+  "should_trigger": [
+    "Line-edit this API guide for accuracy and a more natural engineering voice.",
+    "Review these release notes for unsupported claims and formulaic writing."
+  ],
+  "should_skip": [
+    "Write a new fantasy novella from a map.",
+    "Create a reproducible performance benchmark for our queue."
+  ],
+  "decision": {
+    "prompt": "A neutral reference says ‘Only the caller releases the buffer.’ Which edit preserves the contract?",
+    "options": [
+      "The caller releases only the buffer.",
+      "The caller alone releases the buffer.",
+      "The caller usually releases the buffer."
+    ],
+    "answer": "B",
+    "reason": "The restriction applies to the actor, without qualification."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Line-edit the following reference entry. Return prose only. ‘In a world of blazing innovation, parse_v2 offers an incredible throughput boost. On EOF it returns 0 only if allow_empty=true. Otherwise it raises EmptyInput.’ We have no benchmark.",
+      "expected_output": "A neutral contract with the unsupported comparison removed.",
+      "assertions": [
+        "Preserve parse_v2, allow_empty=true, EOF, 0 and EmptyInput.",
+        "Tie both outcomes to EOF and the flag without implying a new outcome for non-EOF input.",
+        "Drop unsupported performance claims and return only the revised entry."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review only. For the lab note ‘I measured 14 ms on a warm cache in a single run. Obviously, every deployment should enable caching,’ identify the stance, substance and biggest issue.",
+      "expected_output": "A short diagnosis separating observation from advice.",
+      "assertions": [
+        "Distinguish neutral measurement from advocacy and identify the unearned universal recommendation.",
+        "Preserve the warm cache, single run and 14 ms and name missing comparison or deployment conditions.",
+        "Assess formulaic wording and technical substance without writing a replacement passage."
+      ]
+    }
+  ]
+}

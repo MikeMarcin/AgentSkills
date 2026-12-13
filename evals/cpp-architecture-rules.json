@@ -1,0 +1,43 @@
+{
+  "skill_name": "cpp-architecture-rules",
+  "should_trigger": [
+    "Port our existing CMake architecture gate to the Python RuleSet engine.",
+    "Debug an architecture rule that misses some forbidden C++ calls."
+  ],
+  "should_skip": [
+    "Split this source file into three translation units.",
+    "Recommend architectural styles for a new Java application."
+  ],
+  "decision": {
+    "prompt": "A rule matches read() and write(), but the proposed prefilter searches only for the literal read. Which verification matters?",
+    "options": [
+      "Drop that filter and compare diagnostics with --no-prefilter.",
+      "Keep it and add more fixtures with both calls in the same file.",
+      "Apply it to the rule’s scope and compare final exit codes."
+    ],
+    "answer": "A",
+    "reason": "A prefilter must match every possible rule hit. A clean exit can hide a false negative."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a rule-engine test for a forbidden call fork() in src. The same text appears in comments and raw string literals and calls are allowed in tools. Give the minimal cases and acceptance checks.",
+      "expected_output": "A focused positive and realistic negative corpus.",
+      "assertions": [
+        "Include a real forbidden call inside src with the expected rule ID and location.",
+        "Include non-firing comment, raw string and out-of-scope tools cases using a code-aware view.",
+        "Use the harness, require coverage and compare with prefiltering disabled."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our ported architecture gate exits 2 with no reported violations after a configuration change. CI treats it as a clean run. Diagnose and propose a regression.",
+      "expected_output": "A fail-closed interpretation and discriminating CI checks.",
+      "assertions": [
+        "Treat 2 as incomplete or usage failure and reserve 0 for a verified pass.",
+        "Distinguish a completed violation run, exit 1, from missing or malformed configuration.",
+        "Test passing, violating and incomplete runs with CI failing both nonzero outcomes."
+      ]
+    }
+  ]
+}

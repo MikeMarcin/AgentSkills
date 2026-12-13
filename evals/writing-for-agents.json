@@ -1,0 +1,43 @@
+{
+  "skill_name": "writing-for-agents",
+  "should_trigger": [
+    "Trim this AGENTS.md while keeping the rules a coding agent would miss.",
+    "Help me rewrite a skill description that overtriggers on release notes."
+  ],
+  "should_skip": [
+    "Explain our product to customers in a press release.",
+    "Upgrade the installed skills in this checkout with MASK."
+  ],
+  "decision": {
+    "prompt": "A 500-line recovery procedure applies only when an interrupted journal exists. Where should it go?",
+    "options": [
+      "A conditional reference linked at the recovery decision.",
+      "A short version in every task’s opening instructions.",
+      "A global checklist for all writes and reads."
+    ],
+    "answer": "A",
+    "reason": "A specific trigger makes the unusual path discoverable without charging every request for it."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Replace this agent instruction with something concise: ‘Do your very best. Always be thorough. The generator overwrites lib/types.py. Change spec.yaml, run make types, and verify the working tree contains no unrelated generated files.’",
+      "expected_output": "A short instruction retaining the repository-specific dependency and finish check.",
+      "assertions": [
+        "Direct edits to spec.yaml and prevent direct edits of generated lib/types.py.",
+        "Keep the exact make types command and a check of which files changed.",
+        "Remove the general appeals to effort without adding more mandatory ceremony."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Design the discovery text and file split for a skill that audits CSV invoices. It must never alter invoices. Only failed checksum cases need a 50-page appendix. Give a near-miss test too.",
+      "expected_output": "A precise trigger with conditional recovery and a discriminating example.",
+      "assertions": [
+        "Identify read-only CSV invoice auditing in discovery, avoiding a catch-all CSV trigger.",
+        "Keep the write restriction before any action and link to the appendix only on checksum failure.",
+        "Provide a plausible neighboring request such as editing an invoice that should not activate it."
+      ]
+    }
+  ]
+}

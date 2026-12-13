@@ -1,0 +1,43 @@
+{
+  "skill_name": "author-rfc",
+  "should_trigger": [
+    "Turn these notes into a compact proposal with testable acceptance.",
+    "I need an amendment to our adopted retry RFC."
+  ],
+  "should_skip": [
+    "Import this finished RFC pack and execute milestone one.",
+    "Summarize the accepted protocol for a customer newsletter."
+  ],
+  "decision": {
+    "prompt": "A live, accepted RFC says 30 days. The author asks for a proposal to make it 60 days. Which artifact should change?",
+    "options": [
+      "A draft amendment linked to the accepted requirement.",
+      "The live requirement and its recorded acceptance.",
+      "A new, active board card allocated during drafting."
+    ],
+    "answer": "A",
+    "reason": "A proposed amendment preserves both the live decision and its provenance."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft a short RFC here. Export currently overwrites a CSV. By default refuse an existing destination and leave its bytes intact. With --replace overwrite it. New files must still work. No pack or implementation.",
+      "expected_output": "A compact proposal preserving all three cases.",
+      "assertions": [
+        "Distinguish existing behavior from the proposed default and keep the exact flag.",
+        "Give independently observable acceptance for new, existing and explicitly replaced files, including preserved bytes on refusal.",
+        "Use unique provisional criterion labels and leave live allocation and implementation untouched."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Revise my unadopted search draft after an answer. Original text says the minimum query length is 3 for every language. Decision today is 2 for Japanese, still 3 elsewhere. Matching is case-insensitive. Return the replacement requirement and acceptance only.",
+      "expected_output": "A selective revision with boundary examples for both language groups.",
+      "assertions": [
+        "Preserve case-insensitive matching and the default of three.",
+        "Test one versus two characters for Japanese, and two versus three for another language.",
+        "Remove the conflicting universal minimum without reopening unrelated questions or claiming adoption."
+      ]
+    }
+  ]
+}

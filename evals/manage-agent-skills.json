@@ -1,0 +1,43 @@
+{
+  "skill_name": "manage-agent-skills",
+  "should_trigger": [
+    "Use MASK to preview adding one shared skill to this project.",
+    "Diagnose a failed skill upgrade and inspect recovery choices without applying them."
+  ],
+  "should_skip": [
+    "Rewrite the instructions of a skill in its source repository.",
+    "Use pip to upgrade my Python libraries."
+  ],
+  "decision": {
+    "prompt": "A preview returned plan hash H. An installer changed a target before apply and MASK returned plan.stale. What next?",
+    "options": [
+      "Review a fresh preview and its effects before applying a new approved hash.",
+      "Restore the target’s expected version and apply H without another review.",
+      "Retry H with --offline to avoid changes to the catalog."
+    ],
+    "answer": "A",
+    "reason": "A stale preview cannot authorize a changed set of effects."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Show a read-only MASK command sequence for adding wizard to project P, which already selects ux-design and grill-me. The task is incremental. Tell me what to check before any future apply.",
+      "expected_output": "Scoped inventory and install preview with no mutation.",
+      "assertions": [
+        "Check capabilities if needed and inspect the current project inventory or status using JSON.",
+        "Use install wizard --project P --dry-run --json and retain the two existing selections.",
+        "Review setup, replacements, backups and the hash and do not apply, commit or touch personal scope."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A MASK registration was interrupted. A local file at the planned link path now contains my edits. The original setup may have run. What is the safe next step? Give read-only commands and stop conditions.",
+      "expected_output": "Inspect real state and protect the collision before deciding recovery.",
+      "assertions": [
+        "Use recover --inspect --json and inspect the relevant scoped status and observed paths.",
+        "Preserve edited files and avoid force, direct state edits or replay of setup.",
+        "Choose neither complete nor rollback without evidence that the current phase and effects support it."
+      ]
+    }
+  ]
+}

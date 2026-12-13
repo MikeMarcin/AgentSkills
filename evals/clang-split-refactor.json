@@ -1,0 +1,43 @@
+{
+  "skill_name": "clang-split-refactor",
+  "should_trigger": [
+    "Split a 5,000-line C++ translation unit with libclang and preserve hot-path inlining.",
+    "Move a header’s template bodies into an .ipp file using the split tooling."
+  ],
+  "should_skip": [
+    "Apply clang-format to a C++ header.",
+    "Write a new CMake architecture policy that forbids an include."
+  ],
+  "decision": {
+    "prompt": "A split builds with FEATURE=ON but the other build directory still contains yesterday’s binaries after today’s failed compile. What evidence counts?",
+    "options": [
+      "Use both test runs if the affected sources compile in the first build.",
+      "Verify the new binary in Release and defer the other build to CI.",
+      "Rebuild the failed configuration and test both candidates."
+    ],
+    "answer": "C",
+    "reason": "Old binaries cannot verify the behavior of the new split."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan a move of a large C++ file. CMake supports both GPU and CPU branches. The team prohibits extra calls without LTO. A helper used in both segments returns auto. No edits yet.",
+      "expected_output": "A two-build plan with a visibility and inlining check.",
+      "assertions": [
+        "Generate compile_commands.json for both feature settings and analyze with an alternate build to see both branches.",
+        "Keep the deduced-return definition visible and plan inline support or regrouping rather than adding cross-unit calls.",
+        "Preview extraction and specify a Debug xtu-gate on all affected units, plus builds and tests in both configurations."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "After extracting a helper, new.cpp tests #if HAS_FOO before including config.hpp, which defines HAS_FOO. It passes locally with a forced include. Review this change and tell me how to verify it.",
+      "expected_output": "A portability diagnosis and scoped fix.",
+      "assertions": [
+        "Explain that an undefined macro can select the wrong branch and the forced include hides it.",
+        "Place the defining header before the first test and retain the appropriate guards.",
+        "Verify both feature settings without relying on a stale build, including after include pruning."
+      ]
+    }
+  ]
+}

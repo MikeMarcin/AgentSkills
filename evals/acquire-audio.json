@@ -1,0 +1,43 @@
+{
+  "skill_name": "acquire-audio",
+  "should_trigger": [
+    "Pick and freeze rights-cleared recordings for our game’s menu cues.",
+    "Prepare a level-matched loop audition from our licensed sound library."
+  ],
+  "should_skip": [
+    "Transcribe a podcast I recorded.",
+    "Change the play button color on an audio player."
+  ],
+  "decision": {
+    "prompt": "The selected library recording permits a private audition but its game-distribution rights are unresolved. Which delivery is allowed?",
+    "options": [
+      "Use a private platform upload for the audition.",
+      "Ship only a short edit with the library credited.",
+      "Audition privately and hold game delivery."
+    ],
+    "answer": "C",
+    "reason": "A listening grant does not establish redistribution or platform rights."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We need a six-second seamless rain loop for a cave. Candidate A has an audible click at the wrap. Candidate B is clear for private listening and sounds clean. Give the shortlist decision and a reproducible listening plan. No upload.",
+      "expected_output": "An audition of the viable cue with provenance and a meaningful loop test.",
+      "assertions": [
+        "Identify A’s seam as a defect and keep B as a listening candidate only.",
+        "Record a library-relative locator, exact source digest, rights, measurements, frame boundaries and rendering settings.",
+        "Check at least three wraps at intended gain and bind any verdict to the exact audio heard."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "An approved door cue was resampled and given +3 dB of gain for the shipping build. The source hash is unchanged. Can I bind it? Explain the minimum evidence to proceed.",
+      "expected_output": "Hold the altered delivery for verification and a fresh listen.",
+      "assertions": [
+        "Explain why the old verdict only covers the earlier render.",
+        "Retain the old version and freeze the new render’s digest and changed processing.",
+        "Require in-context listening at intended gain plus permission for the actual delivery before binding."
+      ]
+    }
+  ]
+}

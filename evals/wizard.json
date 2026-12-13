@@ -1,0 +1,43 @@
+{
+  "skill_name": "wizard",
+  "should_trigger": [
+    "Guide me through a physical reset I need to perform, with saved progress.",
+    "Resume the offline setup checklist after I imported the first two answers."
+  ],
+  "should_skip": [
+    "Run the automated setup script with no manual steps.",
+    "Get the human accept or reject decision for a frozen build."
+  ],
+  "decision": {
+    "prompt": "A human must enter a private device code in another app. What should the wizard store?",
+    "options": [
+      "An encrypted field with the full code.",
+      "An acknowledgment or verified success signal.",
+      "The last four characters and an image of the entry screen."
+    ],
+    "answer": "B",
+    "reason": "Credentials belong in the destination app. A confirmation can be resumed safely."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a guided setup. I need to plug in a sensor. You can then run a device probe. Ask me for a color profile only after it is detected. Give the steps and who completes them.",
+      "expected_output": "A short gated sequence separating user inputs from observations.",
+      "assertions": [
+        "One physical action with an explicit acknowledgment and expected result.",
+        "The agent records the probe as an observation and detection gates the profile step.",
+        "Leave the final human choice open and keep secrets out of step records."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "My setup was paused after step 2 in state folder session-a. I have a partial offline export named answers.json. Outline the commands to take in progress and resume without overwriting anything.",
+      "expected_output": "A state-preserving resume and intake sequence.",
+      "assertions": [
+        "Use the same --state session-a and inspect status before proceeding.",
+        "Import --file answers.json, reconcile the next outstanding step and resume the paused session.",
+        "Do not initialize a fresh state, invent an answer or mark later steps complete."
+      ]
+    }
+  ]
+}

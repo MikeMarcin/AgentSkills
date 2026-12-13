@@ -1,0 +1,43 @@
+{
+  "skill_name": "sprite-sheet-animation-updater",
+  "should_trigger": [
+    "Adjust a fixed-cell idle animation without changing the character’s proportions.",
+    "Validate our sprite strip registration before it goes into the game."
+  ],
+  "should_skip": [
+    "Animate an HTML button with a CSS transition.",
+    "Compress this unrelated collection of JPEG photos."
+  ],
+  "decision": {
+    "prompt": "The built-in blue-body detector rejects a red character on a valid grid. How should registration be checked?",
+    "options": [
+      "Use the original detector with a more generous tolerance for drift.",
+      "Calibrate the detector or supply a separate check of body registration.",
+      "Check the alpha bounds of each cell including every moving prop."
+    ],
+    "answer": "B",
+    "reason": "The sample detector is color-specific. A valid grid alone says little about the body."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Validate the layout on paper for idle.png. It is 384 by 128 pixels with two rows of 64 by 64 cells. Idle uses 6 frames and blink uses 4. Give the validator arguments and visual checks. Do not pretend you saw the image.",
+      "expected_output": "A six-column, two-row validation plan for the supplied animation lengths.",
+      "assertions": [
+        "Use --sheet idle.png, cell width and height 64, --columns 6, --rows 2 and --animations idle:6,blink:4.",
+        "Check padding, registration and foot baselines separately from props, effects and unused cells.",
+        "Include the loop boundary and contrast against light and dark backgrounds without claiming a pass."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A new idle fidget swings a pale lantern. Frame bounds move 12 pixels, but the feet should stay still. Our intro plays once and Reduce Motion has a static pose. How would you review and wire this update?",
+      "expected_output": "An identity and motion check followed by scoped integration.",
+      "assertions": [
+        "Measure body and feet independently from lantern motion and inspect the pale prop against different backgrounds.",
+        "Keep the intro out of idle rotation and preserve the reduced-motion pose.",
+        "Exercise the last-to-first transition and update metadata, resources and regressions with the changed strip."
+      ]
+    }
+  ]
+}

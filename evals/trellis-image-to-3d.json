@@ -1,0 +1,43 @@
+{
+  "skill_name": "trellis-image-to-3d",
+  "should_trigger": [
+    "Use a TRELLIS provider with two consistent views and a free-only budget.",
+    "Audit this GLB offline for PBR texture channels with the TRELLIS helper."
+  ],
+  "should_skip": [
+    "Draw a 2D icon for my new app.",
+    "Explain the horticultural uses of a garden trellis."
+  ],
+  "decision": {
+    "prompt": "A free-only request has two approved input views. The compatible provider reports a quota wait. What should happen?",
+    "options": [
+      "Keep both images and run the next available paid tier.",
+      "Retry immediately with the front view on a single-image space.",
+      "Preserve the request and retry after the quota wait."
+    ],
+    "answer": "C",
+    "reason": "Neither view loss nor paid escalation is authorized by a quota error."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have only front.png and side.png, consistent views of one object. Give an invocation plan to generate a reproducible model on free compute with permission to upload these two files. Do not run it.",
+      "expected_output": "A v1 multi-view plan that preserves both views and compute limits.",
+      "assertions": [
+        "Choose trellis1 and probe its capabilities before submitting with --free-only on both steps.",
+        "Use --multi-image twice, a specified seed and a new output directory.",
+        "Check the resulting GLB and run metadata. Never ask for a token in the response or silently drop a view."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit only. A supplier claims their GLB has PBR on every material. Its report shows paint has both textures but rubber has only a base-color texture and numeric roughness. No upload. Give the local check and verdict.",
+      "expected_output": "A strict offline audit and a failing verdict for rubber.",
+      "assertions": [
+        "Use --audit-glb with --audit-out and --pbr-required.",
+        "Identify rubber’s missing packed metallic/roughness texture despite the scalar value.",
+        "No probe, upload, token setup or claim that the local command has already run."
+      ]
+    }
+  ]
+}

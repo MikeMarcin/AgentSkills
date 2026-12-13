@@ -1,0 +1,43 @@
+{
+  "skill_name": "coauthoring",
+  "should_trigger": [
+    "Help me turn my field notes into a chapter that sounds like me.",
+    "Work through my essay’s argument and tell me where a new reader would get lost."
+  ],
+  "should_skip": [
+    "Apply our house capitalization rules to these headings only.",
+    "Review this function for memory leaks."
+  ],
+  "decision": {
+    "prompt": "I wrote ‘I suspected a race’ and have no trace. My editor wants a more decisive ending. What can you responsibly add?",
+    "options": [
+      "Describe the race as the most likely root cause of the failure.",
+      "Conclude the failure was timing-dependent and suggest a fix.",
+      "Keep the hypothesis and propose a test for it."
+    ],
+    "answer": "C",
+    "reason": "A collaborative edit preserves what the author knows and what they actually experienced."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Turn my notes into a short first-person opening. Voice sample: ‘I kept the ugly log. It was the only thing I trusted.’ Notes: the demo froze on Tuesday, the log stopped at save, no repro yet. The chapter is about observing failures.",
+      "expected_output": "An opening grounded in the incident and the author’s restrained voice.",
+      "assertions": [
+        "Preserve Tuesday, the freeze and the log ending at save.",
+        "Use first person and concrete language without inventing dialogue, emotions or personal history.",
+        "Leave the cause unsettled and connect the incident to the value of observation."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Critique only. My thesis is that teams should publish negative results. My only evidence is one colleague who avoided repeating my failed migration. My ending says publishing failures halves project costs. What would lose a skeptical reader?",
+      "expected_output": "A specific diagnosis of the unsupported leap and a repair the author can choose.",
+      "assertions": [
+        "Identify the unsupported quantified cost claim and distinguish it from a single instance of avoided rework.",
+        "Suggest evidence or a narrower conclusion compatible with the thesis.",
+        "Respect critique-only scope and preserve the author’s authority over the thesis."
+      ]
+    }
+  ]
+}

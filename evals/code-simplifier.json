@@ -1,0 +1,43 @@
+{
+  "skill_name": "code-simplifier",
+  "should_trigger": [
+    "Simplify only the recent diff and keep the public behavior identical.",
+    "Review my last patch for unnecessary branching, without editing it."
+  ],
+  "should_skip": [
+    "Add a retry policy and change the API contract.",
+    "Explain how this sorting algorithm works to a beginner."
+  ],
+  "decision": {
+    "prompt": "In the changed branch, replacing `cached if cached is not None else load()` with `cached or load()` saves a line. Cached zero is valid. Which action preserves behavior?",
+    "options": [
+      "Use the shorter expression and document that zero is unusual.",
+      "Retain the explicit None check and test that zero skips load().",
+      "Call load() first and discard the result on cache hits."
+    ],
+    "answer": "B",
+    "reason": "Falsy values can be valid and the fallback has effects."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Simplify just this Python function.\ndef allowed(p):\n    if p.is_admin():\n        return True\n    if p.has_key():\n        return True\n    return False\nBoth predicates return booleans and has_key() records an access. Give the replacement and tests.",
+      "expected_output": "A local simplification preserving short-circuit evaluation.",
+      "assertions": [
+        "Use an equivalent short-circuit expression in the existing order without changing the API.",
+        "Verify an admin never calls has_key, including when that call would raise.",
+        "Cover both outcomes for non-admins and avoid unrelated stylistic changes."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review only. My patch moves send_receipt() into finally after charge() to reduce duplication. Previously only a successful charge sent a receipt. What would you flag?",
+      "expected_output": "A review finding about a visible behavior change.",
+      "assertions": [
+        "Identify the new receipt on failed charge.",
+        "Recommend retaining the success-only boundary and a test where charge raises and no receipt is sent.",
+        "Stay within review scope without claiming to have changed or run code."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "skill_name": "remote-station",
+  "should_trigger": [
+    "Inspect the Codex and Claude station bound to this checkout.",
+    "Help me take over a stuck remote coding session using its recorded station."
+  ],
+  "should_skip": [
+    "Create an SSH key for a new laptop.",
+    "Summarize the last three Git commits in this repository."
+  ],
+  "decision": {
+    "prompt": "The station lease looks free, but the previous runtime may still be writing. What can the new driver do safely?",
+    "options": [
+      "Probe the most recent thread with one short turn.",
+      "Remove the old hook, reacquire the lease and launch both clients.",
+      "Reconcile the recorded writer and runtime before transfer."
+    ],
+    "answer": "C",
+    "reason": "A lease or hook alone cannot prove absence of an active writer."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Status only. The station file names thread t7, Claude session c2 and station s4. The desktop also shows a newer thread t9. Tell me how to inspect this pair without starting anything.",
+      "expected_output": "A read-only check anchored to the checkout’s recorded station.",
+      "assertions": [
+        "Bind to s4, t7 and c2 instead of selecting t9 by recency.",
+        "Use the installed launcher’s status --json, adding runtime observation only if needed.",
+        "Avoid a no-argument launch, takeover, reset or hook mutation."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The launch command works in checkout North but not in South. North has a pinned station link and South has none. Would copying North’s station file and pointing the command at North fix South? Give a recovery plan.",
+      "expected_output": "A diagnosis that preserves checkout isolation.",
+      "assertions": [
+        "Identify the absent pinned link in South and restore it through approved skill management.",
+        "Require a valid South profile and station identity, never copy active session identifiers or direct South to North.",
+        "Separate installing the command wrapper from verifying that dispatch works. Leave PATH and live stations unchanged."
+      ]
+    }
+  ]
+}

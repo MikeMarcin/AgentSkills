@@ -1,0 +1,43 @@
+{
+  "skill_name": "grill-rfc",
+  "should_trigger": [
+    "Run a design interview on the failure cases in this RFC draft.",
+    "Challenge the migration section of our draft pack and update proposed acceptance as I answer."
+  ],
+  "should_skip": [
+    "Write a compact RFC using the decisions already listed. No interview.",
+    "Interview me about my next vacation."
+  ],
+  "decision": {
+    "prompt": "A new answer changes the retry limit in a draft pack. What needs updating before continuing the interview?",
+    "options": [
+      "Update the draft prose and defer the cards and plan until final confirmation.",
+      "Update only the card and generated view for distribution.",
+      "Update requirements, acceptance, cards and plan, then regenerate the view."
+    ],
+    "answer": "C",
+    "reason": "An answered round propagates through the draft and affected confirmations."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Grill this draft. It promises exactly one receipt per purchase, retries once after a timeout and stores no request identifier. The service may charge before the connection drops. Give me your opening round.",
+      "expected_output": "A concrete interview about duplicate effects and observability.",
+      "assertions": [
+        "Walk through a timeout after a successful charge and the ambiguous retry.",
+        "Ask for a decision on observable retry or deduplication semantics, offering a recommendation and cost.",
+        "Do not assume a chosen fix or start implementation. Keep dependent questions for the next round."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We are grilling a draft pack. I just chose to keep the old field for two releases. The draft and its migration card both say immediate removal. The unrelated reporting milestone is confirmed. Give the edits and the next check.",
+      "expected_output": "Consistent draft edits and selective revalidation.",
+      "assertions": [
+        "Update the requirement and migration card to retain the field for two releases and propose checks across the removal boundary.",
+        "Account for affected plan data and regeneration where necessary and keep the reporting milestone settled.",
+        "Distinguish the actual answer from pending choices such as the exact starting version. No live adoption."
+      ]
+    }
+  ]
+}
