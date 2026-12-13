@@ -2,7 +2,7 @@
 schema: implement-rfc.card.v1
 id: ASK-0160
 title: Review and streamline the canonical skill library
-status: Ready
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"baseline":"74029cde11a5d3368ad40843fde281e6502bcfea","reservation":"docs/issues/_reservations/ASK-0160--ASK-0160--e09af654caba.json","strategy":"direct"}
