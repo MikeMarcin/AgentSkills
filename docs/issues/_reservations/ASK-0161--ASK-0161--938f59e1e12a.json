@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0161"
+  ],
+  "reserve_for": "grouped-cue-auditions",
+  "purpose": "Group competing sounds by cue",
+  "created": "2026-12-13T01:36:38.016883+00:00",
+  "base": "99977ee9f3aeb48397770262949a839fac78e98a"
+}
