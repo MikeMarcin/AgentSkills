@@ -111,3 +111,14 @@ import dialog because this build cannot launch directly into it.
   "not_in_round": ["The Profiles page and the settings move."],
   "metadata": {"rfc": "RFC-BPR-0112", "card": "BPR-2032", "frozen": "18a70bb96087", "built": "8af4a4501"}}]}
 ```
+
+## Cue auditions
+
+Use [this runnable manifest generator](../examples/cue_audition.py) for
+competing sounds. One v3 `decision` per cue puts all the players together.
+Match each audio label to an option, show its waveform and explain the
+listening context. Ask for a single choice if required and reconcile
+multiple selections. Reject all applies to that cue alone. Bind choices
+to exact clip digests and revise the question whenever material changes.
+A standalone clip uses `audio`. A `comparison_group` still takes separate
+answers. Respect the six-option limit and the target's media budget.

@@ -222,6 +222,25 @@ async function parts(snapshotPath){
  if(process.argv[2]==='--host'){await liveNotes(process.argv[3],process.argv[4]);return;}
  if(process.argv[2]==='--parts'){await parts(process.argv[3]);return;}
  if(process.argv[2]==='--answers'){await liveAnswers(...process.argv.slice(3));return;}
+ {
+  storage.clear();
+  const p=page(), ctx=p.context;
+  await p.ready;await p.run("select('A')");
+  ctx.window.MediaRecorder=ctx.window.OfflineAudioContext=function(){};
+  ctx.navigator.mediaDevices={getUserMedia:async()=>{throw Error('denied');}};
+  await p.get('mic').click();
+  assert.match(p.get('sound-status').textContent,/unavailable/);
+  let grant,stopped=false;
+  ctx.navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{grant=resolve;});
+  const request=p.get('mic').click();
+  await p.run("select('B')");
+  assert.equal(p.run('current'),'A');
+  await p.get('discard-sound').click();
+  grant({getTracks:()=>[{stop(){stopped=true;}}]});
+  await request;
+  assert.ok(stopped);
+  assert.equal(p.run('pending.length'),0);
+ }
  // Next follows original queue order even when the active question was answered.
  // Both viewport widths return focus and scroll to the question's beginning.
  for(const wide of [true,false]){

@@ -39,13 +39,23 @@ follow [LFS, receipts and fresh-checkout verification](references/repository-ret
 
 ## Audition and adopt
 
-Offer at most two frozen options per cue, level-matched by static gain.
+Level-match the frozen alternatives by static gain.
 Record trims, gain, channel conversion, resampling and ramps.
 `render SOURCE... RECIPE.json NEW_OUTPUT.wav` supports `pcm16-v1` or
 [layered deliveries](references/repository-retention.md#layered-deliveries).
 Keep a listening README with cue, candidates, rights, measurements and gaps.
 Check clicks, silence, repetition, small speakers and at least three loop
-wraps. Use `attended-review` for a review session.
+wraps. In `attended-review`, put **all alternatives for one cue on one
+multiple-choice question**. Use a v3 `decision` with ordered audio `media`,
+matching unique `options` and labeled waveforms. Map each label to its heard
+digest. Separate different cues. A lone clip uses `audio`. Follow the
+cue example in `attended-review/examples/cue_audition.py` when available.
+
+Ask for one winner or Reject all. Clarify multiple picks before adopting one.
+Only selected clips qualify. If six choices or the media budget would be
+exceeded, agree on a shortlist before publishing. For mouth-made examples
+use a microphone-capable legacy review and listen to the attached WAV as
+creative feedback. It grants no approval or reuse rights.
 
 Bind the human decision to exact source and heard digests. Changed audio,
 gain, rate or edits need a new listen. Preserve rejection reasons and version

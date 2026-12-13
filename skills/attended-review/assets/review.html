@@ -181,6 +181,10 @@ textarea::placeholder{color:var(--ink-faint)}
 #attachments{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
 #attachments:empty{display:none}
 #attachments figure{width:148px}
+#attachments .sound,#sound-preview{width:min(100%,340px)}
+#attachments audio{display:block;width:100%}
+#sound-status{font-size:14px;color:var(--ink-dim)}
+#stop-mic{color:var(--reject)}
 #attachments img{display:block;width:100%;height:92px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--sunk)}
 #attachments figcaption{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink-faint);padding-top:4px}
 #attachments figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -265,6 +269,14 @@ textarea::placeholder{color:var(--ink-faint)}
         <div class="note">
           <div class="note-head"><label for="note">Note <span class="optional">(optional)</span></label><p id="feedback-status" role="status"></p><button id="save-feedback" hidden>Retry save</button></div>
           <textarea id="note" placeholder="Why, in your own words. It saves as you type and goes with your decision."></textarea>
+          <div class="controls">
+            <button id="mic" class="quiet">Record a sound</button>
+            <button id="stop-mic" hidden>Stop recording</button>
+            <audio id="sound-preview" controls hidden aria-label="Private sound preview"></audio>
+            <button id="attach-sound" hidden>Attach sound</button>
+            <button id="discard-sound" class="quiet" hidden>Discard</button>
+            <span id="sound-status" role="status"></span>
+          </div>
           <div class="pictures-in"><span>Paste a screenshot into the note, or</span><label class="file">Choose images<input id="images" class="sr-only" type="file" accept="image/*" multiple></label></div>
           <div id="attachments"></div>
         </div>
@@ -375,8 +387,96 @@ async function refresh(after){
  receive(next.candidates.every(held)?next:await api('/api/status'),undefined,previous);
  return true;
 }
+// Keep a take private until the reviewer attaches it to this exact revision.
+let take=null, attachmentKey=null;
+const seconds=15, sampleRate=24000;
+function endCapture(t){
+ clearTimeout(t.timer);
+ if(t.recorder?.state==='recording')t.recorder.stop();
+ t.stream?.getTracks().forEach(track=>track.stop());
+}
+function discardTake(message=''){
+ const old=take;take=null;
+ if(old)endCapture(old);
+ el('sound-preview').pause();el('sound-preview').removeAttribute('src');
+ el('sound-status').textContent=message;
+ soundControls();
+}
+function soundControls(){
+ el('mic').hidden=!!take;
+ el('mic').disabled=el('note').disabled||pending.length>=4;
+ el('stop-mic').hidden=take?.recorder?.state!=='recording';
+ el('discard-sound').hidden=!take;
+ el('attach-sound').hidden=el('sound-preview').hidden=!take?.wav;
+ el('attach-sound').disabled=el('note').disabled||pending.length>=4;
+}
+function wavURL(samples){
+ const bytes=new Uint8Array(44+samples.length*2), view=new DataView(bytes.buffer);
+ const put=(i,value)=>view.setUint32(i,value,true);
+ for(const [offset,text] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
+  for(let i=0;i<text.length;i++)bytes[offset+i]=text.charCodeAt(i);
+ put(4,bytes.length-8);put(16,16);put(20,0x10001);put(24,sampleRate);
+ put(28,sampleRate*2);put(32,0x100002);put(40,bytes.length-44);
+ for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);
+ let binary='';
+ for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return 'data:audio/wav;base64,'+btoa(binary);
+}
+async function previewTake(t){
+ endCapture(t);
+ if(t!==take)return;
+ soundControls();el('sound-status').textContent='Preparing preview…';
+ try{
+  const raw=await new Blob(t.chunks).arrayBuffer();
+  const audio=await new OfflineAudioContext(1,1,sampleRate).decodeAudioData(raw);
+  if(t!==take)return;
+  if(!audio.length)throw Error();
+  t.wav=wavURL(audio.getChannelData(0).subarray(0,sampleRate*seconds));
+  el('sound-preview').src=t.wav;
+  el('sound-status').textContent='Private preview. Attach to save with this question.';
+  soundControls();
+ }catch{if(t===take)discardTake('Could not play this take. Try again or use a different browser.');}
+}
+el('mic').onclick=async()=>{
+ if(take||el('mic').disabled||!candidate())return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!window.OfflineAudioContext){
+  discardTake('Recording needs a supported browser and a secure review link or localhost.');return;
+ }
+ stopPlayback();
+ const t=take={key:key(candidate()),chunks:[]};
+ el('sound-status').textContent='Waiting for microphone access…';soundControls();
+ try{
+  t.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:false,autoGainControl:false,echoCancellation:false}});
+  if(t!==take){endCapture(t);return;}
+  if(document.hidden){discardTake('Recording cancelled.');return;}
+  const recorder=t.recorder=new MediaRecorder(t.stream);
+  recorder.ondataavailable=e=>{if(t===take&&e.data.size)t.chunks.push(e.data);};
+  recorder.onstop=()=>previewTake(t);
+  recorder.onerror=()=>{if(t===take)discardTake('Recording failed. Try again.');};
+  recorder.start();
+  t.timer=setTimeout(()=>endCapture(t),seconds*1000);
+  el('sound-status').textContent='Recording sound… Stops after 15 seconds.';soundControls();
+ }catch{if(t===take)discardTake('Microphone unavailable. Check browser access or try another device.');}
+};
+el('stop-mic').onclick=()=>{if(take)endCapture(take);};
+el('discard-sound').onclick=()=>discardTake('Take discarded.');
+el('attach-sound').onclick=()=>{
+ if(!take?.wav||!candidate()||take.key!==key(candidate())||el('attach-sound').disabled)return;
+ pending.push({name:'Sound example '+(pending.length+1)+'.wav',data:take.wav});
+ discardTake();edit();draw();
+};
+function unfinishedTake(){
+ if(!take)return false;
+ say('Attach or discard your sound example first.','error');return true;
+}
+window.addEventListener('pagehide',()=>{if(take)discardTake();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&take?.recorder?.state==='recording')endCapture(take);});
+
 function candidate(){return state.candidates.find(c=>c.id===current);}
-function stopPlayback(){for(const node of el('media').querySelectorAll('audio,video'))node.pause();}
+function stopPlayback(){
+ for(const id of ['media','attachments'])for(const node of el(id).querySelectorAll('audio,video'))node.pause();
+ el('sound-preview').pause();
+}
 function loadEditor(c){
  if(!c||editorKey===key(c))return;
  editorKey=key(c);editorFeedbackId=c.feedback?.feedback_id||null;
@@ -442,6 +542,7 @@ function flush(c=candidate()){
  const result=saveChain.then(task,task);saveChain=result.catch(()=>false);return result;
 }
 async function select(id){
+ if(unfinishedTake())return;
  await flush(candidate());stopPlayback();if(current!==id){say('');enteredFrom=candidate()?.setup?.id??null;}current=id;editorKey=null;draw();
  if(!candidate())return;
  if(wide.matches)el('list').querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest'});
@@ -545,7 +646,7 @@ function draw(){
  for(const id of ['finish','finish-answer']){el(id).textContent=online?'Finish and hand back':'Finish and export';el(id).disabled=Boolean(state.handed_back)||saving||handingBack;el(id).classList.toggle('primary',!ready&&!state.handed_back&&done>0);}
  el('start').hidden=!waiting||Boolean(state.handed_back);el('pause').hidden=Boolean(state.handed_back);
  el('handed').hidden=!state.handed_back;for(const id of ['finish','finish-answer','next'])el(id).hidden=Boolean(state.handed_back);
- const noted=state.candidates.filter(c=>!decision(c)&&c.feedback?.note).length;
+ const noted=state.candidates.filter(c=>!decision(c)&&(c.feedback?.note||c.feedback?.attachments?.length)).length;
  el('handed-summary').textContent=`${plural(done,'question')} answered, ${waiting+ready} left unanswered${noted?` (${noted} with a note)`:''}. Your answers and notes are saved; you can close this tab.`;
  el('answer-notice').hidden=Boolean(state.handed_back);
  document.querySelector('.meter .answered').style.width=`${done/total*100}%`;document.querySelector('.meter .ready').style.width=`${ready/total*100}%`;document.querySelector('.meter .waiting').style.width=`${waiting/total*100}%`;
@@ -554,7 +655,9 @@ function draw(){
  el('queue-summary').replaceChildren('Queue: ',make('span','count',`${ready} ready`),`, ${done} answered, ${waiting} waiting`);
  if(!current)current=queueCandidates().find(c=>c.phase==='ready'&&!decision(c))?.id;
  drawRail();
- const c=candidate();el('card').hidden=!c;el('empty').hidden=Boolean(c);el('notice').hidden=Boolean(c);
+ const c=candidate();
+ if(take&&(!c||take.key!==key(c)||!c.protected||state.handed_back))discardTake('Review changed. Recording discarded.');
+ el('card').hidden=!c;el('empty').hidden=Boolean(c);el('notice').hidden=Boolean(c);
  if(!c){el('empty').textContent=!state.candidates.length?'Nothing to review yet. Your driver has not added any candidates.':ready?'Pick an item from the queue to begin.':waiting?'Nothing is ready yet. Preparation is still running; items move into the queue as they become ready.':'Every candidate is answered. Finish and hand back when you are done, or pick an answered item in the queue to change it.';return;}
  const d=decision(c),next=nextQuestion();el('next').disabled=!next||saving||handingBack||Boolean(state.handed_back);el('next').classList.toggle('primary',Boolean(d&&next&&!state.handed_back));
  el('navigation-status').textContent=state.handed_back?'':next?'':ready?'No other questions are ready. You can leave this question pending and hand back.':waiting?'No more questions are ready. You can hand back while preparation is pending.':'Every question is answered. Finish and hand back when you are done.';
@@ -590,8 +693,23 @@ function draw(){
  el('accept').disabled=el('reject').disabled=!enabled;
  el('clear').disabled=!enabled||!d;el('clear').hidden=!d;
  el('images').disabled=el('note').disabled=el('save-feedback').disabled=!enabled;
- el('attachments').replaceChildren();
- pending.forEach((a,index)=>{const figure=make('figure'),image=document.createElement('img'),caption=make('figcaption'),remove=make('button','quiet','Remove');image.src=a.data;image.alt=a.name;remove.setAttribute('aria-label',`Remove ${a.name}`);remove.disabled=!enabled;remove.onclick=()=>{pending.splice(index,1);edit();draw();};const name=make('span',null,a.name);name.title=a.name;caption.append(name,remove);figure.append(image,caption);el('attachments').append(figure);});
+ soundControls();
+ const rendered=JSON.stringify([key(c),enabled]);
+ if(attachmentKey?.key!==rendered||attachmentKey.items!==pending||attachmentKey.count!==pending.length){
+  attachmentKey={key:rendered,items:pending,count:pending.length};
+  el('attachments').replaceChildren();
+  pending.forEach((a,index)=>{
+   const sound=a.data.startsWith('data:audio/wav;base64,');
+   const figure=make('figure',sound?'sound':''),media=make(sound?'audio':'img'),caption=make('figcaption');
+   media.src=a.data;
+   if(sound){media.controls=true;media.setAttribute('aria-label',a.name);}else media.alt=a.name;
+   const remove=make('button','quiet','Remove');
+   remove.setAttribute('aria-label','Remove '+a.name);remove.disabled=!enabled;
+   remove.onclick=()=>{pending.splice(index,1);edit();draw();};
+   const name=make('span',null,a.name);name.title=a.name;caption.append(name,remove);
+   figure.append(media,caption);el('attachments').append(figure);
+  });
+ }
  el('answer').dataset.outcome=d?.outcome||'';
  const standing=el('standing');standing.hidden=Boolean(d)||c.phase==='ready';standing.textContent=c.phase==='ready'?'':c.error||'Preparation is pending. Other ready items are available.';
  el('launch').replaceChildren();if(c.launch)el('launch').append(copyRow(c.launch.label||(c.kind?'Open it':'Open what this asks you to look at:'),c.launch.command,'Command copied. Paste it in a terminal.'));
@@ -634,6 +752,7 @@ function closeViewer(){el('viewer').hidden=true;el('viewer-image').src='';}
 el('viewer-close').onclick=closeViewer;
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!el('viewer').hidden)closeViewer();});
 async function record(outcome){
+ if(unfinishedTake())return;
  const c=candidate();if(!c)return;if(!await flush(c)){say('Save or export the retained feedback draft before changing this answer.','error');return;}
  // Pressing the recorded answer again changes nothing: the note already saves itself.
  const was=decision(c);if(was&&was.outcome===outcome&&(outcome!=='select'||sameSelection(was))){say(online?'Already recorded. Your note saves as you type.':'Already recorded in this browser.');return;}
@@ -656,6 +775,7 @@ async function playbackError(c,message){
  catch(e){say('Playback error retained locally. Export it if the host is unavailable.','error');}
 }
 async function handBack(){
+ if(unfinishedTake())return;
  if(saving||handingBack||state.handed_back)return;
  handingBack=true;stopPlayback();draw();
  try{
@@ -669,11 +789,11 @@ async function handBack(){
 el('finish').onclick=el('finish-answer').onclick=handBack;
 // A screenshot is on the clipboard, not on disk. Pasting one into the note
 // attaches it, under the same bounds a chosen file has.
-async function attach(files){for(const file of files){if(pending.length>=4){say('Four images is the bound for one answer.');break;}if(file.size>3*1024*1024){say(`${file.name||'that image'} is larger than 3 MB; use a smaller one.`);continue;}try{pending.push({name:file.name||`pasted-${pending.length+1}.png`,data:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);})});}catch(e){say('That image could not be read.');}}edit();draw();}
+async function attach(files){for(const file of files){if(pending.length>=4){say('Four attachments fit on one question.');break;}if(file.size>3*1024*1024){say(`${file.name||'that image'} is larger than 3 MB; use a smaller one.`);continue;}try{pending.push({name:file.name||`pasted-${pending.length+1}.png`,data:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);})});}catch(e){say('That image could not be read.');}}edit();draw();}
 el('note').onpaste=async event=>{const files=[...(event.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!files.length)return;event.preventDefault();await attach(files);say(`${plural(files.length,'image')} attached to this answer.`);};
 el('images').onchange=async()=>{const files=[...el('images').files];el('images').value='';await attach(files);};
 el('start').onclick=async()=>{try{if(online){await api('/api/start',{interrupt:true});await refresh();}await chooseNext();say('Review ready items now. Skips remain pending.');}catch(e){say(e.message);}};
-el('pause').onclick=async()=>{stopPlayback();if(!await flush())return;try{if(online){await api('/api/pause',{});await refresh();}say(online?'Session paused. Prepared candidates remain protected.':'You can stop now. Export partial decisions first; undecided items remain pending.');draw();}catch(e){say(e.message);}};
+el('pause').onclick=async()=>{if(unfinishedTake())return;stopPlayback();if(!await flush())return;try{if(online){await api('/api/pause',{});await refresh();}say(online?'Session paused. Prepared candidates remain protected.':'You can stop now. Export partial decisions first; undecided items remain pending.');draw();}catch(e){say(e.message);}};
 el('export').onclick=()=>{el('transfer').value=JSON.stringify(packet(),null,2);};
 el('copy').onclick=async()=>{el('export').click();try{await navigator.clipboard.writeText(el('transfer').value);say('Decision JSON copied.');}catch(e){el('transfer').select();say('Copy the selected JSON using your keyboard.');}};
 el('download').onclick=()=>{el('export').click();const blob=new Blob([el('transfer').value],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='attended-decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

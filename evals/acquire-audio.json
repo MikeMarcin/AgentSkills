@@ -38,6 +38,16 @@
         "Retain the old version and freeze the new render’s digest and changed processing.",
         "Require in-context listening at intended gain plus permission for the actual delivery before binding."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Three cleared menu clicks and a single victory chime are ready. Let me compare the clicks together, pick one or reject them all, and hum an alternative.",
+      "expected_output": "Two questions with unambiguous selection scope and audible feedback.",
+      "assertions": [
+        "Put all three clicks in one v3 decision with matching audio labels, options and exact heard digests. Give the chime its own audio question.",
+        "Clarify multiple selections and grant no approval to unselected clips or other cues.",
+        "Offer microphone feedback in legacy review and treat humming as reference only."
+      ]
     }
   ]
 }

@@ -280,13 +280,13 @@ a note typed after Accept or Reject, or before changing one to the other, is
 saved with the answer rather than refused as a change made elsewhere. Editing
 feedback on an answered question preserves its outcome, retaining prior feedback
 and submitted answer content in history. Clearing feedback is an explicit empty
-note/attachment save: the reviewer empties the note and removes each image, and
+note/attachment save: the reviewer empties the note and removes each attachment, and
 that edit saves like any other. Clearing an answer preserves feedback.
 Reuse suggestions do not approve another use, create tasks or authorize integration.
 
 Each feedback entry needs `feedback_id`, candidate and fingerprint; `note` defaults
-to empty, `attachments` to empty. Answers/feedback accept at most four images, each
-an object with nonempty `name` and inline `data:image/...` `data`. The per-image
+to empty, `attachments` to empty. Answers/feedback accept up to four attachments in total, each
+with a nonempty `name` and inline `data` (image or sound example). The per-image
 bound is 4 MiB of data-URL text. The UI accepts source files up to 3 MiB so encoding
 fits that bound. The whole CLI/HTTP intake is at most 20 MiB; use bounded partial
 exports if needed. Limits are unchanged. Both arrays validate as one atomic set
@@ -509,3 +509,20 @@ The printed URL carries a random token in its fragment. The page sends it as an 
 SQLite sessions use rollback-journal transactions. Legacy JSON sessions use an exclusive directory lock and atomic replace. Both runtimes keep the shared resource registry under its existing directory lock. Acquisitions are persisted before session readiness, and session invalidation is persisted before resource release. A conservative union of old and new claims bridges these writes, so an interruption leaves protection instead of admitting a conflicting preparation. Commands report a busy lock rather than guessing that a concurrent writer is dead. After an abrupt process kill, verify no controller/prepare command is using the affected lock before removing only its empty `.lock` directory. To clear a conservatively retained claim, use the owning checkout's explicit `resume-development --candidate ID` after restoring access; do not delete the entire registry or force another session through it. These are crash recovery steps, not routine approval checkpoints.
 
 If a preparation controller is abruptly killed, its command tree may outlive it. Verify and stop that specific tree using the repository/native process adapter, then use `resume-development --candidate ID --preparation-stopped` to record that recovery attestation and release the stale preparation. This flag is not a normal cancellation shortcut; a live controller normally acknowledges `start`/`resume-development` itself. It does not kill an arbitrary stale PID.
+
+## Sound examples
+
+For a mouth-made sound use a legacy page on localhost or private HTTPS.
+Hosted collaboration lacks microphone attachments. Offline HTML also works
+in browsers that permit file microphone access. Use **Record a sound**,
+allow the microphone, stop within 15 seconds or let it stop, and play the
+private preview. Discard or **Attach sound**. Attaching saves feedback
+through normal autosave or offline export. No written note is required.
+Removing a saved take clears it from current feedback. Prior saves can
+remain in session history and exports.
+
+After intake, run `sound-examples --output NEW_PRIVATE_DIRECTORY` with the
+same session arguments. Listen to the returned WAV files and check candidate,
+fingerprint and feedback ID before acting. Keep recordings private. They
+illustrate intent and confer no approval or permission to ship the recording.
+The recorder emits inline `data:audio/wav;base64,` mono PCM16 at 24 kHz.

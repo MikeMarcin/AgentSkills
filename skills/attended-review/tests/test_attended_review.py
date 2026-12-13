@@ -1,4 +1,7 @@
 """Public command paths, portable temporary fixtures and real loopback HTTP."""
+import base64
+import io
+import wave
 import concurrent.futures
 from contextlib import contextmanager
 import importlib.util
@@ -87,6 +90,32 @@ class ReviewTests(unittest.TestCase):
         return {"schema_version": 2, "session": state["session"], "decisions": [],
                 "feedback": [{"candidate": cid, "fingerprint": item["fingerprint"],
                               "feedback_id": feedback_id, "note": "Consider for pain", **fields}]}
+
+    def test_cue_selection_and_independent_sound_feedback(self):
+        manifest = self.base / "cues.json"
+        demo = Path(__file__).resolve().parents[1] / "examples/cue_audition.py"
+        manifest.write_bytes(subprocess.check_output([sys.executable, "-B", str(demo)]))
+        self.cli("init", "--legacy", "--manifest", str(manifest))
+        state = self.cli("prepare")
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setparams((1, 2, 24000, 0, "NONE", ""))
+            wav.writeframes(b"ab" * 100)
+        attachment = {"name": "../escape.wav", "data": "data:audio/wav;base64,"}
+        packet = self.feedback_packet(state, "menu", note="", attachments=[attachment])
+        self.assertNotEqual(self.intake(packet, success=False).returncode, 0)
+        attachment["data"] += base64.b64encode(buf.getvalue()).decode()
+        self.assertEqual(self.intake(packet)["feedback_saved"], ["menu"])
+        self.assertEqual(self.cli("hand-back")["feedback_pending"], ["menu"])
+        directory = self.base / "sounds"
+        result = self.cli("sound-examples", "--output", str(directory))
+        self.assertEqual(result["examples"][0]["candidate"], "menu")
+        self.assertEqual((directory / "example-1.wav").read_bytes(), buf.getvalue())
+        self.cli("start")
+        choice = self.decision(state, "menu", outcome="select", selected=["B – high"])
+        self.assertEqual(self.intake(choice)["accepted"], ["menu"])
+        card = self.cli("status")["candidates"][0]
+        self.assertEqual(card["decision"]["selected"], ["B – high"])
 
     def test_v2_unanswered_feedback_survives_restart_and_partial_handback(self):
         self.init_v2(self.audio(), self.audio("B"), self.candidate("brief"))

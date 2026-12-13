@@ -23,6 +23,9 @@ On resume, read `status` for the recorded mode and reconcile events first.
 2. Read [question authoring](references/question-authoring.md) before writing
    a version 3 manifest. Use the [manifest fields](references/session-contract.md#manifest)
    for preparation and protection. Choose build, design, decision or audio.
+   Group competing sounds [by cue](references/question-authoring.md#cue-auditions).
+   For recorded sound feedback use `init --legacy` and
+   [sound examples](references/session-contract.md#sound-examples).
    For auditions follow the [audio guidance](references/session-contract.md#audio-questions-manifest-version-2).
    Bind each exact revision, path and resource. Keep identifiers
    and paths out of question prose and secrets out of content and logs.

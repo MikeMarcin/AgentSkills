@@ -38,6 +38,16 @@
         "Check session identity and reconcile before persisting cursor 12 or dispatching. Do not wait for a second handback.",
         "Preserve B’s protection and require a fresh candidate before extending approval to revision 2."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "I want to make a whoosh with my mouth for cue B, listen back and send it without choosing a winner. Our default is hosted. How?",
+      "expected_output": "An audible example attached as feedback to the right revision.",
+      "assertions": [
+        "Choose a microphone-capable legacy link and explain the hosted limitation.",
+        "Record, preview, discard or attach the actual sound without requiring text or a verdict.",
+        "Retrieve the WAV with sound-examples, verify cue and fingerprint, and keep it private and pending."
+      ]
     }
   ]
 }

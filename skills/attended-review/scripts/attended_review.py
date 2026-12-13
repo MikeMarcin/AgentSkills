@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import struct
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import fnmatch
@@ -500,6 +502,43 @@ def question_report(value):
     return report
 
 
+SOUND_PREFIX = "data:audio/wav;base64,"
+
+
+def sound_bytes(data):
+    """Accept only the recorder's bounded mono PCM16 WAV layout."""
+    if len(data) <= len(SOUND_PREFIX) + 960060:
+        try:
+            raw = base64.b64decode(data[len(SOUND_PREFIX):], validate=True)
+        except ValueError:
+            raw = b""
+        size = len(raw) - 44
+        if 0 < size <= 720000 and not size % 2 and raw[:44] == struct.pack(
+                "<4sI8sIHHIIHH4sI", b"RIFF", 36 + size, b"WAVEfmt ", 16,
+                1, 1, 24000, 48000, 2, 16, b"data", size):
+            return raw
+    raise ReviewError("invalid sound example (maximum 15 seconds of mono 24 kHz PCM16 WAV)")
+
+
+def export_sounds(session, output):
+    state = session.status(full=True)
+    root = Path(output).absolute()
+    root.mkdir(mode=0o700)
+    examples = []
+    for card in state["candidates"]:
+        feedback = card.get("feedback") or {}
+        for item in feedback.get("attachments", []):
+            if item["data"].startswith(SOUND_PREFIX):
+                raw = sound_bytes(item["data"])
+                path = root / f"example-{len(examples)+1}.wav"
+                with path.open("xb") as stream:
+                    stream.write(raw)
+                examples.append({"candidate": card["id"], "fingerprint": card["fingerprint"],
+                                 "feedback_id": feedback["feedback_id"], "path": str(path),
+                                 "sha256": hashlib.sha256(raw).hexdigest()})
+    return {"session": state["session"], "examples": examples}
+
+
 class Session:
     indexed = False
 
@@ -839,8 +878,11 @@ class Session:
                 raise ReviewError("an attachment is a name and an inline data URL")
             require_text(attachment.get("name"), "attachment name")
             data = attachment.get("data", "")
+            if isinstance(data, str) and data.startswith(SOUND_PREFIX):
+                sound_bytes(data)
+                continue
             if not isinstance(data, str) or not data.startswith("data:image/"):
-                raise ReviewError("attachments are inline image data URLs")
+                raise ReviewError("attachments require an inline image or sound example")
             if len(data) > MAXIMUM_ATTACHMENT_BYTES:
                 raise ReviewError("attachment exceeds the per-image bound")
 
@@ -2069,6 +2111,7 @@ def main(argv=None):
                       help="Select local decisions and optional pass-through publication for a new session")
     sub.add_parser("check", help="Report question-rule violations without touching a session; exit 1 when init would refuse").add_argument("--manifest", required=True)
     sub.add_parser("project-config", help="Show this checkout's default review mode and hosted producer route")
+    sub.add_parser("sound-examples").add_argument("--output", required=True)
     p = sub.add_parser("status"); p.add_argument("--after", type=int); p.add_argument("--full", action="store_true")
     p = sub.add_parser("prepare"); p.add_argument("--candidate", action="append"); p.add_argument("--include-slow", action="store_true"); p.add_argument("--max-items", type=int)
     p = sub.add_parser("ready"); p.add_argument("candidate"); p.add_argument("--evidence", required=True)
@@ -2114,6 +2157,7 @@ def main(argv=None):
         if command == "init": result = session.initialize(read_json(Path(args.manifest)), hosted=args.hosted)
         elif command in {"hosted-publish", "hosted-poll"}:
             result = run_hosted(session, args, hub_origin, canonical)
+        elif command == "sound-examples": result = export_sounds(session, args.output)
         elif command == "status": result = session.status(args.after, args.full)
         elif command == "prepare": result = session.prepare(args.candidate, args.include_slow, args.max_items)
         elif command == "ready": session.ready(args.candidate, args.evidence); result = session.status()
