@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0160"
+  ],
+  "reserve_for": "skill-library-efficiency",
+  "purpose": "",
+  "created": "2026-12-13T00:21:35.584859+00:00",
+  "base": "74029cde11a5d3368ad40843fde281e6502bcfea"
+}
