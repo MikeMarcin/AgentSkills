@@ -59,11 +59,10 @@ editorial copies retained under `docs/rfcs/assets/*/reference/writing-for-agents
 The package README records the adaptations and retains the upstream notice. No
 project or personal selection changed.
 
-`SKILL.md` first carried an original rewrite of that material. It now keeps the
-upstream wording wherever the adaptation does not change the content, so
-upstream revisions stay diffable; the MASK mechanics reference and the
-RFC-ASK-0008/0010 additions remain this library's own. The card's recorded
-rewrite evidence describes revision `096f3c8`, not the current text.
+ASK-0160 condensed the adaptation and its MASK mechanics reference while
+preserving the upstream notice. Earlier versions retained more of the upstream
+wording for comparison. The original card's rewrite evidence describes revision
+`096f3c8`. The RFC-ASK-0008/0010 additions are this library's own.
 
 ## Portable RFC authoring and grilling
 

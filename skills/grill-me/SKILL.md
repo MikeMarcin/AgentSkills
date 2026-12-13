@@ -1,62 +1,32 @@
 ---
 name: grill-me
-description: Interview the user to stress-test a plan, decision, or idea through dependent questions and reach explicitly confirmed shared understanding.
+description: Stress-test a plan, idea or decision through a question-by-question interview with explicit confirmation.
 ---
 
 # Grill me
 
-Interview until the requested scope has a shared understanding. Standalone use is
-conversation-only by default, including nonsoftware decisions; create artifacts only
-when requested or when an invoking skill owns that artifact workflow.
+Stay in conversation unless the user requests artifacts or a calling skill
+owns them. On resume, recover the scope, settled answers and pending questions.
 
-## Decision tree and frontier
+1. Map which decisions depend on which facts or answers. Investigate facts
+   yourself. Show conflicting constraints with a concrete scenario. Distinguish
+   what you observed, what you recommend and what the user decided.
+2. Ask up to **three independent questions** per round, only after their
+   prerequisites are settled. Include a recommendation and its tradeoff.
+   Phrase yes/no questions so “yes” accepts the recommendation. Give named
+   options for distinct alternatives. Save dependent questions for later.
+3. Use a question tool or conversation. Wait for explicit answers. Never set
+   `autoResolutionMs` or count silence, a default or an empty response as assent.
+   If a tool cannot keep the question pending, ask in conversation. A partial
+   answer settles only that part. Continue independent investigation.
+4. After each round, update rationale, consequences and remaining questions.
+   A changed answer reopens dependent decisions and affected confirmation.
+   Pass changes and coverage to the artifact owner. Preserve pending questions
+   and partial answers through interruptions.
 
-Map the topic as a decision tree: decisions depend on earlier answers and discovered
-facts. Recover current scope, settled answers and open questions on resume. A changed
-answer reopens dependent branches and affected confirmation; retain unaffected answers.
-
-Investigate discoverable facts yourself with available tools, files or sources.
-Exploration is an unsettled prerequisite for questions that depend on it; independent
-branches can continue. Delegate only when separately authorized and supported; this
-interview never requires subagents. Distinguish observed facts, contradictions,
-recommendations and user decisions. Surface conflicting constraints with concrete
-scenarios instead of silently rewriting one side.
-
-The **frontier** contains questions whose prerequisites are already settled. Ask up
-to three independent frontier questions per round, each with a clear recommendation
-and the relevant tradeoff. Phrase a yes/no question so an explicit “yes” accepts the
-recommendation. Use named options when several viable alternatives need distinct
-answers. A question that depends on another unanswered question
-belongs to a later round. Prioritize material decisions and the user's requested
-focus; do not turn a focused review into a mandatory full design interview.
-
-Use an available question tool when it supports the task, or normal conversation.
-For dependent interview decisions, wait for explicit user answers; never set
-`autoResolutionMs` or treat elapsed time, silence or a tool's empty response as an
-answer. Recommendations remain unaccepted until answered. If an optional-question
-tool cannot keep a required answer pending, ask in conversation and stop dependent
-work. A partial answer settles only the answered portion; retain other questions
-and continue independent investigation without guessing.
-
-## After an answered round
-
-Update settled decisions, rationale and consequences; recompute the tree and frontier.
-An artifact-owning caller applies these changes across its authoritative documents,
-acceptance, work and milestones and regenerates derived views. Pass the caller the
-changed decisions, dependent branches, open questions and coverage; carry scope and
-artifact locations without restarting intake. If interrupted, leave a concise
-continuation containing the pending questions and answered portions in the existing
-conversation or requested record.
-
-For the whole requested scope, finish when all material branches are settled or
-explicitly deferred with their consequences understood. An unresolved material choice
-is still open; a deferral may leave affected scope unready. Optional internal detail
-need not be exhausted when the required behavior is defined. For a focused review,
-state the actual branches covered and material questions found elsewhere.
-
-Finish with a concise shared-understanding summary: scope, decisions, tradeoffs,
-open questions/deferrals and coverage. Ask for explicit confirmation and wait. Record
-confirmation only for the actual summary/version answered; changed decisions reopen
-affected confirmation. The caller's original authorization remains intact: this
-interview does not authorize publication or implementation, and it adds no gate
-to unrelated or independently authorized work.
+Stop probing once material decisions in the requested scope are settled or
+explicitly deferred with their consequences understood. For focused interviews,
+identify coverage and material gaps elsewhere. Summarize scope, decisions,
+tradeoffs and deferrals. Ask for confirmation and wait. Bind it to that version
+only. The interview grants no publication or implementation authority and adds
+no gate to separately authorized work.

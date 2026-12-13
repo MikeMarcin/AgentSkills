@@ -1,134 +1,57 @@
 ---
 name: disk-hygiene
-description: Audit, safely prune, declutter worktrees, offload to cold archive, and watch agentic disk usage.
+description: Audit disk use, prune or archive selected worktrees and artifacts, and check growth alerts.
 disable-model-invocation: true
 ---
 
 # Disk hygiene
 
-Run the bundled stdlib script beside this `SKILL.md` (`<skill>/scripts/disk_hygiene.py`,
-Python 3.11+) before inspecting folders by hand or suggesting cleanup. Keep machine
-paths and optional `cold_archive` destinations in personal config
-(`~/.config/disk-hygiene/config.json`, `--config PATH`, or `DISK_HYGIENE_CONFIG`) and
-repository-specific patterns in optional `<repo>/.mask/skill-config/disk-hygiene/project.json`.
+Use Python 3.11+ with this skill's `scripts/disk_hygiene.py`. Read
+[configuration and taxonomy](references/config-and-taxonomy.md) for setup,
+APFS accounting, classification codes, salvage or cold storage. Keep machine
+roots and archive destinations in personal config, repository patterns in
+project config and credentials out of both.
 
-Before writing or modifying personal/project config or interpreting APFS clone fields,
-classification reason codes, salvage manifests, or cold-archive config, read
-[config and taxonomy](references/config-and-taxonomy.md).
+## Diagnose
 
-## Diagnose disk usage and worktree clutter
+Run `scan --json` first, or `worktrees --json` for clutter alone. Scans
+save a baseline unless given `--no-snapshot`. Use `--since 24h` or
+`--since 7d` for deltas. On `config_missing`, preview `init-config --dry-run`
+and establish the intended roots before writing with `init-config --write PATH`.
+Never guess scan roots.
 
-1. Run the read-only inventory scan:
+Report the returned sections in order.
 
-   ```sh
-   python3 -B <skill>/scripts/disk_hygiene.py scan --json
-   ```
+1. Volume headroom, snapshots, growth and degraded liveness warnings.
+2. Every registered worktree, including tiny, missing or clean merged entries,
+   and unregistered orphans.
+3. Durable reclaimables with both logical and reclaimable bytes.
+4. Triage items, including dirty work and recommended archive candidates.
+5. Bounded caches with sizes and cap advice only.
+6. Structural fixes for duplicated caches and oversized builds.
 
-   Pass `--no-snapshot` when you do not want to record a new baseline, or
-   `--since 24h` / `--since 7d` to compare against an older snapshot. For a
-   worktree-only pass, run `worktrees --json`.
+## Prune or archive
 
-2. If the CLI returns `error.code == "config_missing"`, stop and onboard the user's
-   machine roots rather than scanning arbitrary host paths:
+Never delete directly. Exclude live-protected items and bounded caches.
+Preview with `plan SELECTION --out FILE --json`. Choose only requested effects.
 
-   ```sh
-   python3 -B <skill>/scripts/disk_hygiene.py init-config --dry-run
-   python3 -B <skill>/scripts/disk_hygiene.py init-config --write ~/.config/disk-hygiene/config.json
-   ```
+- `--tier safe-durable`, `--worktrees-only` or `--expired-salvage`.
+  Merged branch deletion requires separate opt-in via `--delete-merged-branches`.
+- For dirty or unmerged work use explicit `--salvage-worktrees ID`.
+  Explain bundle expiry and exclusion of ignored files. Only use
+  `--allow-dirty ID` for explicitly authorized loss of that work.
+- `--archive-items ID` or `--archive-salvage` needs configured cold storage.
+  Check build exclusions before using `--strip-builds`. Require destination
+  verification before local removal. Find receipts with `archived --search TERM --json`.
 
-3. Present the report in this order, accounting for every section returned by the scan:
-   - **Headroom and growth deltas:** volume free/total bytes, APFS local snapshot
-     count, and top growing roots/categories from `deltas` (plus `liveness.warnings`
-     if `liveness.liveness_degraded` is true).
-   - **Worktree and orphan declutter table:** every registered worktree from
-     `worktrees` regardless of byte size (including 0-byte and tiny `MERGED, CLEAN`
-     or `MISSING` entries) plus unregistered `orphans`.
-   - **Durable reclaimables (`durable-reclaimable`):** report `reclaimable_bytes`
-     alongside `logical_bytes` so APFS clones are never double-counted.
-   - **Triage and cold-archive candidates (`needs-triage`):** dirty/unmerged
-     worktrees, duplicate clones, and historical/staging items; call out items with
-     `archive_recommended: true` as offload candidates rather than permanent deletes.
-   - **Bounded caches (`bounded-cache`):** report size and `cap_advice` only.
-   - **Structural findings (`structural_findings`):** repeated per-worktree caches
-     and oversized build dirs presented as upstream configuration fixes.
+Show ordered actions, set-level `estimated_reclaim_bytes`, shared-clone warnings
+and `plan_hash`. Only after **explicit user approval of that exact hash** run
+`apply --plan FILE --approve-plan HASH --json`. Respect per-target rechecks.
+Report every applied, blocked or failed action.
 
-## Guarded prune, worktree declutter, salvage and cold-archive offload
+## Watch
 
-Never delete files directly with `rm -rf`. Every mutation goes through two-phase
-`plan` → user review → `apply --approve-plan <plan_hash>`:
-
-1. Preview a deterministic, hash-locked plan (read-only):
-
-   ```sh
-   python3 -B <skill>/scripts/disk_hygiene.py plan --tier safe-durable --out /tmp/dh-plan.json --json
-   python3 -B <skill>/scripts/disk_hygiene.py plan --worktrees-only --delete-merged-branches --out /tmp/dh-wt.json --json
-   python3 -B <skill>/scripts/disk_hygiene.py plan --salvage-worktrees <ITEM_ID> --out /tmp/dh-salvage.json --json
-   python3 -B <skill>/scripts/disk_hygiene.py plan --expired-salvage --out /tmp/dh-reap.json --json
-   python3 -B <skill>/scripts/disk_hygiene.py plan --archive-items <ITEM_ID> --strip-builds --out /tmp/dh-archive.json --json
-   python3 -B <skill>/scripts/disk_hygiene.py plan --archive-salvage --out /tmp/dh-archive-salvage.json --json
-   ```
-
-   Review the ordered `actions`, set-level APFS `estimated_reclaim_bytes` (plus any
-   shared-clone warnings), and `plan_hash` with the user before applying.
-
-2. Apply only after explicit user approval of the exact `plan_hash`:
-
-   ```sh
-   python3 -B <skill>/scripts/disk_hygiene.py apply --plan /tmp/dh-plan.json --approve-plan <PLAN_HASH> --json
-   ```
-
-   `apply` verifies `plan_hash` and re-checks every safety precondition immediately
-   before each action (liveness, Git lock, dirty/merged status, watched-root
-   containment, symlink escape, and `(st_dev, st_ino)` identity). Failed preconditions
-   block that target without deleting anything.
-
-- Clean merged and `MISSING` worktrees use Git-native `git worktree prune` and
-  `git worktree remove` (with opt-in safe `git branch -d`, never `-D`).
-- Dirty or unmerged worktrees are refused unless explicitly selected via
-  `--salvage-worktrees <ID>` (writes verified `commits.bundle`, `working-tree.patch`,
-  non-ignored `untracked.tar.gz`, and `manifest.json` with `expires_at` TTL before
-  removal) or explicit `--allow-dirty <ID>`.
-- `archive-and-remove` requires `cold_archive` in personal config (`rsync-ssh`,
-  `ssh-tar` for SSH hosts with rsync disabled, or `mounted-path` with mountpoint +
-  free-space preflight), copies with optional
-  `--strip-builds`, verifies destination `manifest.json` SHA-256 checksums before
-  removing local files (failing closed with local files intact on any error), and
-  appends to `archive-index.jsonl`. Search archived items with:
-
-  ```sh
-  python3 -B <skill>/scripts/disk_hygiene.py archived --search <TERM> --json
-  ```
-
-Done when every applied/blocked/failed action is reported from actual CLI output.
-
-## Stateless periodic watch and opt-in schedule templates
-
-Catch overnight growth and worktree clutter early without installing a persistent daemon:
-
-```sh
-python3 -B <skill>/scripts/disk_hygiene.py watch --check --json
-python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule launchd
-python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule cron
-python3 -B <skill>/scripts/disk_hygiene.py watch --render-schedule prompt
-```
-
-- `watch --check --json` runs a read-only scan, saves one snapshot, and evaluates
-  `low_headroom`, `rapid_growth` (vs ~24h or previous snapshot), and
-  `stale_worktrees` (idle `MERGED, CLEAN` + `MISSING`, excluding `live-protected`).
-- Quiet-window deduplication suppresses duplicate alerts within `quiet_window_hours`
-  (`suppressed_by_quiet_window: true`, pass `--ignore-quiet-window` to override).
-  Exits `0` on healthy or alerted checks and modifies zero files inside watched roots.
-- `watch --render-schedule <launchd|cron|prompt>` prints an opt-in non-daemon
-  template to stdout (raw Apple XML plist for `launchd`, commented crontab line, or
-  `/schedule` prompt) without writing to `~/Library/LaunchAgents/` or OS schedulers.
-
-## Hard safety boundaries
-
-- Treat `live-protected` items (running process CWDs, locked Git worktrees,
-  recent-activity entries, pinned globs) as untouchable; `plan` and `apply` hard-refuse
-  them with no override.
-- Manage `bounded-cache` items through size caps (`cap_advice`); `plan` and `apply`
-  hard-refuse deleting them.
-- Never store credentials in `cold_archive` config; reuse existing OS or SSH auth.
-- Never run ad-hoc `rm -rf`, bypass `plan_hash` approval, or auto-write OS scheduler
-  files (`~/Library/LaunchAgents/`).
+`watch --check --json` records a snapshot and checks headroom, growth and stale
+worktrees without changing watched roots. Inspect alerts and quiet-window
+suppression even on exit 0. `watch --render-schedule launchd|cron|prompt`
+prints an opt-in template. Do not auto-install a schedule.

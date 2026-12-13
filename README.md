@@ -25,23 +25,22 @@ and security-reporting preparation.
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
 | [implement-rfc](skills/implement-rfc/SKILL.md) | Carry RFCs or RFC packs through bounded implementation, acceptance verification, commits and issue-board closeout. Requires consumer workflow context. |
 | [remote-station](skills/remote-station/SKILL.md) | Launch, resume, inspect or take over a checkout's persistent Claude and Codex remote station from its own `station.json`, and install the version-free `launch_remote_station` command. |
-| [attended-review](skills/attended-review/SKILL.md) | Review protected candidates through private tailnet HTML by default, save partial decisions during independent work, and automatically wait/resume when only human input remains. |
+| [attended-review](skills/attended-review/SKILL.md) | Collect human decisions for protected candidates through hosted, private local or offline review. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
 | [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage personal and project selections through MASK's JSON CLI. |
-| [coauthoring](skills/coauthoring/SKILL.md) | Collaborate on long-form prose while preserving the author’s voice. |
-| [code-simplifier](skills/code-simplifier/SKILL.md) | Simplify touched code while preserving behavior and local conventions. |
+| [coauthoring](skills/coauthoring/SKILL.md) | Develop a long-form argument with the author, preserve voice and check reader understanding. |
+| [code-simplifier](skills/code-simplifier/SKILL.md) | Review or simplify a recent diff on request while preserving behavior. |
 | [ux-design](skills/ux-design/SKILL.md) | Design, build and critique UX for web, mobile, desktop and Qt apps, game UI in Roblox or custom engines, and editors and developer tools, loading only the platform guidance a surface needs. |
-| [technical-humanizer](skills/technical-humanizer/SKILL.md) | Revise technical prose for precision, stance and an experienced engineering voice. |
+| [technical-humanizer](skills/technical-humanizer/SKILL.md) | Line-edit or review existing technical prose for precision, evidence and stance. |
 | [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write and review skills, AGENTS.md files and other instructions agents consume. |
-| [instamat-image-to-pbr](skills/instamat-image-to-pbr/SKILL.md) | Prepare and review PBR texture maps with the InstaMAT Pipeline CLI. |
-| [trellis-image-to-3d](skills/trellis-image-to-3d/SKILL.md) | Prepare images and use hosted TRELLIS providers, with offline validation and optional ExampleWorkflow receipts. |
+| [trellis-image-to-3d](skills/trellis-image-to-3d/SKILL.md) | Prepare views, run hosted TRELLIS generation or audit GLBs offline for material and mesh requirements. |
 | [pr-tour](skills/pr-tour/SKILL.md) | Build, edit, rehearse or resume an author's guided GitHub pull-request tour through the `bpr tour` CLI, without publishing on the author's behalf. |
 | [bpr-cycle](skills/bpr-cycle/SKILL.md) | Read a BetterPullReview Review Cycle round the reviewer granted, through the `bpr cycle` consumer commands, act on it in the active harness and report by item. |
 | [concept-art-approval-pipeline](skills/concept-art-approval-pipeline/SKILL.md) | Produce game art and use the required attended-review companion for human visual gates. |
 | [sprite-sheet-animation-updater](skills/sprite-sheet-animation-updater/SKILL.md) | Preserve character identity and validate fixed-cell sprite animation layouts. |
 | [clang-split-refactor](skills/clang-split-refactor/SKILL.md) | Split oversized C++ files into responsibility-named files with libclang, keeping behavior, includes and guards correct. |
 | [cpp-architecture-rules](skills/cpp-architecture-rules/SKILL.md) | Check a C++/CMake project's architecture rules with a fail-closed Python engine over a declared rule table. Needs Python 3.13+. |
-| [disk-hygiene](skills/disk-hygiene/SKILL.md) | Diagnose agentic disk usage, worktree sprawl, APFS clone sharing, growth deltas and duplicated per-worktree caches via a read-only CLI. |
+| [disk-hygiene](skills/disk-hygiene/SKILL.md) | Audit disk growth and worktrees, preview pruning or archiving, and apply only an explicitly approved plan. Manual invocation. |
 | [acquire-audio](skills/acquire-audio/SKILL.md) | Fill a game or product cue list library-first with rights-qualified, frozen and auditioned recordings, optionally retained in Git LFS or bound as Roblox assets. Library locations and holdings stay in consumer context. |
 
 `implement-rfc` was imported first with the supplied seed provenance preserved. `manage-agent-skills` was added after the CLI contracts were verified. Source membership and deployment scope are separate. MASK user commands explicitly select personal skills; project declarations continue to select project workflows.

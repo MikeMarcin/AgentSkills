@@ -1,37 +1,70 @@
 ---
 name: attended-review
-description: Prepare and conduct resumable human review sessions with an HTML queue, durable partial decisions, scoped candidate protection and an offline fallback. Use when the user requests attended review, preparation for a review session, or a focused burn down of work waiting on human input.
+description: Prepare, run or resume human acceptance reviews with protected candidates, partial decisions and hosted or offline handback.
 ---
 
 # Attended review
 
-Use this companion only for acceptance that actually needs human attention. Ordinary automated verification does not gain a new human checkpoint. `implement-rfc` owns card selection, acceptance judgment and Git operations; this skill owns candidate presentation, preparation and immediate decision intake. The same commands work across agent hosts.
-
-Before preparing a new session, run `project-config` from the installed helper
-with the selected checkout. An enrolled project can opt in to
-[hosted review](references/hosted-review.md) in its checkout profile. Use
-`init --legacy` for an explicitly requested local or pass-through session. For an
-existing session, use its recorded mode from `status`.
-
-1. Select the current repository's human waits through its board tooling. Read only the selected cards and relevant acceptance. Keep repositories independent. Group coupled choices as one candidate; keep independent decisions separate.
-2. Write a manifest using [the contract](references/session-contract.md). **Read [Writing review questions](references/question-authoring.md) first and write version 3**: each question has a kind (build, design, decision, audio) and named parts with word limits; tracker IDs, digests and paths go in metadata, steps and launch, never prose. Run `check --manifest FILE`; `init` refuses what it reports unless a rule is waived with a reason the reviewer sees. Name the actual candidate revision and relevant paths/resources. **For audio auditions, follow [Audio questions](references/session-contract.md#audio-questions-manifest-version-2) before preparation**, including its default waveform and conditional spectrogram guidance. Put mechanical preparation in reviewed argument-array commands or existing repository adapters. Do not put secrets in review content or logs.
-3. Run `init --manifest FILE`, then `prepare`. Already available material becomes ready immediately; quick commands run first. Known slow work waits for `prepare --include-slow`, and `--max-items` bounds a batch. A driver may use `ready ID --evidence TEXT` after performing the relevant installation/check itself. A build question becomes ready only after a launch check: a preparation command that exits 0, or that evidence. Do not equate process exit with human approval.
-4. When `init` or resumed `status` reports `"mode": "hosted"`, verify the intended project route and explicitly select the ready candidates to publish with `hosted-publish`. Include media or links only when selected for sharing and supported by the hub. Share the review on the enrollment's collaboration origin and receive the authorized participant's frozen Hand Back with `hosted-poll`. Follow [Hosted review](references/hosted-review.md) for retries and the saved route. Resume with the event cursor in step 6 after successful intake.
-
-   For a legacy session, read [Driver waiting](references/driver-wait.md) before sharing the review. Follow [Tailscale Serve](references/tailscale-serve.md) and explicitly start `serve --tailscale` as the legacy default, including review at the source computer. Session authorization covers this temporary scoped transport; retain setup and permission boundaries. Use loopback or offline when explicitly chosen or as a deliberate fallback after missing setup. Keep the foreground host available and present its complete private HTTPS capability URL as soon as review is usable. Same-checkout drivers attach to it; separate checkouts use independent ports. Hub publication is automatic once the owner has run `hub-config set ORIGIN` on the machine (see [Machine default](references/session-contract.md#machine-default)); otherwise `--hub ORIGIN`, a saved or `ATTENDED_REVIEW_HUB` destination lists the session there, and `--no-hub` opts one session out. Publication is optional and never replaces presenting the URL. Keep coordinating useful independent work that preserves prepared candidates. When human input is the sole remaining dependency, follow Driver waiting's status check and qualified automatic handback wait; use its manual-resume fallback only when that idle wait is unavailable.
-5. For legacy review, let the user start with ready items while preparation continues, skip, or stop at any time. **Start with what’s ready** interrupts current preparation while preserving ready items. The HTML saves feedback independently of answers and saves each answer immediately, even without an active driver. Unanswered comments remain pending; a reuse suggestion grants no approval for another purpose. Failed saves retain a draft with retry/export. Pause and closing the browser preserve candidate protection. Partial work is useful work; never require draining the whole queue or treat fatigue/skip as rejection.
-6. At natural task boundaries, after `wait` returns, or on resume, verify the recorded session ID and read `status --after SEQUENCE` from the durable consumed cursor. Reconcile an already-recorded handback immediately; do not await a second click. Persist the consumed cursor after reconciling intake, before dispatching further work. A timeout or interruption is not handback. Capture observable evidence yourself with focused logs, screenshots or repository checks using `observe`; use the wizard companion for truly manual steps. A successful command is objective evidence, never a subjective user verdict. Apply the explicit user verdict only to its recorded candidate. Use the RFC workflow's finish command only when all acceptance is satisfied; the browser never commits or moves cards.
-7. Before work that may invalidate a prepared candidate, query `conflicts --paths ... --resources ...`. For the user's explicit **resume development**, release only relevant candidates with `resume-development`. Unanswered affected items need preparation again; other packets/installations remain usable. Already recorded verdicts stay bound to what was reviewed. Relevant changes can require a new candidate revision; unrelated HEAD movement does not.
-8. For a legacy session, `stop` stops this checkout's host only. It does not release resources or approve pending work. Reopen with `serve` to resume.
-
-Run the script from the installed skill, always selecting the consumer explicitly:
+Use only for work needing human judgment. The calling workflow owns selection,
+acceptance and Git. Use Python 3.11+ with the installed helper, for example
 
 ```sh
-python /path/to/consumer/.agents/skills/attended-review/scripts/attended_review.py --repo-root /path/to/consumer status
+python3 scripts/attended_review.py --repo-root ABSOLUTE_CHECKOUT status
 ```
 
-Use the supported Python executable on that machine (`python`, `python3` or a known absolute path). The core requires Python 3.11+ and its standard library; native Windows requires no Bash or WSL.
+Keep the same checkout, state and registry throughout. For personal workflows
+use [external state](references/session-contract.md#external-runtime-state).
+On resume, read `status` for the recorded mode and reconcile events first.
 
-For offline operation, `html --output /path/to/review.html` embeds a complete local page. The user can export any partial answers and feedback, including unanswered comments, with one Copy JSON or Download JSON action. Feed that JSON to `import --file FILE` (or `--file -` for stdin). Offline and server paths share exactly the same versioned intake. Version-1 and version-2 manifests remain supported, with rule violations reported as unchecked legacy format; new questions use version 3. Feedback-aware exports use version 2. Resume upgraded session state with a version-2-compatible helper. No giant Markdown packet or searching for a copy block. Generate the file after preparation; stale or unprepared candidates refuse import. Browser storage is a convenience, not the durable intake: import the export before considering offline decisions recorded.
+## Prepare a new review
 
-Only load the [full command and manifest contract](references/session-contract.md) when preparing a session or resolving a concrete issue. No exhaustive product validation or repeated review ceremony is implied by this skill.
+1. Inspect `project-config` for this checkout's route. Select its human waits.
+   Couple choices only when they require one verdict. Keep repositories separate.
+2. Read [question authoring](references/question-authoring.md) before writing
+   a version 3 manifest. Use the [manifest fields](references/session-contract.md#manifest)
+   for preparation and protection. Choose build, design, decision or audio.
+   For auditions follow the [audio guidance](references/session-contract.md#audio-questions-manifest-version-2).
+   Bind each exact revision, path and resource. Keep identifiers
+   and paths out of question prose and secrets out of content and logs.
+   Use reviewed argument arrays or project adapters for preparation.
+3. Run `check --manifest FILE`. Fix violations or justify permitted waivers
+   visibly. Run `init --manifest FILE` (add `--legacy` for requested local or
+   pass-through mode), then `prepare`. Use `--include-slow` and `--max-items`
+   as needed. A build requires a launch check. Use `ready ID --evidence TEXT`
+   only after performing the relevant check.
+
+## Present in the recorded mode
+
+- **Hosted** — Follow [hosted review](references/hosted-review.md). Verify
+  the project route. Explicitly select ready candidates for `hosted-publish`
+  and share only authorized, supported media or links. Present the collaboration
+  URL. Receive the authorized reviewer's frozen Hand Back with `hosted-poll` from the
+  original session directory. Retry there after interruption. Check at work
+  boundaries and provide a manual resume path when waiting only on reviewers.
+- **Legacy** — Before sharing, follow [driver waiting](references/driver-wait.md)
+  and [Tailscale Serve](references/tailscale-serve.md). Start `serve --tailscale`
+  by default, even locally. Keep the host running and promptly provide the full
+  private HTTPS capability URL. Respect setup permissions. When configured,
+  the host tries to list the session on the [machine hub](references/session-contract.md#machine-default)
+  unless you specify `--no-hub`. Use loopback or offline by choice or as an
+  explicit fallback. **Start with what’s ready** cancels remaining preparation
+  in this batch and preserves ready items. Continue independent work. When only
+  human input remains, use the qualified wait or its manual fallback.
+- **Offline legacy** — After preparation use `html --output FILE` and
+  `import --file FILE` for partial exported JSON. Browser storage alone cannot
+  record durable intake. Match the helper to the session version.
+
+## Reconcile and protect
+
+At task boundaries, after waiting and on resume, verify the session ID and
+read `status --after SEQUENCE` from the consumed cursor. Process existing
+handback immediately. Persist the cursor **after** reconciliation and before
+further dispatch. Apply explicit verdicts only to their exact candidates.
+Keep comments, skips, pauses and timeouts separate from answers. Allow partial
+progress. Use `observe` for measured evidence and `wizard` for manual steps.
+
+Before potentially invalidating work, check `conflicts --paths ... --resources ...`.
+Only on explicit resume of development, release affected candidates with
+`resume-development`. Reprepare affected pending items. Preserve prior verdicts
+on their original versions. Legacy `stop` ends only this checkout's host,
+leaving protection intact. Resume with `serve`.

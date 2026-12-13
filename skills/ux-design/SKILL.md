@@ -1,189 +1,69 @@
 ---
 name: ux-design
-description: Design, build and critique UX and UI for websites and web apps, mobile and desktop apps including Qt, game UI in Roblox or custom engines, and editors and developer tools. Use for new screens, redesigns, interaction flows, component styling or UX critique; refinements keep the product's existing conventions. Backend and logic-only work does not need this skill.
+description: Design, implement or critique interfaces and interaction flows for web, mobile, desktop, Qt, games, editors and developer tools.
 ---
 
 # UX design
 
-Build interfaces with an identifiable visual character and a clear path through
-the user's work. Treat appearance, content and behavior as one design problem.
-The result should fit the product, its host platform and the inputs people use.
+Identify the user's task, the actual content, supported inputs and display
+range. Inspect neighboring screens, tokens, assets and framework conventions.
+For a new surface choose a visual direction grounded in the product. For a
+redesign name the friction and preserve familiar behavior that works. Keep
+component fixes local. For critique, connect each visible problem to a task
+and a concrete correction. Edit only when requested.
 
-## Establish the design boundary
+## Choose the relevant references
 
-Start from the requested change and the interface that already exists. Inspect
-nearby screens, components, assets and tokens before choosing what to introduce.
-Keep the current framework and product conventions unless changing them is part
-of the assignment.
+Read the matching platform and any relevant specialization before designing
+interactions. For example, a Qt editor uses desktop, Qt and editor guidance.
 
-Identify the runtime and UI toolkit, the input devices the product supports and
-the range of displays it must serve, from a phone to a television or a
-multi-monitor workstation. They constrain layout, text, assets and verification.
-
-Match the work to the deliverable:
-
-- For a **new interface**, identify the audience, main task and content before
-  choosing a visual direction.
-- For a **redesign**, identify which problems justify changes and which familiar
-  behaviors should survive them.
-- For a **component or local refinement**, solve the local problem using the
-  surrounding system. Keep the scope proportional to the request.
-- For a **critique**, connect each finding to a visible defect or an impeded task
-  and propose a concrete correction. Edit only when asked to implement.
-
-Resolve context from the conversation and repository. Ask when an unknown would
-change the product's purpose or workflow; otherwise state a reasonable assumption
-and keep moving. Design decisions do not create an extra approval stage.
-
-Before designing interactions, read only the references in rows that match the
-surface, and every such row: a Qt code-review tool matches both the Qt row and
-the editors row.
-
-| Surface | Read |
+| Surface | Guidance |
 |---|---|
-| Browser pages, web apps, hosted dashboards or generated HTML | [Web](references/web.md) |
-| Native or cross-platform phone and tablet apps | [Mobile](references/mobile.md) |
-| Desktop apps, including AppKit, SwiftUI, Windows toolkits and web-content shells | [Desktop](references/desktop.md) |
-| Qt Widgets or Qt Quick | [Qt](references/qt.md) and Desktop |
-| In-game UI in any engine: HUDs, menus, inventories, shops, dialogue | [Game UI](references/game-ui.md) |
-| UI inside a Roblox experience | [Roblox experiences](references/roblox.md) and Game UI |
-| Editors, inspectors, debuggers, review and other developer tools | [Editors and tools](references/editors-and-tools.md) and the row for its UI toolkit |
-| Dear ImGui or other immediate-mode tool UI | [Immediate-mode UI](references/immediate-mode.md) and Editors and tools |
-| Roblox Studio plugins | [Roblox Studio plugins](references/roblox-studio-plugins.md) and Editors and tools |
+| Browser, including mobile web and generated HTML | [Web](references/web.md) |
+| Phone or tablet application | [Mobile](references/mobile.md) |
+| Desktop, including embedded web shells | [Desktop](references/desktop.md), plus Web for embedded pages |
+| Qt Widgets or Quick | [Qt](references/qt.md) and Desktop |
+| In-game HUDs, menus and interactions | [Game UI](references/game-ui.md), plus [Roblox](references/roblox.md) for experiences |
+| Editors, inspectors and developer tools | [Editors and tools](references/editors-and-tools.md) and the applicable toolkit |
+| Dear ImGui or similar tools | [Immediate mode](references/immediate-mode.md) and Editors |
+| Roblox Studio plugins | [Studio plugins](references/roblox-studio-plugins.md) and Editors |
 
-A viewport size alone does not determine navigation, input or lifecycle
-conventions.
+## Compose with real content
 
-## Turn the task into a composition
+Decide what someone should notice first, act on next and consult later.
+For substantial work describe the layout and key interaction briefly. Match
+approved mockup measurements. Use real objects and long realistic labels,
+counts and translated strings. Identify sample data honestly.
 
-Work with realistic content early: the actual objects, names, actions and data
-that people will see, including the longest realistic values such as maximum
-counts, long translated strings and long user, file or item names. A page of
-short placeholders conceals wrapping, density and hierarchy problems. Mark
-invented examples as sample data rather than presenting them as customer claims
-or live results.
+Use typography, alignment, spacing and imagery to show relationships.
+Choose one clear emphasis for the current task. Fit the product's visual
+language and inspect icons at their actual size. Check rendered contrast,
+including text over highlights at fractional scale. Reinforce status colors
+with labels or shapes. Preserve text scaling and reduced motion.
 
-Establish what the user needs to notice first, act on next and consult later.
-Arrange the screen around those priorities. Use grouping to express relationships
-and whitespace to separate decisions. A dashboard, an editor, a game HUD and a
-public-facing page can share branding while needing different structures and
-densities.
+Keep working rows focused on the label and control. Put secondary explanations
+and shortcuts in accessible disclosures. Give icon buttons accessible names
+and tooltips. In narrow panels wrap controls, expose full truncated names
+and prevent unintended sideways scrolling. Keep actions stable under the
+pointer as data, messages and restored layouts arrive.
 
-Keep working surfaces lean. A row carries its label, its control and, when
-needed, an info glyph whose tooltip or disclosure holds the explanation; shortcut
-hints belong in tooltips. Drop text that repeats what a control already shows, and
-move implementation vocabulary, identifiers, digests and raw request data into a
-log or collapsed details. Every icon-only control still names its action in a
-tooltip and accessible name. Narrow panels scroll only vertically: wrap rows of
-controls and elide user-supplied names, with the full text in a tooltip. Hiding a
-horizontal scroll bar leaves trackpad panning in place.
+## Complete and verify the interaction
 
-For substantial work, briefly describe the layout, visual character and important
-interactions before implementation. Compare rough alternatives when a structural
-choice is unresolved. Keep this proportional: a component adjustment may need
-only a local sketch or a sentence explaining its treatment. When a mockup has been
-approved, build to its measured sizes and spacing rather than toolkit defaults or
-an approximation.
+Show the affected object, current state and outcome. Distinguish loading
+from empty data. Acknowledge navigation immediately, show progress for slow
+work and allow cancellation where supported. Explain disabled actions and
+preserve input through recoverable errors.
 
-Give aesthetic choices a reason rooted in the product. Its activity, imagery,
-materials and audience can suggest an expressive direction. Explore a strong
-choice where the brief leaves room, then judge it by coherence and usability
-inside the product: a look chosen in a standalone mockup can feel foreign once
-embedded. Build special surfaces from the product's own type, color roles and
-components. Honor explicit references and established branding, including
-familiar styles.
+Give essential actions a discoverable route for every supported input.
+Keep semantic structure, focus order, visible focus and prompts consistent
+with the task. Connect enabled controls to real behavior. Identify mock data
+or unavailable dependencies.
 
-## Make a coherent visual language
+Run the surface at representative sizes and scale. Exercise the primary path
+and a boundary case, including intermediate states where users may stop.
+Reproduce supplied screenshots before comparing. Inspect the full composition
+and individual controls. Check the direction and magnitude of visible effects,
+such as where a drag moves the viewport. Fix observed issues and recheck.
 
-Choose a small set of repeatable relationships and express them in the project's
-existing styling or theme system:
-
-- **Typography:** define roles and a readable hierarchy through family, size,
-  weight and spacing. Test the hierarchy with actual labels, long titles, body
-  text and data. Preserve the platform's text scaling where it provides one.
-- **Color:** give each meaning one color role, and keep accents clear of state
-  colors such as error red. Check contrast for the pairs that actually meet,
-  including text over highlights and fills, on rendered pixels with headroom:
-  antialiasing and fractional scaling paint thin text below its nominal ratio.
-  When color conveys status or an available action, keep it and add a shape,
-  stroke or label that remains legible at the real size.
-- **Geometry:** relate spacing, alignment, borders, corners and elevation to
-  grouping and interaction. Similar objects should behave like a family;
-  different importance should remain visible.
-- **Assets:** choose images and icons that reinforce the content. Account for
-  crop, resolution, loading and empty space around them. Judge icons at their
-  real size, and replace placeholder or lettered icons before review. Use the
-  project's asset pipeline and respect its constraints on external resources.
-- **Movement:** use transitions to preserve context between states. Match duration
-  and emphasis to the interaction, and provide a reduced-motion treatment that
-  retains the information needed to understand the change.
-
-Evaluate the composition as a whole. Strong type, imagery, color and motion all
-compete for attention; reduce competing emphasis until the important content is
-easy to find. Repeated decorative treatments should have a role in the product's
-visual language, rather than filling space left by unfinished content.
-
-## Complete the interaction
-
-Design controls together with their consequences. Show which object an action
-affects, whether work is in progress and how completion or failure appears. Keep
-action names consistent across the flow and write in vocabulary the user already
-understands. Direct manipulation should respond at once; long work shows progress
-tied to its object, with cancellation where the operation allows it.
-
-Keep layout stable under the pointer: edits, status messages, late data and
-restored layout must not move or open what the user is about to use. Reserve room
-for changing text, or show a short headline with details on demand, so it never
-reflows controls or resizes a render surface.
-
-Implement the interactions the requested deliverable promises. Every enabled
-control must reach real behavior in the running product; a mechanism that passes
-its tests is not a feature until the real interface dispatches it. Identify
-deliberate mocks and external dependencies that remain unavailable. Add a new
-capability as an explicit action beside the existing workflow, rather than as a
-toggle that silently changes what the next gesture does.
-
-Give each essential action a route for every input the product supports: pointer,
-touch, keyboard, gamepad or other controllers. Hover, gestures and shortcuts can
-accelerate an action that also has a visible route. Show prompts and glyphs for
-the input in use.
-
-Cover the states reachable in the requested flow, including empty content,
-loading, errors, selection, focus and disabled actions where applicable. Keep
-loading distinct from empty: unloaded data never reads as "none". Answer an open
-or navigate gesture at once by moving to the destination with what is already
-known, then fill in the rest, naming the current step during a slow wait. A
-disabled control says why in its tooltip. Explain how to recover from failure and
-preserve entered work when recovery is possible.
-
-Use the platform's semantic structure and accessible names alongside visible
-presentation. Keyboard, gamepad and assistive-technology order should follow a
-sensible task sequence. Allow room for usable targets, text expansion and
-supported scaling. Reusable components should carry these behaviors as well as
-their appearance.
-
-## Evaluate the result in use
-
-Run the affected surface in its real runtime, as the matching reference's
-verification section describes. Walk through the primary task with representative
-content, including a boundary case such as a long label, empty dataset or
-recoverable error.
-
-Inspect rendered output at both screen and component scale. Judge the fully
-composed surface as the real runtime draws it, at the user's display scale, in
-every intermediate state a person can stop at, not only where a scripted flow
-ends. Clear focus rings left by scripted input. When the user supplies a
-screenshot, reproduce its state and compare. Correct observed problems and
-recheck the affected parts.
-
-Automated UI checks should assert a perceptible effect in the expected direction,
-such as a drag that visibly moves the view the right way, rather than any change
-at all. Confirm that each visual state a check claims actually appears in its
-captures. Run the repository's relevant code checks as well. Distinguish a
-successful build, visual inspection and an exercised user flow when reporting
-evidence. If a target runtime, device or input is unavailable, identify the
-resulting verification gap.
-
-Deliver the requested artifact or implementation with a concise account of the
-important design decisions, working behavior and checks performed. Show visual
-changes as screenshots of the rendered states rather than describing them.
+Show rendered changes with screenshots. Report exercised interactions, code
+checks and unavailable runtime, device or input coverage separately.

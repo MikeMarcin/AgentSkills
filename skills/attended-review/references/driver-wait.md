@@ -1,76 +1,51 @@
 # Driver waiting
 
-The Python `wait` command polls local file metadata without model inference. Its
-exit returns events to its caller; the host decides whether the driver resumes.
-An idle shell session, async hook, or final answer does not itself guarantee a
-new Codex turn. Keep durable decisions independent of that host capability.
+For legacy sessions, read the handoff steps, your host section and the
+[intake procedure](#intake-interruption-and-manual-resume). Hosted sessions
+use [hosted-poll](hosted-review.md#receive-hand-back).
 
 ## Share now, wait when idle
 
-Before sharing, record the source checkout/revision, state/registry paths, session
-ID, candidate revisions/fingerprints, durable consumed event cursor, server/Serve
-identities, command ownership and owning driver in the private continuation. Keep
-personal `--state` and cooperating `--registry` arguments identical on every command.
+Before sharing, record checkout and revision, state and registry paths,
+session ID, protected candidate versions and fingerprints, consumed event
+cursor, driver, command and host identities privately. Keep those paths
+consistent on every call. Present the full private link promptly.
 
-Publish the complete usable private HTTPS link promptly. While genuinely useful
-independent work remains—agents, preparation, coordination or integration—keep
-coordinating that work within prepared-candidate protection. The page saves intake
-without an active waiter. Inspect `status --after CONSUMED_SEQUENCE` at natural
-task boundaries and reconcile a recorded handback then, rather than asking for a
-second click. Use those work boundaries, not a model polling loop or heartbeat.
-A pending outer Codex wait parks the coordinator: child agents can continue, but
-their results and integration may need the coordinator's attention.
+Continue useful independent work within candidate protection. Reconcile
+`status --after CONSUMED_SEQUENCE` at natural work boundaries. Avoid a
+model polling loop. A blocking outer wait parks the coordinator even if
+other work still needs integration.
 
-When human input is the sole remaining dependency, automatic wait/resume is the
-default in a qualified runtime:
+When only human input remains, use automatic waiting on a qualified host.
 
-1. Release engineering writers and persist exact command/session/cursor ownership.
-   Before blocking, read `status --after CONSUMED_SEQUENCE` and verify the expected
-   session. Reconcile returned candidate intake and any already-recorded handback.
-   Persist the consumed cursor only after that reconciliation, before dispatching
-   further work. A latest sequence alone must not skip an unconsumed event.
-2. If handback was already recorded, process it immediately under the preserved
-   engineering strategy. Otherwise arm `wait --after CHECKED_SEQUENCE --kind
-   handed-back` from that reconciled status cursor. A handback racing between
-   status and wait remains newer than the checked cursor and returns immediately.
-3. Save the exact waiter command and command/cell identity. Follow the host path
-   below, reusing applicable qualification. Partial decisions save immediately
-   while the handback-only waiter stays blocked. In the idle Codex branch, retain
-   one pending outer call without a final answer while actively waiting.
+1. Release engineering writers and checkpoint command ownership.
+   Read status from the consumed cursor and verify the session. Reconcile
+   decisions and any existing handback before advancing the durable cursor.
+   Process an existing handback immediately.
+2. Otherwise save the command and waiter identity and arm
+   `wait --after CHECKED_SEQUENCE --kind handed-back` from that checked
+   cursor. A handback racing the wait is still observable. Partial decisions
+   save without ending the wait. Python watches local state. Only a qualified
+   host can resume the driver.
 
 ## Claude Code
 
-For the idle branch, arm `wait --after CHECKED_SEQUENCE --kind handed-back` through
-`Monitor` with `persistent: true` before ending the turn. This preserves the existing monitor
-path; a plain background shell command's ten-minute lifetime is too short for an
-overnight review. Qualify the actual host, not a rendered configuration.
+Arm the command through `Monitor` with `persistent: true` before ending the
+turn. A plain background shell command's ten-minute lifetime is insufficient
+for overnight review. Check the actual host.
 
 ## Antigravity (App and CLI)
 
-Manual resume is the default until an awake-host qualification is recorded.
-
-In Antigravity, the candidate idle-wait shape runs `attended_review.py wait --after
-CHECKED_SEQUENCE --kind handed-back --timeout 43200` via a single non-daemon background
-`run_command` (`IsDaemon: false`), then ends the turn so Antigravity's reactive task-completion
-wakeup resumes the driver once the waiter exits—with zero idle polling or scheduled checks.
-Qualify this full stack on a disposable review before relying on automatic continuation,
-verifying zero idle model calls, intermediate decisions leaving the waiter blocked, and
-maximum background-command lifetime. Use explicit manual resume (`Resume the attended review`)
-whenever qualification is absent or interrupted.
+Use manual resume until qualified. Test a single non-daemon background
+`run_command` (`IsDaemon: false`) with `--timeout 43200` in a disposable
+review. Verify the command lifetime, no idle model calls, intermediate
+decisions leaving the waiter blocked and one reactive wakeup on handback.
 
 ## Codex with code-mode tools
 
-In the idle branch, keep the coordinator's turn running on one pending call. The
-review remains usable in its browser, and the chat may show as running while the model is idle.
-No waiting subagent, daemon, model launcher or scheduled status check is needed.
-
-Reuse the recorded qualification below for a matching awake runtime and toolchain;
-a new review session does not require a new probe. Use the following orchestration
-shape when the installed runtime exposes these tools. Substitute the reviewed
-argument array and checked sequence; execute this as one `functions.exec` cell.
-Argument quoting keeps paths literal.
-The example uses a POSIX shell. Native Windows needs a qualified native argument
-adapter; do not introduce Bash or WSL to make this example run.
+On a matching qualified awake runtime keep the turn open on one pending
+call. Substitute the selected paths and cursor in this POSIX example.
+Native Windows needs its own qualified argument handling.
 
 ```javascript
 // @exec: {"yield_time_ms": 1000, "max_output_tokens": 1500}
@@ -92,25 +67,17 @@ while (result.session_id) {
 text(result);
 ```
 
-If the cell yields with a cell ID, call `functions.wait` for that exact cell with
-`yield_time_ms: 43200000` and a compact output budget. Stay blocked on that call;
-do not send a final answer while waiting. The inner `write_stdin` loop is
-deterministic tool orchestration and prints no idle updates to the model. The
-12-hour command timeout ends the review wait once; it does not start a retry loop.
-After the process exits, check its exit code before parsing the event JSON.
+On a cell ID, call `functions.wait` for that cell with
+`yield_time_ms: 43200000` and a compact output budget. Stay blocked without
+a final answer. The inner loop adds no idle model calls. The 12-hour
+timeout ends this wait once.
 
-For a changed or unsupported runtime, qualification must cover the entire stack,
-including the outer wait; otherwise use explicit manual resume. Use a
-disposable review: an intermediate decision must leave the call blocked and
-handback must return once. Inspect recorded model usage and measure
-handback-to-return latency on an awake host. Require zero idle model requests and
-target a return within two seconds. Record the observed duration and actual
-runtime/version in the consumer continuation; a short probe does not establish
-overnight reliability. Extended idle tests are optional and run only when the
-user requests them. An accepted timeout parameter alone proves no waiting behavior.
-Treat a changed host or an early outer yield as unqualified; do not hide it with
-model-driven re-polling. Native tools with other names require their own observed
-blocking-wait qualification rather than an assumed equivalent.
+Changed runtimes require a disposable end-to-end probe before automatic
+waiting. Include the outer wait. Check that intermediate decisions leave
+it blocked, handback wakes it once and no idle model requests occur.
+Record runtime, duration and latency, targeting two seconds or less to
+return. Early outer yields are unqualified. Only run extended idle tests
+on request.
 
 ### Recorded awake-runtime qualification
 
@@ -138,24 +105,17 @@ remains incomplete. Keep the host awake and its tool connection live.
 
 ## Intake, interruption and manual resume
 
-On return, require exit 0, the expected session ID, and a `handed-back` event newer
-than the checked cursor. Read `status --after CONSUMED_SEQUENCE` using the same
-session location; reject a replaced session. Reconcile the exact candidate fingerprints,
-verdicts, protections and task-owned commands. Persist the consumed event cursor
-with that reconciliation before dispatching further work. Repeated delivery of
-an already consumed event must not dispatch the same work twice. Follow the
-preserved engineering strategy; handback grants no missing acceptance.
+Require exit 0, matching session ID and a newer `handed-back` event.
+Read `status --after CONSUMED_SEQUENCE`. Reconcile candidate fingerprints,
+verdicts, protections and task commands. Persist the consumed cursor before
+dispatch under the preserved strategy. Never dispatch twice for a replayed
+event or infer approval from handback.
 
-On timeout, cancellation, an early wrapper yield, or runtime failure, account for
-and stop only the known waiter; verify it stopped using the host's process
-controls. In a live PTY, Ctrl-C can stop that specific waiter. Leave the review
-server and candidate protection intact. App closure/restart and computer sleep
-can interrupt the tool connection, so inspect durable state and command ownership
-on resume instead of promising continuation while the host is unavailable.
+On timeout, interruption or early yield, stop only the identified waiter
+and verify its exit. Keep the review host and protections intact. After
+sleep or restart inspect durable state and command ownership.
 
-When an idle wait is needed but a qualified wait is unavailable or interrupted,
-state plainly: decisions are saved, automatic
-continuation is unavailable, and after **Finish and hand back** the user should
-send `Resume the attended review` in this same chat. Read the saved session and
-cursor on that user turn. Offline exports still require the existing import step.
-Do not silently install a heartbeat or substitute a small agent that polls.
+When automatic resume is unavailable, explain that decisions are saved and
+ask the reviewer to send `Resume the attended review` in the same chat
+after **Finish and hand back**. Resume from the saved session and cursor.
+Import offline exports explicitly. Do not substitute recurring checks.
