@@ -1,6 +1,6 @@
 ---
 name: implement-rfc
-description: Implement, resume or close RFC milestones, inspect progress and usage, or prepare required human review.
+description: Import RFC packs, implement or resume milestones, check progress or usage, prepare human review and verify closeout.
 ---
 
 # Implement RFC
@@ -26,7 +26,7 @@ For explicit personal storage or a remembered external tracker, first read
   Use only permitted reviewers. Leave unavailable independent review pending.
   Review grants no repair authority.
 
-## Execute, resume, prepare attendance or close out
+## Import, execute, resume or close out
 
 Follow [Strategy selection](references/strategy-selection.md). Run
 `scripts/execution_strategy.py resolve` for the user's intent and save its
@@ -34,7 +34,8 @@ JSON with the continuation. Read the [Engineering contract](references/engineeri
 then **only the selected recipe entrypoint**. It owns role checks and execution.
 Under `coordinator-integrator`, the assigned integrator enters
 [Milestone integration](references/milestone-integration.md).
-Use milestone binding only for an adopted plan. For required human review
+Only for new or interrupted intake, follow [Import](references/import.md).
+For an adopted plan, bind the milestone. For required human review
 follow [Attendance](references/attendance.md) for the session's mode.
 For quota refusals, consult [Model routing](references/model-routing.md)
 before fallback.

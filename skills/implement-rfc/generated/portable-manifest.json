@@ -6,11 +6,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "c6222637098db9ca4ced29a5ecdfd98c9f89e576c8a6f45ba04381438f180ce7"
+      "sha256": "0b5a2a6548f3960c239021248ea82593799989b0a20d1b217ebd72cdf2c422ca"
     },
     {
       "path": "SKILL.md",
-      "sha256": "18750548ff5088ffe44abfcdfbe4196c8c37940b5aaf91f5aab55c7ba5de555a"
+      "sha256": "efdb5f012b39e37be160816b47c3644d157ee1673285dc00aa6280181fb7be10"
     },
     {
       "path": "agents/openai.yaml",
@@ -101,12 +101,16 @@
       "sha256": "036f2c3a80482cf8d01195bb54c091d0c02edd19505b16bbe4db16003a2474e0"
     },
     {
+      "path": "references/import.md",
+      "sha256": "f6b226e86876d5e44c884ef5d0115af91d6e34ed637915c0ca13eacf32062ea0"
+    },
+    {
       "path": "references/milestone-integration.md",
       "sha256": "0f9a31c67258a2a639125e89bd72ebfb84858e8a6ac7259cf5bbb190d7b2e0a0"
     },
     {
       "path": "references/milestone-plans.md",
-      "sha256": "553fcbab533dbe258ce514088702a6bd0f78cd1b7ab98034fd98e51218e49ab0"
+      "sha256": "20b19e713d78353bdfebb5f97e1b48468766b1e059949fb5c8737c2723d123b1"
     },
     {
       "path": "references/model-routing.md",
@@ -126,7 +130,7 @@
     },
     {
       "path": "references/pack-lifecycle.md",
-      "sha256": "5cc791d4787b8b707557b21a61922d67307843e260d9fb6f0fe54f545cbd5ad1"
+      "sha256": "28649c4360bdc12d8ce0e1064eec6d68bb3d368009af681f10b45cbe97b07989"
     },
     {
       "path": "references/personal-commit.md",
@@ -633,6 +637,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "39f3c7eaab191e09",
+  "portable_digest": "531c8ca9bed3afd4",
   "schema": "implement-rfc.portable-manifest.v1"
 }

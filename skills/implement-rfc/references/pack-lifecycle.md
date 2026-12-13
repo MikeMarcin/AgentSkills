@@ -19,37 +19,8 @@ Roles:
 
 ## Import
 
-`author-rfc` can produce or revise the portable draft before this authorized live
-import. Resolve it by skill name. Its provisional IDs, design decisions and proposed
-amendments do not allocate live IDs or publish over adopted active plans. Optional
-`grill-rfc` creates no implementation review gate; execute against live requirements.
-
-When authoring a new pack, copy the [offline milestone kit](../examples/milestone-plans/README.md)
-to its root and edit the JSON plan first. Include the implementation-entrypoint
-pointer, regenerate its Markdown view, and retain the schema with exported authoring
-materials. Live import remaps typed references while preserving milestone intent.
-
-The integrator imports a pack on `main` so lanes branch from a reconciled
-state:
-
-1. Inventory the pack and read its README, manifest, order documents, RFCs,
-   cards, and supporting material. When the user names no order, the pack's
-   own order documents define the requested RFC set and order.
-2. Reconcile every pack RFC and issue against the live board. Assign live IDs
-   collision-free with `<allocate_id_command>`; the live board outranks any
-   snapshot the pack carries. Rewrite filenames, front matter, and every
-   cross-reference together; the retained pack copy keeps the original IDs.
-3. Adopt authored grouping and typed live references under
-   [Plan-first execution](milestone-plans.md), alongside card dependencies.
-   Generated views are not a second mutable tracker. Exclude editor files,
-   build output, caches, transient logs, credentials, and screenshots made
-   only for local inspection.
-4. Retain the pack itself as provenance under `<rfc_root>/assets/<pack>/` and
-   record the mapping, baseline SHA, live destinations, and deliberate
-   exclusions beside it as `<pack>.LIVE_IMPORT.md`.
-5. Advance the next-ID source past every imported ID.
-6. Commit the RFCs, cards, counter, and `LIVE_IMPORT` record together, and
-   run the `<structure_gate>` commands before starting any lane.
+Only for live intake or its recovery, follow [Import an RFC pack](import.md).
+Existing lanes continue below.
 
 ## Lane Setup
 

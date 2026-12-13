@@ -8,25 +8,20 @@ dispatch and context changes.
 ## Resolve and bind
 
 Run the installed `scripts/milestone_plan.py discover --repo-root ROOT --target ID`
-for a live RFC or issue. For raw intake use `--source-root PACK`. An explicit
-`--plan` is relative to that source. Check the user's selection, adopted links,
-manifest or entrypoint pointers, root convention and legacy documents.
+for a live RFC or issue. Check the selected plan, adopted links and any
+legacy documents. An explicit `--plan` is relative to the source root.
 
 - **Absent** — Define the outcome, obligations and checks on the selected
   work and execute in the same context. A standalone card without an adopted
   plan uses the board. Skip the milestone checkpoint commands that require
   a plan. No synthetic RFC, planner or approval is needed.
 - **Invalid, ambiguous, unsupported or stale** — Resolve the actual conflict.
-  Never interpret a failed discovery as absence. For interrupted adoption retry
-  the original source and map, preserving published provenance.
+  Never interpret a failed discovery as absence.
 - **Legacy or partial** — Follow [adaptive preparation](#adaptive-preparation).
   Preserve grouping, intent and outstanding scope. Continue in the same context.
-- **Authored plan** — Preserve its outcomes, ordering and exits. For raw intake
-  the authorized owner reserves and remaps IDs, imports, captures the baseline
-  and adopts with `adopt --id-map FILE` using the real relative source map.
-  Preserve the packet and LIVE_IMPORT. Keep one canonical JSON under
-  `<rfc_root>/plans/<plan-id>/`. Generate `MILESTONES.md` from that plan.
-  Resume via card `milestone_plan: {id,path}` or RFC metadata/Markdown links.
+- **Adopted plan** — Resume via card `milestone_plan: {id,path}` or RFC
+  metadata or links. Preserve the canonical JSON, grouping, order and exits.
+- **New or interrupted intake** — Follow [Import](import.md) before binding.
 
 For an adopted milestone use the recipe's binding helper. Direct, native and
 planner primaries use `scripts/milestone_checkpoint.py bind/check`. Preserve

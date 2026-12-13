@@ -119,8 +119,9 @@ These observations do not measure subscription savings.
 - `SKILL.md`: authoritative workflow and finish condition.
 - `config/roles.json`: portable role semantics (one integrator and seven leaves).
 - `config/routing.json`: capability-class routing for Codex and Claude.
-- `references/pack-lifecycle.md`: pack import, lane authority, milestone
-  integration, renumbering, handoff, and cleanup.
+- [Live pack import](references/import.md) covers intake, ID mapping and adoption.
+- [Pack lifecycle](references/pack-lifecycle.md) covers lanes, milestone
+  integration, renumbering, handoff and cleanup.
 - `references/delegated-execution.md`: optional role/delegation guidance.
 - `references/model-routing.md`: capability classes, role-to-model
   assignment rationale, and per-lane runtime selection.

@@ -23,7 +23,7 @@ and security-reporting preparation.
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
-| [implement-rfc](skills/implement-rfc/SKILL.md) | Carry RFCs or RFC packs through bounded implementation, acceptance verification, commits and issue-board closeout. Requires consumer workflow context. |
+| [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs or implement and verify live milestones through issue-board closeout. Requires consumer workflow context. |
 | [remote-station](skills/remote-station/SKILL.md) | Launch, resume, inspect or take over a checkout's persistent Claude and Codex remote station from its own `station.json`, and install the version-free `launch_remote_station` command. |
 | [attended-review](skills/attended-review/SKILL.md) | Collect human decisions for protected candidates through hosted, private local or offline review. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
