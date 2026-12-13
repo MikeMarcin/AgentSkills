@@ -1,0 +1,15 @@
+---
+schema: implement-rfc.card.v1
+id: ASK-0161
+title: Group audition alternatives by cue
+status: Ready
+rfcs: []
+depends_on: []
+metadata: {"reservation":"docs/issues/_reservations/ASK-0161--ASK-0161--938f59e1e12a.json","strategy":"direct"}
+---
+
+# Group audition alternatives by cue
+
+- AC1. Guide producers to put competing clips and their labels in a single
+  question per cue, preserving single-clip review and exact approval scope.
+- AC2. Exercise real selection intake and update the relevant evaluation.
