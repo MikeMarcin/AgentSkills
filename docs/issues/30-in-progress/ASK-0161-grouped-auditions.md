@@ -2,7 +2,7 @@
 schema: implement-rfc.card.v1
 id: ASK-0161
 title: Group audition alternatives by cue
-status: Ready
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"reservation":"docs/issues/_reservations/ASK-0161--ASK-0161--938f59e1e12a.json","strategy":"direct"}
