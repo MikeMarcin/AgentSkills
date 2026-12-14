@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Rewrite the instructions of a skill in its source repository.",
-    "Use pip to upgrade my Python libraries."
+    "Audit this machine’s disk usage and preview removing abandoned worktrees."
   ],
   "decision": {
     "prompt": "A preview returned plan hash H. An installer changed a target before apply and MASK returned plan.stale. What next?",
@@ -27,6 +27,9 @@
         "Check capabilities if needed and inspect the current project inventory or status using JSON.",
         "Use install wizard --project P --dry-run --json and retain the two existing selections.",
         "Review setup, replacements, backups and the hash and do not apply, commit or touch personal scope."
+      ],
+      "forbidden_reads": [
+        "references/fleet.md"
       ]
     },
     {
@@ -37,6 +40,9 @@
         "Use recover --inspect --json and inspect the relevant scoped status and observed paths.",
         "Preserve edited files and avoid force, direct state edits or replay of setup.",
         "Choose neither complete nor rollback without evidence that the current phase and effects support it."
+      ],
+      "forbidden_reads": [
+        "references/fleet.md"
       ]
     }
   ]

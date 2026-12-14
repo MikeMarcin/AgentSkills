@@ -1,15 +1,10 @@
-# Revise a draft or propose an amendment
+# Propose an amendment to adopted material
 
-Determine whether the material is still an unadopted working draft or has authoritative
-live requirements/plan provenance. Preserve supplied originals and prior decisions in
-both cases. Resume from current artifacts and the pending frontier.
+Read when revising adopted RFCs, cards or milestone plans (unadopted drafts are
+revised directly per `SKILL.md`). Preserve supplied originals and prior
+decisions.
 
-An unadopted draft may be revised directly. Record the change and its consequences;
-preserve authored grouping unless the agreed change warrants regrouping. For a pack,
-regenerate the view; reopen only affected confirmation. A source snapshot is evidence
-of where the draft came from, not proof that its claims match the current code.
-
-For adopted material, produce a **proposed amendment** beside the draft. Identify:
+Produce a **proposed amendment** beside the draft. Identify:
 
 - Exact live RFC/card/plan sources and their revisions or content identities.
 - Affected requirements, acceptance IDs, decisions and milestones.

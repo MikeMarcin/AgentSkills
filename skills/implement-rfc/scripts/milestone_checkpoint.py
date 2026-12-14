@@ -15,11 +15,12 @@ from milestone_state import repository_state
 SCHEMA = 'implement-rfc.milestone-checkpoint.v1'
 
 
-def bind(root, target, selection, run_id, segment_id, mandate_revision, milestone=None, accepted=()):
-    context = project_config.resolve_context(repo_root=root)
+def bind(root, target, selection, run_id, segment_id, mandate_revision, milestone=None, accepted=(), *,
+         mode=None, workflow_root=None):
+    context = project_config.resolve_context(repo_root=root, mode=mode, workflow_root=workflow_root)
     if context.mode == 'personal':
         import personal_lanes
-        if personal_lanes._read(context.source_root) is not None:
+        if personal_lanes._read(context.source_root, source_common=context.source_common_dir) is not None:
             personal_lanes.validate_pair(context)
     strategies.validate_selection(selection)
     if not selection['configuration_complete']:
@@ -35,7 +36,8 @@ def bind(root, target, selection, run_id, segment_id, mandate_revision, mileston
     selected = next((item for item in eligible if item['id'] == milestone), None) if milestone else next(iter(eligible), None)
     if selected is None:
         raise ValueError('milestone is unknown, accepted or has unmet prerequisites')
-    binding = plans.resolve_binding(context.source_root, path.relative_to(context.workflow_root).as_posix(), selected['id'])
+    binding = plans.resolve_binding(context.source_root, path.relative_to(context.workflow_root).as_posix(),
+                                    selected['id'], ctx=context, plan=plan)
     if binding_errors(binding):
         raise ValueError('; '.join(binding_errors(binding)))
     if any(not isinstance(v, str) or not v.strip() for v in (run_id, segment_id, mandate_revision)):
@@ -45,7 +47,7 @@ def bind(root, target, selection, run_id, segment_id, mandate_revision, mileston
                 target_milestones=[item['id'] for item in plan['milestones']], repository_state=repository_state(context))
 
 
-def check(root, checkpoint, observation, execution, accepted=()):
+def check(root, checkpoint, observation, execution, accepted=(), *, mode=None, workflow_root=None):
     def result(action, detail):
         return dict(action=action, detail=detail, engineering_acceptance='not-evaluated')
     fields = {'schema', 'run_id', 'segment_id', 'mandate_revision', 'selection', 'target',
@@ -53,10 +55,10 @@ def check(root, checkpoint, observation, execution, accepted=()):
     if not isinstance(checkpoint, dict) or set(checkpoint) != fields or checkpoint.get('schema') != SCHEMA:
         raise ValueError('invalid checkpoint')
     strategies.validate_selection(checkpoint['selection'])
-    context = project_config.resolve_context(repo_root=root)
+    context = project_config.resolve_context(repo_root=root, mode=mode, workflow_root=workflow_root)
     if context.mode == 'personal':
         import personal_lanes
-        if personal_lanes._read(context.source_root) is not None:
+        if personal_lanes._read(context.source_root, source_common=context.source_common_dir) is not None:
             personal_lanes.validate_pair(context)
     current_state = repository_state(context)
     prior = checkpoint['repository_state']
@@ -95,8 +97,9 @@ def check(root, checkpoint, observation, execution, accepted=()):
         if completed.returncode:
             return result('reconcile', 'repository history no longer descends from checkpoint')
     binding = checkpoint['binding']
-    current = plans.resolve_binding(context.source_root, binding['plan_path'], binding['milestone_id'])
     plan = plans.load_plan(plans.safe_path(context.workflow_root, binding['plan_path']))
+    current = plans.resolve_binding(context.source_root, binding['plan_path'], binding['milestone_id'],
+                                    ctx=context, plan=plan)
     targets = [item['id'] for item in plan['milestones']]
     if set(accepted) - set(targets):
         raise ValueError('unknown accepted milestone')
@@ -115,6 +118,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=['bind', 'check'])
     parser.add_argument('--repo-root', type=Path, required=True)
+    parser.add_argument('--mode', choices=('project', 'personal'))
+    parser.add_argument('--workflow-root', type=Path)
     parser.add_argument('--target')
     parser.add_argument('--selection', type=Path)
     parser.add_argument('--run-id')
@@ -130,10 +135,12 @@ def main():
     try:
         if args.operation == 'bind':
             value = bind(args.repo_root, args.target, strategies.read_json(args.selection), args.run_id,
-                         args.segment_id, args.mandate_revision, args.milestone, args.accepted_milestone)
+                         args.segment_id, args.mandate_revision, args.milestone, args.accepted_milestone,
+                         mode=args.mode, workflow_root=args.workflow_root)
         else:
             value = check(args.repo_root, strategies.read_json(args.checkpoint), strategies.read_json(args.observation),
-                          args.execution, args.accepted_milestone)
+                          args.execution, args.accepted_milestone,
+                          mode=args.mode, workflow_root=args.workflow_root)
         print(json.dumps(value) if args.json else value.get('detail', 'Primary milestone binding computed'))
         return 0
     except (ValueError, OSError, TypeError, KeyError) as exc:

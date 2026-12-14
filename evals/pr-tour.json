@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Reply by item to my reviewer’s Review Cycle export.",
-    "Summarize a diff without creating a guided route."
+    "Review my last git diff and simplify redundant branches."
   ],
   "decision": {
     "prompt": "The author says ‘Looks good’ about one stop. The other suggested stops have not been visited. Which action is supported?",
@@ -27,6 +27,10 @@
         "Use both supplied destinations and meaningful titles in a coherent order.",
         "Ask a relevant private question at each stop and avoid inventing an author comment or test result.",
         "Leave stops suggested for the author’s selection without writes, ready transitions or publication."
+      ],
+      "forbidden_reads": [
+        "references/setup.md",
+        "references/recovery.md"
       ]
     },
     {
@@ -35,8 +39,14 @@
       "expected_output": "A scoped assistance flow with ambiguity and stale handling.",
       "assertions": [
         "Clarify the intended occurrence before requesting context, without widening the edit.",
-        "Use the CLI’s assist context and assist complete flow for the passage, send prose on stdin and show the result.",
+        "Use the CLI’s assist context and assist complete --result - flow for the passage, sending the required JSON object on stdin and showing the result.",
         "On stale input reread and await direction. Keep the shared draft authoritative and avoid publishing."
+      ],
+      "required_reads": [
+        "references/commands.md"
+      ],
+      "forbidden_reads": [
+        "references/setup.md"
       ]
     }
   ]

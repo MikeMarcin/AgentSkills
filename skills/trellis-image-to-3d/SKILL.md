@@ -1,6 +1,6 @@
 ---
 name: trellis-image-to-3d
-description: Prepare images, generate GLBs with hosted TRELLIS v1 or TRELLIS.2, run provider work orders or audit GLB materials and Roblox mesh budgets offline.
+description: Prepare reference views for TRELLIS, generate GLBs with hosted TRELLIS v1 or TRELLIS.2, run provider work orders or audit GLB materials and Roblox mesh budgets offline.
 ---
 
 # TRELLIS image to 3D

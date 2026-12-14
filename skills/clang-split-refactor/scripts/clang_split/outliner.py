@@ -114,11 +114,12 @@ def function_parts(tu, c, data, qualifier):
             j = i + 2
             while j + 1 < len(pre) and not (pre[j].spelling == ']' and pre[j + 1].spelling == ']'):
                 j += 1
-            a, b = t.extent.start.offset, pre[j + 1].extent.end.offset
-            while data[b:b + 1] in (b' ', b'\t'):
-                b += 1
-            edits.append((a, b, b''))
-            i = j + 1
+            if j + 1 < len(pre):
+                a, b = t.extent.start.offset, pre[j + 1].extent.end.offset
+                while data[b:b + 1] in (b' ', b'\t'):
+                    b += 1
+                edits.append((a, b, b''))
+                i = j + 1
         i += 1
     for a, b in strip_default_args(tu, c, data, 0):
         edits.append((a, b, b''))

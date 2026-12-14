@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Split this source file into three translation units.",
-    "Recommend architectural styles for a new Java application."
+    "Draft an RFC proposing a new module boundary policy before writing any checker code."
   ],
   "decision": {
     "prompt": "A rule matches read() and write(), but the proposed prefilter searches only for the literal read. Which verification matters?",
@@ -27,6 +27,12 @@
         "Include a real forbidden call inside src with the expected rule ID and location.",
         "Include non-firing comment, raw string and out-of-scope tools cases using a code-aware view.",
         "Use the harness, require coverage and compare with prefiltering disabled."
+      ],
+      "required_reads": [
+        "references/rules.md"
+      ],
+      "forbidden_reads": [
+        "references/porting.md"
       ]
     },
     {
@@ -37,6 +43,9 @@
         "Treat 2 as incomplete or usage failure and reserve 0 for a verified pass.",
         "Distinguish a completed violation run, exit 1, from missing or malformed configuration.",
         "Test passing, violating and incomplete runs with CI failing both nonzero outcomes."
+      ],
+      "required_reads": [
+        "references/porting.md"
       ]
     }
   ]

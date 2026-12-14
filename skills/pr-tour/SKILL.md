@@ -1,6 +1,6 @@
 ---
 name: pr-tour
-description: Prepare, edit, rehearse or resume an author’s guided GitHub pull-request tour with bpr tour.
+description: Prepare, edit, rehearse or resume an author's guided GitHub pull-request tour with bpr tour.
 compatibility: Requires bpr tour contract 1, an admitted BPR profile and local command access.
 metadata:
   cli-contract: bpr.tour.cli-result.v1
@@ -33,9 +33,10 @@ missing question at a time. Save their words via `edit --file -`. Never
 invent rationale, guarantees or test results.
 
 - Only for requested drafting or rewriting, use `assist context` for the
-  exact field and passage. Clarify repeated quotes. Return this agent's
-  result through `assist complete --result -`. Show the applied wording.
-  Use `undo` for reversal. On stale input, reread and await direction.
+  exact field and passage. Clarify repeated quotes. Return the exact JSON
+  object its prompt specifies through `assist complete --result -` on stdin.
+  Show the applied wording. Use `undo` for reversal. On stale input, reread
+  and await direction.
 - Use `add`, `move` and `remove` for manual routing. A requested outline
   contains titles, destinations and private prompts only. Show it and use
   `outline use` for the author's picks, which remain Suggested.

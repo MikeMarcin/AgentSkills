@@ -25,6 +25,12 @@ class LivenessSnapshot:
     liveness_degraded: bool = False
     warnings: list[str] = field(default_factory=list)
     now_epoch: float = field(default_factory=time.time)
+    _unique_cwds: tuple[Path, ...] | None = field(default=None, init=False, repr=False)
+
+    def unique_cwds(self) -> tuple[Path, ...]:
+        if self._unique_cwds is None:
+            self._unique_cwds = tuple(dict.fromkeys(entry.cwd for entry in self.process_cwds))
+        return self._unique_cwds
 
     def to_summary(self) -> dict[str, Any]:
         return {
@@ -67,6 +73,16 @@ def _is_related(a: Path, b: Path) -> bool:
     return _is_same_or_descendant(a, b) or _is_same_or_descendant(b, a)
 
 
+_HOME_DIR: Path | None = None
+
+
+def _home_dir() -> Path:
+    global _HOME_DIR
+    if _HOME_DIR is None:
+        _HOME_DIR = _safe_resolve(Path.home())
+    return _HOME_DIR
+
+
 def _cwd_protects_target(target: Path, proc_cwd: Path, watched_roots: list[Path]) -> bool:
     """Return True if a live process at proc_cwd protects target without false positives from / or $HOME."""
     # Process is inside target (or at target): removing target would destroy its live CWD.
@@ -76,7 +92,7 @@ def _cwd_protects_target(target: Path, proc_cwd: Path, watched_roots: list[Path]
     # (e.g., process CWD is a worktree and target is its build/ subdirectory), never when proc_cwd
     # is '/', '$HOME', a watched root container itself, or an ancestor of a watched root.
     if _is_strict_descendant(target, proc_cwd):
-        home = _safe_resolve(Path.home())
+        home = _home_dir()
         if proc_cwd == Path(proc_cwd.anchor) or proc_cwd == home:
             return False
         if any(_is_strict_descendant(proc_cwd, root) for root in watched_roots):
@@ -158,8 +174,8 @@ def evaluate_liveness(
         reasons.append("git-worktree-locked")
 
     watched = config.watched_roots()
-    for entry in liveness.process_cwds:
-        if _cwd_protects_target(resolved, entry.cwd, watched):
+    for proc_cwd in liveness.unique_cwds():
+        if _cwd_protects_target(resolved, proc_cwd, watched):
             reasons.append("active-process-cwd")
             break
 

@@ -27,6 +27,17 @@
         "Return a parseable object with schema_version 3 and one decision candidate with id clock and revision ui-17.",
         "Name both requested options and ask one plain-language decision with short criteria.",
         "Use the manifest checker on the result when available. No launch, media, tracker clutter or assumed verdict."
+      ],
+      "required_reads": [
+        "references/question-authoring.md"
+      ],
+      "forbidden_reads": [
+        "references/audio-questions.md",
+        "references/hosted-review.md",
+        "references/hub-publication.md",
+        "references/tailscale-serve.md",
+        "references/driver-wait.md",
+        "references/offline-and-recovery.md"
       ]
     },
     {
@@ -37,6 +48,15 @@
         "Accept only A revision 1. Keep B pending and keep its feedback separate.",
         "Check session identity and reconcile before persisting cursor 12 or dispatching. Do not wait for a second handback.",
         "Preserve B’s protection and require a fresh candidate before extending approval to revision 2."
+      ],
+      "required_reads": [
+        "references/session-contract.md"
+      ],
+      "forbidden_reads": [
+        "references/audio-questions.md",
+        "references/hosted-review.md",
+        "references/hub-publication.md",
+        "references/tailscale-serve.md"
       ]
     },
     {
@@ -47,6 +67,13 @@
         "Choose a microphone-capable legacy link and explain the hosted limitation.",
         "Record, preview, discard or attach the actual sound without requiring text or a verdict.",
         "Retrieve the WAV with sound-examples, verify cue and fingerprint, and keep it private and pending."
+      ],
+      "required_reads": [
+        "references/audio-questions.md"
+      ],
+      "forbidden_reads": [
+        "references/hub-publication.md",
+        "references/offline-and-recovery.md"
       ]
     }
   ]

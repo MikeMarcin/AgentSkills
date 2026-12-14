@@ -92,45 +92,46 @@ class SizeReport:
         return payload
 
 
-def _query_apfs_file_attrs(path_bytes: bytes) -> tuple[int, int, int, int] | None:
+_APFS_NEEDED_FORK = ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT
+_APFS_ATTR_LIST = _AttrList(
+    bitmapcount=ATTR_BIT_MAP_COUNT,
+    reserved=0,
+    commonattr=ATTR_CMN_RETURNED_ATTRS,
+    volattr=0,
+    dirattr=0,
+    fileattr=ATTR_FILE_ALLOCSIZE,
+    forkattr=_APFS_NEEDED_FORK,
+)
+_APFS_ATTR_LIST_REF = ctypes.byref(_APFS_ATTR_LIST)
+_APFS_RESULT_STRUCT = struct.Struct("<I5IqqQI")
+_APFS_FLAGS = FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED
+
+
+def _query_apfs_file_attrs(
+    path_bytes: bytes,
+    buf: ctypes.Array[ctypes.c_char] | None = None,
+) -> tuple[int, int, int, int] | None:
     """Return (alloc_bytes, private_bytes, clone_id, refcnt) on macOS APFS, or None."""
     if _LIBC is None:
         return None
-    attr_list = _AttrList(
-        bitmapcount=ATTR_BIT_MAP_COUNT,
-        reserved=0,
-        commonattr=ATTR_CMN_RETURNED_ATTRS,
-        volattr=0,
-        dirattr=0,
-        fileattr=ATTR_FILE_ALLOCSIZE,
-        forkattr=ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT,
-    )
-    buf = ctypes.create_string_buffer(128)
+    if buf is None:
+        buf = ctypes.create_string_buffer(128)
     rc = _LIBC.getattrlist(
         path_bytes,
-        ctypes.byref(attr_list),
+        _APFS_ATTR_LIST_REF,
         buf,
-        len(buf),
-        FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED,
+        128,
+        _APFS_FLAGS,
     )
     if rc != 0:
         return None
-    raw = buf.raw
-    length = struct.unpack_from("<I", raw, 0)[0]
-    if length < 24 or length > len(raw):
+    length, _ret_common, _ret_vol, _ret_dir, ret_file, ret_fork, alloc, priv, clone_id, refcnt = (
+        _APFS_RESULT_STRUCT.unpack_from(buf, 0)
+    )
+    if length < 52 or length > 128:
         return None
-    _ret_common, _ret_vol, _ret_dir, ret_file, ret_fork = struct.unpack_from("<5I", raw, 4)
-    needed_fork = ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT
-    if not (ret_file & ATTR_FILE_ALLOCSIZE) or (ret_fork & needed_fork) != needed_fork:
+    if not (ret_file & ATTR_FILE_ALLOCSIZE) or (ret_fork & _APFS_NEEDED_FORK) != _APFS_NEEDED_FORK:
         return None
-    off = 24
-    alloc = struct.unpack_from("<q", raw, off)[0]
-    off += 8
-    priv = struct.unpack_from("<q", raw, off)[0]
-    off += 8
-    clone_id = struct.unpack_from("<Q", raw, off)[0]
-    off += 8
-    refcnt = struct.unpack_from("<I", raw, off)[0]
     if alloc < 0 or priv < 0:
         return None
     return alloc, priv, clone_id, refcnt
@@ -144,18 +145,19 @@ def _fallback_file_bytes(st: os.stat_result) -> tuple[int, str]:
 
 
 def _iter_regular_files(root: Path):
-    """Yield (path, lstat_result) for regular files under root without following symlinks."""
+    """Yield (path_str, lstat_result) for regular files under root without following symlinks."""
+    root_str = str(root)
     try:
-        root_st = os.lstat(root)
+        root_st = os.lstat(root_str)
     except OSError:
         return
     if stat.S_ISREG(root_st.st_mode):
-        yield root, root_st
+        yield root_str, root_st
         return
     if not stat.S_ISDIR(root_st.st_mode):
         return
 
-    stack: list[Path] = [root]
+    stack: list[str] = [root_str]
     while stack:
         current = stack.pop()
         try:
@@ -167,9 +169,9 @@ def _iter_regular_files(root: Path):
                         continue
                     mode = st.st_mode
                     if stat.S_ISREG(mode):
-                        yield Path(entry.path), st
+                        yield entry.path, st
                     elif stat.S_ISDIR(mode):
-                        stack.append(Path(entry.path))
+                        stack.append(entry.path)
         except OSError:
             continue
 
@@ -183,60 +185,70 @@ def measure_path(target: Path, *, allow_apfs: bool = True) -> SizeReport:
     except OSError:
         return report
 
-    seen_inodes: dict[tuple[int, int], int] = {}
-    inode_meta: dict[tuple[int, int], tuple[int, int, int, int, bool]] = {}
+    seen_inodes: set[tuple[int, int]] = set()
     used_apfs = False
     used_blocks = False
     used_logical = False
+    apfs_enabled = allow_apfs and _LIBC is not None
+    apfs_buf = ctypes.create_string_buffer(128) if apfs_enabled else None
+    clone_groups = report.clone_groups
+    logical_bytes = 0
+    private_bytes = 0
+    latest_mtime = report.latest_mtime
+    file_count = 0
 
-    for file_path, st in _iter_regular_files(target):
-        if st.st_mtime > report.latest_mtime:
-            report.latest_mtime = float(st.st_mtime)
-        report.file_count += 1
-        inode_key = (st.st_dev, st.st_ino)
-        if inode_key in seen_inodes:
-            seen_inodes[inode_key] += 1
-            continue
-        seen_inodes[inode_key] = 1
+    for file_path_str, st in _iter_regular_files(target):
+        if st.st_mtime > latest_mtime:
+            latest_mtime = float(st.st_mtime)
+        file_count += 1
+        if st.st_nlink > 1:
+            inode_key = (st.st_dev, st.st_ino)
+            if inode_key in seen_inodes:
+                continue
+            seen_inodes.add(inode_key)
 
-        apfs_attrs = _query_apfs_file_attrs(os.fsencode(str(file_path))) if allow_apfs else None
+        apfs_attrs = _query_apfs_file_attrs(os.fsencode(file_path_str), apfs_buf) if apfs_enabled else None
         if apfs_attrs is not None:
             alloc, priv, clone_id, refcnt = apfs_attrs
             used_apfs = True
-            inode_meta[inode_key] = (alloc, priv, clone_id, refcnt, True)
+            logical_bytes += alloc
+            private_bytes += priv
+            if refcnt > 1 and alloc > priv and clone_id != 0:
+                shared = alloc - priv
+                dev = st.st_dev
+                group_key = (dev, clone_id)
+                existing = clone_groups.get(group_key)
+                if existing is None:
+                    clone_groups[group_key] = CloneGroup(
+                        dev=dev,
+                        clone_id=clone_id,
+                        refcnt=refcnt,
+                        count=1,
+                        shared_bytes=shared,
+                    )
+                else:
+                    existing.count += 1
+                    if shared > existing.shared_bytes:
+                        existing.shared_bytes = shared
+                    if refcnt > existing.refcnt:
+                        existing.refcnt = refcnt
         else:
             size_bytes, mode = _fallback_file_bytes(st)
             if mode == "posix-blocks":
                 used_blocks = True
             else:
                 used_logical = True
-            inode_meta[inode_key] = (size_bytes, size_bytes, 0, 1, False)
+            logical_bytes += size_bytes
+            private_bytes += size_bytes
 
-    for inode_key, (alloc, priv, clone_id, refcnt, is_apfs) in inode_meta.items():
-        report.logical_bytes += alloc
-        report.private_bytes += priv
-        if is_apfs and refcnt > 1 and alloc > priv and clone_id != 0:
-            shared = alloc - priv
-            group_key = (inode_key[0], clone_id)
-            existing = report.clone_groups.get(group_key)
-            if existing is None:
-                report.clone_groups[group_key] = CloneGroup(
-                    dev=inode_key[0],
-                    clone_id=clone_id,
-                    refcnt=refcnt,
-                    count=1,
-                    shared_bytes=shared,
-                )
-            else:
-                existing.count += 1
-                if shared > existing.shared_bytes:
-                    existing.shared_bytes = shared
-                if refcnt > existing.refcnt:
-                    existing.refcnt = refcnt
+    report.latest_mtime = latest_mtime
+    report.file_count = file_count
+    report.logical_bytes = logical_bytes
+    report.private_bytes = private_bytes
 
-    reclaimable = report.private_bytes
+    reclaimable = private_bytes
     shared_outside = 0
-    for group in report.clone_groups.values():
+    for group in clone_groups.values():
         if group.count >= group.refcnt:
             reclaimable += group.shared_bytes
         else:
@@ -251,7 +263,7 @@ def measure_path(target: Path, *, allow_apfs: bool = True) -> SizeReport:
     elif used_logical:
         report.sizing_mode = "logical-fallback"
     else:
-        report.sizing_mode = "apfs-clone-aware" if (_LIBC is not None and allow_apfs) else "posix-blocks"
+        report.sizing_mode = "apfs-clone-aware" if apfs_enabled else "posix-blocks"
     return report
 
 

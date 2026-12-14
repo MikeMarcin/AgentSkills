@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import stat
 import subprocess
+import sys
 from typing import Any
 
 from dh_config import DiskHygieneConfig
@@ -206,7 +207,22 @@ def _remove_path_permanently(target: Path) -> None:
     if stat.S_ISLNK(st.st_mode):
         raise RuntimeError(f"Refusing to follow symlink at removal time: {target}")
     if stat.S_ISDIR(st.st_mode):
-        shutil.rmtree(target)
+        resolved_target = target.resolve()
+
+        def _handle_readonly(func: Any, path_str: str, _exc: Any) -> None:
+            p = Path(path_str)
+            p.resolve().relative_to(resolved_target)
+            for candidate in (p.parent, p):
+                try:
+                    os.chmod(candidate, os.lstat(candidate).st_mode | stat.S_IWUSR | stat.S_IXUSR)
+                except OSError:
+                    pass
+            func(path_str)
+
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(target, onexc=_handle_readonly)
+        else:
+            shutil.rmtree(target, onerror=_handle_readonly)
     else:
         target.unlink()
 
@@ -216,6 +232,7 @@ def _reverify_action_preconditions(
     config: DiskHygieneConfig,
     *,
     pruned_repos: set[Path],
+    registered_cache: dict[str, set[Path]] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     """Immediately re-verify every safety precondition before executing an action."""
     blocking: list[str] = []
@@ -369,7 +386,12 @@ def _reverify_action_preconditions(
                 blocking.append("salvage_manifest_invalid")
 
     elif act_type == "remove-dir" and pre.get("require_unregistered_orphan"):
-        registered = _collect_all_registered_worktrees(config)
+        if registered_cache is not None and "all" in registered_cache:
+            registered = registered_cache["all"]
+        else:
+            registered = _collect_all_registered_worktrees(config)
+            if registered_cache is not None:
+                registered_cache["all"] = registered
         res_target = _safe_resolve(target)
         if any(_is_same_or_descendant(reg, res_target) or _is_same_or_descendant(res_target, reg) for reg in registered):
             blocking.append("registered_worktree_detected")
@@ -389,6 +411,7 @@ def execute_plan(
     """Execute an already hash-verified plan with immediate per-action precondition re-checks."""
     results: list[dict[str, Any]] = []
     pruned_repos: set[Path] = set()
+    registered_cache: dict[str, set[Path]] = {}
     applied_count = 0
     blocked_count = 0
     failed_count = 0
@@ -400,7 +423,9 @@ def execute_plan(
         target = Path(action["path"])
         repo_root = Path(action["repo_root"]) if action.get("repo_root") else None
 
-        blocking, ctx = _reverify_action_preconditions(action, config, pruned_repos=pruned_repos)
+        blocking, ctx = _reverify_action_preconditions(
+            action, config, pruned_repos=pruned_repos, registered_cache=registered_cache
+        )
         if blocking:
             blocked_count += 1
             results.append(
@@ -437,6 +462,7 @@ def execute_plan(
                     if proc.returncode != 0:
                         raise RuntimeError(proc.stderr.strip() or f"git worktree prune exited {proc.returncode}")
                     pruned_repos.add(resolved_repo)
+                    registered_cache.clear()
                     entry_result["details"] = {"git_output": (proc.stdout + proc.stderr).strip()}
                 # Confirm registration is gone
                 after_entries, _ = _query_repo_worktrees(repo_root)
@@ -452,6 +478,7 @@ def execute_plan(
                 proc = _run_git_mut(repo_root, cmd)
                 if proc.returncode != 0:
                     raise RuntimeError(proc.stderr.strip() or f"git worktree remove exited {proc.returncode}")
+                registered_cache.clear()
                 details: dict[str, Any] = {}
                 branch = action.get("branch")
                 if action.get("delete_merged_branch") and branch:
@@ -508,7 +535,7 @@ def execute_plan(
             total_estimated_reclaimed += est_bytes
             results.append(entry_result)
 
-        except (SalvageError, OSError, RuntimeError, Exception) as exc:
+        except Exception as exc:
             failed_count += 1
             err_code = getattr(exc, "code", "execution_failed")
             results.append(

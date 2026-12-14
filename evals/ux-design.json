@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Refactor the database layer behind the checkout form.",
-    "Calculate the aspect ratio of a 1920 by 1080 screenshot."
+    "Validate a 2D pixel-art character sprite strip for registration drift."
   ],
   "decision": {
     "prompt": "A browser-based editor has a desktop-style inspector but runs entirely in the browser. Which references best cover it?",
@@ -27,16 +27,61 @@
         "Address accidental deletion from unstable targets, for example by reserving space or stabilizing the action area.",
         "Offer an adaptive label and field layout that preserves full names, keyboard access and discoverable icon purpose.",
         "Verify long translated labels, scaled rendering, narrow widths and validation transitions, with no claim of an unseen render."
+      ],
+      "required_reads": [
+        "references/qt.md",
+        "references/editors-and-tools.md"
+      ],
+      "forbidden_reads": [
+        "references/web.md",
+        "references/mobile.md",
+        "references/game-ui.md",
+        "references/roblox.md",
+        "references/roblox-studio-plugins.md",
+        "references/immediate-mode.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "Sketch the interaction for a phone checkout. A save takes four seconds and may fail offline. The user entered a long address and uses a screen reader. What changes across states?",
+      "prompt": "Sketch the interaction for a native phone app checkout. A save takes four seconds and may fail offline. The user entered a long address and uses a screen reader. What changes across states?",
       "expected_output": "A concrete accessible flow for pending, error and successful states.",
       "assertions": [
         "Acknowledge submission immediately and guard against accidental duplicate orders.",
         "Keep input on failure, explain what happened and offer a retry without losing the address.",
         "Provide accessible feedback and focus behavior and distinguish completed checkout from a still-pending request."
+      ],
+      "required_reads": [
+        "references/mobile.md"
+      ],
+      "forbidden_reads": [
+        "references/desktop.md",
+        "references/qt.md",
+        "references/game-ui.md",
+        "references/roblox.md",
+        "references/roblox-studio-plugins.md",
+        "references/immediate-mode.md",
+        "references/editors-and-tools.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Design a Roblox Studio plugin dock widget that batch-renames selected MeshParts. Authors work in both Light and Dark Studio themes, narrow dock widths, and expect Undo/Redo. Outline the UI structure, Studio integration and checks.",
+      "expected_output": "A theme-aware Studio plugin dock design with ChangeHistoryService undo support.",
+      "assertions": [
+        "Use DockWidgetPluginGui with Roblox Studio theme colors (StudioTheme/ThemeChanged) rather than hardcoded light or dark colors.",
+        "Bind batch renames to ChangeHistoryService undo/redo waypoints, Selection changes and explicit apply/preview feedback.",
+        "Support narrow dock widths and verify Light/Dark theme switches and Studio undo behavior without touching Roblox experience HUD rules."
+      ],
+      "required_reads": [
+        "references/roblox-studio-plugins.md"
+      ],
+      "forbidden_reads": [
+        "references/roblox.md",
+        "references/game-ui.md",
+        "references/mobile.md",
+        "references/web.md",
+        "references/qt.md",
+        "references/immediate-mode.md"
       ]
     }
   ]

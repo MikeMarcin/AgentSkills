@@ -18,12 +18,12 @@ def _lane_token(source: Path) -> str:
     return hashlib.sha256(str(source.absolute()).encode()).hexdigest()[:24]
 
 
-def _path(source: Path) -> Path:
-    home = state.home_for(source)
-    state.ensure_home_separate(home, source)
+def _path(source: Path, *, home: Path | None = None, source_common: Path | None = None) -> Path:
+    resolved_home = home if home is not None else state.home_for(source)
+    state.ensure_home_separate(resolved_home, source, source_common=source_common)
     token = _lane_token(source)
-    path = home / 'runtime' / state.binding_key(source) / 'pairs' / (token + '.json')
-    state._check_local_path(home, path)
+    path = resolved_home / 'runtime' / state.binding_key(source, source_common=source_common) / 'pairs' / (token + '.json')
+    state._check_local_path(resolved_home, path)
     return path
 
 
@@ -70,28 +70,40 @@ def _load_record(path: Path) -> dict:
         raise state.PersonalStateError(f'invalid paired lane record: {path}') from exc
 
 
-def _read(source: Path) -> dict | None:
-    path = _path(source)
+def _read(source: Path, *, home: Path | None = None, source_common: Path | None = None) -> dict | None:
+    path = _path(source, home=home, source_common=source_common)
     return _load_record(path) if path.exists() else None
 
 
-def _assert_available(source: Path, tracker: Path) -> None:
-    home = state.home_for(source)
+def _assert_available(source: Path, tracker: Path, *, home: Path | None = None,
+                      source_common: Path | None = None) -> None:
+    resolved_home = home if home is not None else state.home_for(source)
+    own = _path(source, home=resolved_home, source_common=source_common)
+    resolved_tracker = tracker.resolve()
     # Inspect all common-repository bindings, including explicitly associated clones.
-    for path in (home / 'runtime').glob('*/pairs/*.json'):
+    for path in (resolved_home / 'runtime').glob('*/pairs/*.json'):
         if path.name.endswith('.sync.json'):
             continue
-        state._check_local_path(home, path)
+        state._check_local_path(resolved_home, path)
         other = _load_record(path)
-        if path != _path(source) and Path(other['local']['workflow_root']).resolve() == tracker.resolve():
+        if path != own and Path(other['local']['workflow_root']).resolve() == resolved_tracker:
             raise PairOccupiedError('tracker worktree is already paired to another source lane')
 
 
 def _identity(root: Path) -> dict:
-    root = state.git_root(root)
-    return {'repository_id': state.binding_key(root),
-            'branch': state.git(root, 'symbolic-ref', '--quiet', '--short', 'HEAD'),
-            'revision': state.git(root, 'rev-parse', 'HEAD')}
+    candidate = root.expanduser().resolve()
+    out = state.git(candidate, 'rev-parse', '--show-toplevel', '--git-common-dir', 'HEAD')
+    lines = out.splitlines()
+    if len(lines) < 3:
+        raise state.PersonalStateError(f'git rev-parse returned unexpected output for {candidate}')
+    resolved = Path(lines[0]).resolve()
+    if candidate != resolved:
+        raise state.PersonalStateError(f'selected path must be a Git worktree root: {resolved}')
+    raw_common = Path(lines[1])
+    common = (raw_common if raw_common.is_absolute() else candidate / raw_common).resolve()
+    return {'repository_id': state.binding_key(resolved, source_common=common),
+            'branch': state.git(resolved, 'symbolic-ref', '--quiet', '--short', 'HEAD'),
+            'revision': lines[2]}
 
 
 def _private_branch_guard(source: Path, tracker: Path) -> None:
@@ -104,9 +116,10 @@ def _private_branch_guard(source: Path, tracker: Path) -> None:
     personal_privacy.validate_branch(context, _identity(source)['branch'])
 
 
-def paired_root(source_root: Path, default_tracker: Path) -> Path:
+def paired_root(source_root: Path, default_tracker: Path, *,
+                home: Path | None = None, source_common: Path | None = None) -> Path:
     """Observational root lookup; validation is required before mutation."""
-    record = _read(source_root)
+    record = _read(source_root, home=home, source_common=source_common)
     return Path(record['local']['workflow_root']) if record else default_tracker
 
 
@@ -131,13 +144,16 @@ def validate_pair(context) -> dict:
     if context.mode != 'personal':
         return {}
     source, tracker = Path(context.source_root), Path(context.workflow_root)
-    binding = state.read_binding(state.home_for(source), source)
-    if binding is None or state.common_dir(tracker) != Path(binding['tracker_common_dir']):
+    home = state.home_for(source)
+    src_common = getattr(context, 'source_common_dir', None)
+    trk_common = getattr(context, 'workflow_common_dir', None)
+    binding = state.read_binding(home, source, source_common=src_common)
+    if binding is None or (trk_common if trk_common is not None else state.common_dir(tracker)) != Path(binding['tracker_common_dir']):
         raise state.PersonalStateError('tracker does not match source binding')
-    record = _read(source)
+    record = _read(source, home=home, source_common=src_common)
     if record is None:
         raise state.PersonalStateError('source lane has no tracker pair; run personal_lanes.py bind')
-    _assert_available(source, tracker)
+    _assert_available(source, tracker, home=home, source_common=src_common)
     return _current(record, source, tracker, revisions=True)
 
 

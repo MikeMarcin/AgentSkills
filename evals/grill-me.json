@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Write a pros and cons list, no questions.",
-    "Implement the approved plan. We already settled the tradeoffs."
+    "Challenge this RFC draft through an interview and update its draft pack cards as I answer."
   ],
   "decision": {
     "prompt": "You asked three independent questions. I answered the first and deferred the third. What is settled?",

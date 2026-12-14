@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -41,7 +40,6 @@ def audit(
     issues_root = repo_root / config["issue_root"]
     rfcs_root = repo_root / config["rfc_root"]
     active = project_config.active_lanes(config)
-    is_closeout = project_config.closeout_card_matcher(config)
 
     if not issues_root.is_dir():
         violations.append(f"issue root missing: {config['issue_root']}")

@@ -147,11 +147,13 @@ class _PatternRule(Rule):
     def __post_init__(self) -> None:
         super().__post_init__()
         self.pattern = compile_pattern(self.pattern)
+        if isinstance(self.pattern, Lit) and self.pattern.text not in self.requires:
+            self._prefilter = (*self.requires, self.pattern.text)
+        else:
+            self._prefilter = self.requires
 
     def prefilter_literals(self) -> tuple[str, ...]:
-        if isinstance(self.pattern, Lit) and self.pattern.text not in self.requires:
-            return (*self.requires, self.pattern.text)
-        return self.requires
+        return self._prefilter
 
 
 @dataclass(kw_only=True)
@@ -334,8 +336,17 @@ class _CMakeRule(Rule):
         self.pattern = compile_pattern(self.pattern)
 
     def _matches(self, context: "Context", source: SourceFile) -> tuple[int, list[str]]:
-        text = context.text(self, source, prefilter=False)
-        invocations = cmake_text.invocations(text or "", self.command, self.target)
+        if self.view == RAW:
+            if source._cmake_commands is None:
+                source._cmake_commands = tuple(cmake_text.commands(source.text))
+            wanted = self.command.casefold()
+            invocations = [
+                cmd for cmd in source._cmake_commands
+                if cmd.name == wanted and (self.target is None or (cmd.arguments and cmd.arguments[0] == self.target))
+            ]
+        else:
+            text = context.text(self, source, prefilter=False)
+            invocations = cmake_text.invocations(text or "", self.command, self.target)
         found = []
         for invocation in invocations:
             match = self.pattern.search(invocation.joined())

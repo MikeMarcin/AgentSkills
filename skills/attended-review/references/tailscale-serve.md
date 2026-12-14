@@ -28,7 +28,7 @@ foreground helper running. Follow [driver waiting](driver-wait.md).
 For an optional pass-through listing, check the configured machine hub,
 `ATTENDED_REVIEW_HUB` or `--hub ORIGIN`. The verified hub receives the whole
 capability URL. Use `--no-hub` to opt out. For setup or diagnostics consult
-[hub publication](session-contract.md#optional-hub-publication).
+[hub publication](hub-publication.md).
 
 Report missing setup precisely. If the helper returns a first-use consent URL,
 give it to the user and retry only after their setup decision. Prepared work

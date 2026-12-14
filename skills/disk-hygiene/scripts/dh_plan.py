@@ -449,6 +449,18 @@ def build_plan(
     salvage_set = set(salvage_worktrees)
     archive_set = set(archive_items)
 
+    # Refuse conflicting explicit mode flags on the same item ID rather than silently overwriting.
+    for iid in sorted(
+        (allow_dirty_set & salvage_set)
+        | (allow_dirty_set & archive_set)
+        | (salvage_set & archive_set)
+    ):
+        _refuse(
+            "conflicting_item_modes",
+            f"Item ID {iid!r} was supplied to multiple conflicting action flags.",
+            item_id=iid,
+        )
+
     explicit_requests: list[tuple[str, str]] = []
     for iid in item_ids:
         if iid in salvage_set or iid in allow_dirty_set or iid in archive_set:
@@ -649,7 +661,8 @@ def build_plan(
     # Canonical deterministic ordering
     kept_actions.sort(key=lambda a: (ACTION_ORDER.get(a["action"], 99), a["path"], a["item_id"]))
 
-    # Measure each existing target fresh for accurate set-level APFS clone-group math
+    # Measure each existing target (reusing in-memory SizeReport when provided by live plan inventory)
+    premeasured = scan_payload.get("_premeasured_sizes") if isinstance(scan_payload, dict) else None
     size_reports: list[SizeReport] = []
     warnings: list[str] = []
     for idx, act in enumerate(kept_actions, start=1):
@@ -657,7 +670,9 @@ def build_plan(
         if act["action"] == "git-worktree-prune" or not act["target_identity"]["exists"]:
             rep = SizeReport()
         else:
-            rep = measure_path(Path(act["path"]))
+            rep = premeasured.get(act["path"]) if isinstance(premeasured, dict) else None
+            if rep is None:
+                rep = measure_path(Path(act["path"]))
             size_reports.append(rep)
         act["estimated_bytes"] = rep.to_dict()
 

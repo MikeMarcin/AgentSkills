@@ -3,12 +3,12 @@
 Driven by a plan (see references/plan-schema.md). Without write=True nothing is
 changed and only the report is produced.
 """
-import json, os, re, sys
+import bisect, json, os, re, sys
 import subprocess
 from . import outliner
-from .cx import parse, in_file, ci, git_root, include_dirs, defined_macros, is_system, is_stdlib, parse_args_for, overloaded_decls, referenced_in
+from .cx import parse, in_file, ci, git_root, include_dirs, defined_macros, is_system, is_stdlib, parse_args_for, overloaded_decls, referenced_in, real
 from .outliner import outline_record, function_parts, is_outlinable, body_of, dedent, indent_of, toks
-from .includes import closure_index
+from .includes import closure_index, probe_std_closures
 from .cx import kinds, KindSet
 
 K = kinds
@@ -244,7 +244,7 @@ def frames_at(frames, cursor, src):
     included fragment); its line does not index the source's frames.
     """
     loc = cursor.location
-    if loc.file is None or os.path.realpath(loc.file.name) != os.path.realpath(src):
+    if loc.file is None or real(loc.file.name) != real(src):
         return ()
     line = loc.line
     return (frames[line] or ()) if 0 <= line < len(frames) else ()
@@ -289,7 +289,7 @@ def _qualified_before(data, off):
 
 def qualify_marks(plan, ents, roots, src, data, notes):
     """Source text with every outside use of an inline group's anonymous entities marked."""
-    moved, spans, names = {}, [], {}
+    moved, spans_by_ns, names = {}, {}, {}
     for g in plan['groups']:
         if not g.get('inline'):
             continue
@@ -298,13 +298,26 @@ def qualify_marks(plan, ents, roots, src, data, notes):
             c = ents.get(n)
             if c is None:
                 continue
-            spans.append((c.extent.start.offset, c.extent.end.offset, ns))
+            spans_by_ns.setdefault(ns, []).append((c.extent.start.offset, c.extent.end.offset))
             if is_anonymous(c):
                 moved[c.extent.start.offset] = ns
-                names.setdefault(c.spelling, ns)
+                if c.spelling:
+                    names.setdefault(c.spelling, ns)
     if not moved:
         return data
-    inside = lambda off, ns: any(a <= off <= b and ns_ == ns for a, b, ns_ in spans)
+    ns_spans = {}
+    for ns, sp in spans_by_ns.items():
+        sp.sort()
+        ns_spans[ns] = (sp, [a for a, _ in sp])
+
+    def inside(off, ns):
+        pair = ns_spans.get(ns)
+        if not pair:
+            return False
+        sp, starts = pair
+        idx = bisect.bisect_right(starts, off) - 1
+        return idx >= 0 and sp[idx][0] <= off <= sp[idx][1]
+
     inserts = {}
     for root in roots:
         for k in root.cursor.walk_preorder():
@@ -326,13 +339,15 @@ def qualify_marks(plan, ents, roots, src, data, notes):
                                  f'type stays behind; add it to the inline group')
                 inserts[off] = ns
     # Text the AST did not resolve (code under inactive #if): report, do not guess.
-    for m in re.finditer(rb'(?<![\w])(' + b'|'.join(re.escape(n.encode()) for n in names) + rb')\b', data):
-        off = m.start()
-        ns = names[m.group(1).decode()]
-        if off in inserts or inside(off, ns) or _qualified_before(data, off):
-            continue
-        line = data.count(b'\n', 0, off) + 1
-        notes.append(f'unresolved use of {m.group(1).decode()} on line {line}: qualify it as {ns}:: by hand if it names the moved entity')
+    qual_names = [re.escape(n.encode()) for n in names if n]
+    if qual_names:
+        for m in re.finditer(rb'(?<![\w])(' + b'|'.join(qual_names) + rb')\b', data):
+            off = m.start()
+            ns = names[m.group(1).decode()]
+            if off in inserts or inside(off, ns) or _qualified_before(data, off):
+                continue
+            line = data.count(b'\n', 0, off) + 1
+            notes.append(f'unresolved use of {m.group(1).decode()} on line {line}: qualify it as {ns}:: by hand if it names the moved entity')
     out, pos = bytearray(), 0
     for off in sorted(inserts):
         out += data[pos:off] + f'/*clang-split-qualify:{inserts[off]}*/'.encode()
@@ -441,7 +456,18 @@ def run(plan, write=False):
     NS = int(plan.get('namespace_indent', 1))
     IND = unit * NS
     cache = closure_index(build, src, plan['closures'])
-    sized = sorted(cache.items(), key=lambda kv: len(kv[1]))
+    cache_sets = {k: frozenset(v) for k, v in cache.items()}
+    sized = sorted(cache_sets.items(), key=lambda kv: len(kv[1]))
+    std_probed = False
+
+    def ensure_std_probed():
+        nonlocal cache_sets, sized, std_probed
+        if std_probed:
+            return
+        std_probed = True
+        probe_std_closures(build, src, plan['closures'], cache)
+        cache_sets = {k: frozenset(v) for k, v in cache.items()}
+        sized = sorted(cache_sets.items(), key=lambda kv: len(kv[1]))
 
     def load_tus(text):
         """Parse the source (contents `text`) in every build; collect top-level entities."""
@@ -482,7 +508,8 @@ def run(plan, write=False):
             alt_roots_.append(atu)
         return tu_, ents_, macros_, alt_tus_, alt_roots_
 
-    data = open(src, 'rb').read()
+    with open(src, 'rb') as fh:
+        data = fh.read()
     tu, ents, macros, alt_tus, alt_roots = load_tus(None)
     # Inline groups move anonymous-namespace entities into a named detail
     # namespace, so every use outside the group needs that qualifier. Mark the
@@ -494,7 +521,16 @@ def run(plan, write=False):
         data = marked
         tu, ents, macros, alt_tus, alt_roots = load_tus(data)
     lines = data.split(b'\n')
+    line_offsets = [0]
+    for ln_ in lines:
+        line_offsets.append(line_offsets[-1] + len(ln_) + 1)
     frames = condition_frames(lines)
+    all_macros = sorted(
+        (m for m in macros + [x for _, am in alt_tus for x in am]
+         if m.referenced is not None and m.referenced.location.file is not None),
+        key=lambda m: m.location.offset,
+    )
+    all_macro_offs = [m.location.offset for m in all_macros]
 
     owner = {}  # entity key -> group stem
     for g in plan['groups']:
@@ -502,33 +538,34 @@ def run(plan, write=False):
             if n not in ents:
                 raise SystemExit(f'unknown entity {n}')
             owner[n] = g['stem']
-    ext_of = {n: (ents[n].extent.start.offset, ents[n].extent.end.offset) for n in owner}
+    ext_spans = sorted((ents[n].extent.start.offset, ents[n].extent.end.offset, n) for n in owner)
+    ext_starts = [a for a, _, _ in ext_spans]
     # An inline group's definitions live in its header, wherever the plan lists them.
     source_only_names = {n for g_ in plan['groups'] if not g_.get('inline') for n in g_.get('source_only', [])}
     header_of = {g_['stem']: g_.get('header', True) for g_ in plan['groups']}
 
     def owner_of_offset(off):
-        for n, (a, b) in ext_of.items():
-            if a <= off <= b:
-                return n
+        i = bisect.bisect_right(ext_starts, off) - 1
+        if i >= 0 and ext_spans[i][0] <= off <= ext_spans[i][1]:
+            return ext_spans[i][2]
         return None
 
     pargs, _ = parse_args_for(build, src)
     idirs = include_dirs(pargs)
-    root = os.path.realpath(os.path.join(base_dir, plan['project_root']) if plan.get('project_root') else git_root(src))
-    excluded = [os.path.realpath(os.path.join(root, d)) for d in plan.get('exclude_dirs', [])]
-    excluded += [os.path.realpath(b) for b in [build] + plan['alt_builds']]
+    idirs_real = [real(d) for d in idirs]
+    here = real(os.path.dirname(src))
+    root = real(os.path.join(base_dir, plan['project_root']) if plan.get('project_root') else git_root(src))
+    excluded = [real(os.path.join(root, d)) for d in plan.get('exclude_dirs', [])]
+    excluded += [real(b) for b in [build] + plan['alt_builds']]
     def project_include(f):
         if not f.startswith(root + os.sep) or is_system(f) or any(f.startswith(d + os.sep) for d in excluded):
             return None
         if any(part in f for part in ('/_deps/', '/.cpm-cache/', '/vcpkg_installed/', '/third_party/')):
             return None
-        here = os.path.realpath(os.path.dirname(src))
         if os.path.dirname(f) == here:
             return f'"{os.path.basename(f)}"'  # beside the source, as the source spells it
         best = None
-        for d in idirs:
-            d = os.path.realpath(d)
+        for d in idirs_real:
             if f.startswith(d + '/'):
                 r = f[len(d) + 1:]
                 if best is None or len(r) < len(best):
@@ -664,13 +701,14 @@ def run(plan, write=False):
     # same header is never less guarded than the original was.
     root_inc_frames = {}
     root_direct = []
+    include_line_re = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])')
     for i_, ln_ in enumerate(lines, start=1):
-        m0_ = re.match(rb'^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])', ln_)
-        if m0_:
-            root_direct.append(m0_.group(1).decode())
-        m_ = re.match(rb'^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])', ln_)
-        if m_ and frames[i_]:
-            root_inc_frames[m_.group(1).decode()] = safe_frames(frames[i_])
+        m_ = include_line_re.match(ln_)
+        if m_:
+            inc_tok = m_.group(1).decode()
+            root_direct.append(inc_tok)
+            if frames[i_]:
+                root_inc_frames[inc_tok] = safe_frames(frames[i_])
 
     pfx0_ = f"{plan['subdir']}/" if plan['subdir'] else ''
     generated_ = {f'"{pfx0_}{g_[k_]}.hpp"' for g_ in plan['groups'] for k_ in ('stem', 'hoist_stem') if g_.get(k_)}
@@ -681,30 +719,36 @@ def run(plan, write=False):
     for inc_ in root_direct:
         if not inc_.startswith('"') or (plan['subdir'] and inc_.startswith('"' + plan['subdir'] + '/')):
             continue
-        for f_ in cache.get(inc_, [])[:0] or []:
-            pass
         cand_ = None
         for d_ in idirs:
             pth_ = os.path.join(d_, inc_.strip('"'))
             if os.path.exists(pth_):
-                cand_ = os.path.realpath(pth_)
+                cand_ = real(pth_)
                 break
         if cand_ is None:
             pth_ = os.path.join(os.path.dirname(src), inc_.strip('"'))
             if os.path.exists(pth_):
-                cand_ = os.path.realpath(pth_)
+                cand_ = real(pth_)
         if cand_ is None:
             continue
-        for nm_ in set(re.findall(r'^\s*(?:class|struct|enum class)\s+([A-Za-z_]\w*)\b(?!\s*;)', open(cand_).read(), re.M)):
+        with open(cand_, encoding='utf-8', errors='replace') as fh:
+            hdr_text = fh.read()
+        for nm_ in set(re.findall(r'^\s*(?:class|struct|enum class)\s+([A-Za-z_]\w*)\b(?!\s*;)', hdr_text, re.M)):
             _counts[nm_] = _counts.get(nm_, 0) + 1
             text_type_header[nm_] = cand_
     text_type_header = {k_: v_ for k_, v_ in text_type_header.items() if _counts[k_] == 1 and len(k_) > 8}
+    macro_re = re.compile(r'\b(' + '|'.join(re.escape(m_) for m_ in macro_header if m_) + r')\b') if macro_header else None
+    type_hdr_re = re.compile(r'\b(' + '|'.join(re.escape(nm_) for nm_ in text_type_header) + r')\b') if text_type_header else None
 
     qualify = plan.get('qualify', {})
+    qualify_re = (
+        re.compile(r'(?<![:\w])(' + '|'.join(re.escape(n_) for n_ in sorted(qualify, key=len, reverse=True)) + r')\b')
+        if qualify else None
+    )
     def qualify_text(t):
-        for name, q in qualify.items():
-            t = re.sub(rf'(?<![:\w]){re.escape(name)}\b', q, t)
-        return t
+        if qualify_re is None:
+            return t
+        return qualify_re.sub(lambda m_: qualify[m_.group(1)], t)
 
     removals = []
     report = {'notes': list(qualify_notes), 'files': {}}
@@ -716,7 +760,7 @@ def run(plan, write=False):
             raise SystemExit(f'group {stem}: inline needs a header')
         detail = detail_namespace(g)
         inline_blocks = []
-        header_blocks, source_blocks, private_blocks = [], [], []
+        header_blocks, private_blocks = [], []
         unit_of_name = {}
         for u, names in g.get('method_files', {}).items():
             for nm in names:
@@ -739,7 +783,7 @@ def run(plan, write=False):
                 ref_frames[key] = old[:n]
             else:
                 ref_frames[key] = fr2
-        header_offsets, body_ranges = [], []  # body_ranges: (a, b, unit)
+        body_ranges = []  # body_ranges: (a, b, unit)
         unit_offs, priv_offs, inline_usings = {}, [], set()
         # Private helpers keep source order whatever order the plan lists them in,
         # so a helper is never emitted before one it calls.
@@ -750,7 +794,7 @@ def run(plan, write=False):
             c = ents[n]
             private = n in g.get('private', [])
             sline = leading_comment_start(lines, c.extent.start.line)
-            soff = sum(len(l) + 1 for l in lines[:sline - 1])
+            soff = line_offsets[sline - 1]
             eoff = span_end_offset(data, c)
             comment = data[soff:line_start(data, c.extent.start.offset)]
             cur_indent = indent_of(data, c.extent.start.offset)
@@ -797,7 +841,7 @@ def run(plan, write=False):
                 cls, defs = outline_record(tu, c, data, qual, target_tabs, notes=report['notes'], move_comments=g.get('comments_follow_definitions', False), hoist=set(g.get('hoist', [])), hoisted=hoisted)
                 for hm in hoisted:
                     hstart = leading_comment_start(lines, hm.extent.start.line)
-                    hsoff = sum(len(l) + 1 for l in lines[:hstart - 1])
+                    hsoff = line_offsets[hstart - 1]
                     hcomment = data[hsoff:line_start(data, hm.extent.start.offset)]
                     hind = indent_of(data, hm.extent.start.offset)
                     hcls, hdefs = outline_record(tu, hm, data, hm.spelling, target_tabs, notes=report['notes'])
@@ -855,7 +899,16 @@ def run(plan, write=False):
                         report['notes'].append(f'mutable variable {n} made inline in {stem}.hpp')
                 header_blocks.append((fr, (lead + dedent_all(text, cur_indent - NS)).decode()))
         # References: header vs body.
+        sorted_bodies = sorted(body_ranges, key=lambda r_: (r_[0], -r_[1]))
+        bodies_disjoint = all(sorted_bodies[i_][1] < sorted_bodies[i_ + 1][0] for i_ in range(len(sorted_bodies) - 1))
+        body_starts = [r_[0] for r_ in sorted_bodies] if bodies_disjoint else None
+
         def body_unit(off):
+            if bodies_disjoint:
+                idx_ = bisect.bisect_right(body_starts, off) - 1
+                if idx_ >= 0 and sorted_bodies[idx_][0] <= off <= sorted_bodies[idx_][1]:
+                    return sorted_bodies[idx_][2]
+                return None
             for a, b, u in body_ranges:
                 if a <= off <= b:
                     return u
@@ -872,7 +925,7 @@ def run(plan, write=False):
             # A definition outside its class or header includes its declaration.
             canon = ents[n].canonical
             if canon is not None and canon.location.file is not None:
-                cf = os.path.realpath(canon.location.file.name)
+                cf = real(canon.location.file.name)
                 if cf != src:
                     header_refs.add(cf) if n not in g.get('source_only', []) and ents[n].kind not in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) else unit_refs.setdefault(unit_of_name.get(ents[n].spelling, default_unit), set()).add(cf)
             for k, r in implied_refs(all_walks(n)):
@@ -886,14 +939,16 @@ def run(plan, write=False):
                 where = 'header' if inline_group else body_unit(k.location.offset) or ('header' if n not in g.get('private', []) else default_unit)
                 if where == 'header' and any(a_ <= k.location.offset <= b_ for a_, b_ in hoist_ranges):
                     where = 'hoist'
-                f = os.path.realpath(r.location.file.name)
+                f = real(r.location.file.name)
                 if f == src:
                     o = owner_of_offset(r.extent.start.offset)
                     if o and owner[o] != stem and (o in source_only_names or not header_of.get(owner[o], True)):
                         # A definition elsewhere: include where it is declared.
                         cdecl = r.canonical
-                        if cdecl is not None and cdecl.location.file is not None and os.path.realpath(cdecl.location.file.name) != src:
-                            (header_refs if where == 'header' else unit_refs.setdefault(where, set())).add(os.path.realpath(cdecl.location.file.name))
+                        if cdecl is not None and cdecl.location.file is not None:
+                            cdecl_f = real(cdecl.location.file.name)
+                            if cdecl_f != src:
+                                (header_refs if where == 'header' else unit_refs.setdefault(where, set())).add(cdecl_f)
                     elif o and owner[o] != stem:
                         cross.setdefault(where, set()).add(owner[o])
                     elif o is None and not (ents[n].extent.start.offset <= r.extent.start.offset <= ents[n].extent.end.offset):
@@ -912,23 +967,27 @@ def run(plan, write=False):
                     continue
                 (header_refs if where == 'header' else hoist_refs if where == 'hoist' else unit_refs.setdefault(where, set())).add(f)
             a, b = ents[n].extent.start.offset, ents[n].extent.end.offset
-            etext = data[a:b].decode('utf-8', 'replace') + ' '.join(frames[ents[n].extent.start.line] or ())
-            for mac_, hdr_ in macro_header.items():
-                if hdr_ != src and re.search(rf'\b{mac_}\b', etext):
-                    wu_ = body_unit(a) if ents[n].kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) else None
-                    header_refs.add(hdr_)
-                    ref_frames[hdr_] = ()
-            for m in macros + [x for _, am in alt_tus for x in am]:
-                if a <= m.location.offset <= b and m.referenced is not None and m.referenced.location.file is not None:
-                    f = os.path.realpath(m.referenced.location.file.name)
-                    if f != src:
-                        wu = body_unit(m.location.offset)
-                        (unit_refs.setdefault(wu, set()) if wu else header_refs).add(f)
-        for a_, b_, u_ in body_ranges:
-            body_text_ = data[a_:b_].decode('utf-8', 'replace')
-            for nm_, hf_ in text_type_header.items():
-                if hf_ != src and re.search(rf'\b{nm_}\b', body_text_):
-                    unit_refs.setdefault(u_, set()).add(hf_)
+            if macro_re is not None:
+                etext = data[a:b].decode('utf-8', 'replace') + ' '.join(frames[ents[n].extent.start.line] or ())
+                for mac_ in set(macro_re.findall(etext)):
+                    hdr_ = macro_header[mac_]
+                    if hdr_ != src:
+                        header_refs.add(hdr_)
+                        ref_frames[hdr_] = ()
+            lo_m = bisect.bisect_left(all_macro_offs, a)
+            hi_m = bisect.bisect_right(all_macro_offs, b)
+            for m in all_macros[lo_m:hi_m]:
+                f = real(m.referenced.location.file.name)
+                if f != src:
+                    wu = body_unit(m.location.offset)
+                    (unit_refs.setdefault(wu, set()) if wu else header_refs).add(f)
+        if type_hdr_re is not None:
+            for a_, b_, u_ in body_ranges:
+                body_text_ = data[a_:b_].decode('utf-8', 'replace')
+                for nm_ in set(type_hdr_re.findall(body_text_)):
+                    hf_ = text_type_header[nm_]
+                    if hf_ != src:
+                        unit_refs.setdefault(u_, set()).add(hf_)
         inc_frames = {}
         project_file_of = {}
         def choose(inc, f, chosen):
@@ -943,6 +1002,18 @@ def run(plan, write=False):
                 inc_frames[inc] = fr2
             if inc not in chosen:
                 chosen.append(inc)
+        def _match_in_sized(f):
+            sys_f = is_system(f)
+            qt_f = ('/Qt' in f or '/qt' in f) and not is_stdlib(f)
+            for inc, closure in sized:
+                if sys_f and not (inc.startswith('<') and '.' not in inc and not inc.startswith('<Q')):
+                    continue
+                if qt_f and not (inc.startswith('<Q') or inc.startswith('<q')):
+                    continue
+                if f in closure:
+                    return inc
+            return None
+
         def pick(files):
             chosen, unresolved = [], []
             for f in sorted(files):
@@ -954,20 +1025,18 @@ def run(plan, write=False):
                     # Keep the source's include vocabulary: reach the file through
                     # the smallest original include that brings it in, as the
                     # original spells it. Boundary rules may allow only that one.
-                    via_ = [i_ for i_ in original_quoted if f in cache.get(i_, ())]
+                    via_ = [i_ for i_ in original_quoted if f in cache_sets.get(i_, ())]
                     if via_:
-                        rel = min(via_, key=lambda i_: len(cache[i_]))
+                        rel = min(via_, key=lambda i_: len(cache_sets[i_]))
                     project_file_of[rel] = f
                     choose(rel, f, chosen)
                     continue
-                for inc, closure in sized:
-                    if is_system(f) and not (inc.startswith('<') and '.' not in inc and not inc.startswith('<Q')):
-                        continue
-                    if ('/Qt' in f or '/qt' in f) and not is_stdlib(f) and not (inc.startswith('<Q') or inc.startswith('<q')):
-                        continue
-                    if f in closure:
-                        choose(inc, f, chosen)
-                        break
+                inc = _match_in_sized(f)
+                if inc is None and is_system(f) and not std_probed:
+                    ensure_std_probed()
+                    inc = _match_in_sized(f)
+                if inc is not None:
+                    choose(inc, f, chosen)
                 else:
                     unresolved.append(f)
             return chosen, unresolved
@@ -999,7 +1068,7 @@ def run(plan, write=False):
                 f_ = project_file_of.get(i_)
                 if f_ and not inc_frames.get(i_):
                     # Brought in only through guarded root includes: same guard.
-                    via = [r_ for r_ in root_direct if not (plan['subdir'] and r_.startswith('"' + plan['subdir'] + '/')) and f_ in cache.get(r_, ())]
+                    via = [r_ for r_ in root_direct if not (plan['subdir'] and r_.startswith('"' + plan['subdir'] + '/')) and f_ in cache_sets.get(r_, ())]
                     if via and all(root_inc_frames.get(r_) for r_ in via):
                         inc_frames[i_] = root_inc_frames[via[0]]
             cond = []
@@ -1011,10 +1080,7 @@ def run(plan, write=False):
                     out.append('')
             if cond:
                 blocks = sorted(((inc_frames[i], f'{unit}#include {i}') for i in cond), key=lambda b: b[0])
-                merged = []
-                for fr3, t in blocks:
-                    merged.append((fr3, t))
-                out.append(wrap_tight(merged))
+                out.append(wrap_tight(blocks))
                 out.append('')
             return out
         if hoist_blocks:
@@ -1023,7 +1089,8 @@ def run(plan, write=False):
                 htxt += ['// ' + l if l else '//' for l in g['hoist_doc'].split('\n')]
             htxt += ns_open + [qualify_text(wrap(hoist_blocks))] + ns_close + ['#endif', '']
             if write:
-                open(os.path.join(os.path.dirname(src), hname), 'w').write(unmark('\n'.join(with_aliases(htxt))))
+                with open(os.path.join(os.path.dirname(src), hname), 'w', encoding='utf-8') as fh:
+                    fh.write(unmark('\n'.join(with_aliases(htxt))))
             report.setdefault('hoisted', {})[g['hoist_stem']] = len(htxt)
         hcross = sorted(f'"{pfx}{x}.hpp"' for x in cross['header'])
         header = [f'#ifndef {guard}', f'#define {guard}'] + inc_lines(hcross + hinc, None)
@@ -1044,13 +1111,12 @@ def run(plan, write=False):
         for u, blocks in units.items():
             if not blocks and not (u == default_unit and private_blocks):
                 continue
-            sinc, sun = pick(unit_refs.get(u, set()))
             if g.get('header', True):
+                sinc, sun = pick(unit_refs.get(u, set()))
                 sinc = [i for i in sinc if i not in hinc]
             else:
                 # No header carries the group's declarations' includes: each unit takes them.
-                sinc, sun2 = pick(unit_refs.get(u, set()) | header_refs)
-                sun = sorted(set(sun) | set(sun2))
+                sinc, sun = pick(unit_refs.get(u, set()) | header_refs)
             for x in sun:
                 report['notes'].append(f'{u}: unresolved include for {x}')
             scross = sorted(f'"{pfx}{x}.hpp"' for x in cross.get(u, set()) - (cross['header'] if g.get('header', True) else set()))
@@ -1072,9 +1138,11 @@ def run(plan, write=False):
             if sub:
                 os.makedirs(os.path.join(os.path.dirname(src), sub), exist_ok=True)
             if g.get('header', True):
-                open(os.path.join(os.path.dirname(src), hdr_name), 'w').write(unmark('\n'.join(with_aliases(header))))
+                with open(os.path.join(os.path.dirname(src), hdr_name), 'w', encoding='utf-8') as fh:
+                    fh.write(unmark('\n'.join(with_aliases(header))))
             for u, t in sources.items():
-                open(os.path.join(os.path.dirname(src), f'{pfx}{u}.cpp'), 'w').write(unmark('\n'.join(with_aliases(t))))
+                with open(os.path.join(os.path.dirname(src), f'{pfx}{u}.cpp'), 'w', encoding='utf-8') as fh:
+                    fh.write(unmark('\n'.join(with_aliases(t))))
     # Remove spans from the source.
     removals.sort()
     out = bytearray()
@@ -1127,7 +1195,8 @@ def run(plan, write=False):
             break
         text = t2
     if write:
-        open(src, 'wb').write(unmark(text))
+        with open(src, 'wb') as fh:
+            fh.write(unmark(text))
     report['notes'] = list(dict.fromkeys(report['notes']))
     report['std_fallback'] = {k: sorted(v) for k, v in report.get('std_fallback', {}).items()}
     report['written'] = bool(write)
@@ -1150,11 +1219,12 @@ def function_parts_free(tu, c, data):
             j = i + 2
             while j + 1 < len(pre) and not (pre[j].spelling == ']' and pre[j + 1].spelling == ']'):
                 j += 1
-            a, b = t.extent.start.offset, pre[j + 1].extent.end.offset
-            while data[b:b + 1] in (b' ', b'\t'):
-                b += 1
-            edits.append((a, b, b''))
-            i = j + 1
+            if j + 1 < len(pre):
+                a, b = t.extent.start.offset, pre[j + 1].extent.end.offset
+                while data[b:b + 1] in (b' ', b'\t'):
+                    b += 1
+                edits.append((a, b, b''))
+                i = j + 1
         i += 1
     edits.sort()
     out = bytearray()

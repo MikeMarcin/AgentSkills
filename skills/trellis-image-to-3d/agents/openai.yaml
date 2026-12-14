@@ -1,4 +1,4 @@
 interface:
   display_name: "TRELLIS Image to 3D"
-  short_description: "Probe providers and generate 3D assets"
-  default_prompt: "Use $trellis-image-to-3d to probe the right TRELLIS provider, prepare this reference, and generate a recorded 3D asset."
+  short_description: "Prepare views, generate GLBs via TRELLIS or audit GLBs offline"
+  default_prompt: "Use $trellis-image-to-3d to prepare reference views, probe the right TRELLIS provider, generate a recorded 3D GLB, or audit GLB PBR materials and Roblox mesh budgets offline."

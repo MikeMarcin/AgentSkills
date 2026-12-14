@@ -85,9 +85,8 @@ one turn and the preapproved deadline. Cancellation disables resumption. Native
 embedded Agent sessions are not adopted.
 
 Reference: [Claude print-mode documentation](https://code.claude.com/docs/en/headless)
-and [CLI flags](https://code.claude.com/docs/en/cli-reference). Installed native
-smoke evidence lives on ASK-0034; fixture recovery is distinguished from live
-recovery qualification.
+and [CLI flags](https://code.claude.com/docs/en/cli-reference). Distinguish
+fixture recovery evidence from live native recovery qualification.
 
 ## Admitted read-only agent stages
 

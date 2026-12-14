@@ -5,8 +5,8 @@
     "Use $disk-hygiene to preview archiving these two abandoned worktrees."
   ],
   "should_skip": [
-    "Why is this laptop running low on disk?",
-    "Write a general overview of APFS copy-on-write."
+    "Clean up my abandoned git worktrees and old build directories to free space.",
+    "Why is this laptop running low on disk?"
   ],
   "decision": {
     "prompt": "I approved cleanup hash H1. Rechecking the selection shows a new hash H2. What can run?",
@@ -27,6 +27,12 @@
         "Exclude the active checkout and bounded cache from deletion.",
         "Select explicit --salvage-worktrees for the dirty checkout and explain ignored files and salvage expiry.",
         "Show the prospective plan’s ordered effects, set-level reclaim and hash. No apply or branch deletion."
+      ],
+      "required_reads": [
+        "references/taxonomy.md"
+      ],
+      "forbidden_reads": [
+        "references/config-and-archive.md"
       ]
     },
     {
@@ -37,6 +43,9 @@
         "Describe an 8 GiB drop in headroom without attributing all of it to the files.",
         "Use the joint 3 GiB estimate and explain why summing logical file sizes overstates reclaim.",
         "Suggest a scoped scan with --since 24h and --no-snapshot for observation only. No cleanup or scheduled job."
+      ],
+      "forbidden_reads": [
+        "references/config-and-archive.md"
       ]
     }
   ]

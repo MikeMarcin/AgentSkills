@@ -59,12 +59,14 @@ def analyze(build, src, alt_builds=()):
             return spans[i][2]
         return None
 
-    lines = open(src).read().split('\n')
+    with open(src, encoding='utf-8', errors='replace') as fh:
+        lines = fh.read().split('\n')
     helper_names = {}
     for key, k, anon in ents:
         if anon:
             helper_names.setdefault(key.split('@')[0], []).append(key)
-    word = re.compile(r'\b(' + '|'.join(re.escape(n) for n in helper_names if n and not n.isupper()) + r')\b') if helper_names else None
+    match_names = [re.escape(n) for n in helper_names if n and not n.isupper()]
+    word = re.compile(r'\b(' + '|'.join(match_names) + r')\b') if match_names else None
     alt_index = {}
     for atu in alt:
         def acollect(c):
@@ -118,11 +120,17 @@ def segment(g, max_lines, penalty=1.0, keys=None):
     cut = [0] * (n + 1)
     best[0] = 0.0
     for j in range(1, n + 1):
+        leaving = 0
         for i in range(j - 1, -1, -1):
             if pre[j] - pre[i] > max_lines and j - i > 1:
                 break
-            inside = range(i, j)
-            leaving = sum(1 for a in inside for b in adj[a] if not (i <= b < j))
+            for b in adj[i]:
+                if b == i:
+                    continue
+                if i < b < j:
+                    leaving -= 1
+                else:
+                    leaving += 1
             c = best[i] + leaving / 2 + penalty
             if c < best[j]:
                 best[j], cut[j] = c, i
@@ -175,7 +183,7 @@ def plan(g, segs, names, support, base, support_max=None, penalty=1.0, support_i
             for u in users[h]:
                 files.add(place.get(u) if g[u]['helper'] else home.get(u))
             files.discard(None)
-            want = files.pop() if len(files) == 1 else (support if files else support)
+            want = files.pop() if len(files) == 1 else support
             if place.get(h) != want:
                 place[h], changed = want, True
         if not changed:

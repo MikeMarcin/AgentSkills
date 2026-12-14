@@ -42,30 +42,23 @@ For setup, unavailable roles or model/effort conflicts, read the installed
 `references/model-routing.md` and `references/runtime-compatibility.md`.
 
 Before the first native dispatch, check the required native role set with
-`scripts/workflow_preflight.py --repo-root ROOT --json` (with `--mode personal`
-for an explicit personal selection). It accepts only a MASK
-program that implements `workflow_readiness_v1` and reports complete declared
-readiness; `unsupported`, `incomplete` or `error` is a setup problem to report
-(`mask repair --user` for personal scope, or `mask repair --project ROOT` for
-project scope, deploys or sets up the roles), never permission to
-spawn a default agent as an integrator.
+`scripts/workflow_preflight.py --repo-root ROOT --strategy coordinator-integrator --json`
+(or `--selection FILE`, plus `--mode personal` for an explicit personal
+selection). It accepts only a MASK program that implements
+`workflow_readiness_v1` and reports complete declared readiness; `unsupported`,
+`incomplete` or `error` is a setup problem to report (`mask repair --user` for
+personal scope, or `mask repair --project ROOT` for project scope, deploys or
+sets up the roles), never permission to spawn a default agent as an integrator.
 
-For **status only**, inspect the scoped live queue/closeout with existing helpers
-and report it; source, board state and agents remain unchanged. That branch ends
-here. For **review only**, dispatch one native read-only reviewer against the
-selected candidate and requested criteria, wait, then return findings with source
-and board unchanged. That branch also ends here; repairs need authorized
-engineering scope. For **closeout only**, give one integrator the existing evidence and missing
-criteria; reuse unchanged passing checks.
+Status, review-only and usage requests follow the limited-request routes in
+`SKILL.md` without starting an engineering family. For **closeout only**, give
+one integrator the existing evidence and missing criteria; reuse unchanged
+passing checks.
 
-For implementation, resume, attended preparation or closeout,
-retain the user's exact requirements,
-subsequent amendments, permitted side effects and stop conditions in a small run
-memo or existing durable mandate. Detailed engineering intake belongs to the child.
-
-For **usage collection or diagnosis**, read installed `references/usage-collection.md`
-or `references/routing-audit.md` for the selected task. Run its read-only helper
-without starting an engineering family or inventing an acceptance gate.
+For implementation, resume, attended preparation or closeout, retain the user's
+exact requirements, subsequent amendments, permitted side effects and stop
+conditions in a small run memo or existing durable mandate. Detailed
+engineering intake belongs to the child.
 
 **Ready:** scope, selected root/branch, engineering route and prior active ownership
 are unambiguous. A missing required context or unexplained writer is unresolved,

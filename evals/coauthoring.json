@@ -5,8 +5,8 @@
     "Work through my essay’s argument and tell me where a new reader would get lost."
   ],
   "should_skip": [
-    "Apply our house capitalization rules to these headings only.",
-    "Review this function for memory leaks."
+    "Line-edit this existing API reference doc for precision and concise engineering prose.",
+    "Draft a compact RFC with testable acceptance criteria for a new CLI flag."
   ],
   "decision": {
     "prompt": "I wrote ‘I suspected a race’ and have no trace. My editor wants a more decisive ending. What can you responsibly add?",

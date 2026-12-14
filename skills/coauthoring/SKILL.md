@@ -1,6 +1,6 @@
 ---
 name: coauthoring
-description: Develop or restructure long-form prose with an author, matching their voice and testing the argument against readers’ needs.
+description: Coauthor, draft or restructure books, chapters, blog posts, essays and long-form articles in the author's voice, testing the argument against readers' needs.
 ---
 
 # Coauthoring
@@ -22,10 +22,19 @@ before writing it into the author's voice.
   and what earlier sections have already taught. For an essay or experiment,
   preserve the question and the order in which evidence changed the answer.
 
-For a substantial piece, read it as a newcomer. Can the reader explain the
-claim, cite its support and tell where it stops applying? Fix gaps the sources
-resolve. Flag unsupported claims and verify identifiers, links and measurements.
-For a separate technical line edit, use `technical-humanizer` if available.
+For a substantial piece, read it as a newcomer — or pass only the draft to a
+fresh subagent when available. Can the reader explain the claim, cite its
+support and tell where it stops applying? Fix gaps the sources resolve. Flag
+unsupported claims and verify local identifiers, links, measurements and
+current external facts (product details, prices, schedules). End with the
+consequence, open question, next experiment or practical conclusion the piece
+earned — not a generic inspirational wrap-up.
 
-Return usable prose. For critique, lead with the passage that most undermines
-the argument or departs from the author's voice.
+For a separate technical line edit, invoke `technical-humanizer` with the
+genre, voice sample and register constraints (preserving personal voice,
+experiment-log structure and useful informality); if unavailable, run a light
+accuracy and evidence pass yourself without flattening the author's voice.
+
+Return usable prose; edit files or rewrite passages only when requested. For
+critique, lead with the passage that most undermines the argument or departs
+from the author's voice.

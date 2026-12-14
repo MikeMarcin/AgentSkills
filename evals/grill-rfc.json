@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Write a compact RFC using the decisions already listed. No interview.",
-    "Interview me about my next vacation."
+    "Interview me about whether to renew my studio lease and push on weak assumptions."
   ],
   "decision": {
     "prompt": "A new answer changes the retry limit in a draft pack. What needs updating before continuing the interview?",

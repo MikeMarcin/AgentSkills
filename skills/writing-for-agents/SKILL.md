@@ -28,11 +28,13 @@ changing discovery, layout or companion dependencies.
   A second file read every time adds work.
 
 Keep each rule next to its exceptions and give it one authoritative home.
-Use existing commands, schemas and configuration for discoverable facts.
-Document the reason behind a surprising default or a check the tool cannot
-perform. State who may publish, delete or change external state at the point
-of action. Preserve exact limits, known uncertainties and required evidence
-even when shortening the text.
+Prefer stating desired behavior positively; reserve bare prohibitions for hard
+authority or side-effect guardrails and pair them with the allowed path. Use
+existing commands, schemas and configuration for discoverable facts. Document
+the reason behind a surprising default or a check the tool cannot perform.
+State who may publish, delete or change external state at the point of action.
+Preserve exact limits, known uncertainties and required evidence even when
+shortening the text.
 
 ## Test the instructions
 

@@ -2,7 +2,7 @@
 
 A portable Python/HTML companion for user-started human acceptance sessions. It shares one durable session across agent drivers in a checkout, supports partial decisions without a waiting driver, and retains a pure local HTML fallback. MASK installs data and links; it never starts the controller during installation.
 
-See [SKILL.md](SKILL.md) for the agent workflow and [session contract](references/session-contract.md) for exact JSON and commands. The core runtime has no third-party dependencies, daemon, database, Git mutation, browser-triggered process execution, Bash or WSL requirement.
+See [SKILL.md](SKILL.md) for the agent workflow and [session contract](references/session-contract.md) for exact JSON and commands. The core runtime has no third-party dependencies, daemon, external database server, Git mutation, browser-triggered process execution, Bash or WSL requirement.
 
 Use [Tailscale Serve](references/tailscale-serve.md) on the existing tailnet by
 default for legacy sessions, including review at the source computer. Loopback and
@@ -17,9 +17,9 @@ connection, with explicit manual resume when unavailable.
 Optionally, `serve --tailscale --hub https://HUB.ts.net` also publishes a private
 summary (counts, state and the capability link, never review content) to a review
 hub on the tailnet. It is opt-in, best effort and never blocks review; see
-[hub publication](references/session-contract.md#optional-hub-publication). To make
+[hub publication](references/hub-publication.md). To make
 every session on a machine publish without flags, from Claude, Codex or any shell,
-configure a [machine default](references/session-contract.md#machine-default) once:
+configure a [machine default](references/hub-publication.md#machine-default) once:
 
 ```sh
 python3 scripts/attended_review.py hub-config set https://HUB.ts.net

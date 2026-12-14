@@ -1,6 +1,6 @@
 ---
 name: acquire-audio
-description: Fill game or product cues from existing recordings, qualify rights, prepare auditions and verify retained or platform-bound audio.
+description: Fill game or product sound/SFX cue lists from existing recordings, qualify rights, prepare cue auditions and verify Git LFS retained or Roblox/platform-bound audio.
 ---
 
 # Acquire audio
@@ -39,17 +39,19 @@ follow [LFS, receipts and fresh-checkout verification](references/repository-ret
 
 ## Audition and adopt
 
-Level-match the frozen alternatives by static gain.
-Record trims, gain, channel conversion, resampling and ramps.
-`render SOURCE... RECIPE.json NEW_OUTPUT.wav` supports `pcm16-v1` or
-[layered deliveries](references/repository-retention.md#layered-deliveries).
+Level-match the frozen alternatives by static gain. Record trims, gain, channel
+conversion, resampling and ramps. When editing or mixing, read
+[render recipes](references/recipes.md) for `pcm16-v1` and `layers-v1` with
+`render SOURCE... RECIPE.json NEW_OUTPUT.wav`.
 Keep a listening README with cue, candidates, rights, measurements and gaps.
-Check clicks, silence, repetition, small speakers and at least three loop
-wraps. In `attended-review`, put **all alternatives for one cue on one
-multiple-choice question**. Use a v3 `decision` with ordered audio `media`,
-matching unique `options` and labeled waveforms. Map each label to its heard
-digest. Separate different cues. A lone clip uses `audio`. Follow the
-cue example in `attended-review/examples/cue_audition.py` when available.
+Check clicks, silence, repetition, small speakers and at least three loop wraps.
+
+In `attended-review`, put **all alternatives for one cue on one multiple-choice
+question**: a v3 `decision` with ordered audio `media`, matching unique
+`options` and labeled waveforms mapping each label to its heard digest.
+Separate different cues; a lone clip uses `audio`. Resolve `attended-review`
+by skill name and use its `examples/cue_audition.py` when available; if
+unavailable, prepare a local listening directory with the listening README.
 
 Ask for one winner or Reject all. Clarify multiple picks before adopting one.
 Only selected clips qualify. If six choices or the media budget would be

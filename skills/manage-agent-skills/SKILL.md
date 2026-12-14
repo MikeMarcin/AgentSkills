@@ -32,8 +32,9 @@ in the chosen scope. Follow `data.next_offset` with `--offset` for a full invent
 | Remove unchanged managed links, retaining declarations | `unregister [PATH]` |
 
 For exact membership compute additions and removals explicitly. `--keep-links`
-abandons ownership. Target setters reconcile immediately. Check capabilities
-for agent paths (`gemini` targets Antigravity). Keep Git commits in scope.
+abandons ownership. `target` setters reconcile immediately. Check capabilities
+for agent paths (`gemini` targets Antigravity). Never commit project changes
+unless authorized in the user's scope.
 
 ## Review and verify
 

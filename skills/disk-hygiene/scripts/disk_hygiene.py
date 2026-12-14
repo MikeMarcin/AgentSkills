@@ -39,7 +39,7 @@ from dh_snapshots import (
     collect_headroom,
     compute_deltas,
     format_iso,
-    load_snapshots,
+    load_relevant_snapshots,
     parse_duration_seconds,
     save_snapshot,
     utc_now,
@@ -62,8 +62,11 @@ def _fmt_bytes(num: int) -> str:
     return f"{sign}{int(val)} B"
 
 
-def _emit_json(payload: dict[str, Any]) -> None:
-    print(json.dumps(payload, indent=2, sort_keys=False))
+def _emit_json(payload: dict[str, Any], *, compact: bool = False) -> None:
+    if compact:
+        print(json.dumps(payload, separators=(",", ":"), sort_keys=False))
+    else:
+        print(json.dumps(payload, indent=2, sort_keys=False))
 
 
 def _cmd_init_config(args: argparse.Namespace) -> int:
@@ -272,7 +275,7 @@ def _run_scan_payload(
         if cls in category_totals:
             category_totals[cls] += int(it["reclaimable_bytes"])
 
-    prior_snapshots = load_snapshots(config.snapshot_dir)
+    prior_snapshots = load_relevant_snapshots(config.snapshot_dir, generated_at, since_seconds=since_seconds)
     snapshot_record = build_snapshot_record(
         generated_at=generated_at,
         headroom=headroom,
@@ -310,6 +313,33 @@ def _run_scan_payload(
     }
 
 
+def _run_plan_inventory(config: DiskHygieneConfig) -> dict[str, Any]:
+    """Lightweight live inventory for `plan` without --from-scan; skips headroom/root totals/snapshots."""
+    generated_at = utc_now()
+    liveness = collect_liveness(now_epoch=generated_at.timestamp())
+    inventories, orphans = collect_worktrees_and_orphans(config, liveness)
+    items, _ = classify_all(inventories, orphans, config, liveness)
+    premeasured: dict[str, Any] = {}
+    for repo in inventories:
+        for wt in repo.worktrees:
+            if not wt.missing and not wt.bare:
+                premeasured[str(wt.path)] = wt.size
+            for bd in wt.build_dirs:
+                premeasured[str(bd.path)] = bd.size
+    for orphan in orphans:
+        premeasured[str(orphan.path)] = orphan.size
+    sizing_modes = sorted({wt.size.sizing_mode for repo in inventories for wt in repo.worktrees if not wt.missing})
+    return {
+        "ok": True,
+        "schema": SCAN_SCHEMA,
+        "generated_at": format_iso(generated_at),
+        "config_path": str(config.config_path),
+        "sizing_mode": sizing_modes[0] if sizing_modes else "posix-blocks",
+        "items": items,
+        "_premeasured_sizes": premeasured,
+    }
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     since_seconds: float | None = None
@@ -321,10 +351,17 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             return 2
 
     payload = _run_scan_payload(config, no_snapshot=bool(args.no_snapshot), since_seconds=since_seconds)
+    if getattr(args, "out", None) is not None:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = out_path.parent / f".{out_path.name}.tmp"
+        tmp_path.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+        os.replace(tmp_path, out_path)
+        payload["scan_path"] = str(out_path.resolve())
     if args.text:
         print(_render_scan_text(payload))
     else:
-        _emit_json(payload)
+        _emit_json(payload, compact=bool(getattr(args, "compact", False)))
     return 0
 
 
@@ -378,7 +415,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         if not isinstance(scan_payload, dict) or scan_payload.get("schema") != SCAN_SCHEMA:
             raise PlanRefusalError("invalid_scan", f"Expected scan schema {SCAN_SCHEMA!r} in {scan_path}.")
     else:
-        scan_payload = _run_scan_payload(config, no_snapshot=True)
+        scan_payload = _run_plan_inventory(config)
 
     strip_opt: bool | None = None
     if getattr(args, "strip_builds", False):
@@ -550,6 +587,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--save-snapshot", action="store_true", default=True, help="Save snapshot (default).")
     p_scan.add_argument("--no-snapshot", action="store_true", help="Skip writing a snapshot.")
     p_scan.add_argument("--since", type=str, default=None, help="Compute delta against snapshot near DURATION ago (e.g. 24h, 7d).")
+    p_scan.add_argument("--out", type=Path, default=None, help="Write canonical scan JSON atomically to PATH for reuse with plan --from-scan.")
+    p_scan.add_argument("--compact", action="store_true", help="Emit single-line compact JSON to stdout.")
 
     p_wt = sub.add_parser("worktrees", help="List every registered Git worktree (any size) and orphan directories.")
     p_wt.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)

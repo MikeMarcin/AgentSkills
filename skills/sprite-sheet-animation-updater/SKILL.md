@@ -13,7 +13,9 @@ names, loop behavior and placement rules.
 ## Make and inspect a strip
 
 Use the cleanest approved frame as the model. Work one horizontal row at a
-time with `imagegen` for bitmap work. Specify exact frame count and transparency.
+time with `imagegen` for bitmap work (if unavailable, use the project's
+approved bitmap tool or manual frames). Specify exact frame count and
+transparency.
 Keep the neutral body fixed for fidgets. Measure the body separately from
 props, effects and shadows. Avoid prop colors that fool the detector.
 
@@ -31,9 +33,12 @@ the consumer with `--sheet FILE --cell-width W --cell-height H --columns C
 --rows R --animations name:frames,... --json`. Use `--preview PATH` for a
 review image outside runtime assets.
 
-The built-in detector recognizes only the sample blue body. Set appropriate
-ranges for compatible sprites. Otherwise use `--no-body-check` **and a
-consumer-owned body check**. A layout pass alone cannot verify identity.
+The built-in detector recognizes only the sample blue body and its defaults
+assume a ~160x160 cell (`--body-width-range 69:78`, `--body-height-range 78:90`,
+`--body-center-range 79:84`, `--max-center-drift 4`). Override those ranges for
+compatible blue sprites at other cell sizes (such as 64x64); for non-blue
+characters pass `--no-body-check` **and run a consumer-owned body check**. A
+layout pass alone cannot verify identity.
 
 Update resources, bundling, metadata and regressions together. Preserve
 Reduce Motion, idle selection and transition rules. Keep first-run clips

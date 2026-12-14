@@ -4,8 +4,8 @@ Reproduced failures of station launch and Codex provisioning, with the supported
 route for each. Read this before changing `launch_remote_station.py` or
 `codex_station.py`, and when a station fails on one platform. They were expensive
 to discover and are easy to reintroduce. Do not reopen one without evidence that a
-newer Codex capability probe changed the underlying product behavior. First
-reproduced in AITO (AGD-0057, 2026-08-31); they apply to every consumer.
+newer Codex capability probe changed the underlying product behavior. They apply
+to every consumer.
 
 | Attempt | Observed failure | Supported route |
 |---|---|---|

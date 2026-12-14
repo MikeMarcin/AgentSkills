@@ -40,6 +40,10 @@ def run(args):
     return done.stdout
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=8)
 def version_signature(program):
     return hashlib.sha256(run([program, "-version"])).hexdigest()
 
@@ -208,15 +212,18 @@ def render_layer(path, layer, channels, dest):
 
 
 def float_wav_frames(path, channels):
-    # The wave module reads only integer PCM, so count the float data chunk directly.
-    data = path.read_bytes()
-    demand(data[:4] == b"RIFF" and data[8:12] == b"WAVE", "unexpected layer render")
-    offset = 12
-    while offset + 8 <= len(data):
-        size = int.from_bytes(data[offset + 4:offset + 8], "little")
-        if data[offset:offset + 4] == b"data":
-            return size // (4 * channels)
-        offset += 8 + size + (size & 1)
+    # The wave module reads only integer PCM, so walk RIFF chunk headers directly without loading samples into RAM.
+    with path.open("rb") as fh:
+        header = fh.read(12)
+        demand(len(header) == 12 and header[:4] == b"RIFF" and header[8:12] == b"WAVE", "unexpected layer render")
+        while True:
+            chunk = fh.read(8)
+            if len(chunk) < 8:
+                break
+            size = int.from_bytes(chunk[4:8], "little")
+            if chunk[:4] == b"data":
+                return size // (4 * channels)
+            fh.seek(size + (size & 1), os.SEEK_CUR)
     raise SelectionError("unexpected layer render")
 
 
@@ -241,11 +248,17 @@ def render_layers(sources, recipe, dest):
              "-ac", str(channels), *BITEXACT, "-c:a", "pcm_s16le", "-f", "wav", str(dest.resolve())])
     with wave.open(str(dest), "rb") as wav:
         demand(wav.getnframes() == total, "layered render has the wrong length")
-        samples = array.array("h", wav.readframes(total))
-    if sys.byteorder == "big":
-        samples.byteswap()
-    demand(max(samples, default=0) < 32767 and min(samples, default=0) > -32768,
-           "layered render reaches PCM16 full scale; lower a gain")
+        remaining = total
+        while remaining > 0:
+            chunk = wav.readframes(min(remaining, 65536))
+            if not chunk:
+                break
+            samples = array.array("h", chunk)
+            if sys.byteorder == "big":
+                samples.byteswap()
+            demand(max(samples, default=0) < 32767 and min(samples, default=0) > -32768,
+                   "layered render reaches PCM16 full scale; lower a gain")
+            remaining -= len(samples) // channels
 
 
 def source_arg(paths, recipe):
@@ -258,9 +271,11 @@ def source_arg(paths, recipe):
 
 def render_new(source, recipe, destination):
     demand(not destination.exists(), "choose a fresh destination")
+    check_recipe(recipe)
     if recipe.get("kind") != "identity":
         demand(version_signature("ffmpeg") == recipe.get("tool_build"),
                "record the ffmpeg build actually used for this new edit")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         fresh = Path(tmp) / "render"
         render(source, recipe, fresh)
@@ -446,7 +461,7 @@ def main():
     if args.cmd == "measure":
         result = measure(args.file)
     elif args.cmd == "render":
-        recipe = json.loads(args.recipe.read_text())
+        recipe = json.loads(args.recipe.read_text(encoding="utf-8"))
         render_new(source_arg(args.source, recipe), recipe, args.destination)
         result = {"sha256": sha256(args.destination), "bytes": args.destination.stat().st_size}
     else:

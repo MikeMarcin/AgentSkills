@@ -98,15 +98,20 @@ class Trail:
 
     def commits(self, since: str) -> list[Event]:
         events = []
-        log = git(self.root, "log", "--reverse", "--format=%H%x1f%ct%x1f%s", f"{since}..HEAD")
-        for row in filter(None, log.splitlines()):
-            sha, stamp, subject = row.split("\x1f", 2)
+        raw = git(self.root, "log", "--reverse", "--name-status", "--no-renames",
+                  "--format=%x1e%H%x1f%ct%x1f%s", f"{since}..HEAD")
+        for chunk in raw.split("\x1e"):
+            if not chunk.strip():
+                continue
+            chunk_lines = chunk.splitlines()
+            sha, stamp, subject = chunk_lines[0].split("\x1f", 2)
             when = int(stamp)
             # A finish rewrites the card enough that Git reports delete plus add, so pair
             # lanes by card ID rather than trusting rename detection.
             gone, arrived = {}, {}
-            status = git(self.root, "show", "--name-status", "--no-renames", "--format=", sha)
-            for entry in filter(None, status.splitlines()):
+            for entry in chunk_lines[1:]:
+                if not entry:
+                    continue
                 code, path = entry.split("\t", 1)
                 card = self.lane_of(path)
                 if card and code[0] == "D":
@@ -146,8 +151,10 @@ class Trail:
                 lanes[card[1]] = card[0]
         return lanes
 
-    def pending_moves(self, now: float) -> list[Event]:
-        pending, _ = self.working_set()
+    def pending_moves(self, now: float, *, working: tuple[dict[str, str], set[str]] | None = None) -> list[Event]:
+        pending, _ = working if working is not None else self.working_set()
+        if not pending:
+            return []
         committed = self.committed_lanes()
         events = []
         for card, lane in sorted(pending.items()):
@@ -158,8 +165,9 @@ class Trail:
                                     {"action": action, "card": card, "from": before, "to": lane}))
         return events
 
-    def in_flight(self, now: float, previous: set[str] | None = None) -> Event | None:
-        _, paths = self.working_set()
+    def in_flight(self, now: float, previous: set[str] | None = None, *,
+                  working: tuple[dict[str, str], set[str]] | None = None) -> Event | None:
+        _, paths = working if working is not None else self.working_set()
         if previous is not None and paths == previous:
             return None
         added = len(paths - previous) if previous is not None else len(paths)
@@ -179,22 +187,23 @@ class Follower:
         self.buffer: list[Event] = []
         self.last_flush = start
 
-    def observe(self, now: float) -> None:
+    def observe(self, now: float, *, working: tuple[dict[str, str], set[str]] | None = None) -> None:
         head = self.trail.head()
         if head != self.cursor:
             self.buffer.extend(self.trail.commits(self.cursor))
             self.cursor = head
             self.pending_seen = set()
-        for event in self.trail.pending_moves(now):
+        for event in self.trail.pending_moves(now, working=working):
             key = (event.data["card"], event.data["to"])
             if key not in self.pending_seen:
                 self.pending_seen.add(key)
                 self.buffer.append(event)
 
     def poll(self, now: float) -> list[str]:
-        self.observe(now)
+        working = self.trail.working_set()
+        self.observe(now, working=working)
         if self.buffer and now - self.last_flush >= self.min_gap:
-            flight = self.trail.in_flight(now, self.paths)
+            flight = self.trail.in_flight(now, self.paths, working=working)
             lines = [e.line(self.as_json) for e in self.buffer]
             if flight is not None:
                 self.paths = set(flight.data["paths"])
@@ -202,7 +211,7 @@ class Follower:
             self.buffer, self.last_flush = [], now
             return lines
         if self.quiet_after and not self.buffer and now - self.last_flush >= self.quiet_after:
-            flight = self.trail.in_flight(now, self.paths)
+            flight = self.trail.in_flight(now, self.paths, working=working)
             self.last_flush = now
             if flight is not None:
                 self.paths = set(flight.data["paths"])
@@ -213,8 +222,9 @@ class Follower:
 def one_shot(trail: Trail, since: str | None, as_json: bool) -> list[str]:
     now = time.time()
     events = trail.commits(trail.check_cursor(since)) if since else []
-    events += trail.pending_moves(now)
-    events.append(trail.in_flight(now))
+    working = trail.working_set()
+    events += trail.pending_moves(now, working=working)
+    events.append(trail.in_flight(now, working=working))
     lines = [e.line(as_json) for e in events]
     head = trail.head()
     lines.append(json.dumps({"kind": "cursor", "commit": head}) if as_json else f"cursor {head}")

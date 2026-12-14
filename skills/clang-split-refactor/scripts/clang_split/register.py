@@ -32,12 +32,16 @@ def resolve_root(plan):
 
 
 def check(root, spec):
-    """Refuse a spec whose lists are missing, before any file is written."""
+    """Refuse a spec whose lists or unique anchors are missing, before any file is written."""
     for lst in spec.get('lists', []):
         path = os.path.join(root, lst['file'])
         if not os.path.isfile(path):
             raise SetupError(f'register: list {lst["file"]!r} not found at {path}; '
                              f'lists[].file and dir resolve against {ROOT_ORDER} (root used: {root})')
+        lines = Path(path).read_text(encoding='utf-8').split('\n')
+        hits = sum(1 for ln in lines if ln.strip() == lst['anchor'])
+        if hits != 1:
+            raise SystemExit(f'{lst["file"]}: anchor {lst["anchor"]!r} found {hits} times, expected 1')
 
 
 def generated_files(directory, prefix, extensions=('.cpp', '.hpp', '.h', '.cc', '.cxx', '.hh', '.ipp')):

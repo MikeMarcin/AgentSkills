@@ -37,8 +37,8 @@ compiled pattern or `Lit("text")`.
 
 | Kind | Fails when | Message fields |
 |---|---|---|
-| `Forbid` | a file in scope, not in `allow`, matches | `path`, `match`, `pattern` |
-| `EffectOwner` | a file other than the `owners` matches the `effect` | + `effect`, `owners` |
+| `Forbid` | a file in scope, not in exact-path `allow`, matches | `path`, `match`, `pattern` |
+| `EffectOwner` | a file other than exact-path `owners` matches the `effect` | + `effect`, `owners` |
 | `Require` | a file in scope does not match | `path`, `pattern` |
 | `Count` | non-overlapping matches differ from `expected` (int or `(low, high)`) | `path`, `count`, `expected` |
 | `Exists` | `path` is missing (`present=True`) or present | `path` |

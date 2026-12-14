@@ -53,11 +53,46 @@ def pack(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
+def compact_attachment(item):
+    if not isinstance(item, dict) or "data" not in item:
+        return item
+    data = item["data"]
+    kind = data.split(";", 1)[0].removeprefix("data:") if isinstance(data, str) and data.startswith("data:") else "unknown"
+    out = {k: v for k, v in item.items() if k != "data"}
+    out["kind"] = kind
+    out["data_bytes"] = len(data) if isinstance(data, str) else 0
+    return out
+
+
+def compact_record(entry):
+    if not isinstance(entry, dict) or not entry.get("attachments"):
+        return entry
+    return {**entry, "attachments": [compact_attachment(a) for a in entry["attachments"]]}
+
+
+def compact_event(event):
+    if not isinstance(event, dict):
+        return event
+    updated = None
+    for key in ("decision", "feedback"):
+        val = event.get(key)
+        if isinstance(val, dict) and val.get("attachments"):
+            if updated is None:
+                updated = dict(event)
+            updated[key] = compact_record(val)
+    return event if updated is None else updated
+
+
 def summary(item):
     record = {key: item.get(key) for key in SUMMARY}
-    for key in ("superseded", "error"):
-        if item.get(key):
-            record[key] = item[key]
+    if record.get("decision"):
+        record["decision"] = compact_record(record["decision"])
+    if record.get("feedback"):
+        record["feedback"] = compact_record(record["feedback"])
+    if item.get("superseded"):
+        record["superseded"] = [compact_record(entry) for entry in item["superseded"]]
+    if item.get("error"):
+        record["error"] = item["error"]
     return record
 
 
@@ -274,6 +309,8 @@ class SQLiteStore:
                 for card in cards:
                     card["protected"] = protection.get(card["id"], card["protected"])
             events = self.events(db, after, header["sequence"]) if after is not None and not page else []
+            if not full and events:
+                events = [compact_event(e) for e in events]
             return header, cards, events
 
     @staticmethod
@@ -357,7 +394,7 @@ class SQLiteStore:
         with self.connection() as db:
             header = self.visible_header(db, self.header(db))
             events = self.events(db, after, header["sequence"], kinds) if after is not None else []
-            return header, events
+            return header, [compact_event(e) for e in events]
 
     def publication(self):
         with self.connection() as db:
@@ -438,37 +475,43 @@ class SQLiteStore:
         position = -1
         while True:
             with (self.connection() if transaction is None else nullcontext(transaction)) as db:
-                row = db.execute("""
+                rows = db.execute("""
                     SELECT c.position, c.id, v.body, v.media FROM cards c JOIN versions v ON v.id=c.id
                     AND v.sequence=(SELECT max(sequence) FROM versions WHERE id=c.id AND sequence<=?)
-                    WHERE c.position>? ORDER BY c.position LIMIT 1
-                """, (sequence, position)).fetchone()
-                if row is None:
+                    WHERE c.position>? ORDER BY c.position LIMIT 32
+                """, (sequence, position)).fetchall()
+                if not rows:
                     return
-                position, cid, body, media = row
-                card = self.card(db, body, media)
-            yield cid, card
+                batch = [(cid, self.card(db, body, media)) for _, cid, body, media in rows]
+                position = rows[-1][0]
+            yield from batch
 
     def archive_history(self, sequence, transaction=None):
         position = 0
         while True:
             with (self.connection() if transaction is None else nullcontext(transaction)) as db:
-                row = db.execute("SELECT position, body, media FROM history WHERE position>? AND sequence<=? ORDER BY position LIMIT 1",
-                                 (position, sequence)).fetchone()
-                if row is None:
+                rows = db.execute("SELECT position, body, media FROM history WHERE position>? AND sequence<=? ORDER BY position LIMIT 32",
+                                  (position, sequence)).fetchall()
+                if not rows:
                     return
-                position, body, media = row
-                card = self.card(db, body, media)
-            yield card
+                batch = [self.card(db, body, media) for _, body, media in rows]
+                position = rows[-1][0]
+            yield from batch
 
     def archive_events(self, sequence, receipt, transaction=None):
-        for number in range(1, sequence + 1):
+        cursor = 0
+        packed_receipt = pack(receipt)
+        while cursor < sequence:
             with (self.connection() if transaction is None else nullcontext(transaction)) as db:
-                body, saved = db.execute("""
-                    SELECT e.body, x.receipt FROM events e LEFT JOIN exports x ON x.sequence=e.sequence
-                    WHERE e.sequence=?
-                """, (number,)).fetchone()
-            yield self.archive_event(body, pack(receipt) if number == sequence else saved)
+                rows = db.execute("""
+                    SELECT e.sequence, e.body, x.receipt FROM events e LEFT JOIN exports x ON x.sequence=e.sequence
+                    WHERE e.sequence>? AND e.sequence<=? ORDER BY e.sequence LIMIT 200
+                """, (cursor, sequence)).fetchall()
+            if not rows:
+                return
+            for number, body, saved in rows:
+                yield self.archive_event(body, packed_receipt if number == sequence else saved)
+            cursor = rows[-1][0]
 
     def write_archive(self, path, header, *, exclusive=False):
         with self.render_archive(path, header) as (name, receipt):

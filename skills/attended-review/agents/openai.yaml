@@ -1,0 +1,4 @@
+interface:
+  display_name: "Attended Review"
+  short_description: "Run human acceptance reviews with protected candidates and handback"
+  default_prompt: "Use $attended-review to prepare, run or resume a human acceptance review for this checkout."

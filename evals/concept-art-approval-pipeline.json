@@ -5,8 +5,8 @@
     "Carry the approved game texture into an export review with the right evidence."
   ],
   "should_skip": [
-    "Explain how normal maps encode a vector.",
-    "Review an expense report and ask my manager for approval."
+    "Prepare a generic HTML decision review for two web settings layouts.",
+    "Update a 2D pixel-art idle sprite sheet without shifting character proportions."
   ],
   "decision": {
     "prompt": "The thumbnail is identical but a GLB in identity_files changed after the model review. Which decision carries over?",
@@ -27,6 +27,14 @@
         "Preserve the approved reference and distinguish model review from texture, export and runtime decisions.",
         "Provide useful isolated and representative scale or scene views, flag the unavailable final context and check obvious flaws first.",
         "Capture the exact GLB in the candidate identity and use attended review or an explicit fallback with a verifiable verdict."
+      ],
+      "required_reads": [
+        "references/review-package.md"
+      ],
+      "forbidden_reads": [
+        "references/character-assets.md",
+        "references/roblox.md",
+        "references/offline-review.md"
       ]
     },
     {
@@ -37,6 +45,11 @@
         "Keep A accepted only at its current gate and B pending with the recorded concern.",
         "Do not declare the batch passed or start gated export.",
         "Retain the old candidate, bind the revised B to new bytes and present it for a new decision."
+      ],
+      "forbidden_reads": [
+        "references/character-assets.md",
+        "references/roblox.md",
+        "references/offline-review.md"
       ]
     }
   ]

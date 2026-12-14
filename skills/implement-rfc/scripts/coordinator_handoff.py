@@ -160,14 +160,14 @@ def continuation(returned: object, assignment: dict, *, execution: str,
 
 
 def bind_assignment(root, plan_path, milestone, *, run_id, dispatch_id, producer_id,
-                    mandate_revision, projection=None):
+                    mandate_revision, projection=None, ctx=None, plan=None):
     """Compute scope identity from current consumer requirements, without writing."""
     import subprocess
     import milestone_plan as plans
     import project_config
-    context = project_config.resolve_context(repo_root=root)
-    binding = plans.resolve_binding(root, plan_path, milestone, projection=projection)
-    plan = plans.load_plan(plans.safe_path(context.workflow_root, plan_path))
+    context = ctx if ctx is not None else project_config.resolve_context(repo_root=root)
+    plan = plan if plan is not None else plans.load_plan(plans.safe_path(context.workflow_root, plan_path))
+    binding = plans.resolve_binding(root, plan_path, milestone, projection=projection, ctx=context, plan=plan)
     if binding['references'] != 'resolved' or binding['diagnostics_truncated']:
         raise ValueError('assignment has unresolved requirements: ' + '; '.join(binding['diagnostics']))
     identity = dict(run_id=run_id, dispatch_id=dispatch_id, producer_id=producer_id,
@@ -199,15 +199,16 @@ def select_scope(plan, accepted, requested=None):
     return selected
 
 
-def independent_milestones(root, config, plan, accepted):
+def independent_milestones(root, config, plan, accepted, *, docs=None):
     """Planning may include internal chains; pending outside prerequisites prevent bypass."""
     import milestone_plan as plans
+    docs = docs if docs is not None else plans.documents(root, config)
     eligible = []
     for item in plan['milestones']:
         if item['id'] in accepted or not set(item['depends_on']) <= set(accepted):
             continue
         selected = {ref['issue'] for ref in item['work'] if 'issue' in ref}
-        rows = plans.planning_observations(root, config, plan, item['work'])['issues']
+        rows = plans.planning_observations(root, config, plan, item['work'], docs=docs)['issues']
         if any(row['external_depends_on'] or
                set(row['unresolved_prerequisites']) - selected
                for row in rows if row['id'] in selected):
@@ -299,7 +300,8 @@ def main(argv=None):
             result = bind_assignment(ctx.source_root, path.relative_to(root).as_posix(), selected['id'],
                 run_id=args.run_id, dispatch_id=args.dispatch_id, producer_id=args.producer_id,
                 mandate_revision=args.mandate_revision,
-                projection=read_workflow(args.projection) if args.projection else None)
+                projection=read_workflow(args.projection) if args.projection else None,
+                ctx=ctx, plan=plan)
         else:
             assignment, returned = read_runtime(args.assignment), read_runtime(args.return_file)
             errors = assignment_errors(assignment)
@@ -321,9 +323,10 @@ def main(argv=None):
             if ctx.mode == 'personal' and returned.get('repository_state') != repository_state(ctx):
                 raise ValueError('returned paired repository state differs from current checkout revisions')
             binding = assignment.get('binding', {})
-            current = plans.resolve_binding(ctx.source_root, binding.get('plan_path'), binding.get('milestone_id'),
-                                            projection=binding.get('projection'))
             current_plan = plans.load_plan(plans.safe_path(root, binding['plan_path']))
+            docs = plans.documents(root, ctx.config)
+            current = plans.resolve_binding(ctx.source_root, binding.get('plan_path'), binding.get('milestone_id'),
+                                            projection=binding.get('projection'), ctx=ctx, docs=docs, plan=current_plan)
             outcome = next(item['outcome'] for item in current_plan['milestones']
                            if item['id'] == binding['milestone_id'])
             # Validate prerequisite observations against the parent plan, while
@@ -338,7 +341,7 @@ def main(argv=None):
                 current_target_milestones=([binding['milestone_id']] if binding.get('projection') else
                                           [item['id'] for item in current_plan['milestones']]),
                 eligible_milestones=independent_milestones(root, ctx.config, current_plan,
-                                                         args.accepted_milestone),
+                                                         args.accepted_milestone, docs=docs),
                 review_relay=args.review_relay,
                 prior_partial=read_runtime(args.prior_partial) if args.prior_partial else None)
             if result['action'] in ('fresh-integrator', 'resume-integrator'):
@@ -348,10 +351,9 @@ def main(argv=None):
                 accepted = list(args.accepted_milestone)
                 if returned['disposition'] == 'milestone-complete':
                     accepted.append(binding['milestone_id'])
-                plan = plans.load_plan(plans.safe_path(root, binding['plan_path']))
                 # A result cannot bypass authored hard prerequisites when choosing
                 # its next outcome. Evidence for prior accepted IDs remains caller-owned.
-                select_scope(plan, accepted, request['next_milestone'])
+                select_scope(current_plan, accepted, request['next_milestone'])
             result['diagnostics'] = decision_diagnostics(assignment, returned, result['action'])
         print(json.dumps(result, ensure_ascii=False) if args.json else
               human_report(result, outcome))

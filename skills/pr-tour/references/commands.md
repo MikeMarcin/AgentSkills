@@ -15,6 +15,7 @@ bpr tour move <stop> --before <other-stop> --expected-revision <revision> --prof
 bpr tour remove <stop> --expected-revision <revision> --profile <profile> --draft <draft> --json
 bpr tour ready <stop> --expected-revision <revision> --profile <profile> --draft <draft> --json
 bpr tour undo --expected-revision <revision> --profile <profile> --draft <draft> --json
+bpr tour redo --expected-revision <revision> --profile <profile> --draft <draft> --json
 bpr tour preview --profile <profile> --draft <draft> --json
 bpr tour recover --profile <profile> --draft <draft> --json
 ```

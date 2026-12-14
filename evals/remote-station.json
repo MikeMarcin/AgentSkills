@@ -5,8 +5,8 @@
     "Help me take over a stuck remote coding session using its recorded station."
   ],
   "should_skip": [
-    "Create an SSH key for a new laptop.",
-    "Summarize the last three Git commits in this repository."
+    "Use MASK to install the remote-station skill into three repositories.",
+    "Resume the second milestone of RFC-CAT-0101 on the live board."
   ],
   "decision": {
     "prompt": "The station lease looks free, but the previous runtime may still be writing. What can the new driver do safely?",
@@ -27,6 +27,15 @@
         "Bind to s4, t7 and c2 instead of selecting t9 by recency.",
         "Use the installed launcher’s status --json, adding runtime observation only if needed.",
         "Avoid a no-argument launch, takeover, reset or hook mutation."
+      ],
+      "required_reads": [
+        "references/station-control.md"
+      ],
+      "forbidden_reads": [
+        "references/hook-enforcement.md",
+        "references/desktop-capability-checks.md",
+        "references/platform-dead-ends.md",
+        "references/runtime-compatibility.md"
       ]
     },
     {
@@ -37,6 +46,11 @@
         "Identify the absent pinned link in South and restore it through approved skill management.",
         "Require a valid South profile and station identity, never copy active session identifiers or direct South to North.",
         "Separate installing the command wrapper from verifying that dispatch works. Leave PATH and live stations unchanged."
+      ],
+      "forbidden_reads": [
+        "references/hook-enforcement.md",
+        "references/desktop-capability-checks.md",
+        "references/platform-dead-ends.md"
       ]
     }
   ]

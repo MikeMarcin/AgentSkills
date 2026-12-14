@@ -309,9 +309,27 @@ def _git_ahead_behind(repo_dir: Path, head_sha: str | None, default_ref: str | N
         return None, None
 
 
-def _is_git_ignored(wt_path: Path, rel_path: str) -> bool:
-    proc = _run_git(wt_path, ["check-ignore", "-q", rel_path])
-    return proc is not None and proc.returncode == 0
+def _git_ignored_set(wt_path: Path, rel_paths: list[str]) -> set[str]:
+    """Batch-query git check-ignore for a worktree's candidate relative paths."""
+    if not rel_paths:
+        return set()
+    env = dict(os.environ)
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    try:
+        proc = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(wt_path), "check-ignore", "--stdin", "-z"],
+            input="\0".join(rel_paths) + "\0",
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=15.0,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    if proc.returncode not in (0, 1):
+        return set()
+    return {item for item in proc.stdout.split("\0") if item}
 
 
 def _discover_build_dirs(
@@ -363,11 +381,12 @@ def _discover_build_dirs(
                         continue
                     candidates.append((match, rel, pat in declared_project))
 
+    ignored_rels = _git_ignored_set(wt_path, [rel for _, rel, _ in candidates])
     for cand_path, rel_path, from_project in candidates:
         resolved = _safe_resolve(cand_path)
         if resolved in seen:
             continue
-        ignored = _is_git_ignored(wt_path, rel_path)
+        ignored = rel_path in ignored_rels
         if not ignored and not from_project:
             continue
         seen.add(resolved)
@@ -510,8 +529,8 @@ def collect_worktrees_and_orphans(
                 size = measure_path(wt_path)
                 modified, untracked = _git_status_counts(wt_path)
                 last_commit_at = _git_last_commit_at(wt_path)
-                merged = _git_is_merged(git_anchor, head_sha, default_ref)
                 ahead, behind = _git_ahead_behind(git_anchor, head_sha, default_ref)
+                merged = (ahead == 0) if ahead is not None else _git_is_merged(git_anchor, head_sha, default_ref)
                 live_reasons = evaluate_liveness(
                     wt_path,
                     liveness,

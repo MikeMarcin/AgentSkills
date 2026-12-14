@@ -1,4 +1,4 @@
 interface:
   display_name: "Concept Art Approval Pipeline"
   short_description: "Review exact art candidates through gated handoffs"
-  default_prompt: "Use $concept-art-approval-pipeline to prepare exact art candidates for human review, host human visual gates with $attended-review on the configured hub, validate the saved handback, and advance only the approved identities through the current gate."
+  default_prompt: "Use $concept-art-approval-pipeline to prepare exact art candidates for human review, run visual gates with $attended-review (legacy pass-through or offline fallback), validate the saved handback, and advance only approved identities through the current gate."

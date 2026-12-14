@@ -152,16 +152,21 @@ class DiskHygieneConfig:
     version_series_patterns: tuple[str, ...] = tuple(DEFAULT_VERSION_SERIES_PATTERNS)
     thresholds: Thresholds = field(default_factory=Thresholds)
     watch: WatchConfig = field(default_factory=WatchConfig)
+    _watched_roots_cache: tuple[Path, ...] | None = field(default=None, init=False, repr=False, compare=False)
 
     def watched_roots(self) -> list[Path]:
-        roots: list[Path] = []
-        seen: set[Path] = set()
-        for path in (*self.repo_roots, *self.worktree_roots, *self.agent_log_roots, self.salvage_root):
-            resolved = _safe_resolve(path)
-            if resolved not in seen:
-                seen.add(resolved)
-                roots.append(resolved)
-        return roots
+        cached = self._watched_roots_cache
+        if cached is None:
+            roots: list[Path] = []
+            seen: set[Path] = set()
+            for path in (*self.repo_roots, *self.worktree_roots, *self.agent_log_roots, self.salvage_root):
+                resolved = _safe_resolve(path)
+                if resolved not in seen:
+                    seen.add(resolved)
+                    roots.append(resolved)
+            cached = tuple(roots)
+            object.__setattr__(self, "_watched_roots_cache", cached)
+        return list(cached)
 
 
 def _expand_path(raw: str | Path, base_dir: Path | None = None) -> Path:

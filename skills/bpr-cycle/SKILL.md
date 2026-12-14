@@ -19,10 +19,12 @@ the profile store, another round or GitHub directly, or install anything.
 
 For a supplied Markdown export, read the complete round and reply by item
 in prose. Otherwise follow [commands](references/commands.md). Set
-`BPR_CYCLE_ROLE=consumer` and use `--json` on every call. Run
-`bpr cycle capabilities` once per binary/session. Require `cli_contract` 1
-and `round read` in `consumer_commands`. Use the exact cycle and round.
-Only a bound folder can resolve an omitted cycle.
+`BPR_CYCLE_ROLE=consumer` and use `--json` on every call (on macOS, if `bpr`
+is not on PATH, check `/Applications/BetterPullReview.app/Contents/MacOS/bpr`
+without altering PATH or symlinks). Run `bpr cycle capabilities` once per
+binary/session. Require `cli_contract` 1 and `round read` in
+`consumer_commands`. Use the exact cycle and round. Only a bound folder can
+resolve an omitted cycle.
 
 Read `round read`, then `round page` with each returned `next` until null.
 Check the same `payload_sha256`, contiguous `first_item` offsets, final
@@ -45,6 +47,7 @@ bytes at the anchor in the current file or report stale. Treat `illustrative`
 as guidance and skip `observed_already_applied`.
 
 Report each ID, disposition, changed locations, real checks and open questions.
-Only on request and with a write grant, [append one response](references/responses.md)
-via `--file -` on stdin. An assertion of work closes, verifies and publishes
+Only on request, when `response append` is in `consumer_commands` and the
+grant allows writing, [append one response](references/responses.md) via
+`--file -` on stdin. An assertion of work closes, verifies and publishes
 nothing. Never push or comment on GitHub for the round.

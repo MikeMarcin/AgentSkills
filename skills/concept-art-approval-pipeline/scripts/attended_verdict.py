@@ -146,6 +146,7 @@ def main():
             if load_json(args.out, "existing verdict") != verdict:
                 raise ReviewError("destination already contains a different verdict")
         else:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
             with args.out.open("x", encoding="utf-8") as stream:
                 stream.write(json.dumps(verdict, indent=2, ensure_ascii=False) + "\n")
         print(f"Validated {len(verdict['accepted_candidates'])} accepted and "

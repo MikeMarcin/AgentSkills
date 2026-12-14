@@ -99,6 +99,15 @@ def resolve_source(base: Path, value: Any, field: str) -> Path:
     return source
 
 
+def copy_and_sha256(source: Path, destination: Path) -> str:
+    digest = hashlib.sha256()
+    with source.open("rb") as src, destination.open("wb") as dst:
+        while chunk := src.read(1024 * 1024):
+            digest.update(chunk)
+            dst.write(chunk)
+    return f"sha256:{digest.hexdigest()}"
+
+
 def prepare_files(
     items: Any,
     *,
@@ -126,8 +135,7 @@ def prepare_files(
         filename = f"{index + 1:02d}-{slug(label, 'item')}{extension}"
         destination = destination_root / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
-        digest = sha256_file(destination)
+        digest = copy_and_sha256(source, destination)
         relative_path = (relative_root / filename).as_posix()
         record = {
             "label": label,
@@ -501,7 +509,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv or sys.argv[1:])
+    args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
         if args.command == "build":
             manifest = build(args.input, args.out)

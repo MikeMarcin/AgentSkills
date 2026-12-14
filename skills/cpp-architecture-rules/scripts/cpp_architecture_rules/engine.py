@@ -33,6 +33,10 @@ def _glob_path(path: str) -> str:
     return "" if normalized == "." else normalized
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=None)
 def _compile_glob(pattern: str) -> re.Pattern[str]:
     # PurePosixPath.full_match uses this translation on normalized paths.
     return re.compile(translate(_glob_path(pattern), recursive=True, include_hidden=True, seps="/"))
@@ -155,6 +159,7 @@ class Context:
         self._sources: dict[str, SourceFile | None] = {}
         self._listing: tuple[str, ...] | None = None
         self._glob_paths: tuple[tuple[str, str], ...] | None = None
+        self._glob_path_map: dict[str, str] = {}
         self._scopes: dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[str, ...]] = {}
 
     def listing(self) -> tuple[str, ...]:
@@ -196,6 +201,7 @@ class Context:
         if globs:
             if self._glob_paths is None:
                 self._glob_paths = tuple((path, _glob_path(path)) for path in self.listing())
+                self._glob_path_map = dict(self._glob_paths)
             matchers = tuple(_compile_glob(pattern).match for pattern in globs)
             for path, normalized in self._glob_paths:
                 if any(match(normalized) for match in matchers):
@@ -203,7 +209,10 @@ class Context:
         if exclude and selected:
             exclusions = tuple(_compile_glob(pattern).match for pattern in exclude)
             for path in tuple(selected):
-                normalized = _glob_path(path)
+                normalized = self._glob_path_map.get(path)
+                if normalized is None:
+                    normalized = _glob_path(path)
+                    self._glob_path_map[path] = normalized
                 if any(match(normalized) for match in exclusions):
                     selected.remove(path)
         result = tuple(sorted(selected))

@@ -119,6 +119,14 @@ def discover(root, config, *, source_root=None, plan=None, targets=()):
     if plan is not None:
         return {'state': 'found', 'path': str(safe_path(source, plan)), 'origin': 'explicit'}
     docs = documents(root, config)
+    loaded_plans = {}
+
+    def cached_plan(p):
+        key = str(p)
+        if key not in loaded_plans:
+            loaded_plans[key] = load_plan(p)
+        return loaded_plans[key]
+
     links = set()
     for target in targets:
         if target not in docs:
@@ -132,7 +140,7 @@ def discover(root, config, *, source_root=None, plan=None, targets=()):
             if not isinstance(link, dict) or set(link) != {'id', 'path'}:
                 raise PlanError('invalid milestone_plan metadata')
             resolved = safe_path(root, link['path'])
-            if load_plan(resolved)['id'] != link['id']:
+            if cached_plan(resolved)['id'] != link['id']:
                 raise PlanError('live plan identity mismatch', 'ambiguous')
             links.add(str(resolved))
         if target.startswith('RFC-'):
@@ -152,14 +160,14 @@ def discover(root, config, *, source_root=None, plan=None, targets=()):
             live_paths = []
         for candidate in live_paths:
             candidate = safe_path(root, candidate.relative_to(root).as_posix())
-            live = load_plan(candidate)
+            live = cached_plan(candidate)
             if set(targets) & plan_references(live):
                 links.add(str(candidate))
     if len(links) > 1:
         raise PlanError('conflicting live plan candidates', 'ambiguous')
     if links:
         path = Path(links.pop())
-        require_live_linkage(root, path, load_plan(path), docs)
+        require_live_linkage(root, path, cached_plan(path), docs)
         return {'state': 'found', 'path': str(path), 'origin': 'live'}
     pointers = set()
     for name in ('PACK_MANIFEST.json', 'packet-index.json'):
@@ -236,8 +244,8 @@ def plan_catalog(docs):
             'issues': {i: row[2].values for i, row in docs.items() if not i.startswith('RFC-')}}
 
 
-def planning_observations(root, config, plan, work):
-    docs = documents(root, config)
+def planning_observations(root, config, plan, work, *, docs=None):
+    docs = docs if docs is not None else documents(root, config)
     selected = {r['issue'] for r in work if 'issue' in r}
     pending = list(sorted(selected))
     rows = {}
@@ -282,19 +290,21 @@ def check_amendment(before, after, reason, source_basis):
             'semantic_coverage': 'unknown', 'next': 'reconcile affected assignments before publication'}
 
 
-def resolve_binding(repo_root, plan_path, milestone_id, projection=None):
-    ctx = project_config.resolve_context(repo_root=repo_root)
+def resolve_binding(repo_root, plan_path, milestone_id, projection=None, *,
+                    mode=None, workflow_root=None, ctx=None, docs=None, plan=None):
+    ctx = ctx if ctx is not None else project_config.resolve_context(
+        repo_root=repo_root, mode=mode, workflow_root=workflow_root)
     if ctx.mode == 'personal':
         import personal_lanes
         personal_lanes.validate_pair(ctx)
     root = ctx.workflow_root
     path = safe_path(root, str(plan_path))
-    plan = load_plan(path)
+    plan = plan if plan is not None else load_plan(path)
     milestones = {m['id']: m for m in plan['milestones']}
     if milestone_id not in milestones:
         raise PlanError(f'unknown milestone: {milestone_id}')
     milestone = milestones[milestone_id]
-    docs = documents(root, ctx.config)
+    docs = docs if docs is not None else documents(root, ctx.config)
     require_live_linkage(root, path, plan, docs)
     catalog = plan_catalog(docs)
     errors = validate_plan(plan, catalog)
@@ -483,11 +493,13 @@ def main(argv=None):
                 selected = next((m for m in plan['milestones'] if m['id'] == args.milestone), None) if args.milestone else select_milestone(plan, args.accepted_milestone)
                 if selected is None:
                     raise PlanError('no eligible milestone or unknown selected milestone', 'unresolved')
+                docs = documents(root, ctx.config)
                 result = resolve_binding(ctx.source_root, path.relative_to(root).as_posix(),
-                                         selected['id'], load_json(safe_path(root, args.projection)) if args.projection else None)
+                                         selected['id'], load_json(safe_path(root, args.projection)) if args.projection else None,
+                                         ctx=ctx, docs=docs, plan=plan)
                 result['work'] = result.get('projection', selected['work'])
                 if args.operation == 'inspect':
-                    result['planning'] = planning_observations(root, ctx.config, plan, result['work'])
+                    result['planning'] = planning_observations(root, ctx.config, plan, result['work'], docs=docs)
             elif args.operation == 'render':
                 view = render(plan)
                 if not args.json:

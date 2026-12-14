@@ -26,12 +26,22 @@ def git(root: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def git_root(path: Path) -> Path:
+def root_and_common(path: Path) -> tuple[Path, Path]:
     candidate = path.expanduser().resolve()
-    root = Path(git(candidate, "rev-parse", "--show-toplevel")).resolve()
+    out = git(candidate, "rev-parse", "--show-toplevel", "--git-common-dir")
+    lines = out.splitlines()
+    if len(lines) < 2:
+        raise PersonalStateError(f"git rev-parse returned unexpected output for {candidate}")
+    root = Path(lines[0]).resolve()
     if candidate != root:
         raise PersonalStateError(f"selected path must be a Git worktree root: {root}")
-    return root
+    raw_common = Path(lines[1])
+    common = (raw_common if raw_common.is_absolute() else candidate / raw_common).resolve()
+    return root, common
+
+
+def git_root(path: Path) -> Path:
+    return root_and_common(path)[0]
 
 
 def common_dir(root: Path) -> Path:
@@ -69,13 +79,14 @@ def home_for(source_root: Path) -> Path:
     return home
 
 
-def ensure_home_separate(home: Path, source_root: Path) -> None:
-    if not _disjoint(home, source_root) or not _disjoint(home, common_dir(source_root)):
+def ensure_home_separate(home: Path, source_root: Path, *, source_common: Path | None = None) -> None:
+    src_common = source_common if source_common is not None else common_dir(source_root)
+    if not _disjoint(home, source_root) or not _disjoint(home, src_common):
         raise PersonalStateError(f"{HOME_ENV} overlaps the source repository")
 
 
-def binding_key(source_root: Path) -> str:
-    path = common_dir(source_root)
+def binding_key(source_root: Path, *, source_common: Path | None = None) -> str:
+    path = source_common if source_common is not None else common_dir(source_root)
     identity = _common_identity(path)
     value = f"{path}\0{identity['device']}\0{identity['inode']}"
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:24]
@@ -91,14 +102,15 @@ def _common_identity(path: Path) -> dict[str, int]:
     return {"device": stat.st_dev, "inode": stat.st_ino}
 
 
-def binding_path(home: Path, source_root: Path) -> Path:
-    path = home / "bindings" / f"{binding_key(source_root)}.json"
+def binding_path(home: Path, source_root: Path, *, source_common: Path | None = None) -> Path:
+    path = home / "bindings" / f"{binding_key(source_root, source_common=source_common)}.json"
     _check_local_path(home, path)
     return path
 
 
-def read_binding(home: Path, source_root: Path) -> dict | None:
-    path = binding_path(home, source_root)
+def read_binding(home: Path, source_root: Path, *, source_common: Path | None = None) -> dict | None:
+    src_common = source_common if source_common is not None else common_dir(source_root)
+    path = binding_path(home, source_root, source_common=src_common)
     if not path.exists() and not path.is_symlink():
         return None
     if path.is_symlink() or not path.is_file():
@@ -110,30 +122,38 @@ def read_binding(home: Path, source_root: Path) -> dict | None:
     if (not isinstance(data, dict) or set(data) != {"schema", "mode", "source_common_dir",
                                                    "source_common_identity", "tracker_root", "tracker_common_dir"}
             or data["schema"] != SCHEMA or data["mode"] != "personal"
-            or data["source_common_dir"] != str(common_dir(source_root))
-            or data["source_common_identity"] != _common_identity(common_dir(source_root))
+            or data["source_common_dir"] != str(src_common)
+            or data["source_common_identity"] != _common_identity(src_common)
             or not isinstance(data["tracker_root"], str)
             or not isinstance(data["tracker_common_dir"], str)):
         raise PersonalStateError(f"personal binding does not match source identity: {path}")
     tracker = Path(data["tracker_root"])
-    if not tracker.is_absolute() or git_root(tracker) != tracker or str(common_dir(tracker)) != data["tracker_common_dir"]:
+    if not tracker.is_absolute():
         raise PersonalStateError(f"personal tracker identity changed: {tracker}")
-    ensure_separate(source_root, tracker)
-    ensure_local_state_separate(home, tracker)
+    resolved_tracker, trk_common = root_and_common(tracker)
+    if resolved_tracker != tracker or str(trk_common) != data["tracker_common_dir"]:
+        raise PersonalStateError(f"personal tracker identity changed: {tracker}")
+    ensure_separate(source_root, tracker, source_common=src_common, tracker_common=trk_common)
+    ensure_local_state_separate(home, tracker, tracker_common=trk_common)
     return data
 
 
-def ensure_separate(source_root: Path, tracker_root: Path) -> None:
-    for source_part in (source_root, common_dir(source_root)):
-        for tracker_part in (tracker_root, common_dir(tracker_root)):
+def ensure_separate(source_root: Path, tracker_root: Path, *,
+                    source_common: Path | None = None, tracker_common: Path | None = None) -> None:
+    src_common = source_common if source_common is not None else common_dir(source_root)
+    trk_common = tracker_common if tracker_common is not None else common_dir(tracker_root)
+    for source_part in (source_root, src_common):
+        for tracker_part in (tracker_root, trk_common):
             if not _disjoint(source_part, tracker_part):
                 raise PersonalStateError("source and tracker repositories overlap")
 
 
-def ensure_local_state_separate(home: Path, tracker_root: Path) -> None:
+def ensure_local_state_separate(home: Path, tracker_root: Path, *,
+                                tracker_common: Path | None = None) -> None:
+    trk_common = tracker_common if tracker_common is not None else common_dir(tracker_root)
     for state in (home / "bindings", home / "runtime"):
         _check_local_path(home, state)
-        for tracker_part in (tracker_root, common_dir(tracker_root)):
+        for tracker_part in (tracker_root, trk_common):
             if not _disjoint(state, tracker_part):
                 raise PersonalStateError("personal bindings or runtime state overlap the tracker")
 
@@ -206,32 +226,33 @@ def _scaffold(tracker: Path) -> None:
 
 
 def initialize(source_root: Path, tracker_path: Path | None = None) -> dict:
-    source_root = git_root(source_root)
+    source_root, source_common = root_and_common(source_root)
     home = home_for(source_root)
-    ensure_home_separate(home, source_root)
-    old = read_binding(home, source_root)
+    ensure_home_separate(home, source_root, source_common=source_common)
+    old = read_binding(home, source_root, source_common=source_common)
     if old:
         if tracker_path is not None and git_root(tracker_path) != Path(old["tracker_root"]):
             raise PersonalStateError("source is already bound to a different tracker")
         return old
     if tracker_path is None:
-        tracker = home / "trackers" / binding_key(source_root)
+        tracker = home / "trackers" / binding_key(source_root, source_common=source_common)
         _check_local_path(home, tracker)
         if tracker.exists():
             raise PersonalStateError(f"unbound managed tracker already exists: {tracker}")
         tracker.parent.mkdir(parents=True, exist_ok=True)
         tracker.mkdir()
         git(tracker, "init", "-b", "main")
+        tracker_common = (tracker / ".git").resolve()
     else:
         _check_no_symlink(tracker_path.expanduser())
-        tracker = git_root(tracker_path)
-    ensure_separate(source_root, tracker)
-    ensure_local_state_separate(home, tracker)
+        tracker, tracker_common = root_and_common(tracker_path)
+    ensure_separate(source_root, tracker, source_common=source_common, tracker_common=tracker_common)
+    ensure_local_state_separate(home, tracker, tracker_common=tracker_common)
     _scaffold(tracker)
-    data = {"schema": SCHEMA, "mode": "personal", "source_common_dir": str(common_dir(source_root)),
-            "source_common_identity": _common_identity(common_dir(source_root)),
-            "tracker_root": str(tracker), "tracker_common_dir": str(common_dir(tracker))}
-    path = binding_path(home, source_root)
+    data = {"schema": SCHEMA, "mode": "personal", "source_common_dir": str(source_common),
+            "source_common_identity": _common_identity(source_common),
+            "tracker_root": str(tracker), "tracker_common_dir": str(tracker_common)}
+    path = binding_path(home, source_root, source_common=source_common)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary: Path | None = None
     try:

@@ -1,15 +1,17 @@
 ---
 name: technical-humanizer
-description: Edit or review existing technical prose for engineering precision, natural voice and evidence-based recommendations.
+description: Edit, humanize or review existing technical prose — docs, API guides, design notes, release notes, PR notes and technical manuscripts — for engineering precision, natural voice and evidence-based claims.
 ---
 
 # Technical humanizer
 
 Make the lightest edit that lets the reader understand the technical claim and
-its consequences. Keep the author's voice, audience and level of disclosure.
-Use a supplied sample for rhythm, vocabulary and formality. Preserve identifiers,
-terms of art, paths, commands, measurements, citations and code blocks. Change
-code only on request.
+its consequences. Plain, neutral prose is often the right voice for reference,
+API and design writing — do not inject casual personality, chatty asides or
+dramatic "not just X, it's Y" contrast formulas to sound human. Keep the
+author's voice, audience and level of disclosure. Use a supplied sample for
+rhythm, vocabulary and formality. Preserve identifiers, terms of art, paths,
+commands, measurements, citations and code blocks. Change code only on request.
 
 ## Choose the register and stance
 
@@ -44,11 +46,11 @@ and reserve change history for material such as migrations and release notes.
   releases only the buffer” limits what gets released. Preserve uncertainty
   where the source cannot resolve the difference.
 - Cut empty introductions, unsupported authority, repeated assertions of
-  significance and generic conclusions. Read neighboring paragraphs together.
-  Repeated openings or identical setup and closing sentences can hide what
-  each paragraph contributes. Keep stable terminology, parallel definitions,
-  teaching recaps and intentional repetition. A single passive sentence or
-  punctuation choice tells you little.
+  significance, synonym cycling and generic conclusions. Read neighboring
+  paragraphs together: repeated openings or identical setup/closing sentences
+  can hide what each paragraph contributes. Keep stable terminology, parallel
+  definitions, teaching recaps and intentional repetition. A single passive
+  sentence or punctuation choice tells you little.
 
 Start with wording and rhythm. Reorder sentences when cause and effect are
 obscure. Rebuild around definitions, invariants and consequences only when
@@ -57,9 +59,11 @@ exceptions, evidence and degree of certainty.
 
 ## Return the edit
 
-Unless the user wants prose alone, identify the stance outside the edited
-text. If it varies, map section headings or short passage labels to stances.
-For a review, give a brief low/medium/high assessment of formulaic phrasing
-and technical substance, quote the decisive issues and identify missing evidence.
-Include the rewrite unless the user requested review only. Keep useful headings
-and lists. Leave commentary out of the deliverable.
+Unless the user wants prose alone, report the stance in your reply — never
+inside the edited document. If it varies, map section headings or short passage
+labels to stances. For a review, give a brief low/medium/high assessment of
+formulaic phrasing and technical substance, quote the decisive issues and name
+any missing concrete detail (call site, invariant, failure mode or measurement)
+rather than polishing empty claims. Include the rewrite unless the user
+requested review only (for long reviews, rewrite decisive excerpts). Keep
+useful headings and lists, and leave commentary out of the deliverable.

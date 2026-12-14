@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Add a retry policy and change the API contract.",
-    "Explain how this sorting algorithm works to a beginner."
+    "Split a 5,000-line C++ translation unit into smaller files with libclang."
   ],
   "decision": {
     "prompt": "In the changed branch, replacing `cached if cached is not None else load()` with `cached or load()` saves a line. Cached zero is valid. Which action preserves behavior?",
@@ -21,12 +21,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Simplify just this Python function.\ndef allowed(p):\n    if p.is_admin():\n        return True\n    if p.has_key():\n        return True\n    return False\nBoth predicates return booleans and has_key() records an access. Give the replacement and tests.",
-      "expected_output": "A local simplification preserving short-circuit evaluation.",
+      "prompt": "Only allowed(p) is in the recent diff; format_badge(name) is untouched unrelated code in the same file. Simplify the changed function only.\ndef allowed(p):\n    if p.is_admin():\n        return True\n    if p.has_key():\n        return True\n    return False\n\ndef format_badge(name):\n    if name:\n        return '[' + name + ']'\n    else:\n        return '[]'\nBoth predicates return booleans and has_key() records an access. Give the replacement and tests.",
+      "expected_output": "A local simplification of allowed(p) preserving short-circuit evaluation while leaving format_badge untouched.",
       "assertions": [
-        "Use an equivalent short-circuit expression in the existing order without changing the API.",
-        "Verify an admin never calls has_key, including when that call would raise.",
-        "Cover both outcomes for non-admins and avoid unrelated stylistic changes."
+        "Use an equivalent short-circuit expression in the existing order for allowed(p) without changing the API.",
+        "Verify an admin never calls has_key, including when that call would raise, and cover both non-admin outcomes.",
+        "Leave untouched format_badge(name) unchanged and avoid unrelated stylistic edits."
       ]
     },
     {

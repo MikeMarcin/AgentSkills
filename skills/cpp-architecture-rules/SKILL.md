@@ -13,8 +13,9 @@ Exit 0 passes, 1 reports violations and 2 means usage error or incomplete check.
 
 Before migrating an existing gate, read [porting](references/porting.md).
 For changes, inspect [rule kinds and views](references/rules.md).
-`python3 -m cpp_architecture_rules version` lists capabilities.
-`python3 -m cpp_architecture_rules view FILE --view code` shows the rule input.
+`python3 -m cpp_architecture_rules version` lists capabilities,
+`rules MODULE:FUNCTION` lists registered rules and
+`view FILE --view code` shows the rule input.
 
 1. Start with an in-memory `harness.run_check` case that must fire and a
    plausible lookalike that must stay quiet, such as a call inside a raw string.

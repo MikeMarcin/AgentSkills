@@ -125,14 +125,31 @@ def _entry_args(entry):
     return shlex.split(entry['command'], posix=os.name != 'nt')
 
 
+_COMPILE_DB_CACHE = {}
+
+
+def _compile_db_index(path):
+    real_path = _real(path)
+    st = os.stat(real_path)
+    key = (real_path, st.st_mtime_ns, st.st_size)
+    idx = _COMPILE_DB_CACHE.get(key)
+    if idx is None:
+        with open(real_path, encoding='utf-8') as fh:
+            entries = json.load(fh)
+        idx = {}
+        for e in entries:
+            idx.setdefault(_real(os.path.join(e['directory'], e['file'])), e)
+        _COMPILE_DB_CACHE[key] = idx
+    return idx
+
+
 def compile_entry(build_dir, source):
     path = os.path.join(build_dir, 'compile_commands.json')
     if not os.path.isfile(path):
         raise SetupError(f'{path} missing: configure with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON')
-    real = os.path.realpath(source)
-    for e in json.load(open(path)):
-        if os.path.realpath(os.path.join(e['directory'], e['file'])) == real:
-            return e
+    entry = _compile_db_index(path).get(_real(source))
+    if entry is not None:
+        return entry
     raise SetupError(f'{source} has no entry in {path}')
 
 
@@ -141,7 +158,7 @@ def parse_args_for(build_dir, source):
     e = compile_entry(build_dir, source)
     args = _entry_args(e)[1:]
     out, skip = [], False
-    real = os.path.realpath(source)
+    real_src = _real(source)
     for a in args:
         if skip:
             skip = False
@@ -151,7 +168,7 @@ def parse_args_for(build_dir, source):
             continue
         if a in ('-c', '--'):
             continue
-        if os.path.realpath(os.path.join(e['directory'], a)) == real:
+        if not a.startswith('-') and _real(os.path.join(e['directory'], a)) == real_src:
             continue
         if a.startswith(('-W', '-fcolor', '-fdiagnostics-color')) or a in ('-MD', '-MMD'):
             continue
@@ -217,6 +234,9 @@ def parse(build_dir, source, detailed=False, text=None):
 @functools.lru_cache(maxsize=None)
 def _real(name):
     return os.path.realpath(name)
+
+
+real = _real
 
 
 def in_file(c, path):
@@ -302,8 +322,8 @@ SYSTEM_DIRS = set()
 
 def is_system(path):
     """True for files of the toolchain, SDK or system include roots seen while parsing."""
-    real = os.path.realpath(path)
-    return is_stdlib(real) or any(real.startswith(d.rstrip('/') + '/') for d in SYSTEM_DIRS)
+    r = _real(path)
+    return is_stdlib(r) or any(r.startswith(d.rstrip('/') + '/') for d in SYSTEM_DIRS)
 
 
 def is_stdlib(path):

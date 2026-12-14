@@ -5,24 +5,33 @@ description: Guide a person through required manual steps one at a time with res
 
 # Wizard
 
-Automate what you can observe. Use the [interface](references/interface.md)
-to define one action and expected result per step. Choose `observation` for
-agent measurements and `ack`, `choice` or `text` for actual human responses.
-Credentials go directly into the destination app. Keep secrets out of wizard
-content, storage and evidence.
+Automate what you can observe. Define one action and expected result per step:
+`observation` for agent measurements, and `ack`, `choice` or `text` for actual
+human responses. Credentials go directly into the destination app — keep
+secrets out of wizard definitions, state, exports and evidence.
 
-Use Python 3.11+ with the installed `scripts/wizard.py`. Supply the same
-`--state DIR` each time. Use ignored checkout state such as
-`.mask/sessions/wizard/NAME` or, for personal workflows, external runtime
-state and `--source-root SOURCE` on every command.
+Use Python 3.11+ with the installed `scripts/wizard.py` (`py -3` on Windows).
+Commands emit JSON; pass the same `--state DIR` every time (ignored checkout
+path such as `.mask/sessions/wizard/NAME`, or external runtime state with
+`--source-root SOURCE` for personal workflows).
 
-- Start with `init --definition FILE`. For a guided session run `serve --open`
-  and keep the private loopback host running. Another driver can attach.
-- Read `status` for the next step. Record evidence with
-  `record --step ID --actor agent --value-file FILE`. Never infer human answers.
-- Retain partial progress across `pause` and `resume`. Use `stop` for this host.
-  Alternatives are `cli` or `html --output FILE` and `import --file RESPONSES`
-  for partial offline replies.
+- **Author a new wizard** — Read [authoring](references/authoring.md) for the
+  definition JSON schema, response formats and limits, then run
+  `init --definition FILE --state DIR` (idempotent for identical definitions;
+  changed definitions require a new state directory).
+- **Run live** — Run `serve --state DIR --open` and keep the private loopback
+  host running (another driver can attach; `stop --state DIR` stops only this
+  host). Read `status --state DIR [--since REV]` for the next step. Record
+  measured evidence with `record --state DIR --step ID --actor agent --value-file FILE`
+  (or `--value JSON`). Use `--actor human` only to transcribe an actual human
+  response — never infer human answers.
+- **Pause, resume & offline intake** — `pause --state DIR` preserves every
+  answer; `resume --state DIR` continues at the first pending step.
+  **Always run `resume` before `import` on a paused wizard** (`import` refuses
+  paused state). For standalone offline HTML (`html --output FILE` /
+  `import --file FILE`, `-` for stdin), external `--source-root` rules or
+  `attended-review` handoff, read
+  [offline and handoff](references/offline-and-handoff.md).
 
-Continue the original task when prerequisites are met. Candidate protection
-and human acceptance remain with `attended-review` and `implement-rfc`.
+Continue the original task once prerequisites complete. Candidate protection
+and human acceptance verdicts remain with `attended-review` and `implement-rfc`.

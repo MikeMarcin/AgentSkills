@@ -408,10 +408,13 @@ def _classify_staging_and_series(
         for regex in compiled_patterns:
             m = regex.match(name)
             if m and "series" in m.groupdict() and "rev" in m.groupdict():
+                try:
+                    rev_num = int(m.group("rev"))
+                    sub_raw = m.groupdict().get("subrev")
+                    sub_num = int(sub_raw) if sub_raw is not None else 0
+                except ValueError:
+                    continue
                 series_name = m.group("series")
-                rev_num = int(m.group("rev"))
-                sub_raw = m.groupdict().get("subrev")
-                sub_num = int(sub_raw) if sub_raw is not None else 0
                 series_groups[(path.parent, series_name)].append(((rev_num, sub_num), path, kind))
                 break
 

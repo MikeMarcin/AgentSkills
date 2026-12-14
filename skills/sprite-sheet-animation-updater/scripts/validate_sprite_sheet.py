@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 from PIL import Image
 
@@ -46,7 +46,10 @@ def parse_animations(value: str) -> list[Animation]:
             continue
         try:
             name, frames = item.split(":", 1)
-            animations.append(Animation(name.strip(), int(frames)))
+            count = int(frames)
+            if not name.strip() or count <= 0:
+                raise ValueError("non-positive frame count")
+            animations.append(Animation(name.strip(), count))
         except ValueError as exc:
             raise argparse.ArgumentTypeError(
                 f"invalid animation entry {item!r}; expected name:frames"
@@ -130,8 +133,25 @@ def connected_bounds(mask: list[bool], width: int, height: int) -> Bounds | None
     return best_bounds
 
 
-def mascot_blue_bounds(image: Image.Image) -> Bounds | None:
-    rgba = image.convert("RGBA")
+def mascot_blue_bounds(image: Image.Image, visible: Bounds | None = None) -> Bounds | None:
+    rgba = image if image.mode == "RGBA" else image.convert("RGBA")
+    if visible is not None:
+        sub = rgba.crop((visible.min_x, visible.min_y, visible.max_x + 1, visible.max_y + 1))
+        width, height = sub.size
+        data = sub.tobytes()
+        mask = [
+            is_mascot_blue(data[index], data[index + 1], data[index + 2], data[index + 3])
+            for index in range(0, len(data), 4)
+        ]
+        found = connected_bounds(mask, width, height)
+        if found is None:
+            return None
+        return Bounds(
+            found.min_x + visible.min_x,
+            found.min_y + visible.min_y,
+            found.max_x + visible.min_x,
+            found.max_y + visible.min_y,
+        )
     width, height = rgba.size
     data = rgba.tobytes()
     mask = [
@@ -141,23 +161,20 @@ def mascot_blue_bounds(image: Image.Image) -> Bounds | None:
     return connected_bounds(mask, width, height)
 
 
-def median(values: Iterable[float]) -> float:
-    sorted_values = sorted(values)
-    if not sorted_values:
-        raise ValueError("cannot compute median of empty values")
-    return sorted_values[len(sorted_values) // 2]
-
-
 def make_preview(sheet: Image.Image, path: Path, checker_size: int = 16) -> None:
-    preview = Image.new("RGBA", sheet.size, (255, 255, 255, 255))
-    pixels = preview.load()
-    for y in range(preview.height):
-        for x in range(preview.width):
-            shade = 232 if ((x // checker_size + y // checker_size) % 2 == 0) else 250
-            pixels[x, y] = (shade, shade, shade, 255)
-    preview.alpha_composite(sheet)
+    cols = (sheet.width + checker_size - 1) // checker_size
+    rows = (sheet.height + checker_size - 1) // checker_size
+    tiles = bytes(
+        (232 if (cx + cy) % 2 == 0 else 250)
+        for cy in range(rows)
+        for cx in range(cols)
+    )
+    checker = Image.frombytes("L", (cols, rows), tiles).resize(
+        (cols * checker_size, rows * checker_size), Image.Resampling.NEAREST
+    ).crop((0, 0, sheet.width, sheet.height)).convert("RGBA")
+    checker.alpha_composite(sheet)
     path.parent.mkdir(parents=True, exist_ok=True)
-    preview.save(path)
+    checker.save(path)
 
 
 def format_bounds(bounds: Bounds | None) -> dict[str, float | int] | None:
@@ -175,7 +192,12 @@ def format_bounds(bounds: Bounds | None) -> dict[str, float | int] | None:
 
 
 def validate(args: argparse.Namespace) -> int:
-    sheet = Image.open(args.sheet).convert("RGBA")
+    for flag, val in (("--cell-width", args.cell_width), ("--cell-height", args.cell_height),
+                      ("--columns", args.columns), ("--rows", args.rows)):
+        if val <= 0:
+            raise ValueError(f"{flag} must be positive")
+    with Image.open(args.sheet) as opened:
+        sheet = opened.convert("RGBA")
     expected_size = (args.columns * args.cell_width, args.rows * args.cell_height)
     issues: list[str] = []
     metrics: dict[str, object] = {
@@ -196,6 +218,8 @@ def validate(args: argparse.Namespace) -> int:
             issues.append(
                 f"{animation.name}: {animation.frames} frames exceed configured columns {args.columns}"
             )
+        if sheet.size != expected_size or row >= args.rows or animation.frames > args.columns:
+            continue
 
         row_metrics: dict[str, object] = {"frames": []}
         centers: list[float] = []
@@ -207,7 +231,7 @@ def validate(args: argparse.Namespace) -> int:
             y0 = row * args.cell_height
             cell = sheet.crop((x0, y0, x0 + args.cell_width, y0 + args.cell_height))
             visible = alpha_bounds(cell, args.alpha_threshold)
-            body = None if args.no_body_check else mascot_blue_bounds(cell)
+            body = None if (args.no_body_check or visible is None) else mascot_blue_bounds(cell, visible)
             row_metrics["frames"].append(
                 {
                     "frame": frame,
@@ -261,8 +285,8 @@ def validate(args: argparse.Namespace) -> int:
                 "centerMin": min(centers),
                 "centerMax": max(centers),
                 "centerDrift": drift,
-                "medianWidth": median(widths),
-                "medianHeight": median(heights),
+                "medianWidth": statistics.median(widths),
+                "medianHeight": statistics.median(heights),
             }
             if drift > args.max_center_drift:
                 issues.append(
@@ -276,7 +300,7 @@ def validate(args: argparse.Namespace) -> int:
         metrics["preview"] = str(args.preview)
 
     if args.json:
-        print(json.dumps({"ok": not issues, "issues": issues, "metrics": metrics}, indent=2))
+        print(json.dumps({"ok": not issues, "issues": issues, "metrics": metrics}, separators=(",", ":")))
     else:
         if issues:
             print("Sprite sheet validation failed:", file=sys.stderr)

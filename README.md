@@ -26,11 +26,11 @@ how to handle a consequential decision and what a successful result looks like.
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
-| [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs or implement and verify live milestones through issue-board closeout. Requires consumer workflow context. |
+| [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
 | [remote-station](skills/remote-station/SKILL.md) | Launch, resume, inspect or take over a checkout's persistent Claude and Codex remote station from its own `station.json`, and install the version-free `launch_remote_station` command. |
-| [attended-review](skills/attended-review/SKILL.md) | Collect human decisions for protected candidates through hosted, private local or offline review. |
+| [attended-review](skills/attended-review/SKILL.md) | Collect human acceptance verdicts and microphone sound examples for protected candidates through hosted, private Tailscale or offline review. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
-| [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage personal and project selections through MASK's JSON CLI. |
+| [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage project, personal or fleet skill installations, upgrades, pins, readiness and recovery through MASK's JSON CLI. |
 | [coauthoring](skills/coauthoring/SKILL.md) | Develop a long-form argument with the author, preserve voice and check reader understanding. |
 | [code-simplifier](skills/code-simplifier/SKILL.md) | Review or simplify a recent diff on request while preserving behavior. |
 | [ux-design](skills/ux-design/SKILL.md) | Design, build and critique UX for web, mobile, desktop and Qt apps, game UI in Roblox or custom engines, and editors and developer tools, loading only the platform guidance a surface needs. |
@@ -38,8 +38,8 @@ how to handle a consequential decision and what a successful result looks like.
 | [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write and review skills, AGENTS.md files and other instructions agents consume. |
 | [trellis-image-to-3d](skills/trellis-image-to-3d/SKILL.md) | Prepare views, run hosted TRELLIS generation or audit GLBs offline for material and mesh requirements. |
 | [pr-tour](skills/pr-tour/SKILL.md) | Build, edit, rehearse or resume an author's guided GitHub pull-request tour through the `bpr tour` CLI, without publishing on the author's behalf. |
-| [bpr-cycle](skills/bpr-cycle/SKILL.md) | Read a BetterPullReview Review Cycle round the reviewer granted, through the `bpr cycle` consumer commands, act on it in the active harness and report by item. |
-| [concept-art-approval-pipeline](skills/concept-art-approval-pipeline/SKILL.md) | Produce game art and use the required attended-review companion for human visual gates. |
+| [bpr-cycle](skills/bpr-cycle/SKILL.md) | Read a BetterPullReview Review Cycle round through `bpr cycle` consumer commands or an offline Markdown export, act on it in the active harness and report by item. |
+| [concept-art-approval-pipeline](skills/concept-art-approval-pipeline/SKILL.md) | Produce 3D and multi-gate game art (props, characters, GLBs) and use the `attended-review` companion for human visual gates. |
 | [sprite-sheet-animation-updater](skills/sprite-sheet-animation-updater/SKILL.md) | Preserve character identity and validate fixed-cell sprite animation layouts. |
 | [clang-split-refactor](skills/clang-split-refactor/SKILL.md) | Split oversized C++ files into responsibility-named files with libclang, keeping behavior, includes and guards correct. |
 | [cpp-architecture-rules](skills/cpp-architecture-rules/SKILL.md) | Check a C++/CMake project's architecture rules with a fail-closed Python engine over a declared rule table. Needs Python 3.13+. |

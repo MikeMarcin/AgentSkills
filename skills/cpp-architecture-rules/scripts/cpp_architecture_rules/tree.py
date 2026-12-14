@@ -52,7 +52,7 @@ class SourceFile:
     platform. ``data`` keeps the exact bytes for hash rules.
     """
 
-    __slots__ = ("path", "data", "_text", "_segments", "_views", "_view_builders")
+    __slots__ = ("path", "data", "_text", "_segments", "_views", "_view_builders", "_sha256", "_cmake_commands")
 
     def __init__(self, path: str, data: bytes, view_builders: Mapping[str, Callable[["SourceFile"], str]]):
         self.path = path
@@ -61,6 +61,8 @@ class SourceFile:
         self._segments: tuple[lexer.Segment, ...] | None = None
         self._views: dict[str, str] = {}
         self._view_builders = view_builders
+        self._sha256: str | None = None
+        self._cmake_commands: tuple[object, ...] | None = None
 
     @property
     def text(self) -> str:
@@ -76,7 +78,9 @@ class SourceFile:
 
     @property
     def sha256(self) -> str:
-        return hashlib.sha256(self.data).hexdigest()
+        if self._sha256 is None:
+            self._sha256 = hashlib.sha256(self.data).hexdigest()
+        return self._sha256
 
     def view(self, name: str) -> str:
         cached = self._views.get(name)
@@ -142,14 +146,25 @@ class DiskTree(Tree):
                 base = self.root / scan_root
                 if not base.is_dir() or base.is_symlink():
                     continue
-                for directory, subdirectories, files in os.walk(base, followlinks=False):
-                    subdirectories.sort()
-                    relative_directory = Path(directory).relative_to(self.root).as_posix()
-                    for name in sorted(files):
-                        full = Path(directory, name)
-                        if full.is_symlink() or not full.is_file():
-                            continue
-                        found.append(f"{relative_directory}/{name}")
+                stack: list[tuple[Path, str]] = [(base, scan_root)]
+                while stack:
+                    directory, rel_dir = stack.pop()
+                    subdirs: list[tuple[Path, str]] = []
+                    try:
+                        with os.scandir(directory) as entries:
+                            for entry in entries:
+                                try:
+                                    if entry.is_symlink():
+                                        continue
+                                    if entry.is_file(follow_symlinks=False):
+                                        found.append(f"{rel_dir}/{entry.name}")
+                                    elif entry.is_dir(follow_symlinks=False):
+                                        subdirs.append((Path(entry.path), f"{rel_dir}/{entry.name}"))
+                                except OSError:
+                                    continue
+                    except OSError:
+                        continue
+                    stack.extend(subdirs)
             self._listing = tuple(sorted(set(found)))
         return self._listing
 
@@ -160,7 +175,15 @@ class DiskTree(Tree):
         return self.root.joinpath(*relative.parts)
 
     def exists(self, path: str) -> bool:
-        return self._full(path).is_file()
+        full = self._full(path)
+        if full.is_symlink() or not full.is_file():
+            return False
+        current = self.root
+        for part in PurePosixPath(path).parts[:-1]:
+            current = current / part
+            if current.is_symlink():
+                return False
+        return True
 
     def read(self, path: str) -> bytes:
         return self._full(path).read_bytes()

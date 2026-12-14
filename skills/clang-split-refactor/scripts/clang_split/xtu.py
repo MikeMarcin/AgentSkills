@@ -67,11 +67,20 @@ def objects_for(build, sources):
 
 def gate(objects, nm='nm', allow=()):
     tables = {o: symbols(o, nm) for o in objects}
+    order = {o: i for i, o in enumerate(tables)}
+    defined_by = {}
+    for p, (defined, _) in tables.items():
+        for s in defined:
+            defined_by.setdefault(s, []).append(p)
     found = []
     for o, (_, undefined) in tables.items():
-        for p, (defined, _) in tables.items():
-            if p != o:
-                found += [(o, p, s) for s in sorted(undefined & defined)]
+        hits = []
+        for s in undefined:
+            for p in defined_by.get(s, ()):
+                if p != o:
+                    hits.append((order[p], p, s))
+        hits.sort()
+        found.extend((o, p, s) for _, p, s in hits)
     names = demangle(sorted({s for _, _, s in found}))
     allowed = [re.compile(x) for x in allow]
     cross, accepted = [], 0

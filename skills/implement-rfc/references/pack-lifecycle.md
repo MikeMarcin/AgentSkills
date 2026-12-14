@@ -110,8 +110,8 @@ handing off:
   silently uncommitted.
 
 The receiving session reorients from the live board, the closeout card, and
-`git log` (the Start And Reorientation procedure in `SKILL.md`); it needs no
-conversation memory.
+`git log` (following `SKILL.md` and `references/engineering-contract.md`); it
+needs no conversation memory.
 
 ## Cleanup
 

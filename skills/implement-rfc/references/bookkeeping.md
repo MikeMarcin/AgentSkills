@@ -1,8 +1,8 @@
 # Board commands and contracts
 
-Run `python <asset-root>/scripts/issue_board.py --repo-root ROOT COMMAND`.
-All commands accept `--json` and return a versioned compact object. Errors return
-nonzero; parse the object instead of re-reading the whole board.
+Run `python3 <asset-root>/scripts/issue_board.py --repo-root ROOT COMMAND`.
+All commands accept `--json` and return a versioned compact object. On nonzero
+exit, parse the returned JSON instead of re-reading the whole board.
 
 | Command | Purpose |
 |---|---|
@@ -17,20 +17,15 @@ nonzero; parse the object instead of re-reading the whole board.
 | `claim ID [--platform PLATFORM]` | Commit eligible Ready card into In Progress |
 | `finish ID --acceptance FILE --paths FILE ...` | Commit approved acceptance and supplied paths |
 
-Mutations support `--dry-run`; claim/finish support `--expect-revision SHA` when
-prepared against a specific HEAD. Queue prefers a sole eligible in-progress
-claim, then priority (absent means P2) and stable ID. Ordered-index sequencing
-uses the consumer RFC index before priority. It reports ambiguity and external
-handoffs, never auto-promotes Backlog or guesses remote completion.
+Mutations support `--dry-run`; `claim`/`finish` support `--expect-revision SHA`.
+`queue` prefers a sole eligible in-progress claim, then ordered-index RFC order
+(when configured), then priority (default P2) and stable ID. It reports
+ambiguity and external handoffs without auto-promoting Backlog.
 
-## Canonical frontmatter
+## Canonical frontmatter and lanes
 
-Cards use one field per line between `---` fences. Values are JSON; plain text
-strings are also accepted for convenient editing. Arrays and nested objects use
-JSON syntax. No multiline YAML, implicit YAML dates or custom control fields.
-Unchanged bytes and Markdown bodies survive ordinary moves; edited values use
-JSON serialization. RFC frontmatter uses the same syntax with repository-defined
-fields; its status remains authoritative.
+Cards use one field per line between `---` fences (JSON values or plain strings;
+arrays/objects must be JSON; no multiline YAML or implicit dates):
 
 ```yaml
 ---
@@ -42,46 +37,25 @@ rfcs: ["RFC-APP-0001", "RFC-LIB-0002"]
 depends_on: []
 priority: P1
 platforms: ["mac", "win"]
-metadata: {"estimate":3,"original_context":"retained descriptive data"}
+metadata: {"estimate":3}
 ---
 ```
 
-Required fields are schema, id, title, status, rfcs and depends_on. Empty arrays
-represent independent work. Optional `closeout_for` is a subset of rfcs.
-`external_depends_on` entries use `Repository:AREA-0001`; verify their real
-integrated handoff evidence. Optional area/priority/labels/owner/dates/milestone,
-platforms, parked_on, blocked_by and acceptance are documented in
-`schemas/issue-card.schema.json`. Additional descriptive data is unrestricted
-JSON under metadata. Historical conversion is one-off consumer work, never a
-shipped format adapter.
+Required fields: `schema`, `id`, `title`, `status`, `rfcs`, `depends_on` (empty
+`[]` for independent work). Optional fields (`closeout_for`,
+`external_depends_on`, `priority`, `platforms`, `parked_on`, `blocked_by`,
+`acceptance`, unrestricted `metadata`) are defined in
+`schemas/issue-card.schema.json`. Lanes: `Inbox`, `Backlog`, `Ready` (local
+dependencies Done), `In Progress`, `Parked` (requires reason token, e.g.
+`human-review`), `Blocked` (requires blocker token), `Done` (terminal — create
+follow-up cards for new work; never rewrite historical acceptance).
 
-The lanes are Inbox, Backlog, Ready, In Progress, Parked, Blocked and Done.
-Ready means local dependencies are Done. Parked requires its reason token;
-`human-review` identifies attendance. Blocked requires a blocker token; keep
-concrete detail in the body or metadata. Done is terminal; make follow-up cards
-for new work. Never rewrite historical acceptance to satisfy a validator.
-
-### Rejected RFCs
-
-`Rejected` is a terminal RFC status, distinct from Deferred: a Deferred RFC may
-return, a Rejected RFC never does. Record it only on an explicit owner decision.
-A Rejected RFC cannot be scheduled, scoped or imported into a milestone plan,
-named by a non-terminal card, or reactivated by an amendment or status flip.
-Reconsidering the idea requires a new RFC that argues for itself from scratch.
-
-Each card of a Rejected RFC closes into Done with
-`metadata: {"resolution": "rejected"}` and the owner's quote, either in the body
-or in optional `metadata.owner_quote`.
-`resolution: "rejected"` is valid only in Done on a card linked to a Rejected RFC,
-and a Done card of a Rejected RFC must carry it. A rejected card is not delivered:
-no card other than another rejected card may depend on it, the queue reports it as `rejected`, and closeout,
-done-counting and delivered-scope accounting exclude it as implemented evidence.
-`terminal_rfc_status` (normally Auto-Verified) stays the delivered terminal
-status; Rejected is terminal but never delivered. `issue_board.py validate`, `audit_board.py` and `milestone_plan.py` enforce these rules.
+For **Rejected RFCs** or **ID counters, reservations and history overrides**,
+read [Board administration](board-admin.md).
 
 ## Acceptance and explicit Git authority
 
-A finish decision file has this shape:
+`finish --acceptance FILE` shape:
 
 ```json
 {"approved":true,"decision":"done","records":[
@@ -90,50 +64,16 @@ A finish decision file has this shape:
 ]}
 ```
 
-Decision is `done` or `human-pending`. Outcomes are pass/fail/pending; Done
-requires passing records. Evidence kinds are command, observation, artifact or
-freeform; extra evidence detail is allowed. The agent owns completeness and
-relevance of the criterion set. Human-pending stores partial evidence and parks
-for human-review; it does not close the RFC.
+`decision` is `done` (requires passing records) or `human-pending` (stores
+partial evidence, parks on `human-review`, does not close RFC). Evidence kinds:
+`command`, `observation`, `artifact`, `freeform`. `record_evidence.py
+--repo-root ROOT --criterion AC1 [--output NEW_FILE] -- COMMAND ARG ...`
+captures revision, exit code, elapsed time and output tails without a shell
+(exit 0 proves command success, not semantic acceptance).
 
-`record_evidence.py --repo-root ROOT --criterion AC1 [--output NEW_FILE] -- COMMAND
-ARG ...` captures revision, exit code, elapsed time and short output tails. It
-uses argument arrays, no shell. A zero exit code proves only command success;
-the agent still judges the acceptance claim. Reuse unchanged relevant evidence.
-
-Claim/finish require an empty index, preserve unrelated working files, and never
-push. Supply individual repository-relative files, not folders/globs. Card moves
-and pristine repaired links are included automatically; an already-dirty
-bookkeeping file requires explicit inclusion in finish or a prior separate
-commit. Claim has no arbitrary source path option. The tool refuses symlinks,
-protected link edits, collisions, stale reads and unsafe destinations. File
-writes use atomic publication and roll back ordinary write failures without
-overwriting concurrent edits. Git failures leave reviewable changes; inspect
-status and the error before retrying. Never reset unrelated work to recover.
-
-`bookkeeping` config names live link roots and protected/explicitly editable
-patterns. Keep immutable imported packets outside editable roots. Repair actual
-Markdown links, including relative links on the moved card; do not rewrite code
-examples or historical prose. Link inventory includes tracked and non-ignored
-untracked Markdown inside those roots; ignored generated output is not rewritten.
-
-## Counters and history
-
-`next_id.mode` is single-file or per-area; values are always AREA-NNNN. Per-area
-filenames are AREA. Validation and allocation share the same counter model:
-live IDs, reservations, and historical high water on branches, remotes, tags and
-HEAD. Transient tool checkpoint refs are excluded. The default 2,000 changed
-commit history bound is visible in allocation JSON; exceeding it refuses rather
-than silently ignoring history. Explicitly increase allocation.history_limit
-when justified. Shallow/missing Git history cannot establish unseen remote
-allocations; fetch the integrator's known refs before cross-machine allocation.
-
-A per-area category with no remaining cards or reservations needs no counter
-file. If allocated again, it resumes at its historical next-ID high water,
-including other refs. Removing a counter never resets that category to one.
-Single-file boards still require their counter, and present counters cannot rewind.
-
-A deliberate historical override is configured under allocation.rewind_overrides
-as `{area,floor,waived_through,date,reason}`. It never waives live/reserved IDs or
-a later high-water value. Do not add overrides merely to silence a real collision.
-Reserve on main, commit returned counter/receipt files, then hand IDs to lanes.
+`claim`/`finish` require an empty Git index, preserve unrelated working files,
+never push, and take individual repo-relative paths (not folders/globs). Card
+moves and pristine repaired Markdown links within `bookkeeping.link_roots` are
+staged automatically; already-dirty bookkeeping files need explicit inclusion or
+a prior commit. Symlinks, protected link edits, collisions and stale reads
+refuse; inspect Git status on failure without resetting unrelated work.

@@ -1,6 +1,6 @@
 ---
 name: implement-rfc
-description: Import RFC packs, implement or resume milestones, check progress or usage, prepare human review and verify closeout.
+description: Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout.
 ---
 
 # Implement RFC
@@ -18,11 +18,12 @@ Inspect individual `project.json` link roots only for link work.
 
 ## Limited requests
 
-- **Status** — Inspect the selected live queue and closeout without changing
-  source, board or agents.
-- **Usage** — Follow [Usage collection](references/usage-collection.md) for
-  observational commands. Neither status nor usage launches a model or runs
-  implementation readiness.
+- **Status** — Inspect the selected live queue ([Bookkeeping](references/bookkeeping.md))
+  and closeout without changing source, board or agents.
+- **Usage** — Follow [Routing audit](references/routing-audit.md) for one-day
+  local subagent role counts (`role_usage.py`), or [Usage collection](references/usage-collection.md)
+  for metadata-only ZIP archives (`usage.py`). Neither status nor usage launches
+  a model or runs implementation readiness.
 - **Review only** — Bind the exact candidate and independence requirements.
   Use only permitted reviewers. Leave unavailable independent review pending.
   Review grants no repair authority.
@@ -38,8 +39,8 @@ Under `coordinator-integrator`, the assigned integrator enters
 Only for new or interrupted intake, follow [Import](references/import.md).
 For an adopted plan, bind the milestone. For required human review
 follow [Attendance](references/attendance.md) for the session's mode.
-For quota refusals, consult [Model routing](references/model-routing.md)
-before fallback.
+For quota refusals, consult [Quota fallback](references/quota-fallback.md)
+before substituting a model.
 
 Preserve the mandate, amendments, outcome, evidence, open obligations and stop
 conditions. Continue to acceptance or the user's stopping boundary across cards,

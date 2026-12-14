@@ -31,44 +31,46 @@ def manual_step(station):
     return ' '.join(steps)
 
 
-def _station(root, state):
+def _station(root, state, context=None):
     station = guard._load_station(root)
     if station is None:
         if state is not None:
             raise lifecycle.LifecycleError('Restore .remote-station.json from the recorded identity before station recovery.')
         return None
-    guard._validate_live_checkout(root, station, station_config.resolve_context(repo_root=root).config)
+    ctx = context or station_config.resolve_context(repo_root=root)
+    guard._validate_live_checkout(root, station, ctx.config)
     lifecycle.identity(root, station)
     if state is not None:
         lifecycle.validate(root, station, state)
     return station
 
 
-def _owner_client(root, station):
+def _owner_client(root, station, context=None):
     # Attach only to an existing managed owner. Never start a daemon, standalone
     # App Server, model turn or Desktop app to manufacture stop capability.
     if station.get('environment') not in ('macos', 'linux-native', 'wsl2'):
         raise lifecycle.LifecycleError('Existing managed owner proxy is unavailable on this host.')
-    return codex_station.ProxyAppServerClient(cwd=root, context=station_config.resolve_context(repo_root=root),
+    ctx = context or station_config.resolve_context(repo_root=root)
+    return codex_station.ProxyAppServerClient(cwd=root, context=ctx,
                                               timeout=3, connect_timeout=1)
 
 
-def runtime_activity(root, station):
+def runtime_activity(root, station, context=None):
     try:
         if not lifecycle.endpoints(station).get('codex'):
             return dict(state='no-codex-endpoint')
-        with _owner_client(root, station) as client:
+        with _owner_client(root, station, context=context) as client:
             observation = codex_station.station_activity(client, station)
         return dict(state='observed', codex=observation)
     except (codex_station.CodexStationError, lifecycle.LifecycleError, OSError) as error:
         return dict(state='unavailable', detail=str(error))
 
 
-def runtime_stop(root, station, supervisor):
+def runtime_stop(root, station, supervisor, context=None):
     proof = dict(kind='scoped-owner-stop', endpoints=lifecycle.endpoints(station),
                  writer_stopped=True, commands_stopped=True, observations={})
     if 'codex' in proof['endpoints']:
-        with _owner_client(root, station) as client:
+        with _owner_client(root, station, context=context) as client:
             proof['observations']['codex'] = codex_station.stop_station_turns(client, station)
     if 'claude' in proof['endpoints'] and supervisor.get('controlled_stop') is not True:
         raise lifecycle.LifecycleError('Claude stop is unproven: stop its recorded Remote Control session and commands on the owning host.')
@@ -77,13 +79,14 @@ def runtime_stop(root, station, supervisor):
     return proof
 
 
-def status(root, *, observe_runtime=False):
+def status(root, *, observe_runtime=False, context=None):
     state = lifecycle.load(root)
-    station = _station(root, state)
+    ctx = context or station_config.resolve_context(repo_root=root)
+    station = _station(root, state, context=ctx)
     if station is None:
         return dict(schema=SCHEMA, mode='unmanaged', endpoint=None, supervisor_lease=None,
                     activity={'state': 'unrestricted-local'}, recovery=None)
-    observed = station_lease.snapshot(root, lease_role(station), station_config.resolve_context(repo_root=root))
+    observed = station_lease.snapshot(root, lease_role(station), ctx)
     holder = observed.get('holder')
     if isinstance(holder, dict):
         holder = dict(holder)
@@ -93,7 +96,7 @@ def status(root, *, observe_runtime=False):
     return dict(schema=SCHEMA, mode=mode, station_id=station['station_id'],
                 generation=state['generation'] if state else 0, endpoint=lifecycle.endpoints(station),
                 supervisor_lease=dict(observed, role=lease_role(station), holder=holder),
-                activity=(runtime_activity(root, station) if observe_runtime and mode != 'local'
+                activity=(runtime_activity(root, station, context=ctx) if observe_runtime and mode != 'local'
                           else dict(state='unknown' if mode != 'local' else 'retired',
                                     detail='Use status --observe-runtime for measured owner activity; lease metadata never proves runtime quiescence.')),
                 recovery=dict(pending=state.get('transfer') if state else None,
@@ -101,19 +104,19 @@ def status(root, *, observe_runtime=False):
                 retired=state['retired'] if state else [])
 
 
-def takeover(root, *, stop_previous, confirm_runtime_stopped=False, runtime_stop_adapter=None):
+def takeover(root, *, stop_previous, confirm_runtime_stopped=False, runtime_stop_adapter=None, context=None):
     """An explicit human resume instruction authorizes this scoped stop and transfer."""
     if not stop_previous:
         raise lifecycle.LifecycleError('Local takeover requires --stop-previous under the human instruction to resume here.')
-    context = station_config.resolve_context(repo_root=root)
+    ctx = context or station_config.resolve_context(repo_root=root)
     with lifecycle.locked(root):
         state = lifecycle.load(root)
-        station = _station(root, state)
+        station = _station(root, state, context=ctx)
         if station is None:
-            return status(root)
+            return status(root, context=ctx)
         state = state or lifecycle.initial(root, station)
         if state['mode'] == 'local':
-            return status(root)
+            return status(root, context=ctx)
         if state['mode'] != 'transferring':
             state['mode'] = 'transferring'
             state['transfer'] = dict(id=secrets.token_hex(16), target='local',
@@ -138,7 +141,7 @@ def takeover(root, *, stop_previous, confirm_runtime_stopped=False, runtime_stop
                 # cannot stand in for an independently owned Desktop/runtime writer.
                 supervisor = state['transfer'].get('supervisor_proof')
                 if supervisor is None or supervisor.get('controlled_stop') is not True:
-                    stopped = station_lease.stop_supervisor(root, lease_role(station), context, station['station'])
+                    stopped = station_lease.stop_supervisor(root, lease_role(station), ctx, station['station'])
                     supervisor = dict(controlled_stop=stopped.get('controlled_stop') is True,
                                       endpoints=state['endpoints'], generation=state['generation'])
                     state['transfer']['supervisor_proof'] = supervisor
@@ -149,9 +152,9 @@ def takeover(root, *, stop_previous, confirm_runtime_stopped=False, runtime_stop
                     raise lifecycle.LifecycleError(str(error) + ' ' + manual_step(station)) from error
             state['transfer']['runtime_proof'] = proof
             lifecycle.save(root, state)
-        station_lease.stop_supervisor(root, lease_role(station), context, station['station'])
+        station_lease.stop_supervisor(root, lease_role(station), ctx, station['station'])
         # Holding the same OS lease closes the free-status/new-supervisor race.
-        path = station_lease._lock_path(lease_role(station), root, context.config)
+        path = station_lease._lock_path(lease_role(station), root, ctx.config)
         fd = os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0), 0o600)
         if not station_lease._try_lock(fd):
             os.close(fd)
@@ -166,7 +169,7 @@ def takeover(root, *, stop_previous, confirm_runtime_stopped=False, runtime_stop
         finally:
             station_lease._unlock(fd)
             os.close(fd)
-    return status(root)
+    return status(root, context=ctx)
 
 
 def main(argv=None):
@@ -184,11 +187,12 @@ def main(argv=None):
     if args.operation == 'takeover' and args.mode != 'local':
         parser.error('takeover requires --mode local')
     if args.operation == 'status' and (args.mode or args.stop_previous or args.confirm_runtime_stopped):
-        parser.error('status accepts only --repo-root and --json')
+        parser.error('status accepts only --repo-root, --json, and --observe-runtime')
     try:
-        root = station_config.resolve_context(repo_root=args.repo_root).source_root
-        value = status(root, observe_runtime=args.observe_runtime) if args.operation == 'status' else takeover(
-            root, stop_previous=args.stop_previous, confirm_runtime_stopped=args.confirm_runtime_stopped)
+        ctx = station_config.resolve_context(repo_root=args.repo_root)
+        root = ctx.source_root
+        value = status(root, observe_runtime=args.observe_runtime, context=ctx) if args.operation == 'status' else takeover(
+            root, stop_previous=args.stop_previous, confirm_runtime_stopped=args.confirm_runtime_stopped, context=ctx)
         if args.json:
             print(json.dumps(dict(value, ok=True)))
         else:

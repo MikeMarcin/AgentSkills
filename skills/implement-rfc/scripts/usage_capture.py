@@ -176,6 +176,8 @@ class DiskMap(MutableMapping):
     def __init__(self):
         self.directory = tempfile.TemporaryDirectory(prefix='rfc-usage-index-')
         self.db = sqlite3.connect(str(Path(self.directory.name) / 'index.sqlite'))
+        self.db.execute('PRAGMA synchronous=OFF')
+        self.db.execute('PRAGMA journal_mode=MEMORY')
         self.db.execute('PRAGMA cache_size=-2048')
         self.db.execute('CREATE TABLE entries (key TEXT PRIMARY KEY, value TEXT)')
         self.cached = None
@@ -239,6 +241,12 @@ class Collector:
         self.sessions, self.emitted, self.call_map = DiskMap(), DiskMap(), DiskMap()
         self.counter_baselines = DiskMap()
         self.writer = (out / 'events.jsonl').open('w', encoding='utf-8')
+
+    def close(self):
+        if not self.writer.closed:
+            self.writer.close()
+        for index in (self.sessions, self.emitted, self.call_map, self.counter_baselines):
+            index.close()
 
     def issue(self, path, why, line=None):
         self.stats['coverage_warnings'] += 1
@@ -499,7 +507,7 @@ class Collector:
         ownership = p.get('child_route_ownership')
         session['route_ownership'] = ownership if ownership in ('system', 'custom') else 'unknown'
         session['forked_from'] = ident(p.get('forked_from_id'))
-        owned_turns = DiskMap(); turn = None; contexts = DiskMap(); scope_changed = False
+        owned_turns = set(); turn = None; contexts = {}; scope_changed = False
         for line, e in iterator:
             p = obj(e.get('payload')); typ = e.get('type'); when = e.get('timestamp')
             t = p.get('turn_id')
@@ -585,25 +593,27 @@ class Collector:
                             if name.endswith('.jsonl') and not name.startswith('._'):
                                 yield provider, Path(base) / name
         seen = DiskMap()
-        for provider, path in history_paths():
-            if path.is_symlink(): self.issue(path, 'symlink_history_skipped'); continue
-            try:
-                stat = path.stat()
-                physical = (stat.st_dev, stat.st_ino) if stat.st_ino else str(path.resolve())
-                if physical in seen: self.stats['duplicate_physical_files'] += 1; continue
-                seen.add(physical)
-            except OSError: self.issue(path, 'unreadable_history'); continue
-            self.stats['history_files_visited'] += 1
-            if self.stats['history_files_visited'] % 100 == 0:
-                print(f"Scanned {self.stats['history_files_visited']} history files", file=sys.stderr)
-            if len(self.files) < 10000:
-                self.files.append({'id': ident(str(path)), 'provider': provider, 'bytes': stat.st_size})
-            else:
-                self.stats['file_inventory_rows_omitted'] += 1
-            try: getattr(self, provider)(path)
-            except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
-                self.issue(path, 'unsupported_record_shape')
-        seen.close()
+        try:
+            for provider, path in history_paths():
+                if path.is_symlink(): self.issue(path, 'symlink_history_skipped'); continue
+                try:
+                    stat = path.stat()
+                    physical = (stat.st_dev, stat.st_ino) if stat.st_ino else str(path.resolve())
+                    if physical in seen: self.stats['duplicate_physical_files'] += 1; continue
+                    seen.add(physical)
+                except OSError: self.issue(path, 'unreadable_history'); continue
+                self.stats['history_files_visited'] += 1
+                if self.stats['history_files_visited'] % 100 == 0:
+                    print(f"Scanned {self.stats['history_files_visited']} history files", file=sys.stderr)
+                if len(self.files) < 10000:
+                    self.files.append({'id': ident(str(path)), 'provider': provider, 'bytes': stat.st_size})
+                else:
+                    self.stats['file_inventory_rows_omitted'] += 1
+                try: getattr(self, provider)(path)
+                except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
+                    self.issue(path, 'unsupported_record_shape')
+        finally:
+            seen.close()
         self.stats["scan_seconds"] = time.monotonic() - started
         try:
             import resource

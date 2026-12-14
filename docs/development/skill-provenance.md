@@ -14,7 +14,7 @@ Each skill package also carries the complete original-contribution MIT notice,
 so an individual MASK installation retains it. For author-rfc, grill-rfc and
 grill-me it is named `LICENSE.original`, alongside the unchanged upstream
 `LICENSE`; other packages use `LICENSE`. Writing-for-agents retains its upstream
-notice separately in the unchanged package README.
+notice separately in the package README.
 Historical seed and import records below continue to describe their original
 sources and verification; the root license is not a new verification of those
 upstream rights or an alteration of their provenance.

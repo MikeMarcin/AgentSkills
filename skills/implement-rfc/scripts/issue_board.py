@@ -185,11 +185,11 @@ def rewrite_links(data: bytes, path: Path, new_path: Path, source: Path, destina
 
 
 def plan_move(root: Path, config: dict, card_id: str, lane: str,
-              parked_on: str | None, blocked_by: str | None) -> tuple[dict, dict]:
+              parked_on: str | None, blocked_by: str | None, *, cards: dict | None = None) -> tuple[dict, dict]:
     if 'bookkeeping' not in config:
         raise board.BoardError(root, 'bookkeeping', 'configure bookkeeping policy before moving cards')
-    scope = lambda cards: board.dependency_scope(cards, {card_id})
-    cards = require_valid(root, config, scope=scope)
+    scope = lambda cs: board.dependency_scope(cs, {card_id})
+    cards = cards if cards is not None else require_valid(root, config, scope=scope)
     if card_id not in cards:
         raise board.BoardError(root, 'id', f'unknown card {card_id}')
     if lane not in project_config.lane_names(config):
@@ -212,10 +212,15 @@ def plan_move(root: Path, config: dict, card_id: str, lane: str,
     paths = set(markdown_paths(root, rules)) | {source}
     originals = {path: path.read_bytes() for path in paths}
     changes: dict[Path, bytes | None] = {}
+    can_prefilter = source.name.isascii()
+    source_needle = source.name.lower().encode('ascii') if can_prefilter else b''
     for path in sorted(paths):
         new_path = destination if path == source else path
         data = card.matter.updated(updates) if path == source else originals[path]
-        updated = rewrite_links(data, path, new_path, source, destination, root)
+        if path != source and can_prefilter and source_needle not in data.lower() and b'%' not in data:
+            updated = data
+        else:
+            updated = rewrite_links(data, path, new_path, source, destination, root)
         if new_path != path or updated != originals[path]:
             if protected(root, path, rules) or protected(root, new_path, rules):
                 raise board.BoardError(path, 'link', 'move would change protected content')
@@ -364,7 +369,7 @@ def commit_transition(root: Path, config: dict, args, runtime_root: Path | None 
                 raise board.BoardError(args.acceptance, 'acceptance', 'Done requires all supplied criteria passing')
             lane = config['lanes']['done'] if decision['decision'] == 'done' else config['lanes']['parked']
             parked = 'human-review' if decision['decision'] == 'human-pending' else None
-        changes, originals = plan_move(root, config, args.id, lane, parked, None)
+        changes, originals = plan_move(root, config, args.id, lane, parked, None, cards=cards)
         destination = card.path.parent.parent / lane / card.path.name
         if records is not None:
             data = changes.get(destination, card.path.read_bytes())
@@ -372,12 +377,13 @@ def commit_transition(root: Path, config: dict, args, runtime_root: Path | None 
             originals.setdefault(destination, destination.read_bytes() if destination.exists() else None)
         # Implicit bookkeeping files must be pristine. Explicitly supplied source
         # files may be dirty: their inclusion is the agent's deliberate decision.
-        for path in changes:
-            if path in explicit:
-                continue
-            status = git(root, 'status', '--porcelain', '--', str(path.relative_to(root))).stdout
-            if status.strip():
-                raise board.BoardError(path, 'git', 'bookkeeping path has uncommitted edits; supply it explicitly with finish --paths or commit first')
+        implicit = sorted(path for path in changes if path not in explicit)
+        if implicit:
+            status = git(root, 'status', '--porcelain=v1', '-z', '--no-renames', '--',
+                         *[str(path.relative_to(root)) for path in implicit]).stdout
+            first_dirty = next((entry[3:] for entry in status.split('\0') if entry), None)
+            if first_dirty is not None:
+                raise board.BoardError(root / first_dirty, 'git', 'bookkeeping path has uncommitted edits; supply it explicitly with finish --paths or commit first')
         commit_paths = sorted(p.relative_to(root).as_posix() for p in set(changes) | explicit)
         if not commit_paths:
             raise board.BoardError(root, 'git', 'no changes to commit')

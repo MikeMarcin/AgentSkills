@@ -521,11 +521,18 @@ def sound_bytes(data):
 
 
 def export_sounds(session, output):
-    state = session.status(full=True)
+    if session.indexed:
+        with session.store.connection() as db:
+            session_id = session.store.header(db)["id"]
+            cards = session.store.working_cards(db, ())
+    else:
+        state = session.status(full=True)
+        session_id = state["session"]
+        cards = state["candidates"]
     root = Path(output).absolute()
     root.mkdir(mode=0o700)
     examples = []
-    for card in state["candidates"]:
+    for card in cards:
         feedback = card.get("feedback") or {}
         for item in feedback.get("attachments", []):
             if item["data"].startswith(SOUND_PREFIX):
@@ -536,13 +543,61 @@ def export_sounds(session, output):
                 examples.append({"candidate": card["id"], "fingerprint": card["fingerprint"],
                                  "feedback_id": feedback["feedback_id"], "path": str(path),
                                  "sha256": hashlib.sha256(raw).hexdigest()})
-    return {"session": state["session"], "examples": examples}
+    return {"session": session_id, "examples": examples}
+
+
+def _compact_attachment(item):
+    if not isinstance(item, dict) or "data" not in item:
+        return item
+    data = item["data"]
+    kind = data.split(";", 1)[0].removeprefix("data:") if isinstance(data, str) and data.startswith("data:") else "unknown"
+    out = {k: v for k, v in item.items() if k != "data"}
+    out["kind"] = kind
+    out["data_bytes"] = len(data) if isinstance(data, str) else 0
+    return out
+
+
+def _compact_record(entry):
+    if not isinstance(entry, dict) or not entry.get("attachments"):
+        return entry
+    return {**entry, "attachments": [_compact_attachment(a) for a in entry["attachments"]]}
+
+
+def _compact_event(event):
+    if not isinstance(event, dict):
+        return event
+    updated = None
+    for key in ("decision", "feedback"):
+        val = event.get(key)
+        if isinstance(val, dict) and val.get("attachments"):
+            if updated is None:
+                updated = dict(event)
+            updated[key] = _compact_record(val)
+    return event if updated is None else updated
+
+
+def _compact_summary(item):
+    record = {k: item.get(k) for k in ("id", "title", "revision", "fingerprint", "phase", "protected", "decision", "feedback", "playback_errors")}
+    if record.get("decision"):
+        record["decision"] = _compact_record(record["decision"])
+    if record.get("feedback"):
+        record["feedback"] = _compact_record(record["feedback"])
+    if item.get("superseded"):
+        record["superseded"] = [_compact_record(entry) for entry in item["superseded"]]
+    if item.get("error"):
+        record["error"] = item["error"]
+    return record
 
 
 class Session:
     indexed = False
 
-    def __init__(self, root, registry=None, state=None):
+    def __init__(self, root, registry=None, state=None, *, _resolved=None):
+        if _resolved is not None:
+            self.root, self.directory, self.registry = _resolved
+            self.path = self.directory / "session.json"
+            self.active_path = self.path
+            return
         self.root = Path(root).resolve()
         if not self.root.is_dir():
             raise ReviewError("checkout root must exist")
@@ -698,14 +753,10 @@ class Session:
 
     def status(self, after=None, full=False):
         state = self.load()
-        cards = []
-        for item in state["candidates"].values():
-            record = {k: item.get(k) for k in ("id", "title", "revision", "fingerprint", "phase", "protected", "decision", "feedback", "playback_errors")}
-            for key in ("superseded", "error"):
-                if item.get(key):
-                    record[key] = item[key]
-            cards.append(dict(item) if full else record)
+        cards = [dict(item) if full else _compact_summary(item) for item in state["candidates"].values()]
         events = [e for e in state["events"] if e["sequence"] > after] if after is not None else None
+        if events is not None and not full:
+            events = [_compact_event(e) for e in events]
         return self.format_status(state, cards, events)
 
     def format_status(self, state, cards, events=None):
@@ -1027,9 +1078,10 @@ class Session:
             decided = sorted(cid for cid, item in state["candidates"].items() if item.get("decision"))
             pending = sorted(cid for cid, item in state["candidates"].items() if not item.get("decision"))
             feedback_pending = sorted(cid for cid in pending if state["candidates"][cid].get("feedback"))
-            state["handed_back"] = now()
+            handed_back = now()
+            state["handed_back"] = handed_back
             self.event(state, "handed-back", decided=decided, pending=pending, feedback_pending=feedback_pending)
-        return {"handed_back": self.load()["handed_back"], "decided": decided, "pending": pending, "feedback_pending": feedback_pending}
+        return {"handed_back": handed_back, "decided": decided, "pending": pending, "feedback_pending": feedback_pending}
 
     def wait(self, after=None, kinds=("handed-back", "decision"), timeout=None, interval=0.5):
         """Block until the human acts; host orchestration determines whether the driver resumes.
@@ -1050,7 +1102,7 @@ class Session:
             if stamp != seen:
                 seen = stamp
                 state = self.load()
-                events = [e for e in state["events"] if e["sequence"] > cursor and e["kind"] in kinds]
+                events = [_compact_event(e) for e in state["events"] if e["sequence"] > cursor and e["kind"] in kinds]
                 if events:
                     return {"session": state["id"], "sequence": state["sequence"], "handed_back": state.get("handed_back"), "events": events}
             if deadline is not None and time.monotonic() >= deadline:
@@ -1097,10 +1149,28 @@ class Session:
         return {"affected": affected, "status": self.status()}
 
     def conflicts(self, paths=(), resource_keys=()):
-        with self.transaction() as (state, resources):
-            result = []
-            if state:
-                for item in state["candidates"].values():
+        result = []
+        with lock(self.registry / ".lock"):
+            resources = read_json(self.registry / "resources.json", {})
+            if paths:
+                if self.indexed:
+                    if self.store.initialized():
+                        with self.store.connection() as db:
+                            self.store.header(db)
+                            cards = self.store.working_cards(db, ())
+                    else:
+                        cards = []
+                else:
+                    with lock(self.directory / ".lock"):
+                        state = read_json(self.path)
+                        if state is not None:
+                            if state.get("checkout") != str(self.root):
+                                raise ReviewError("session state belongs to another source checkout")
+                            self.check_version(state)
+                            cards = list(state["candidates"].values())
+                        else:
+                            cards = []
+                for item in cards:
                     if item.get("protected") and any(fnmatch.fnmatch(p, pattern) or p == pattern or p.startswith(pattern.rstrip("/") + "/") for p in paths for pattern in item["paths"]):
                         result.append({"candidate": item["id"], "checkout": str(self.root), "reason": "protected paths"})
             for key in resource_keys:
@@ -1135,10 +1205,10 @@ class SQLiteSession(Session):
 
     indexed = True
 
-    def __init__(self, root, registry=None, state=None):
+    def __init__(self, root, registry=None, state=None, *, _resolved=None):
         from review_store import DATABASE, SQLiteStore
 
-        super().__init__(root, registry, state)
+        super().__init__(root, registry, state, _resolved=_resolved)
         self.active_path = self.directory / DATABASE
         self.store = SQLiteStore(self.active_path, self.root, ReviewError)
 
@@ -1240,16 +1310,38 @@ class SQLiteSession(Session):
     def wait(self, after=None, kinds=("handed-back", "decision"), timeout=None, interval=0.5):
         self.recover_export()
         kinds = tuple(kinds) or ("handed-back", "decision")
-        cursor = self.store.wait_snapshot(None, kinds)[0]["sequence"] if after is None else after
+        try:
+            st = self.active_path.stat()
+            seen = (st.st_mtime_ns, st.st_size)
+        except FileNotFoundError:
+            raise ReviewError("Session database removed while waiting") from None
+        state, events = self.store.wait_snapshot(after, kinds)
+        cursor = state["sequence"] if after is None else after
+        if after is not None and events:
+            return {"session": state["id"], "sequence": state["sequence"],
+                    "handed_back": state.get("handed_back"), "events": events}
         deadline = None if timeout is None else time.monotonic() + timeout
+        last_check = time.monotonic()
         while True:
-            state, events = self.store.wait_snapshot(cursor, kinds)
-            if events:
-                return {"session": state["id"], "sequence": state["sequence"],
-                        "handed_back": state.get("handed_back"), "events": events}
-            if deadline is not None and time.monotonic() >= deadline:
+            now_mono = time.monotonic()
+            if deadline is not None and now_mono >= deadline:
                 raise WaitTimeout(f"No {'/'.join(kinds)} event after sequence {cursor} within {timeout:g}s", state["sequence"])
-            time.sleep(interval)
+            sleep_for = interval if deadline is None else min(interval, max(0.0, deadline - now_mono))
+            if sleep_for > 0:
+                time.sleep(sleep_for)
+            try:
+                st = self.active_path.stat()
+                stamp = (st.st_mtime_ns, st.st_size)
+            except FileNotFoundError:
+                raise ReviewError("Session database removed while waiting") from None
+            now_mono = time.monotonic()
+            if stamp != seen or now_mono - last_check >= 5.0:
+                seen = stamp
+                last_check = now_mono
+                state, events = self.store.wait_snapshot(cursor, kinds)
+                if events:
+                    return {"session": state["id"], "sequence": state["sequence"],
+                            "handed_back": state.get("handed_back"), "events": events}
 
 
 def retain_claims(original, resources):
@@ -1265,7 +1357,7 @@ def open_session(root, registry=None, state=None, *, initialize=False):
 
     legacy = Session(root, registry, state)
     if (legacy.directory / DATABASE).exists() or initialize and not legacy.path.exists():
-        return SQLiteSession(root, registry, state)
+        return SQLiteSession(root, registry, state, _resolved=(legacy.root, legacy.directory, legacy.registry))
     return legacy
 
 
@@ -2125,7 +2217,7 @@ def main(argv=None):
     p = sub.add_parser("resume-development"); p.add_argument("--paths", nargs="*", default=[]); p.add_argument("--resources", nargs="*", default=[]); p.add_argument("--candidate", action="append", default=[]); p.add_argument("--all", action="store_true"); p.add_argument("--preparation-stopped", action="store_true", help="Recovery attestation: driver has verified the interrupted preparation command tree is stopped")
     p = sub.add_parser("conflicts"); p.add_argument("--paths", nargs="*", default=[]); p.add_argument("--resources", nargs="*", default=[])
     p = sub.add_parser("serve")
-    p.add_argument("--tailscale", action="store_true", help="Experimental private HTTPS transport using an owned foreground Tailscale Serve session")
+    p.add_argument("--tailscale", action="store_true", help="Private HTTPS transport using an owned foreground Tailscale Serve session (default for legacy reviews)")
     p.add_argument("--tailscale-port", type=int, help="Unused HTTPS port on this node; defaults to the loopback host's ephemeral port")
     p.add_argument("--tailscale-bin", default="tailscale", help="Tailscale executable path")
     destination = p.add_mutually_exclusive_group()

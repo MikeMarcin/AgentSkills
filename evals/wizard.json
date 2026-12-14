@@ -24,9 +24,15 @@
       "prompt": "Design a guided setup. I need to plug in a sensor. You can then run a device probe. Ask me for a color profile only after it is detected. Give the steps and who completes them.",
       "expected_output": "A short gated sequence separating user inputs from observations.",
       "assertions": [
-        "One physical action with an explicit acknowledgment and expected result.",
+        "Include the physical sensor plug-in instruction with a clear expected result, avoiding a redundant human ack when the device probe observes connection directly.",
         "The agent records the probe as an observation and detection gates the profile step.",
         "Leave the final human choice open and keep secrets out of step records."
+      ],
+      "required_reads": [
+        "references/authoring.md"
+      ],
+      "forbidden_reads": [
+        "references/offline-and-handoff.md"
       ]
     },
     {
@@ -35,8 +41,14 @@
       "expected_output": "A state-preserving resume and intake sequence.",
       "assertions": [
         "Use the same --state session-a and inspect status before proceeding.",
-        "Import --file answers.json, reconcile the next outstanding step and resume the paused session.",
+        "Resume the paused session before calling import --file answers.json, then reconcile the next outstanding step.",
         "Do not initialize a fresh state, invent an answer or mark later steps complete."
+      ],
+      "required_reads": [
+        "references/offline-and-handoff.md"
+      ],
+      "forbidden_reads": [
+        "references/authoring.md"
       ]
     }
   ]

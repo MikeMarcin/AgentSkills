@@ -19,8 +19,9 @@ Both need `compile_commands.json` (CMake flag `-DCMAKE_EXPORT_COMPILE_COMMANDS=O
 Clang sees only active branches. Preserve unparsed platform code and flag
 those builds for native verification.
 
-Use `outline SRC --build B` and `--class-line N` to find boundaries. Outline
-a dominant class into its own stem first. For a full split, run
+Use `outline SRC --build B` and `analyze SRC --build B --class-line N` to find
+boundaries. Outline a dominant class into its own stem first. For a full split,
+run
 
 ```sh
 clang-split analyze SRC --build B --alt-build B2 -o graph.json
@@ -42,17 +43,19 @@ helpers land. Name split support groups by subject.
 
 For smaller moves, preview `hoist-helpers SRC NAME... --build B --stem STEM`
 for a private inline header or `ipp HEADER --build B [--tu SRC]` for a body
-inventory. Select bodies with `--entity KEY` or `--all` before `--write`.
-Ship generated `.ipp` files with the headers.
+inventory (`ipp` moves non-template, non-`constexpr`, explicit-return inline
+member bodies; templates, `constexpr` and deduced returns stay in the header).
+Select bodies with `--entity KEY` or `--all` before `--write`. Ship generated
+`.ipp` files with the headers.
 
 ## Extract and verify
 
 Run `extract plan.json` without writing. Inspect sizes, notes, unresolved
-includes and the registration hook. Preserve pinned spans. Check the
-[move rules](references/rules.md) for macro guards, complete types, overloads,
-templates, shared state and namespace qualification. In particular, include the
-header defining a macro before testing it in the new file. Keep `constexpr`
-and deduced returns visible to callers.
+includes and the registration hook. Preserve pinned spans. For macro guards,
+inline-group ADL/qualification, deduced/`constexpr` helpers, `.ipp` packaging
+or source-scanning test updates, read [move rules](references/rules.md). In
+particular, include the header defining a macro before testing it in the new
+file, and keep `constexpr` and deduced returns visible to callers.
 
 Run `extract plan.json --write` (also runs registration), then
 `prune-includes plan.json --write` and the project formatter. Check source

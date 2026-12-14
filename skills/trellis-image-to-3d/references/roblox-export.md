@@ -2,10 +2,10 @@
 
 The hosted providers produce a source mesh and preview. Keep both with the generation record. Export a lower-density copy with the intended grip or ground pivot, UVs, materials and any rig the target needs. A provider decimation setting describes the requested output. Measure the derivative that will actually enter Studio.
 
-From the installed skill directory, run this command in Terminal or PowerShell with the project's Python interpreter. Substitute the real input and report paths.
+Run the installed client by absolute path with Python 3 and absolute input/report paths:
 
 ```text
-python scripts/trellis_client.py --audit-glb fighter-v002.glb --target roblox --audit-out fighter-v002.audit.json
+python3 /path/to/trellis-image-to-3d/scripts/trellis_client.py --audit-glb /abs/path/fighter-v002.glb --target roblox --audit-out /abs/path/fighter-v002.audit.json
 ```
 
 The report binds the GLB SHA-256 and material-channel inventory to a list of mesh and primitive indices, names and triangle counts. Studio imports each glTF primitive as a MeshPart. The default limit is 20,000 triangles per part. Supply `--max-triangles-per-part N` for a smaller project budget, such as a creature that appears in a crowded lane. An oversized part, unreadable count or non-triangle primitive returns a failing exit code. Add `--pbr-required` only when the asset calls for those texture channels. [Roblox mesh limits](https://create.roblox.com/docs/art/modeling/specifications#geometry) · [Importer hierarchy](https://create.roblox.com/docs/studio/importer#gltf-import-hierarchy)

@@ -19,7 +19,7 @@ legacy documents. An explicit `--plan` is relative to the source root.
   Never interpret a failed discovery as absence.
 - **Legacy or partial** — Follow [adaptive preparation](#adaptive-preparation).
   Preserve grouping, intent and outstanding scope. Continue in the same context.
-- **Adopted plan** — Resume via card `milestone_plan: {id,path}` or RFC
+- **Adopted plan** — Resume via card `metadata.milestone_plan: {id,path}` or RFC
   metadata or links. Preserve the canonical JSON, grouping, order and exits.
 - **New or interrupted intake** — Follow [Import](import.md) before binding.
 

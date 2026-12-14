@@ -256,13 +256,12 @@ class QuestionFormatTests(unittest.TestCase):
         table = set(re.findall(r"^\| `([a-z-]+)` \|", rules, re.M))
         self.assertEqual(table, set(review.RULES), "the guide's rule table is the helper's rule set")
         section = contract.split("## Question format (manifest version 3)", 1)[1].split("\n## ", 1)[0]
-        for rule in review.RULES:
-            self.assertIn(f"`{rule}`", section, rule)
+        self.assertIn("question-authoring.md", section)
         limits = {"title-words": 12, "why-words": 25, "check-count": 3, "check-words": 20, "step-count": 5, "step-words": 20,
                   "not-in-round-count": 3, "not-in-round-words": 15, "note-words": 60, "option-count": 6, "option-words": 15,
                   "image-label-words": 12, "waiver-reason-words": 25, "setup-note-words": 40}
         for rule, limit in limits.items():
-            self.assertRegex(section, rf"`{rule}` {limit}\b", rule)
+            self.assertRegex(rules, re.compile(rf"^\| `{rule}` \|[^\n]*\b{limit}\b", re.M), rule)
             self.assertRegex(review.RULES[rule][0], rf"\b{limit}\b", rule)
         for kind in review.KINDS:
             self.assertIn(f"`{kind}`", guide)

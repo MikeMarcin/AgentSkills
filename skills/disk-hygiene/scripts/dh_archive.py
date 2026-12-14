@@ -14,6 +14,7 @@ import shutil
 import socket
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 from typing import Any, Callable
@@ -48,16 +49,10 @@ def _machine_slug() -> str:
 
 
 def _sha256_file(path: Path) -> tuple[str, int]:
-    h = hashlib.sha256()
-    total = 0
     with path.open("rb") as fh:
-        while True:
-            chunk = fh.read(65536)
-            if not chunk:
-                break
-            h.update(chunk)
-            total += len(chunk)
-    return h.hexdigest(), total
+        digest = hashlib.file_digest(fh, "sha256").hexdigest()
+        total = fh.tell()
+    return digest, total
 
 
 def _effective_strip_patterns(config: DiskHygieneConfig) -> list[str]:
@@ -649,10 +644,17 @@ def _execute_ssh_tar_offload(
                 with src_file.open("rb") as fh:
                     tf.addfile(info, fh)
         proc.stdin.close()
+        proc.stdin = None
         out_b, err_b = proc.communicate(timeout=7200)
     except Exception as exc:
         proc.kill()
-        proc.communicate()
+        for pipe in (proc.stdin, proc.stdout, proc.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except OSError:
+                    pass
+        proc.wait()
         raise ArchiveError("transfer_failed", f"ssh-tar stream failed: {exc}") from exc
 
     if proc.returncode != 0:
@@ -756,7 +758,10 @@ def _remove_local_after_verify(target: Path, *, category: str, repo_root: Path |
                     pass
             func(path_str)
 
-        shutil.rmtree(target, onerror=_handle_readonly)
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(target, onexc=_handle_readonly)
+        else:
+            shutil.rmtree(target, onerror=_handle_readonly)
     else:
         target.unlink()
 

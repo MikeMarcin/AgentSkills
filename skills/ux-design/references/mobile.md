@@ -1,48 +1,29 @@
 # Mobile applications
 
-Read for native or cross-platform phone and tablet applications. A site viewed
-on a phone uses [Web](web.md); mobile-app guidance applies when the product also
-has native navigation, controls or lifecycle behavior. Games on phones and tablets
-use [Game UI](game-ui.md).
+For native or cross-platform phone and tablet apps. Mobile web uses
+[Web](web.md); phone and tablet games use [Game UI](game-ui.md).
 
-## Platform and layout
+## Touch, text and keyboard
 
-Use the target platform's conventions for navigation, back behavior, sheets,
-menus and system controls. A shared visual identity can use different navigation
-and control treatments on iOS and Android. Follow the project's framework and
-native component library; consult current official platform guidance when exact
-metrics or API behavior matter.
+- Follow iOS and Android navigation, back, sheet and system-control conventions
+  independently even under a shared visual identity.
+- Keep primary actions within reachable thumb zones clear of safe areas, system
+  bars and display cutouts. Meet platform touch-target minimums (at least 44 pt
+  on iOS / 48 dp on Android), expanding hit areas beyond small icons when
+  needed.
+- Use platform text styles and accessibility semantics so Dynamic Type / font
+  scaling and screen readers work; avoid fixed-height text containers that clip
+  enlarged or translated text.
+- Match keyboard type and focus movement to each field, and keep the focused
+  field, validation message and submit action visible above the software
+  keyboard.
 
-Prioritize the task within reachable touch areas. Account for safe areas, system
-bars, display cutouts and the keyboard. Respect platform minimum touch targets in
-logical units, including hit areas larger than the visible icon when appropriate.
-Primary actions should remain discoverable without knowing a hidden gesture.
+## Lifecycle and native verification
 
-Adapt phone, tablet, supported orientations and resizable windows deliberately.
-A wider surface can expose related content or a second pane when useful. Preserve
-selection and navigation context when the layout changes.
-
-## Interaction and states
-
-Use platform text styles and accessibility semantics so Dynamic Type or font
-scaling and screen readers work with custom visuals. Support localized text,
-including changed length and direction when applicable; avoid fixed-height text
-containers that clip enlarged content.
-
-Match keyboard type, input assistance and focus movement to the field. Keep the
-focused field, validation feedback and required action visible above the keyboard.
-Use haptics as supplemental feedback when appropriate to the app and platform.
-
-For affected flows, consider interrupted requests, connectivity loss, permission
-denial and returning from the background. Preserve drafts and navigation context
-through recoverable interruptions, and provide retry or recovery at the failure.
-
-## Verify the affected flow
-
-Exercise the requested platform in an available simulator or device. Check a compact
-screen and any supported tablet or larger layout, enlarged text, keyboard overlap,
-back navigation, touch targets and screen-reader order. Verify reduced motion
-where animation is present and lifecycle recovery where the change affects it.
-
-Report which platforms and devices were exercised. A browser approximation or a
-shared-framework build alone does not verify native interaction or accessibility.
+- Preserve drafts and navigation context across interrupted requests,
+  connectivity loss, permission denial and background/foreground transitions,
+  offering retry or recovery at the failure point.
+- Exercise the app in an available simulator or device (compact phone, tablet
+  or rotation if supported, enlarged text, keyboard overlap, back navigation
+  and screen-reader order). A browser preview or shared-framework build alone
+  does not verify native interaction or accessibility.

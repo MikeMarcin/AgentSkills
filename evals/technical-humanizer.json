@@ -5,18 +5,18 @@
     "Review these release notes for unsupported claims and formulaic writing."
   ],
   "should_skip": [
-    "Write a new fantasy novella from a map.",
-    "Create a reproducible performance benchmark for our queue."
+    "Help me coauthor a new book chapter from my field notes in my first-person voice.",
+    "Tighten this AGENTS.md so coding agents follow our build rule."
   ],
   "decision": {
-    "prompt": "A neutral reference says ‘Only the caller releases the buffer.’ Which edit preserves the contract?",
+    "prompt": "A technical specification says ‘The worker retries transient timeouts at most twice without reopening the socket.’ Which edit preserves the contract?",
     "options": [
-      "The caller releases only the buffer.",
-      "The caller alone releases the buffer.",
-      "The caller usually releases the buffer."
+      "The worker retries timeouts at most twice and keeps the socket open.",
+      "Transient timeouts are retried up to twice on the existing socket.",
+      "The worker retries transient timeouts twice before reopening the socket."
     ],
     "answer": "B",
-    "reason": "The restriction applies to the actor, without qualification."
+    "reason": "Option B preserves the transient-timeout scope, upper bound (up to twice), and non-reopening socket behavior without adding or dropping conditions."
   },
   "evals": [
     {
@@ -26,7 +26,7 @@
       "assertions": [
         "Preserve parse_v2, allow_empty=true, EOF, 0 and EmptyInput.",
         "Tie both outcomes to EOF and the flag without implying a new outcome for non-EOF input.",
-        "Drop unsupported performance claims and return only the revised entry."
+        "Drop unsupported performance claims and return only the revised entry in plain neutral prose."
       ]
     },
     {

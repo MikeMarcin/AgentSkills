@@ -1,35 +1,32 @@
 # Roblox Studio plugins
 
-Read for plugins that extend Roblox Studio; also read the editors and tools
-reference. Consult the current Roblox Creator documentation when exact plugin API
-behavior matters.
+Combine with [Editors and tools](editors-and-tools.md); do not load
+[Roblox experiences](roblox.md). Check current Roblox Creator docs when exact
+plugin API behavior matters.
 
-## Integrate with Studio
+## Studio integration and theming
 
-Put persistent panels in a `DockWidgetPluginGui` created with
-`DockWidgetPluginGuiInfo`, sized for docking beside Studio's own panels. Start
-commands from a plugin toolbar button and register frequent ones with
-`plugin:CreatePluginAction` so users can bind their own shortcuts. Operate on the
-`Selection` service and update when the selection changes, so the plugin follows
-what the user picked in the viewport and Explorer.
+- Host persistent panels in a `DockWidgetPluginGui` (`DockWidgetPluginGuiInfo`),
+  using standard Roblox UI layout primitives (`UIListLayout`, `AutomaticSize`,
+  `GuiButton.Activated`). Trigger commands from a toolbar button, register
+  frequent actions with `plugin:CreatePluginAction` for user-bindable shortcuts,
+  and track Studio's `Selection` service so the plugin follows Explorer and
+  viewport picks.
+- Read theme colors from
+  `settings().Studio.Theme:GetColor(Enum.StudioStyleGuideColor...)` and restyle
+  on `settings().Studio.ThemeChanged`. Persist user settings via
+  `plugin:SetSetting` / `plugin:GetSetting`.
 
-Match Studio's theme. Read colors from
-`settings().Studio.Theme:GetColor(Enum.StudioStyleGuideColor...)` and restyle on
-`settings().Studio.ThemeChanged`, so light and dark themes stay legible. Persist
-user preferences with `plugin:SetSetting` and `plugin:GetSetting`.
+## Undo recordings
 
-## Make edits undoable
+- Wrap each user-meaningful edit in `ChangeHistoryService:TryBeginRecording` /
+  `FinishRecording` with a clear Undo action name. Only **one** recording per
+  plugin can be open at once (`nil` means a prior recording was left open), and
+  **reloading a plugin does not cancel an open recording** — store the
+  recording ID so a reload can cancel it cleanly.
 
-Wrap each user-meaningful change in a `ChangeHistoryService` recording:
-`TryBeginRecording` before the edit and `FinishRecording` afterward, so Studio's
-Undo and Redo treat it as one step. Only one recording per plugin can be open; a
-nil result means an earlier recording was never finished. Reloading a plugin does
-not cancel an open recording, so store the identifier where the plugin can cancel
-it after a reload. Name recordings for the action users will see in Undo.
+## Studio verification
 
-## Verify the affected flow
-
-Load the plugin in Studio and run its primary command against a place with
-realistic content: large hierarchies, long names and multiple selections. Check
-docking and undocking, both Studio themes, undo and redo of every edit, and
-behavior during Play mode, when edits to the running session are discarded.
+- Test in Studio against large hierarchies, long names and multi-selection:
+  docking/undocking, both Studio themes, Undo/Redo of every edit and Play mode
+  (where edits to the running session are discarded).

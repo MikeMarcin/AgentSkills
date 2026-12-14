@@ -1,4 +1,4 @@
 interface:
   display_name: "Implement RFC"
-  short_description: "Implement and verify RFC milestones"
+  short_description: "Import, implement, check status/usage and verify RFC milestones"
   default_prompt: "Use $implement-rfc to complete the selected RFC and verify its acceptance criteria."

@@ -264,10 +264,13 @@ def resolve_context(*, repo_root: Path | str | None = None,
     if not candidate.is_absolute():
         candidate = invocation / candidate
     candidate = candidate.resolve()
-    top = _git(candidate, "rev-parse", "--show-toplevel")
-    if top is None:
+    rev = _git(candidate, "rev-parse", "--show-toplevel", "--git-common-dir")
+    if rev is None or len(rev.splitlines()) < 2:
         raise ProjectConfigError(f"not a Git consumer repository: {candidate}; pass --repo-root PATH")
-    root = Path(top).resolve()
+    rev_lines = rev.splitlines()
+    root = Path(rev_lines[0]).resolve()
+    raw_common = Path(rev_lines[1])
+    source_common = (raw_common if raw_common.is_absolute() else candidate / raw_common).resolve()
     if selected is not None and candidate != root:
         raise ProjectConfigError(f"selected --repo-root must be the Git worktree root: {root}")
     if mode not in (None, "project", "personal"):
@@ -275,43 +278,43 @@ def resolve_context(*, repo_root: Path | str | None = None,
     import personal_state
     try:
         home = personal_state.home_for(root) if mode != "project" else None
-        binding = personal_state.read_binding(home, root) if home is not None else None
+        binding = personal_state.read_binding(home, root, source_common=source_common) if home is not None else None
         chosen_mode = mode or ("personal" if binding else "project")
         if chosen_mode == "personal":
-            personal_state.ensure_home_separate(home, root)
+            personal_state.ensure_home_separate(home, root, source_common=source_common)
             if workflow_root is not None:
-                workflow = personal_state.git_root(Path(workflow_root))
-                if binding and personal_state.common_dir(workflow) != Path(binding["tracker_common_dir"]):
+                workflow, workflow_common = personal_state.root_and_common(Path(workflow_root))
+                if binding and workflow_common != Path(binding["tracker_common_dir"]):
                     raise ProjectConfigError("explicit workflow root conflicts with the personal binding")
             elif binding:
                 workflow = Path(binding["tracker_root"])
+                workflow_common = Path(binding["tracker_common_dir"])
             else:
                 raise ProjectConfigError("personal mode has no binding; run personal_tracker.py init explicitly")
             import personal_lanes
-            paired = personal_lanes.paired_root(root, workflow)
+            paired = personal_lanes.paired_root(root, workflow, home=home, source_common=source_common)
             if workflow_root is not None and paired != workflow:
                 raise ProjectConfigError("explicit workflow root conflicts with the paired source lane")
-            workflow = personal_state.git_root(paired)
-            if binding and personal_state.common_dir(workflow) != Path(binding["tracker_common_dir"]):
-                raise ProjectConfigError("paired worktree differs from the bound tracker repository")
-            personal_state.ensure_separate(root, workflow)
-            personal_state.ensure_local_state_separate(home, workflow)
+            if paired != workflow:
+                workflow, workflow_common = personal_state.root_and_common(paired)
+                if binding and workflow_common != Path(binding["tracker_common_dir"]):
+                    raise ProjectConfigError("paired worktree differs from the bound tracker repository")
+            personal_state.ensure_separate(root, workflow, source_common=source_common, tracker_common=workflow_common)
+            personal_state.ensure_local_state_separate(home, workflow, tracker_common=workflow_common)
+            runtime = home / "runtime" / personal_state.binding_key(root, source_common=source_common)
+            personal_state._check_local_path(home, runtime)
         else:
             workflow = root
+            workflow_common = source_common
             if workflow_root is not None and Path(workflow_root).expanduser().resolve() != root:
                 raise ProjectConfigError("project mode workflow root must equal the source root")
-        source_common = personal_state.common_dir(root)
-        workflow_common = personal_state.common_dir(workflow)
-        runtime = home / "runtime" / personal_state.binding_key(root) if chosen_mode == "personal" else root
-        if chosen_mode == "personal":
-            personal_state._check_local_path(home, runtime)
+            runtime = root
     except personal_state.PersonalStateError as exc:
         raise ProjectConfigError(str(exc)) from exc
     assets = SKILL_DIR.resolve()
     context_dir = workflow / CONTEXT_DIR
     config_path = context_dir / "project.json"
     rules_path = context_dir / "project.md"
-    legacy = False
     if project_config_path is not None:
         config_path = Path(project_config_path).expanduser()
         if not config_path.is_absolute():
@@ -325,10 +328,8 @@ def resolve_context(*, repo_root: Path | str | None = None,
     origin = _git(workflow, "remote", "get-url", "origin")
     if origin and _origin_name(origin) != config["origin_repo_name"]:
         raise ProjectConfigError(f"project identity mismatch: origin does not name configured repository {config['origin_repo_name']!r}")
-    if legacy and not origin and root.name not in (config["origin_repo_name"], config["project"]):
-        raise ProjectConfigError(f"legacy project identity mismatch for {root}")
     return ProjectContext(assets, root, config_path.resolve(), rules_path.resolve(), config,
-                          legacy=legacy, mode=chosen_mode, workflow_root=workflow,
+                          mode=chosen_mode, workflow_root=workflow,
                           runtime_root=runtime, source_common_dir=source_common,
                           workflow_common_dir=workflow_common)
 

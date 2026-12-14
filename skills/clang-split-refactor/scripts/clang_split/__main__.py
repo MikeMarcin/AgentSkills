@@ -21,7 +21,8 @@ def _emit(obj, out=None):
 
 
 def _load_plan(path):
-    plan = json.load(open(path, encoding='utf-8'))
+    with open(path, encoding='utf-8') as fh:
+        plan = json.load(fh)
     plan['_dir'] = os.path.dirname(os.path.abspath(path))
     return plan
 
@@ -44,16 +45,24 @@ def cmd_analyze(a):
 
 def cmd_segment(a):
     from . import segments
-    g = json.load(open(a.graph))
+    with open(a.graph, encoding='utf-8') as fh:
+        g = json.load(fh)
     _emit(segments.segment(g, a.max_lines, a.penalty), a.output)
 
 
 def cmd_plan(a):
     from . import segments
-    g = json.load(open(a.graph))
-    segs = json.load(open(a.segments))
-    names = json.load(open(a.names))
-    base = json.load(open(a.base)) if a.base else {}
+    with open(a.graph, encoding='utf-8') as fh:
+        g = json.load(fh)
+    with open(a.segments, encoding='utf-8') as fh:
+        segs = json.load(fh)
+    with open(a.names, encoding='utf-8') as fh:
+        names = json.load(fh)
+    if a.base:
+        with open(a.base, encoding='utf-8') as fh:
+            base = json.load(fh)
+    else:
+        base = {}
     support_max = a.ceiling - a.include_allowance if a.ceiling else None
     plan, sizes = segments.plan(g, segs, names, a.support, base, support_max=support_max,
                                 support_inline=a.support_inline, detail_namespace=a.detail_namespace)
@@ -73,18 +82,24 @@ def cmd_plan(a):
 def cmd_extract(a):
     from . import extract, register
     plan = _load_plan(a.plan)
+    reg_root = None
     if a.write and plan.get('register'):
         # Refuse a bad registration spec before any file is written.
-        register.check(register.resolve_root(plan), plan['register'])
+        reg_root = register.resolve_root(plan)
+        register.check(reg_root, plan['register'])
     report = extract.run(plan, write=a.write)
     if a.write and plan.get('register'):
-        report['register'] = register.run(register.resolve_root(plan), plan['register'], write=True)
+        report['register'] = register.run(reg_root, plan['register'], write=True)
     _emit(report, a.report)
 
 
 def cmd_hoist(a):
     from . import extract
-    base = json.load(open(a.base)) if a.base else {}
+    if a.base:
+        with open(a.base, encoding='utf-8') as fh:
+            base = json.load(fh)
+    else:
+        base = {}
     # Plan paths are relative to the saved plan, else to the base file, else to the working directory.
     base_dir = os.path.dirname(a.base) if a.base else os.getcwd()
     out_dir = os.path.dirname(a.output) if a.output else base_dir
@@ -133,7 +148,8 @@ def cmd_prune(a):
 
 def cmd_register(a):
     from . import register
-    spec = json.load(open(a.spec))
+    with open(a.spec, encoding='utf-8') as fh:
+        spec = json.load(fh)
     spec = spec.get('register', spec)
     _emit(register.run(a.root, spec, write=not a.dry_run))
 

@@ -6,7 +6,7 @@
   ],
   "should_skip": [
     "Import this finished RFC pack and execute milestone one.",
-    "Summarize the accepted protocol for a customer newsletter."
+    "Line-edit this existing API guide for a more natural engineering voice."
   ],
   "decision": {
     "prompt": "A live, accepted RFC says 30 days. The author asks for a proposal to make it 60 days. Which artifact should change?",
@@ -27,6 +27,10 @@
         "Distinguish existing behavior from the proposed default and keep the exact flag.",
         "Give independently observable acceptance for new, existing and explicitly replaced files, including preserved bytes on refusal.",
         "Use unique provisional criterion labels and leave live allocation and implementation untouched."
+      ],
+      "forbidden_reads": [
+        "references/amendments.md",
+        "references/artifact-contract.md"
       ]
     },
     {
@@ -37,6 +41,10 @@
         "Preserve case-insensitive matching and the default of three.",
         "Test one versus two characters for Japanese, and two versus three for another language.",
         "Remove the conflicting universal minimum without reopening unrelated questions or claiming adoption."
+      ],
+      "forbidden_reads": [
+        "references/amendments.md",
+        "references/artifact-contract.md"
       ]
     }
   ]

@@ -35,7 +35,7 @@ formats.
 `mask-workflow.json` is the passive descriptor MASK (RFC-MASK-0019) reads
 beside `SKILL.md`. Its project contract declares the consumer inputs (`project.json`,
 `project.md`, the optional execution selection) and every current role from
-`config/roles.json` for Codex and Claude, all produced by the setup action
+`config/roles.json` for Codex, Claude and Gemini, all produced by the setup action
 `prepare-roles`. The user contract declares the same roles without project
 inputs. Both scopes render from the same canonical roles and routes; project
 roles carry consumer addenda, while personal roles receive project facts through
@@ -75,12 +75,6 @@ staging entrypoint has no reason to open the lock: MASK owns publication.
 Canonical lookup precedes retired fallback lookup. Retired-file cleanup belongs
 to reviewed `mask repair` and `mask cleanup` tasks, with backups, never to the renderer.
 
-MASK supports `compatible_locks` assertions for byte-identical package-input
-changes. This renderer refactor does not qualify: each role's generated header
-embeds a hash of the renderer source, so even a path-only edit changes output
-bytes. No prior pair is vouched for by this package. One regeneration is needed
-for this adoption; future MASK-only layout moves require no renderer edit.
-
 ## What is project-specific
 
 Exactly two files under each project-mode consumer repository or personal-mode
@@ -95,10 +89,6 @@ tracker:
 - `.mask/skill-config/implement-rfc/project.md` — the project's own rules in prose: what to read
   first, the side-effect boundary, what counts as a direct surface, the
   closeout-card contract, attended integration and platform eligibility.
-
-The routine project worker inherits the `rfc-worker` project addenda, followed
-by any `rfc-worker-routine` addenda. Personal assignments supply those addenda
-for the selected source project. Its cheaper route does not relax project boundaries.
 
 Everything else is the portable set. `generated/portable-manifest.json`
 records its files and digests, and
@@ -117,8 +107,8 @@ replacement reasons; missing historical generation information stays unknown.
 These observations do not measure subscription savings.
 
 - `SKILL.md`: authoritative workflow and finish condition.
-- `config/roles.json`: portable role semantics (one integrator and seven leaves).
-- `config/routing.json`: capability-class routing for Codex and Claude.
+- `config/roles.json`: portable role semantics (one integrator and eight leaves).
+- `config/routing.json`: capability-class routing for Codex, Claude and Gemini.
 - [Live pack import](references/import.md) covers intake, ID mapping and adoption.
 - [Pack lifecycle](references/pack-lifecycle.md) covers lanes, milestone
   integration, renumbering, handoff and cleanup.
@@ -132,8 +122,8 @@ These observations do not measure subscription savings.
 - `scripts/project_config.py`: invocation context resolver and project schema validator.
 - `scripts/render_runtime_adapters.py`: deterministic native adapter renderer
   and separate portable-manifest authoring command.
-- `scripts/validate_portable_agents.py`: skill tests, adapter drift check,
-  cross-project comparison.
+- `scripts/validate_portable_agents.py`: portable manifest check, adapter drift
+  check and cross-project comparison.
 - `scripts/role_usage.py`: read-only Codex/Claude role census and recorded routing
   decisions; see [routing audit](references/routing-audit.md).
 - `scripts/audit_board.py`: issue-board/RFC conformance audit; transcripts
@@ -191,7 +181,7 @@ Generate optional role adapters with `scripts/render_runtime_adapters.py --repo-
 that carries MASK's `native-roles.lock.json` is judged against the fresh render and
 that lock, its legacy publication manifest is ignored, and direct rendering into it
 is refused in favour of `mask repair`. Without a lock the renderer writes
-`.codex/agents/rfc-*.toml`, `.claude/agents/rfc-*.md`, and
+`.codex/agents/rfc-*.toml`, `.claude/agents/rfc-*.md`, `.agents/agents/rfc-*.md`, and
 `.mask/generated/implement-rfc/runtime-adapters.json`. It never emits a Claude
 skill shim or writes through either skill link. Linked destination parents and
 unrecognized existing files refuse. Replacement requires a generated marker

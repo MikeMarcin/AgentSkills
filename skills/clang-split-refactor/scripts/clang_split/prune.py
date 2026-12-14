@@ -5,14 +5,15 @@ any configured build (matched by spelling or by the file the directive opens),
 headers defining macros the source tests in directives, includes under a
 platform guard (their branch was not parsed), and the plan's `keep_includes`.
 """
+import glob as _glob
 import os
 import re
 import subprocess
 
-from .cx import parse, parse_args_for, include_dirs, git_root, is_system, ci
+from .cx import parse, parse_args_for, include_dirs, git_root, is_system, ci, real
 from .includes import closure_index
 from .stdmap import std_header, qt_header
-from .extract import DIRECTIVE, HEADER_GLOBS, PLATFORM_MACROS
+from .extract import DIRECTIVE, HEADER_GLOBS, PLATFORM_MACROS, implied_refs
 
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"][^>"]+[>"])')
 HEADER_EXTS = ('.h', '.hh', '.hpp', '.hxx', '.h++', '.ipp', '.inl')
@@ -47,18 +48,32 @@ def run(plan, write=False):
     root = os.path.realpath(os.path.join(base_dir, plan['project_root']) if plan.get('project_root') else git_root(src))
     keep = set(plan.get('keep_includes', []))
     platform_guards = PLATFORM_MACROS | set(plan.get('platform_macros', []))
-    text = open(src, encoding='utf-8').read()
+    with open(src, encoding='utf-8') as fh:
+        text = fh.read()
     lines = text.split('\n')
     cache = closure_index(build, src, closures)
-    sized = sorted(cache.items(), key=lambda kv: len(kv[1]))
+    sized = sorted(((inc, frozenset(closure)) for inc, closure in cache.items()), key=lambda kv: len(kv[1]))
     pargs, _ = parse_args_for(build, src)
-    idirs = [os.path.realpath(d) for d in include_dirs(pargs)]
-    qt_dirs = [d for d in idirs if os.path.basename(d.rstrip('/')).startswith('Qt')]
+    idirs = [real(d) for d in include_dirs(pargs)]
+    qt_dirs = []
+    for i, a in enumerate(pargs):
+        if a == '-iframework' and i + 1 < len(pargs):
+            qt_dirs += _glob.glob(os.path.join(pargs[i + 1], 'Qt*.framework', 'Headers'))
+    for d in idirs:
+        for m in ('QtCore', 'QtGui', 'QtWidgets', 'QtNetwork'):
+            for cand in (os.path.join(d, m), os.path.join(d, m + '.framework', 'Headers')):
+                if os.path.isdir(cand):
+                    qt_dirs.append(cand)
+        base_d = os.path.basename(d.rstrip('/'))
+        if base_d == 'Headers' or base_d.startswith('Qt'):
+            qt_dirs.append(d)
+
+    src_dir = os.path.dirname(src)
 
     def project_include(f):
         if not f.startswith(root + os.sep) or is_system(f):
             return None
-        if os.path.dirname(f) == os.path.dirname(src):
+        if os.path.dirname(f) == src_dir:
             return f'"{os.path.basename(f)}"'
         best = min((f[len(d) + 1:] for d in idirs if f.startswith(d + os.sep)), key=len, default=None)
         return f'"{best}"' if best else None
@@ -70,23 +85,29 @@ def run(plan, write=False):
         if errs:
             raise SystemExit(f'parse errors in {b}: {[str(e) for e in errs[:2]]}')
         for inc_ in tu.get_includes():
-            if inc_.depth == 1 and inc_.source is not None and os.path.realpath(inc_.source.name) == src:
-                opened.setdefault(inc_.location.line, set()).add(os.path.realpath(inc_.include.name))
+            if inc_.depth == 1 and inc_.source is not None and real(inc_.source.name) == src:
+                opened.setdefault(inc_.location.line, set()).add(real(inc_.include.name))
+        src_cursors = []
         for c in tu.cursor.walk_preorder():
-            if c.location.file is None or os.path.realpath(c.location.file.name) != src:
+            if c.location.file is None or real(c.location.file.name) != src:
                 continue
+            src_cursors.append(c)
             if c.is_definition() and c.canonical is not None and c.canonical.location.file is not None:
                 # A definition keeps the header that declares it.
-                cf = os.path.realpath(c.canonical.location.file.name)
+                cf = real(c.canonical.location.file.name)
                 if cf != src and not is_system(cf):
                     needed_files.add(cf)
-            r = c.referenced
+            if c.kind == K.MACRO_INSTANTIATION and c.referenced is not None and c.referenced.location.file is not None:
+                mf = real(c.referenced.location.file.name)
+                if mf != src and not is_system(mf):
+                    needed_files.add(mf)
+        for _, r in implied_refs(src_cursors):
             if r is None or r.location.file is None or r.kind in (K.NAMESPACE, K.NAMESPACE_ALIAS):
                 continue
             rd = r.get_definition()
             if rd is not None and rd.location.file is not None:
                 r = rd
-            f = os.path.realpath(r.location.file.name)
+            f = real(r.location.file.name)
             if f == src:
                 continue
             canon = std_header(r) or qt_header(r, qt_dirs)
@@ -152,5 +173,6 @@ def run(plan, write=False):
         result = t2
     result = re.sub(r'\n{3,}', '\n\n', result)
     if write:
-        open(src, 'w', encoding='utf-8').write(result)
+        with open(src, 'w', encoding='utf-8') as fh:
+            fh.write(result)
     return {'dropped': dropped, 'kept': sum(1 for ln in kept_lines if INCLUDE.match(ln)), 'written': bool(write)}

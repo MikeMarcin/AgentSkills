@@ -47,7 +47,7 @@ role prompt — including the startup identity line — to the assignment, and
 appends a launch record to the checkout's Codex lane log
 (`<git-common-dir>/<project>-codex-lanes.jsonl`, named from the selected consumer's `project.json`).
 
-Native adapters and plugin launches use the same routing source for all eight
+Native adapters and plugin launches use the same routing source for all leaf
 roles, including `rfc-test-runner` and `rfc-worker-deep`. Model and effort are
 passed explicitly, so plugin defaults do not select a different route. The test
 runner remains limited to assigned disposable outputs even when `--write` is
@@ -113,7 +113,7 @@ Whenever an independent review runs, record one line per review on the
 closeout card:
 
 ```text
-Closeout review runtime: codex (gpt-6.1-sol, xhigh)
+Closeout review runtime: codex (gpt-6.2-sol, xhigh)
 Closeout review runtime: claude (claude-fable-5-2, xhigh)
 Closeout review runtime: claude (claude-opus-5-5, xhigh) — waived: <reason cross-family was skipped>
 ```
@@ -140,5 +140,3 @@ stays optional and risk-triggered per `SKILL.md`.
   local to the designated integrator; required independent review uses the
   qualified native relay or stays pending. Never silently substitute the
   coordinator or start an external supervisor. Record the actual limitation.
-
-Historical `rfc-worker-routine`, `rfc-critical-reviewer` and routine decisions remain raw history. New selectors use `rfc-worker`, `rfc-worker-deep` and `rfc-reviewer-critical`. A generic historical worker without contemporaneous routing evidence remains unclassified; current models and dates cannot relabel it. Collect admitted assignments before regenerating; explicitly reissue when necessary, preserving original route evidence. No live session is hot-migrated.

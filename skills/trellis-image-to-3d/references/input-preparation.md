@@ -14,7 +14,7 @@ Opaque inputs use the connected neutral-border mask. Force that method with
 `--alpha-mode neutral-border` only for a neutral background with unusable alpha.
 
 If the object erodes, lower `--alpha-sat-threshold` or narrow the value
-range. If background survives, tighten the crop before increasing the
+range (`--alpha-value-min` / `--alpha-value-max`). If background survives, tighten the crop before increasing the
 threshold. The mask removes only eligible pixels connected to a border.
 
 Use the checked alpha image first. Fall back to the neutral RGB

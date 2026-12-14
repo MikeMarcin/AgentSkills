@@ -115,24 +115,86 @@ def build_snapshot_record(
     }
 
 
+import re as _re
+
+_SNAPSHOT_NAME_RE = _re.compile(r"^snapshot-(\d{8}T\d{6}Z)-.+\.json$")
+
+
+def _load_one_snapshot(path: Path) -> tuple[datetime, Path, dict[str, Any]] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or data.get("schema") != SNAPSHOT_SCHEMA:
+        return None
+    ts_raw = data.get("generated_at")
+    if not isinstance(ts_raw, str):
+        return None
+    ts = parse_iso(ts_raw)
+    if ts is None:
+        return None
+    return (ts, path, data)
+
+
 def load_snapshots(snapshot_dir: Path) -> list[tuple[datetime, Path, dict[str, Any]]]:
     if not snapshot_dir.is_dir():
         return []
     records: list[tuple[datetime, Path, dict[str, Any]]] = []
     for path in sorted(snapshot_dir.glob("*.json")):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not isinstance(data, dict) or data.get("schema") != SNAPSHOT_SCHEMA:
-            continue
-        ts_raw = data.get("generated_at")
-        if not isinstance(ts_raw, str):
-            continue
-        ts = parse_iso(ts_raw)
-        if ts is None:
-            continue
-        records.append((ts, path, data))
+        loaded = _load_one_snapshot(path)
+        if loaded is not None:
+            records.append(loaded)
+    records.sort(key=lambda item: (item[0], item[1].name))
+    return records
+
+
+def load_relevant_snapshots(
+    snapshot_dir: Path,
+    generated_at: datetime,
+    *,
+    since_seconds: float | None = None,
+) -> list[tuple[datetime, Path, dict[str, Any]]]:
+    """Load only snapshots needed for delta windows by inspecting canonical filenames first."""
+    if not snapshot_dir.is_dir():
+        return []
+    paths = sorted(snapshot_dir.glob("*.json"))
+    if len(paths) <= 8:
+        return load_snapshots(snapshot_dir)
+    dated: list[tuple[datetime, Path]] = []
+    non_canonical: list[Path] = []
+    for p in paths:
+        m = _SNAPSHOT_NAME_RE.match(p.name)
+        if m:
+            try:
+                ts = datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+                dated.append((ts, p))
+                continue
+            except ValueError:
+                pass
+        non_canonical.append(p)
+    if non_canonical:
+        return load_snapshots(snapshot_dir)
+    if not dated:
+        return []
+    dated.sort(key=lambda item: (item[0], item[1].name))
+    candidates: list[Path] = [dated[-1][1]]
+    targets: list[tuple[datetime, float | None]] = [
+        (generated_at - timedelta(hours=24), 12 * 3600.0 + 300.0),
+        (generated_at - timedelta(days=7), 2 * 86400.0 + 300.0),
+    ]
+    if since_seconds is not None:
+        targets.append((generated_at - timedelta(seconds=since_seconds), None))
+    for target_dt, max_skew in targets:
+        best = min(dated, key=lambda item: abs((item[0] - target_dt).total_seconds()))
+        if max_skew is None or abs((best[0] - target_dt).total_seconds()) <= max_skew:
+            candidates.append(best[1])
+    records: list[tuple[datetime, Path, dict[str, Any]]] = []
+    for p in dict.fromkeys(candidates):
+        loaded = _load_one_snapshot(p)
+        if loaded is not None:
+            records.append(loaded)
+    if not records:
+        return load_snapshots(snapshot_dir)
     records.sort(key=lambda item: (item[0], item[1].name))
     return records
 

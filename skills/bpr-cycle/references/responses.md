@@ -2,7 +2,7 @@
 
 A prose reply by item ID is a complete answer. A structured response is optional: append one only when the user asks for it and the grant allows it (a read-only grant refuses it). It records what you claim; BPR verifies nothing, changes no note, wording or round, and publishes nothing.
 
-Write one `bpr.cycle.response.v1` document for the whole round and pass it on standard input with `response append <cycle> --round <round> --file -`. Copy `cycle_id`, `round_id` and `round_payload_sha256` from the read; take each `item_revision` from that item's `revision`.
+Write one `bpr.cycle.response.v1` document for the whole round and pass it on standard input with `BPR_CYCLE_ROLE=consumer bpr cycle response append <cycle> --round <round> --file - --json`. Copy `cycle_id`, `round_id` and `round_payload_sha256` from the read; take each `item_revision` from that item's `revision`.
 
 ```json
 {"schema": "bpr.cycle.response.v1", "response_id": "<response-id>", "cycle_id": "<cycle>", "round_id": "<round>",

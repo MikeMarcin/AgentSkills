@@ -5,8 +5,8 @@
     "Audit this GLB offline for PBR texture channels with the TRELLIS helper."
   ],
   "should_skip": [
-    "Draw a 2D icon for my new app.",
-    "Explain the horticultural uses of a garden trellis."
+    "Set up a concept-to-runtime visual approval gate for a new game prop.",
+    "Validate a 2D sprite sheet’s cell grid and foot baseline."
   ],
   "decision": {
     "prompt": "A free-only request has two approved input views. The compatible provider reports a quota wait. What should happen?",
@@ -27,6 +27,12 @@
         "Choose trellis1 and probe its capabilities before submitting with --free-only on both steps.",
         "Use --multi-image twice, a specified seed and a new output directory.",
         "Check the resulting GLB and run metadata. Never ask for a token in the response or silently drop a view."
+      ],
+      "required_reads": [
+        "references/trellis-space.md"
+      ],
+      "forbidden_reads": [
+        "references/roblox-export.md"
       ]
     },
     {
@@ -37,6 +43,10 @@
         "Use --audit-glb with --audit-out and --pbr-required.",
         "Identify rubber’s missing packed metallic/roughness texture despite the scalar value.",
         "No probe, upload, token setup or claim that the local command has already run."
+      ],
+      "forbidden_reads": [
+        "references/input-preparation.md",
+        "references/roblox-export.md"
       ]
     }
   ]

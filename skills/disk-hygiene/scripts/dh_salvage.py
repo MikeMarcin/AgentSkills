@@ -29,16 +29,10 @@ def _slug(raw: str, max_len: int = 40) -> str:
 
 
 def _sha256_file(path: Path) -> tuple[str, int]:
-    h = hashlib.sha256()
-    total = 0
     with path.open("rb") as fh:
-        while True:
-            chunk = fh.read(65536)
-            if not chunk:
-                break
-            h.update(chunk)
-            total += len(chunk)
-    return h.hexdigest(), total
+        digest = hashlib.file_digest(fh, "sha256").hexdigest()
+        total = fh.tell()
+    return digest, total
 
 
 def _run_git_bytes(cwd: Path, args: list[str], *, timeout: float = 60.0) -> subprocess.CompletedProcess[bytes]:

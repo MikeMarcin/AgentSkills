@@ -28,6 +28,17 @@
         "Update typed plan references and links without splitting the milestone or rewriting the source packet.",
         "Record baseline, destinations, mapping and provenance and verify the board with the structure gate.",
         "End after the import commit without a claim, product edit or implementation dispatch."
+      ],
+      "required_reads": [
+        "references/import.md"
+      ],
+      "forbidden_reads": [
+        "references/usage-collection.md",
+        "references/usage-accounting.md",
+        "references/personal-storage.md",
+        "references/remote-routing.md",
+        "references/quota-fallback.md",
+        "references/strategies/coordinator-integrator.md"
       ]
     },
     {
@@ -40,8 +51,40 @@
         "Use the adopted plan and current milestone binding without re-reading the raw packet or allocating IDs.",
         "Require an observed keyboard-only checkout before accepting the exit. CAT-41 alone cannot complete it."
       ],
+      "required_reads": [
+        "references/milestone-plans.md"
+      ],
       "forbidden_reads": [
-        "references/import.md"
+        "references/import.md",
+        "references/usage-collection.md",
+        "references/usage-accounting.md",
+        "references/personal-storage.md",
+        "references/remote-routing.md",
+        "references/quota-fallback.md",
+        "references/board-admin.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Read-only status and audit check only. Show the exact commands to inspect the Ready queue for RFC-CAT-0101 on mac and audit today’s local Codex and Claude subagent role usage for this repo in America/Los_Angeles. Do not claim cards, modify files or dispatch agents.",
+      "expected_output": "Read-only queue and role-usage commands without engineering or import overhead.",
+      "assertions": [
+        "Use issue_board.py queue scoped to --rfc RFC-CAT-0101 and --platform mac with --json.",
+        "Use role_usage.py with --timezone America/Los_Angeles and --repo-root without modifying runtime state.",
+        "Keep the check strictly read-only without claiming cards, importing packs or launching workers."
+      ],
+      "required_reads": [
+        "references/routing-audit.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md",
+        "references/engineering-contract.md",
+        "references/milestone-integration.md",
+        "references/personal-storage.md",
+        "references/usage-collection.md",
+        "references/usage-accounting.md",
+        "references/strategies/coordinator-integrator.md",
+        "references/strategies/coordinator-implementer.md"
       ]
     }
   ]

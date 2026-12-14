@@ -140,71 +140,72 @@ def main(argv=None) -> int:
         audit = Collector(projects, start, end, root, args.max_file_mib*1024**2,
                           args.max_line_mib*1024**2, args.include_task_text)
         try:
-            audit.scan(args.claude_home.expanduser(), args.codex_home.expanduser())
+            try:
+                audit.scan(args.claude_home.expanduser(), args.codex_home.expanduser())
+            finally:
+                audit.writer.close()
+            session_count = write_array(root, 'sessions.json', (s for s in audit.sessions.values() if s['events']))
+            write_array(root, 'counter_baselines.json', (v for k, v in audit.counter_baselines.items()
+                        if audit.sessions.get(k, {}).get('events')))
+            scope_gaps = [r for r in projects.records if r['identity_check'] == 'mismatch' or not r['available_now']]
+            write_json(root, 'scopes.json', {'selection': selection, 'projects': projects.records})
+            write_json(root, 'coverage.json', {'stats': dict(audit.stats), 'warnings': audit.problems,
+                'scope_gaps': scope_gaps, 'files': audit.files,
+                'all_scanned_record_shapes_not_project_usage': [{'type': k[0], 'payload_type': k[1], 'count': v} for k,v in sorted(audit.shapes.items())]})
+            # Exclude registry identity mismatches from current configuration inspection too.
+            rejected = {r['label'] for r in projects.records if r['identity_check'] == 'mismatch'}
+            good = type('InventoryScopes', (), {'primary': [(n,p) for n,p in projects.primary if n not in rejected], 'match': staticmethod(projects.match)})()
+            write_json(root, 'configuration.json', inventory(good, args.claude_home.expanduser(), args.codex_home.expanduser()))
+            from slice_events import capture_runtime_events
+            runtime_coverage = capture_runtime_events(good, root/'runtime_events.jsonl', start, end)
+            write_json(root, 'runtime_coverage.json', runtime_coverage)
+            quota_warnings = []
+            if args.quota_dir:
+                from usage_quota import sanitize_snapshot
+                snapshots = []
+                directory = args.quota_dir.expanduser()
+                if not directory.is_dir():
+                    quota_warnings.append('quota_directory_unavailable')
+                for path in sorted(directory.glob('*.json')):
+                    try:
+                        if path.is_symlink() or path.stat().st_size > 1024*1024:
+                            quota_warnings.append('quota_snapshot_skipped'); continue
+                        value = sanitize_snapshot(json.loads(path.read_bytes()))
+                        if value is None:
+                            quota_warnings.append('invalid_snapshot'); continue
+                        moment = dt(value.get('observed_at'))
+                        if moment and start <= moment < end:
+                            snapshots.append(value)
+                    except (ValueError, OSError, TypeError, KeyError):
+                        quota_warnings.append('invalid_snapshot')
+                write_json(root, 'quota_snapshots.json', snapshots)
+                write_json(root, 'quota_import_coverage.json', {'warnings': quota_warnings, 'accepted': len(snapshots)})
+            gaps = bool(runtime_coverage['warnings'] or audit.stats['coverage_warnings'] or scope_gaps or quota_warnings or any(v for k,v in audit.stats.items() if k.endswith('_missing_roots')))
+            if not session_count:
+                gaps = True
+            summary = {'schema': 'implement-rfc.usage-summary.v1', 'archive': str(target),
+                       'project_count': len(projects.records), 'session_count': session_count,
+                       'coverage': 'partial_or_empty' if gaps else 'no_detected_gaps',
+                       'coverage_warnings': audit.stats['coverage_warnings'], 'scope_gaps': len(scope_gaps),
+                       'billing_estimated': False, 'network_calls': False, 'model_calls': False}
+            (root/'SUMMARY.md').write_text('# Local usage capture\n\n'
+                f"Projects: {len(projects.records)}. Sessions: {session_count}. Coverage: {summary['coverage']}.\n\n"
+                'Raw observations are not additive. Reconcile request IDs, forks, cumulative epochs and counter baselines.\n'
+                'No task success or subscription spending is inferred. Account pools are not project budgets.\n'
+                'Missing projects/providers/fields are unknown, not zero. Retained local history only; remote devices excluded.\n'
+                'Tool-name allowlists are versioned; unknown names remain hashed. Code embedded in exec is not evaluated.\n'
+                'Metadata, project labels, timestamps and stable hashes can identify work. Inspect before sharing.\n', encoding='utf-8')
+            manifest = {'schema': 'rfc-usage-evidence.v2', 'collector_version': VERSION,
+                'machine': args.machine, 'platform': platform.system(), 'generated_at': datetime.now(UTC).isoformat(),
+                'since_inclusive': start.isoformat(), 'until_exclusive': end.isoformat(),
+                'project_labels': [r['label'] for r in projects.records], 'session_count': session_count,
+                'text_previews_included': args.include_task_text, 'billing_or_quota_estimates': False,
+                'scope': selection, 'coverage': summary['coverage'],
+                'files': {p.name: {'bytes': p.stat().st_size, 'sha256': sha_file(p)} for p in sorted(root.iterdir())}}
+            write_json(root, 'manifest.json', manifest)
+            publish(root, target)
         finally:
-            audit.writer.close()
-        session_count = write_array(root, 'sessions.json', (s for s in audit.sessions.values() if s['events']))
-        write_array(root, 'counter_baselines.json', (v for k, v in audit.counter_baselines.items()
-                    if audit.sessions.get(k, {}).get('events')))
-        scope_gaps = [r for r in projects.records if r['identity_check'] == 'mismatch' or not r['available_now']]
-        write_json(root, 'scopes.json', {'selection': selection, 'projects': projects.records})
-        write_json(root, 'coverage.json', {'stats': dict(audit.stats), 'warnings': audit.problems,
-            'scope_gaps': scope_gaps, 'files': audit.files,
-            'all_scanned_record_shapes_not_project_usage': [{'type': k[0], 'payload_type': k[1], 'count': v} for k,v in sorted(audit.shapes.items())]})
-        # Exclude registry identity mismatches from current configuration inspection too.
-        rejected = {r['label'] for r in projects.records if r['identity_check'] == 'mismatch'}
-        good = type('InventoryScopes', (), {'primary': [(n,p) for n,p in projects.primary if n not in rejected], 'match': staticmethod(projects.match)})()
-        write_json(root, 'configuration.json', inventory(good, args.claude_home.expanduser(), args.codex_home.expanduser()))
-        from slice_events import capture_runtime_events
-        runtime_coverage = capture_runtime_events(good, root/'runtime_events.jsonl', start, end)
-        write_json(root, 'runtime_coverage.json', runtime_coverage)
-        quota_warnings = []
-        if args.quota_dir:
-            from usage_quota import sanitize_snapshot
-            snapshots = []
-            directory = args.quota_dir.expanduser()
-            if not directory.is_dir():
-                quota_warnings.append('quota_directory_unavailable')
-            for path in sorted(directory.glob('*.json')):
-                try:
-                    if path.is_symlink() or path.stat().st_size > 1024*1024:
-                        quota_warnings.append('quota_snapshot_skipped'); continue
-                    value = sanitize_snapshot(json.loads(path.read_bytes()))
-                    if value is None:
-                        quota_warnings.append('invalid_snapshot'); continue
-                    moment = dt(value.get('observed_at'))
-                    if moment and start <= moment < end:
-                        snapshots.append(value)
-                except (ValueError, OSError, TypeError, KeyError):
-                    quota_warnings.append('invalid_snapshot')
-            write_json(root, 'quota_snapshots.json', snapshots)
-            write_json(root, 'quota_import_coverage.json', {'warnings': quota_warnings, 'accepted': len(snapshots)})
-        gaps = bool(runtime_coverage['warnings'] or audit.stats['coverage_warnings'] or scope_gaps or quota_warnings or any(v for k,v in audit.stats.items() if k.endswith('_missing_roots')))
-        if not session_count:
-            gaps = True
-        summary = {'schema': 'implement-rfc.usage-summary.v1', 'archive': str(target),
-                   'project_count': len(projects.records), 'session_count': session_count,
-                   'coverage': 'partial_or_empty' if gaps else 'no_detected_gaps',
-                   'coverage_warnings': audit.stats['coverage_warnings'], 'scope_gaps': len(scope_gaps),
-                   'billing_estimated': False, 'network_calls': False, 'model_calls': False}
-        (root/'SUMMARY.md').write_text('# Local usage capture\n\n'
-            f"Projects: {len(projects.records)}. Sessions: {session_count}. Coverage: {summary['coverage']}.\n\n"
-            'Raw observations are not additive. Reconcile request IDs, forks, cumulative epochs and counter baselines.\n'
-            'No task success or subscription spending is inferred. Account pools are not project budgets.\n'
-            'Missing projects/providers/fields are unknown, not zero. Retained local history only; remote devices excluded.\n'
-            'Tool-name allowlists are versioned; unknown names remain hashed. Code embedded in exec is not evaluated.\n'
-            'Metadata, project labels, timestamps and stable hashes can identify work. Inspect before sharing.\n', encoding='utf-8')
-        manifest = {'schema': 'rfc-usage-evidence.v2', 'collector_version': VERSION,
-            'machine': args.machine, 'platform': platform.system(), 'generated_at': datetime.now(UTC).isoformat(),
-            'since_inclusive': start.isoformat(), 'until_exclusive': end.isoformat(),
-            'project_labels': [r['label'] for r in projects.records], 'session_count': session_count,
-            'text_previews_included': args.include_task_text, 'billing_or_quota_estimates': False,
-            'scope': selection, 'coverage': summary['coverage'],
-            'files': {p.name: {'bytes': p.stat().st_size, 'sha256': sha_file(p)} for p in sorted(root.iterdir())}}
-        write_json(root, 'manifest.json', manifest)
-        publish(root, target)
-        for index in (audit.sessions, audit.emitted, audit.call_map, audit.counter_baselines):
-            index.close()
+            audit.close()
     if args.json:
         print(json.dumps(summary, sort_keys=True))
     else:

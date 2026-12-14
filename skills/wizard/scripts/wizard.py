@@ -228,8 +228,10 @@ class Store:
         with file_lock(self.directory / "state.lock"):
             state = self.load(locked=True)
             require(expected_revision is None or expected_revision == state["revision"], "progress changed; refresh before submitting")
+            before_revision = state["revision"]
             operation(state)
-            atomic_json(self.path, state)
+            if state["revision"] != before_revision:
+                atomic_json(self.path, state)
             return summary(state)
 
     def record(self, step, value, actor, expected_revision=None):
@@ -256,9 +258,19 @@ class Store:
         return self.mutate(change)
 
 
+_WIZARD_HTML_TEMPLATE = None
+
+
+def _wizard_template():
+    global _WIZARD_HTML_TEMPLATE
+    if _WIZARD_HTML_TEMPLATE is None:
+        _WIZARD_HTML_TEMPLATE = (Path(__file__).resolve().parent.parent / "assets" / "wizard.html").read_text(encoding="utf-8")
+    return _WIZARD_HTML_TEMPLATE
+
+
 def html(state=None):
-    template = (Path(__file__).resolve().parent.parent / "assets" / "wizard.html").read_text(encoding="utf-8")
-    return template.replace("__WIZARD_STATE__", encode(state).replace("<", "\\u003c"))
+    embedded = encode(state).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    return _wizard_template().replace("__WIZARD_STATE__", embedded)
 
 
 def emit(value):
@@ -285,10 +297,14 @@ def serve(store, open_browser=False):
                     self.send_header("Content-Type", content_type)
                     self.send_header("Content-Length", str(len(payload)))
                     self.send_header("Cache-Control", "no-store")
+                    self.send_header("Referrer-Policy", "no-referrer")
                     self.send_header("X-Content-Type-Options", "nosniff")
                     self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
                     self.end_headers()
-                    self.wfile.write(payload)
+                    try:
+                        self.wfile.write(payload)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
 
                 def authorized(self, public=False):
                     expected_host = f"127.0.0.1:{self.server.server_port}"
@@ -373,8 +389,17 @@ def stop(store):
     endpoint = f"http://127.0.0.1:{host['port']}/stop"
     req = request.Request(endpoint, data=b"{}", headers={"Authorization": f"Bearer {host['token']}", "Content-Type": "application/json"})
     # Explicitly bypass proxy environment settings for this local capability.
-    with request.build_opener(request.ProxyHandler({})).open(req, timeout=3) as response:
-        return json.load(response)
+    try:
+        with request.build_opener(request.ProxyHandler({})).open(req, timeout=3) as response:
+            return json.load(response)
+    except OSError:
+        # If the host lock is free, the previous server died without removing host.json.
+        try:
+            with file_lock(store.directory / "host.lock", blocking=False):
+                host_path.unlink(missing_ok=True)
+            return {"stopped": False, "reason": "stale host cleared"}
+        except BlockingIOError:
+            raise
 
 
 def interactive(store):

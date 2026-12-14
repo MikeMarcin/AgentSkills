@@ -5,7 +5,7 @@ description: Review or simplify a recent diff when asked for a behavior-preservi
 
 # Simplify a diff
 
-Default to the requested diff or the current task’s edits. Preserve unrelated
+Default to the requested code, recent diff or current task's edits. Preserve unrelated
 changes. For review alone, report the smallest useful change without editing.
 
 Trace the behavior before collapsing branches or extracting helpers. Check

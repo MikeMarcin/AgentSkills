@@ -226,9 +226,7 @@ def existing_file(path: str) -> Path:
 
 
 def output_dir(path: str) -> Path:
-    candidate = Path(path).expanduser().resolve()
-    candidate.mkdir(parents=True, exist_ok=True)
-    return candidate
+    return Path(path).expanduser().resolve()
 
 
 def output_file(path: str) -> Path:
@@ -375,17 +373,25 @@ def neutral_border_alpha(
     blur_radius: float,
 ) -> Any:
     width, height = rgba.size
-    pixels = rgba.load()
+    raw = rgba.tobytes()
     total = width * height
     eligible = bytearray(total)
     seen = bytearray(total)
+    alpha_buf = bytearray(b"\xff") * total
+    vmin = value_min * 255.0
+    vmax = value_max * 255.0
+    sat_t = saturation_threshold
 
-    for y in range(height):
-        row = y * width
-        for x in range(width):
-            red, green, blue, _ = pixels[x, y]
-            _, saturation, value = colorsys.rgb_to_hsv(red / 255.0, green / 255.0, blue / 255.0)
-            eligible[row + x] = saturation < saturation_threshold and value_min < value < value_max
+    for idx in range(total):
+        base = idx * 4
+        r = raw[base]
+        g = raw[base + 1]
+        b = raw[base + 2]
+        maxc = r if (r >= g and r >= b) else (g if g >= b else b)
+        if vmin < maxc < vmax:
+            minc = r if (r <= g and r <= b) else (g if g <= b else b)
+            if (maxc - minc) < sat_t * maxc:
+                eligible[idx] = 1
 
     queue: deque[tuple[int, int]] = deque()
     for x in range(width):
@@ -397,18 +403,12 @@ def neutral_border_alpha(
 
     while queue:
         x, y = queue.popleft()
+        alpha_buf[y * width + x] = 0
         for next_x, next_y in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
             if 0 <= next_x < width and 0 <= next_y < height:
                 enqueue_if_eligible(next_x, next_y, width, eligible, seen, queue)
 
-    alpha = image_module.new("L", (width, height), 255)
-    alpha_pixels = alpha.load()
-    for y in range(height):
-        row = y * width
-        for x in range(width):
-            if seen[row + x]:
-                alpha_pixels[x, y] = 0
-
+    alpha = image_module.frombytes("L", (width, height), bytes(alpha_buf))
     if blur_radius > 0:
         alpha = alpha.filter(image_filter_module.GaussianBlur(radius=blur_radius))
     return alpha
@@ -666,29 +666,69 @@ def sha256_file(path: Path) -> str:
     return f"sha256:{digest.hexdigest()}"
 
 
-def glb_json(path: Path) -> dict[str, Any]:
-    data = path.read_bytes()
-    if len(data) < 20:
+def _read_glb_json_and_hash(path: Path, *, compute_hash: bool = False) -> tuple[dict[str, Any], str | None, int]:
+    file_size = path.stat().st_size
+    if file_size < 20:
         raise ValueError("GLB is shorter than its header and first chunk")
-    magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
-    if magic != b"glTF" or version != 2 or declared_length != len(data):
-        raise ValueError("invalid GLB v2 header or declared length")
+    digest = hashlib.sha256() if compute_hash else None
+    document: dict[str, Any] | None = None
+    with path.open("rb") as stream:
+        header = stream.read(12)
+        if len(header) < 12:
+            raise ValueError("GLB is shorter than its header and first chunk")
+        if digest is not None:
+            digest.update(header)
+        magic, version, declared_length = struct.unpack_from("<4sII", header, 0)
+        if magic != b"glTF" or version != 2 or declared_length != file_size:
+            raise ValueError("invalid GLB v2 header or declared length")
+        offset = 12
+        while offset + 8 <= file_size:
+            chunk_hdr = stream.read(8)
+            if len(chunk_hdr) < 8:
+                break
+            if digest is not None:
+                digest.update(chunk_hdr)
+            chunk_length, chunk_type = struct.unpack_from("<II", chunk_hdr, 0)
+            offset += 8
+            if offset + chunk_length > file_size:
+                raise ValueError("GLB chunk exceeds declared file length")
+            if chunk_type == GLB_JSON_CHUNK and document is None:
+                chunk_bytes = stream.read(chunk_length)
+                if len(chunk_bytes) != chunk_length:
+                    raise ValueError("GLB chunk exceeds declared file length")
+                if digest is not None:
+                    digest.update(chunk_bytes)
+                document = json.loads(chunk_bytes.rstrip(b" \t\r\n\0").decode("utf-8"))
+                offset += chunk_length
+                if digest is None:
+                    break
+            else:
+                if digest is not None:
+                    remaining = chunk_length
+                    while remaining > 0:
+                        part = stream.read(min(remaining, 1024 * 1024))
+                        if not part:
+                            raise ValueError("GLB chunk exceeds declared file length")
+                        digest.update(part)
+                        remaining -= len(part)
+                else:
+                    stream.seek(chunk_length, os.SEEK_CUR)
+                offset += chunk_length
+        if digest is not None and offset < file_size:
+            while tail := stream.read(1024 * 1024):
+                digest.update(tail)
+    if document is None:
+        raise ValueError("GLB has no JSON chunk")
+    return document, (f"sha256:{digest.hexdigest()}" if digest is not None else None), file_size
 
-    offset = 12
-    while offset + 8 <= len(data):
-        chunk_length, chunk_type = struct.unpack_from("<II", data, offset)
-        offset += 8
-        end = offset + chunk_length
-        if end > len(data):
-            raise ValueError("GLB chunk exceeds declared file length")
-        if chunk_type == GLB_JSON_CHUNK:
-            return json.loads(data[offset:end].rstrip(b" \t\r\n\0").decode("utf-8"))
-        offset = end
-    raise ValueError("GLB has no JSON chunk")
+
+def glb_json(path: Path) -> dict[str, Any]:
+    document, _, _ = _read_glb_json_and_hash(path, compute_hash=False)
+    return document
 
 
 def audit_glb(path: Path, *, roblox_budget: int | None = None) -> dict[str, Any]:
-    document = glb_json(path)
+    document, file_sha256, byte_length = _read_glb_json_and_hash(path, compute_hash=True)
     materials = document.get("materials", [])
     rows: list[dict[str, Any]] = []
     aggregate_channels: set[str] = set()
@@ -723,8 +763,8 @@ def audit_glb(path: Path, *, roblox_budget: int | None = None) -> dict[str, Any]
         "schema_name": "example-scene.trellis_glb_pbr_audit",
         "schema_version": 1,
         "path": str(path),
-        "sha256": sha256_file(path),
-        "byte_length": path.stat().st_size,
+        "sha256": file_sha256,
+        "byte_length": byte_length,
         "material_count": len(materials),
         "texture_count": len(document.get("textures", [])),
         "image_count": len(document.get("images", [])),
@@ -1004,9 +1044,9 @@ def preferred_name(suffix: str, fallback: str, used_names: set[str]) -> str:
 
 
 def download(url: str, target: Path) -> None:
-    request = urllib.request.Request(url, headers={"User-Agent": "codex-trellis-skill/1.0"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        target.write_bytes(response.read())
+    request = urllib.request.Request(url, headers={"User-Agent": "trellis-image-to-3d/1.0"})
+    with urllib.request.urlopen(request, timeout=120) as response, target.open("wb") as out:
+        shutil.copyfileobj(response, out, length=1024 * 1024)
 
 
 def make_jsonable(value: Any) -> Any:
@@ -1158,7 +1198,19 @@ def main() -> int:
 
     try:
         if args.info or args.probe:
-            print(json.dumps(probe_provider(args.provider, args.capabilities_out), indent=2))
+            snapshot = probe_provider(args.provider, args.capabilities_out)
+            if args.capabilities_out:
+                summary = {
+                    "provider": snapshot.get("provider"),
+                    "available": snapshot.get("available"),
+                    "missing_required_endpoints": snapshot.get("missing_required_endpoints", []),
+                    "capabilities": snapshot.get("capabilities"),
+                    "snapshot_digest": snapshot.get("snapshot_digest"),
+                    "capabilities_out": str(args.capabilities_out),
+                }
+                print(json.dumps(summary, indent=2))
+            else:
+                print(json.dumps(snapshot, indent=2))
             return 0
         if args.check_token:
             return print_token_status()
@@ -1181,6 +1233,7 @@ def main() -> int:
             manifest = run_prepare_image(args)
             print(json.dumps(manifest, indent=2))
             return 0
+        args.output_dir.mkdir(parents=True, exist_ok=True)
         manifest = run_generation(args)
     except ProviderAttemptError as exc:
         print(f"TRELLIS attempt {exc.status}: {exc}", file=sys.stderr)
@@ -1194,7 +1247,7 @@ def main() -> int:
             print(
                 "TRELLIS generation was rejected by Hugging Face ZeroGPU quota.\n"
                 f"{message}\n"
-                "Set HF_TOKEN or pass --token with a Hugging Face token, or retry after the reset time.",
+                "Set HF_TOKEN or run --setup-token to store a Hugging Face token privately, or retry after the reset time.",
                 file=sys.stderr,
             )
             return 2

@@ -78,7 +78,7 @@ for a pack where supported. Reuse unchanged evidence; full-pack closure is not
 repeated after each milestone. Implemented and Auto-Verified remain distinct.
 Cards closed with `metadata.resolution: "rejected"` are not delivered scope and
 never count toward implemented evidence; a Rejected RFC is closed, not verified
-(see bookkeeping.md, Rejected RFCs).
+(see [Board administration](board-admin.md#rejected-rfcs)).
 
 Keep required human/native gaps open. Record actual commits, limitations and
 cleanup; remove only consumed task-owned temporary resources. Preserve partial

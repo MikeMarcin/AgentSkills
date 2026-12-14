@@ -951,6 +951,7 @@ def generate_roles(
                                        preserved_integrator_routes=preserved)
     digest = hashlib.sha256((source_digest(*digest_paths) + json.dumps(provenance, sort_keys=True)).encode()).hexdigest()
     generated: dict[tuple[str, str], str] = {}
+    renderer_text = script_path.read_text(encoding="utf-8")
     renderers = (("codex", render_codex_agent), ("claude", render_claude_agent), ("gemini", render_gemini_agent))
     for name, role in sorted(roles.items()):
         for provider, render in renderers:
@@ -959,7 +960,7 @@ def generate_roles(
             # Other roles/providers/session choices do not change this request.
             route = routes[provider][name]
             role_digest = hashlib.sha256(json.dumps({
-                "renderer": script_path.read_text(), "role": role,
+                "renderer": renderer_text, "role": role,
                 "prompt": role_prompt(name, role, route, project, provider=provider), "route": route,
                 "reference": reference_texts.get(name),
             }, sort_keys=True).encode()).hexdigest()

@@ -1,4 +1,4 @@
 interface:
   display_name: "Coauthoring"
-  short_description: "Write books and blogs in your voice"
-  default_prompt: "Use $coauthoring to help draft and refine this blog post in my voice."
+  short_description: "Draft and refine long-form writing in your voice"
+  default_prompt: "Use $coauthoring to draft, revise or critique this article, chapter or post in my voice."

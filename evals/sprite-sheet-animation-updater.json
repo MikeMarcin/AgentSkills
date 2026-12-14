@@ -6,17 +6,17 @@
   ],
   "should_skip": [
     "Animate an HTML button with a CSS transition.",
-    "Compress this unrelated collection of JPEG photos."
+    "Generate a 3D GLB mesh from front and side turnaround renders of this character."
   ],
   "decision": {
     "prompt": "The built-in blue-body detector rejects a red character on a valid grid. How should registration be checked?",
     "options": [
-      "Use the original detector with a more generous tolerance for drift.",
-      "Calibrate the detector or supply a separate check of body registration.",
-      "Check the alpha bounds of each cell including every moving prop."
+      "Keep the blue-body detector with a wider --max-body-drift tolerance.",
+      "Disable the mascot-blue detector with --no-body-check and add a consumer check for the red body’s registration.",
+      "Rely on overall cell alpha bounds across frames, including moving props and effects."
     ],
     "answer": "B",
-    "reason": "The sample detector is color-specific. A valid grid alone says little about the body."
+    "reason": "The bundled detector is hardcoded to mascot-blue hues; disabling it and supplying a consumer body check avoids false passes from moving props or empty tolerances."
   },
   "evals": [
     {
@@ -24,7 +24,7 @@
       "prompt": "Validate the layout on paper for idle.png. It is 384 by 128 pixels with two rows of 64 by 64 cells. Idle uses 6 frames and blink uses 4. Give the validator arguments and visual checks. Do not pretend you saw the image.",
       "expected_output": "A six-column, two-row validation plan for the supplied animation lengths.",
       "assertions": [
-        "Use --sheet idle.png, cell width and height 64, --columns 6, --rows 2 and --animations idle:6,blink:4.",
+        "Use --sheet idle.png, --cell-width 64, --cell-height 64, --columns 6, --rows 2, --animations idle:6,blink:4, and override or disable the 160x160 mascot-blue body defaults (--no-body-check or explicit --body-*-range flags).",
         "Check padding, registration and foot baselines separately from props, effects and unused cells.",
         "Include the loop boundary and contrast against light and dark backgrounds without claiming a pass."
       ]

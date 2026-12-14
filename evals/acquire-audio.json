@@ -5,7 +5,7 @@
     "Prepare a level-matched loop audition from our licensed sound library."
   ],
   "should_skip": [
-    "Transcribe a podcast I recorded.",
+    "Build a general HTML decision review for two logo sketches.",
     "Change the play button color on an audio player."
   ],
   "decision": {
@@ -27,6 +27,13 @@
         "Identify A’s seam as a defect and keep B as a listening candidate only.",
         "Record a library-relative locator, exact source digest, rights, measurements, frame boundaries and rendering settings.",
         "Check at least three wraps at intended gain and bind any verdict to the exact audio heard."
+      ],
+      "required_reads": [
+        "references/rights.md"
+      ],
+      "forbidden_reads": [
+        "references/roblox.md",
+        "references/repository-retention.md"
       ]
     },
     {
@@ -37,6 +44,9 @@
         "Explain why the old verdict only covers the earlier render.",
         "Retain the old version and freeze the new render’s digest and changed processing.",
         "Require in-context listening at intended gain plus permission for the actual delivery before binding."
+      ],
+      "forbidden_reads": [
+        "references/roblox.md"
       ]
     },
     {
@@ -47,6 +57,11 @@
         "Put all three clicks in one v3 decision with matching audio labels, options and exact heard digests. Give the chime its own audio question.",
         "Clarify multiple selections and grant no approval to unselected clips or other cues.",
         "Offer microphone feedback in legacy review and treat humming as reference only."
+      ],
+      "forbidden_reads": [
+        "references/roblox.md",
+        "references/repository-retention.md",
+        "references/recipes.md"
       ]
     }
   ]

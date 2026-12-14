@@ -50,8 +50,22 @@ def text_blocks(content):
 class Audit:
     def __init__(self, day, tz, repo=None, role=None):
         self.day, self.tz, self.repo, self.role = day, tz, repo, role
+        self._repo_win = bool(repo and ntpath.splitdrive(repo)[0])
+        if repo:
+            self._repo_norm = (ntpath.normcase(ntpath.normpath(repo)) if self._repo_win
+                               else Path(repo).expanduser().resolve())
+        else:
+            self._repo_norm = None
         self.records, self.issues, self.sources, self.attempts = [], [], [], []
         self.identities = set()
+
+    def _same_repo(self, left):
+        if not left:
+            return False
+        if self._repo_win or ntpath.splitdrive(left)[0]:
+            right = self._repo_norm if self._repo_win else ntpath.normcase(ntpath.normpath(self.repo))
+            return ntpath.normcase(ntpath.normpath(left)) == right
+        return Path(left).resolve() == self._repo_norm
 
     def issue(self, path, detail, line=None):
         self.issues.append({'path': str(path), 'line': line, 'detail': detail})
@@ -71,9 +85,11 @@ class Audit:
         except (OSError, UnicodeError):
             self.issue(path, 'History file could not be read')
 
-    def on_day(self, value):
-        parsed = timestamp(value)
+    def _dt_on_day(self, parsed):
         return bool(parsed and parsed.astimezone(self.tz).date() == self.day)
+
+    def on_day(self, value):
+        return self._dt_on_day(timestamp(value))
 
     def markers(self, record, text, path, line):
         if record['role'] not in ('rfc-worker', 'rfc-worker-routine', 'rfc-worker-deep'):
@@ -97,7 +113,7 @@ class Audit:
                 'activity': [], 'routing_decisions': []}
 
     def keep(self, record):
-        if self.repo and not same_project(record['project'], self.repo):
+        if self.repo and not self._same_repo(record['project']):
             return
         if self.role and record['role'] != self.role:
             return
@@ -153,11 +169,12 @@ class Audit:
                            payload.get('agent_role') or spawn.get('agent_role'),
                            payload.get('parent_thread_id') or spawn.get('parent_thread_id'),
                            payload.get('cwd'), payload.get('timestamp') or meta.get('timestamp'))
-        if self.repo and not same_project(record['project'], self.repo):
+        if self.repo and not self._same_repo(record['project']):
             return
         if self.role and record['role'] != self.role:
             return
-        if not timestamp(record['created']):
+        created_dt = timestamp(record['created'])
+        if not created_dt:
             self.issue(path, 'Invalid or missing Codex creation timestamp')
         contexts, owned = {}, {}
         for line, event in events:
@@ -175,10 +192,11 @@ class Audit:
             # Only explicit child-owned events establish that this child ran.
             if p.get('thread_id') != identity or not turn:
                 continue
-            if not timestamp(event.get('timestamp')):
+            ev_dt = timestamp(event.get('timestamp'))
+            if not ev_dt:
                 self.issue(path, 'Invalid or missing child-owned event timestamp', line)
                 continue
-            if not self.on_day(event.get('timestamp')):
+            if not self._dt_on_day(ev_dt):
                 continue
             owned.setdefault(turn, {'id': turn, 'timestamp': event['timestamp'], 'line': line})
             item = p.get('item') or {}
@@ -189,7 +207,7 @@ class Audit:
             if not activity['observations']:
                 self.issue(path, f'Owned turn {turn} has no recorded model context')
             record['activity'].append(activity)
-        if self.on_day(record['created']) and not owned:
+        if self._dt_on_day(created_dt) and not owned:
             self.issue(path, 'Child created on date, but no child-owned activity found; execution unknown')
         self.keep(record)
 
@@ -222,6 +240,7 @@ class Audit:
             return
         observations = {}
         seen_identity, session_id, event_count = None, None, 0
+        created_dt = None
         for line, event in self.events(path):
             event_count += 1
             session_id = session_id or event.get('sessionId')
@@ -232,11 +251,16 @@ class Audit:
                 seen_identity = event['agentId']
                 record['id'] = seen_identity
             record['parent_id'] = metadata.get('parentAgentId') or event.get('sessionId') or record['parent_id']
-            record['project'] = record['project'] or event.get('cwd')
+            if not record['project'] and event.get('cwd'):
+                record['project'] = event['cwd']
+                if self.repo and not self._same_repo(record['project']):
+                    return
             stamp = event.get('timestamp')
-            if event.get('type') in ('user', 'assistant') and not timestamp(stamp):
+            stamp_dt = timestamp(stamp)
+            if event.get('type') in ('user', 'assistant') and not stamp_dt:
                 self.issue(path, 'Invalid or missing Claude message timestamp', line)
-            if timestamp(stamp) and (not record['created'] or timestamp(stamp) < timestamp(record['created'])):
+            if stamp_dt and (created_dt is None or stamp_dt < created_dt):
+                created_dt = stamp_dt
                 record['created'] = stamp
             if event.get('type') != 'assistant':
                 continue
@@ -252,7 +276,7 @@ class Audit:
                 if len(roles) == 1:
                     record['role'] = roles.pop()
                     record['role_evidence'] = 'assistant-banner (self-report)'
-            if not self.on_day(stamp):
+            if not self._dt_on_day(stamp_dt):
                 continue
             self.markers(record, text, path, line)
             response = message.get('id')
@@ -276,12 +300,13 @@ class Audit:
     def lanes(self, paths):
         for path in paths:
             for line, event in self.events(path):
-                if not timestamp(event.get('timestamp')):
+                ev_dt = timestamp(event.get('timestamp'))
+                if not ev_dt:
                     self.issue(path, 'Invalid or missing companion attempt timestamp', line)
                     continue
-                if not self.on_day(event.get('timestamp')):
+                if not self._dt_on_day(ev_dt):
                     continue
-                if self.repo and not same_project(event.get('cwd'), self.repo):
+                if self.repo and not self._same_repo(event.get('cwd')):
                     continue
                 if self.role and event.get('role') != self.role:
                     continue

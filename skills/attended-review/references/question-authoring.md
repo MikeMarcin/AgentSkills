@@ -14,7 +14,7 @@ material in `reference`. Skip narration of the screen and the page controls.
 - `design` — Show the actual options. Give openable artifacts a way to open.
 - `decision` — Supply alternatives or the `document` to read.
 - `audio` — One exact clip and purpose per question. Follow the
-  [audio contract](session-contract.md#audio-questions-manifest-version-2).
+  [audio contract](audio-questions.md).
 
 Use `why` for the reason, `steps` to exercise the feature, `links` for labelled
 HTTP(S) destinations, `not_in_round` for exclusions and `note` for residual

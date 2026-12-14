@@ -8,7 +8,7 @@ clip. Each waveform shows the full clip's minimum/maximum sample envelope at the
 full PCM amplitude scale; the sustained tones therefore look similar. The example's
 listening task does not call for a spectrogram. The broken clip explains why it has
 no waveform. Preparation needs only Python 3.11+; it fetches nothing and does not
-prepare real assets. Follow [Audio questions](../references/session-contract.md#audio-questions-manifest-version-2)
+prepare real assets. Follow [Audio questions](../references/audio-questions.md)
 for the preparation rules for real clips.
 
 Create a disposable consumer and shared fixture registry outside your source
@@ -40,7 +40,7 @@ Use `status --after SEQUENCE` to observe saved feedback and decisions, then
 `hand-back` or the page's Finish action to return the partial queue. A normal
 `wait --kind handed-back` remains blocked during individual feedback saves.
 Stop the fixture host with `stop` before deleting only the disposable consumer.
-The tones and fixture verdicts provide no Faraday rights, game or native Windows
+The tones and fixture verdicts provide no rights, game or native Windows
 qualification and do not migrate a consumer.
 
 ## Question kinds (manifest version 3)

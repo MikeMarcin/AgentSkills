@@ -5,7 +5,7 @@
     "Help me rewrite a skill description that overtriggers on release notes."
   ],
   "should_skip": [
-    "Explain our product to customers in a press release.",
+    "Line-edit this user-facing API reference guide for natural engineering prose.",
     "Upgrade the installed skills in this checkout with MASK."
   ],
   "decision": {
@@ -27,6 +27,9 @@
         "Direct edits to spec.yaml and prevent direct edits of generated lib/types.py.",
         "Keep the exact make types command and a check of which files changed.",
         "Remove the general appeals to effort without adding more mandatory ceremony."
+      ],
+      "forbidden_reads": [
+        "SKILL-MECHANICS.md"
       ]
     },
     {
@@ -37,6 +40,22 @@
         "Identify read-only CSV invoice auditing in discovery, avoiding a catch-all CSV trigger.",
         "Keep the write restriction before any action and link to the appendix only on checksum failure.",
         "Provide a plausible neighboring request such as editing an invoice that should not activate it."
+      ],
+      "required_reads": [
+        "SKILL-MECHANICS.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Package a destructive manual-only skill named prune-backups that optionally hands human decisions to attended-review. Show the exact SKILL.md frontmatter, agents/openai.yaml policy block, and companion handoff wording.",
+      "expected_output": "Cross-harness manual-only frontmatter/metadata parity and portable companion handoff.",
+      "assertions": [
+        "Set disable-model-invocation: true with a single-line scalar description in SKILL.md and nested policy.allow_implicit_invocation: false in agents/openai.yaml.",
+        "Name attended-review as a companion skill with required inputs and a clear fallback if unavailable, without hardcoding local install paths.",
+        "Keep trigger phrasing out of the manual-only description or avoid overbroad implicit trigger claims."
+      ],
+      "required_reads": [
+        "SKILL-MECHANICS.md"
       ]
     }
   ]

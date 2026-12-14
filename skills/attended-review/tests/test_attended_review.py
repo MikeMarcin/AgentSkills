@@ -116,6 +116,18 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(self.intake(choice)["accepted"], ["menu"])
         card = self.cli("status")["candidates"][0]
         self.assertEqual(card["decision"]["selected"], ["B – high"])
+        # Compact status and event streams omit raw inline base64 attachment payloads.
+        compact_with_events = self.cli("status", "--after", str(state["sequence"]))
+        compact_card = compact_with_events["candidates"][0]
+        for field in ("feedback", "decision"):
+            for att in (compact_card.get(field) or {}).get("attachments", []):
+                self.assertNotIn("data", att)
+                self.assertIn("data_bytes", att)
+        for ev in compact_with_events["events"]:
+            for key in ("feedback", "decision"):
+                for att in (ev.get(key) or {}).get("attachments", []):
+                    self.assertNotIn("data", att)
+                    self.assertIn("data_bytes", att)
 
     def test_v2_unanswered_feedback_survives_restart_and_partial_handback(self):
         self.init_v2(self.audio(), self.audio("B"), self.candidate("brief"))

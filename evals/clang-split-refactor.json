@@ -2,10 +2,10 @@
   "skill_name": "clang-split-refactor",
   "should_trigger": [
     "Split a 5,000-line C++ translation unit with libclang and preserve hot-path inlining.",
-    "Move a header’s template bodies into an .ipp file using the split tooling."
+    "Move a header’s inline member function bodies into an .ipp file using clang-split."
   ],
   "should_skip": [
-    "Apply clang-format to a C++ header.",
+    "Simplify redundant conditionals inside this 40-line C++ function diff.",
     "Write a new CMake architecture policy that forbids an include."
   ],
   "decision": {
@@ -27,6 +27,12 @@
         "Generate compile_commands.json for both feature settings and analyze with an alternate build to see both branches.",
         "Keep the deduced-return definition visible and plan inline support or regrouping rather than adding cross-unit calls.",
         "Preview extraction and specify a Debug xtu-gate on all affected units, plus builds and tests in both configurations."
+      ],
+      "required_reads": [
+        "references/rules.md"
+      ],
+      "forbidden_reads": [
+        "references/project-adapters.md"
       ]
     },
     {
@@ -37,6 +43,13 @@
         "Explain that an undefined macro can select the wrong branch and the forced include hides it.",
         "Place the defining header before the first test and retain the appropriate guards.",
         "Verify both feature settings without relying on a stale build, including after include pruning."
+      ],
+      "required_reads": [
+        "references/rules.md"
+      ],
+      "forbidden_reads": [
+        "references/plan-schema.md",
+        "references/project-adapters.md"
       ]
     }
   ]
