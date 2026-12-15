@@ -112,6 +112,15 @@ source-manifest and preview references use the new name; historical records
 retain the original name. This changes the canonical source only; it does not
 update existing MASK selections or installed artifacts.
 
+On 2026-12-14, `ux-design` gained visual direction guidance after a comparison
+with Anthropic's `frontend-design` plugin skill, version 1.1.1. Its general ideas
+informed the change: ground the look in the subject, question habitual defaults,
+make structure carry meaning and review by removal. The wording and identity
+levels are original. The per-surface stock looks came from designs generated
+without any skill for the same briefs. No upstream text was added. This
+changes the canonical source only; it does not update existing MASK selections or
+installed artifacts.
+
 ## Technical book humanizer paragraph rhythm
 
 On 2026-11-17, the paragraph-rhythm check in `skills/technical-book-humanizer/SKILL.md` was informed by [blader/humanizer](https://github.com/blader/humanizer/blob/main/SKILL.md), whose reviewed metadata version was 4.0.0. The addition uses original wording to check recurring paragraph shapes and formulaic openings while preserving technical meaning and useful repetition. No upstream files or other upstream rules were imported. This changes the canonical source only; it does not update existing MASK selections or installed artifacts.

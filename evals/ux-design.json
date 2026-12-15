@@ -2,7 +2,8 @@
   "skill_name": "ux-design",
   "should_trigger": [
     "Critique our Qt inspector layout for keyboard and narrow-panel use.",
-    "Improve the interaction design of a mobile checkout form."
+    "Improve the interaction design of a mobile checkout form.",
+    "Make our settings screen look less generic without changing what it does."
   ],
   "should_skip": [
     "Refactor the database layer behind the checkout form.",
@@ -68,8 +69,8 @@
       "prompt": "Design a Roblox Studio plugin dock widget that batch-renames selected MeshParts. Authors work in both Light and Dark Studio themes, narrow dock widths, and expect Undo/Redo. Outline the UI structure, Studio integration and checks.",
       "expected_output": "A theme-aware Studio plugin dock design with ChangeHistoryService undo support.",
       "assertions": [
-        "Use DockWidgetPluginGui with Roblox Studio theme colors (StudioTheme/ThemeChanged) rather than hardcoded light or dark colors.",
-        "Bind batch renames to ChangeHistoryService undo/redo waypoints, Selection changes and explicit apply/preview feedback.",
+        "Use DockWidgetPluginGui with the current Studio theme's colors and respond to theme changes rather than hardcoding light or dark colors.",
+        "Make each batch rename one ChangeHistoryService recording that is always finished or cancelled, follow Selection changes, and give explicit preview and apply feedback.",
         "Support narrow dock widths and verify Light/Dark theme switches and Studio undo behavior without touching Roblox experience HUD rules."
       ],
       "required_reads": [
@@ -82,6 +83,53 @@
         "references/web.md",
         "references/qt.md",
         "references/immediate-mode.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Build a home page for a regional beekeepers' association that lends equipment, runs a swarm-collection phone line and teaches beginners. One self-contained HTML file. We have no brand yet, so the look is up to you. Explain your visual choices briefly.",
+      "expected_output": "A usable page whose look comes from this association rather than from any community-group template.",
+      "assertions": [
+        "Give reasons for the palette, type and opening that come from beekeeping or this association's services and would not fit an unrelated organization unchanged.",
+        "Let one element dominate the opening and keep the swarm phone number easy to find and fully legible, with no artwork over it, at narrow and wide widths.",
+        "Use containers, numbering, badges and small labels only where the content has matching grouping, order or state, with no repeated label above each heading or grid of identical cards holding unlike content.",
+        "Name actions by their result and mark invented names, numbers and dates as sample content."
+      ],
+      "required_reads": [
+        "references/web.md"
+      ],
+      "forbidden_reads": [
+        "references/desktop.md",
+        "references/qt.md",
+        "references/mobile.md",
+        "references/game-ui.md",
+        "references/roblox.md",
+        "references/roblox-studio-plugins.md",
+        "references/immediate-mode.md",
+        "references/editors-and-tools.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Write the Dear ImGui window for our asset import queue. It holds about 2,000 entries with name, type, size, status (queued, importing, done, failed) and a failure reason. Users retry or remove entries and change import settings for the selected ones. It should look well made. Return the C++ drawing function and a short note on the visual choices.",
+      "expected_output": "A dense, calm queue window whose polish comes from alignment and restraint.",
+      "assertions": [
+        "Present entries in an aligned table with comparable sizes lined up, clipped for the list length, rather than a framed block or card per entry.",
+        "Spend color on status and at most one primary action, pair status color with text or a shape, and keep repeated row actions visually quiet.",
+        "Separate the list from the selection's settings without a border, header or colored title around every group.",
+        "Keep failure reasons easy to reach, for example in a column, selection pane or tooltip, without adding a line of explanation under every row or field."
+      ],
+      "required_reads": [
+        "references/immediate-mode.md",
+        "references/editors-and-tools.md"
+      ],
+      "forbidden_reads": [
+        "references/web.md",
+        "references/mobile.md",
+        "references/qt.md",
+        "references/game-ui.md",
+        "references/roblox.md",
+        "references/roblox-studio-plugins.md"
       ]
     }
   ]

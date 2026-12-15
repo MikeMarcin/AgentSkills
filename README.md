@@ -33,7 +33,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage project, personal or fleet skill installations, upgrades, pins, readiness and recovery through MASK's JSON CLI. |
 | [coauthoring](skills/coauthoring/SKILL.md) | Develop a long-form argument with the author, preserve voice and check reader understanding. |
 | [code-simplifier](skills/code-simplifier/SKILL.md) | Review or simplify a recent diff on request while preserving behavior. |
-| [ux-design](skills/ux-design/SKILL.md) | Design, build and critique UX for web, mobile, desktop and Qt apps, game UI in Roblox or custom engines, and editors and developer tools, loading only the platform guidance a surface needs. |
+| [ux-design](skills/ux-design/SKILL.md) | Design, build and critique UX and visual design for web, mobile, desktop and Qt apps, game UI in Roblox or custom engines, and editors and developer tools, loading only the platform guidance a surface needs. |
 | [technical-humanizer](skills/technical-humanizer/SKILL.md) | Line-edit or review existing technical prose for precision, evidence and stance. |
 | [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write and review skills, AGENTS.md files and other instructions agents consume. |
 | [trellis-image-to-3d](skills/trellis-image-to-3d/SKILL.md) | Prepare views, run hosted TRELLIS generation or audit GLBs offline for material and mesh requirements. |

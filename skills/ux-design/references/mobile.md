@@ -7,6 +7,8 @@ For native or cross-platform phone and tablet apps. Mobile web uses
 
 - Follow iOS and Android navigation, back, sheet and system-control conventions
   independently even under a shared visual identity.
+- Question a gradient hero card above a stack of rounded cards. Use platform
+  lists and sections for repeated rows, and let one element carry the emphasis.
 - Keep primary actions within reachable thumb zones clear of safe areas, system
   bars and display cutouts. Meet platform touch-target minimums (at least 44 pt
   on iOS / 48 dp on Android), expanding hit areas beyond small icons when

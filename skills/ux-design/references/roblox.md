@@ -14,6 +14,13 @@ Creator docs when exact API behavior matters.
   on tablets and cramps phones). Use `AnchorPoint`, `UIListLayout`,
   `UIGridLayout`, `UIFlexItem`, `UIPadding`, `AutomaticSize`, `ZIndex` and
   `DisplayOrder`.
+- Reflow panels for small viewports instead of shrinking one fixed desktop
+  layout with `UIScale`: at half scale, 20 px text renders at 10 px. Set a floor
+  for the rendered text size.
+- Question the genre's stock look: a `FredokaOne` heading on a rounded board, a
+  coin pill and bouncing tweens. Keep controls where players expect them, such
+  as close at the top right, and take type, shape and material from the
+  experience.
 - Respect Roblox chrome via `ScreenGui.ScreenInsets`: default
   `CoreUISafeInsets` clears the top bar and cutouts; reserve `DeviceSafeInsets`
   or `None` for full-bleed backgrounds; use `TopbarSafeInsets` or

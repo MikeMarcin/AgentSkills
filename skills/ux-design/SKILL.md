@@ -1,6 +1,6 @@
 ---
 name: ux-design
-description: Design, implement or critique user interfaces (UI) and interaction flows for web, mobile, desktop, Qt, Roblox, games, Dear ImGui, editors and developer tools.
+description: Design, implement, restyle or critique user interfaces (UI), their visual design and interaction flows for web, mobile, desktop, Qt, Roblox, games, Dear ImGui, editors and developer tools.
 ---
 
 # UX design
@@ -27,6 +27,37 @@ match the surface. For example, a Qt editor reads Desktop, Qt and Editors.
 | Dear ImGui or similar tools | [Immediate mode](references/immediate-mode.md) and Editors |
 | Roblox Studio plugins | [Studio plugins](references/roblox-studio-plugins.md) and Editors (not Roblox experiences) |
 
+## Set the visual direction
+
+For a local fix, match the surrounding surface and skip this section. An
+explicit request, brand or design system outranks everything here.
+
+Decide how much identity the surface should have:
+
+- **Its own:** public pages, game menus and launch screens. Take type, color and
+  imagery from the subject's materials, places and vocabulary. Give the first
+  view one large element that only this subject could have, keep the rest quiet
+  around it and keep artwork off essential text.
+- **Restrained:** applications, editors, inspectors and settings. Character
+  comes from alignment, density and consistent type. Keep color for state and
+  the primary action.
+- **Borrowed:** plugins, system panels and embedded tools. Use the host's type,
+  palette and controls.
+
+Before building a new surface, name the design you would give any similar brief,
+then change each part that has no reason in this one. The references name stock
+looks for their surfaces. Replace a stock choice with one drawn from the subject
+or task rather than only deleting it. Keep a familiar choice when you can say
+what it does here.
+
+- Make every box, divider, badge, icon, number and heading show grouping, order
+  or state. Try spacing and alignment before adding a container, and leave
+  clearly more space between groups than inside them.
+- Build hierarchy from a few type sizes, then weight and color. Use tabular
+  figures for numbers that change or get compared.
+- Use motion to show what an action changed. Motion nobody triggered needs a
+  purpose, such as a warning during play.
+
 ## Compose with real content
 
 For substantial work, describe the layout and key interaction briefly. Match
@@ -37,6 +68,10 @@ Choose one clear primary emphasis per task, inspect icons at actual size and
 check rendered contrast — including text over highlights at fractional scale.
 Reinforce status colors with labels or shapes. Preserve text scaling and reduced
 motion.
+
+Name each action by its result in the user's vocabulary and keep that name
+through progress, confirmation and undo. Errors say what failed and what to do
+next. Empty states offer the first useful action.
 
 Keep working rows focused on the label and control: move internal vocabulary,
 digests, raw payloads and secondary explanations into collapsed disclosures or
@@ -63,7 +98,11 @@ primary path, boundary states and intermediate stop points. Reproduce supplied
 screenshots before comparing, inspect both full composition and individual
 controls, verify the direction and magnitude of visible effects (such as drag
 movement) and confirm each claimed visual state actually appears in its
-captures. Fix observed issues and recheck.
+captures.
+
+Then judge the capture as a composition. Check what reads first, whether related
+items look related and what could go without losing meaning, and remove it. Fix
+observed issues and recheck.
 
 Show rendered changes with screenshots. Report exercised interactions, code
 checks and unavailable runtime, device or input coverage separately.

@@ -15,6 +15,10 @@ between releases.
   needed.
 - Centralize style metrics and semantic colors in one theme function; scattered
   per-widget style pushes drift and leak when a pop is missed.
+- Use `CollapsingHeader` for sections people actually close. Separate short,
+  always-visible groups with spacing or `SeparatorText`.
+- Give secondary text its own theme color. `TextDisabled` on live values or
+  instructions makes them look unavailable.
 - Rebuild or scale font atlases natively for display DPI (100% and 200%) —
   scaling up a low-DPI atlas blurs text.
 

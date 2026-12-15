@@ -10,6 +10,14 @@ also read [Editors and tools](editors-and-tools.md).
   keeping the center of view clear. Guarantee readability independent of the
   scene behind it using backing plates, outlines or shadows that hold over
   bright sky, dark interiors and busy effects.
+- Put alerts where the player is already looking. Scale feedback to
+  significance: routine events stay quiet and important ones are unmistakable.
+- Question identical titled panels around the screen edge. Drop a title when the
+  reading identifies itself, and give each element a form that suits its
+  meaning, such as a depth scale or a damage silhouette.
+- During play, keep status text to what a glance takes in, such as a value and a
+  word or two. Put full-sentence explanations in a contextual prompt, menu or
+  log.
 - In inventories, shops and upgrades, show effect, cost, already-owned state and
   comparison with the current item before commitment. Confirm irreversible
   spending, but where the platform supplies a purchase dialog, let that dialog

@@ -10,6 +10,8 @@ before relying on newer APIs.
   scroll area or wrapping text view (notably `QPlainTextEdit`) can keep a few
   pixels of horizontal range while wrapping; verify the range is zero, not just
   that the scrollbar is hidden.
+- Separate form sections with spacing and a heading before putting a `QGroupBox`
+  around each one.
 - Prefer `QPalette` roles and platform styles over Qt Style Sheets (QSS): QSS
   replaces native drawing piecemeal, so styling one widget often breaks related
   subcontrols, focus or dark mode. Follow project QSS restrictions. On Qt 6.5+,

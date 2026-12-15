@@ -6,9 +6,14 @@ Combine with the applicable toolkit reference: [Qt](qt.md) or
 
 ## Workspace, modes and input
 
-- Reserve color for semantic state (selection, active object, modified, warning,
-  error, running). Persist per-user panel/dock layout with a reset-to-default
-  command, keeping unrelated panels stable when toggling one.
+- Build visual character from precise hierarchy and alignment. Reserve color for
+  semantic state (selection, active object, modified, warning, error, running).
+- Question the stock editor look: dark panels with one bright accent, a spaced
+  capital label over every field, a box around every group and a colored badge
+  on every row. Plain labels, weight and alignment do the same work in less
+  space.
+- Persist per-user panel/dock layout with a reset-to-default command, keeping
+  unrelated panels stable when toggling one.
 - Distinguish **modes** (in-place scene/world state) from **documents** (own
   canvas). Change modes only through an explicit mode control, never as a side
   effect of dock visibility, tab switch or focus. Make active tool, recording,
