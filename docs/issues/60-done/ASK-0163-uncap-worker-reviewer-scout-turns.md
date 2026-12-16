@@ -2,9 +2,10 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0163"
 title: "Remove turn caps from workers, reviewers and scout"
-status: "In Progress"
+status: "Done"
 rfcs: []
 depends_on: ["ASK-0144"]
+acceptance: [{"criterion":"Rendered Claude frontmatter omits maxTurns for scout, workers and reviewers; retains utility 20 and test runner 56","outcome":"pass","revision":"81acc8bd0b06ce422572691266ca95ab779da2a5","evidence":{"kind":"command","detail":"Rendering every role from the committed config showed no maxTurns for rfc-scout, rfc-worker, rfc-worker-deep, rfc-reviewer, rfc-reviewer-critical, rfc-implementer and rfc-integrator, and maxTurns 20 and 56 for rfc-utility and rfc-test-runner. Gemini mainAgent stayed true only for the integrator and implementer. The roles schema accepts the uncapped roles and still rejects rfc-utility without max_turns. The existing 'background' field mismatch in the schema predates this change."}},{"criterion":"Renderer tests and portable source validation","outcome":"pass","revision":"81acc8bd0b06ce422572691266ca95ab779da2a5","evidence":{"kind":"command","detail":"Portable source validation passed after regenerating the source manifest. 25 renderer tests, the standard-worker target test, 12 target-checker tests and the full scripts/run_tests.py suite passed (implement-rfc: 471 tests, 3 skipped). The documentation check reported 0 structural violations. Installed consumer agents were not redeployed."}}]
 ---
 
 # Remove turn caps from workers, reviewers and scout
