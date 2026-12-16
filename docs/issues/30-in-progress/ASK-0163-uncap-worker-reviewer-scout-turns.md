@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0163"
 title: "Remove turn caps from workers, reviewers and scout"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: ["ASK-0144"]
 ---
