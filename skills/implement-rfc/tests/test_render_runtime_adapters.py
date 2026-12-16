@@ -133,7 +133,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                         expected_tools.add("Agent(" + ",".join(configured["delegation"]["allowed_roles"]) + ")")
                         expected_tools.update(VALIDATOR_MODULE.renderer.COORDINATION_TOOLS)
                     self.assertEqual(tools, expected_tools)
-                    turns = 200 if role == "rfc-worker-deep" else configured.get("max_turns")
+                    turns = configured.get("max_turns")
                     self.assertEqual(header.get("maxTurns"), None if turns is None else str(turns))
                     self.assertEqual(turns is None, role in VALIDATOR_MODULE.renderer.UNCAPPED_ROLES)
                     body = claude.split(f"# {role}\n\n", 1)[1]
@@ -165,7 +165,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                     self.assertTrue(bool(json.loads(a_header["description"])))
                     self.assertEqual(json.loads(a_header["model"]), expected_gemini_model)
                     self.assertEqual(a_header.get("subagent"), "true")
-                    self.assertEqual(a_header.get("mainAgent"), "true" if role in VALIDATOR_MODULE.renderer.UNCAPPED_ROLES else "false")
+                    self.assertEqual(a_header.get("mainAgent"), "true" if role in VALIDATOR_MODULE.renderer.MILESTONE_OWNERS else "false")
                     self.assertNotIn("max_turns", a_header)
                     expected_a_tools = ["read_file", "run_command", "manage_task"]
                     if mutation == "workspace-write":

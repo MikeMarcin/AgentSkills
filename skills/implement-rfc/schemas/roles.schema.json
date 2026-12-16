@@ -32,22 +32,22 @@
           "$ref": "#/$defs/leaf"
         },
         "rfc-scout": {
-          "$ref": "#/$defs/leaf"
+          "$ref": "#/$defs/uncapped-leaf"
         },
         "rfc-test-runner": {
           "$ref": "#/$defs/leaf"
         },
         "rfc-reviewer": {
-          "$ref": "#/$defs/leaf"
+          "$ref": "#/$defs/uncapped-leaf"
         },
         "rfc-worker": {
-          "$ref": "#/$defs/leaf"
+          "$ref": "#/$defs/uncapped-leaf"
         },
         "rfc-worker-deep": {
-          "$ref": "#/$defs/leaf"
+          "$ref": "#/$defs/uncapped-leaf"
         },
         "rfc-reviewer-critical": {
-          "$ref": "#/$defs/leaf"
+          "$ref": "#/$defs/uncapped-leaf"
         },
         "rfc-implementer": {
           "$ref": "#/$defs/milestone-leaf"
@@ -141,6 +141,9 @@
           }
         }
       ]
+    },
+    "uncapped-leaf": {
+      "$ref": "#/$defs/milestone-leaf"
     },
     "leaf": {
       "allOf": [

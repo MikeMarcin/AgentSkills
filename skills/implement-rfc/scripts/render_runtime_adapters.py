@@ -78,9 +78,13 @@ def deep_merge(base: Any, override: Any) -> Any:
 LEAF_ROLES = {"rfc-utility", "rfc-scout", "rfc-test-runner", "rfc-worker",
               "rfc-worker-deep", "rfc-reviewer", "rfc-reviewer-critical", "rfc-implementer"}
 INTEGRATOR = "rfc-integrator"
-# Milestone owners run a complete engineering cycle; a host turn cap only
-# truncates them mid-milestone, so they may omit max_turns.
-UNCAPPED_ROLES = {INTEGRATOR, "rfc-implementer"}
+# Milestone owners run a complete engineering cycle and are each host's main agent.
+MILESTONE_OWNERS = {INTEGRATOR, "rfc-implementer"}
+# A host turn cap truncates productive work and forces resumes, so these roles
+# may omit max_turns. Utility and test runner keep caps as cheap-task bounds
+# (ASK-0163).
+UNCAPPED_ROLES = MILESTONE_OWNERS | {"rfc-scout", "rfc-worker", "rfc-worker-deep",
+                                     "rfc-reviewer", "rfc-reviewer-critical"}
 # Resume, collect from and release delegated children. A delegating role cannot
 # reuse the same slice owner for correction without these.
 # TaskOutput is stripped from every subagent, so granting it only misleads; see
@@ -446,7 +450,7 @@ def render_gemini_agent(
         f"name: {name}",
         f"description: {q(role['description'])}",
         f"model: {q(route['model'])}",
-        f"mainAgent: {'true' if name in UNCAPPED_ROLES else 'false'}",
+        f"mainAgent: {'true' if name in MILESTONE_OWNERS else 'false'}",
         "subagent: true",
         "tools:",
         *(f"  - {tool}" for tool in tools),

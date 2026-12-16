@@ -19,8 +19,9 @@ class StandardWorkerTargetTests(unittest.TestCase):
         target = json.loads((PACK / 'fixtures/target-routing.json').read_text().replace(
             'rfc-critical-reviewer', 'rfc-reviewer-critical'))
         target['provider_classes']['claude']['critical']['effort'] = 'xhigh'
-        # 517bada raised the deep worker's turn cap from the packet's 56.
-        target['roles']['rfc-worker-deep']['max_turns'] = 200
+        # ASK-0163 removed the packet's turn caps from scout, workers and reviewers.
+        for uncapped in ('rfc-scout', 'rfc-worker', 'rfc-worker-deep', 'rfc-reviewer', 'rfc-reviewer-critical'):
+            target['roles'][uncapped].pop('max_turns')
         integrator = roles['roles'].pop('rfc-integrator')
         implementer = roles['roles'].pop('rfc-implementer')
         self.assertEqual(set(integrator['delegation']['allowed_roles']), set(target['roles']))

@@ -26,7 +26,7 @@
     },
     {
       "path": "config/roles.json",
-      "sha256": "fb9aedd8ba6f1fa37602328097651bdac883071630013c1caaada6b2ded60669"
+      "sha256": "21d11245deb089bb155bcc719ed85b75cc49fabd2476dc96591625e8e452370d"
     },
     {
       "path": "config/routing-profiles.json",
@@ -250,7 +250,7 @@
     },
     {
       "path": "schemas/roles.schema.json",
-      "sha256": "143be198d5fc6fed1e1c8523f22b5175c6566894ccb85003650a2c333417d3f6"
+      "sha256": "00be7d08967c8900885c669d2e947643a4b42c1eb593eb16cf94a9ff80a624c0"
     },
     {
       "path": "schemas/routing.schema.json",
@@ -354,7 +354,7 @@
     },
     {
       "path": "scripts/render_runtime_adapters.py",
-      "sha256": "6b2c4b3d438093fc16e98706b507351e1c469915b380f332cfbf91598317ecf4"
+      "sha256": "36bf30c8cc10564644bcb12d2be3344e30fbebfd5b0b856b90b32d08aaa3c06c"
     },
     {
       "path": "scripts/role_usage.py",
@@ -554,7 +554,7 @@
     },
     {
       "path": "tests/test_render_runtime_adapters.py",
-      "sha256": "d01492d9204a7bd5ae7699caca7cee55dfa7d108f674c84ca0f27a5d29c7e8b4"
+      "sha256": "2dbf7401506eae416096699e37011e25c460865820e26f51ece91dc577d006e4"
     },
     {
       "path": "tests/test_role_migration.py",
@@ -586,7 +586,7 @@
     },
     {
       "path": "tests/test_standard_worker_target.py",
-      "sha256": "efa8cf5f625382193c4492e2107c04a790b82dcead195ae7dd06be40f394b9ee"
+      "sha256": "8d403ee2e91223970a84c2d4010c76d152d495c54f6eb336db95ab616785f40f"
     },
     {
       "path": "tests/test_station_forwarders.py",
@@ -641,6 +641,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "e04b4f4a4701e313",
+  "portable_digest": "0200ff202ba78143",
   "schema": "implement-rfc.portable-manifest.v1"
 }
