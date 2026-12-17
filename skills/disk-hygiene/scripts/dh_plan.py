@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 import stat
-from typing import Any
+from typing import Any, Iterable
 
-from dh_apfs import SizeReport, combine_size_reports, measure_path
+from dh_apfs import SizeIndex, SizeReport, combine_size_reports
 from dh_classify import CLASS_CACHE, CLASS_DURABLE, CLASS_LIVE, CLASS_TRIAGE
 from dh_config import DiskHygieneConfig
 from dh_snapshots import format_iso, utc_now
+from dh_worktrees import NESTED_WORKTREE_CONTAINERS, RepoInventory
 
 PLAN_SCHEMA = "disk-hygiene.plan.v1"
 
@@ -166,14 +167,35 @@ def _match_allowed_root(target: Path, config: DiskHygieneConfig) -> Path | None:
     return None
 
 
+def is_watched_repo(repo_root: Path, config: DiskHygieneConfig) -> bool:
+    resolved = _safe_resolve(repo_root)
+    return any(_is_same_or_descendant(resolved, _safe_resolve(root)) for root in config.repo_roots)
+
+
+def plannable_worktrees(inventories: Iterable[RepoInventory], config: DiskHygieneConfig) -> frozenset[Path]:
+    """Linked worktrees, wherever they live, that Git registers to a repository in repo_roots."""
+    return frozenset(
+        wt.path
+        for repo in inventories
+        if is_watched_repo(repo.repo_root, config)
+        for wt in repo.worktrees[1:]
+    )
+
+
 def validate_containment_and_symlinks(
     target: Path,
     config: DiskHygieneConfig,
     *,
     expect_exists: bool = True,
     allow_equal_repo_root: bool = False,
+    registered_worktrees: Iterable[Path] = (),
 ) -> list[str]:
-    """Verify target is strictly inside a configured watched root with zero symlink escapes."""
+    """Verify target is strictly inside a configured watched root with zero symlink escapes.
+
+    `registered_worktrees` are linked worktrees Git itself lists for a watched repository. They
+    (and paths inside them) are contained by that registration, so every component of their path
+    is checked for symlinks rather than only those below a configured root.
+    """
     reasons: list[str] = []
     if ".." in target.parts:
         reasons.append("path_traversal")
@@ -187,6 +209,8 @@ def validate_containment_and_symlinks(
             if _is_same_or_descendant(target, _safe_resolve(rr)):
                 matched_root = _safe_resolve(rr)
                 break
+    if matched_root is None and any(_is_same_or_descendant(target, wt) for wt in registered_worktrees):
+        matched_root = Path(target.anchor)
     if matched_root is None:
         reasons.append("outside_watched_root")
 
@@ -252,8 +276,90 @@ def capture_target_identity(target: Path) -> dict[str, Any]:
     }
 
 
+def nested_checkouts(target: Path, checkouts: Iterable[Path]) -> list[Path]:
+    """Registered checkouts on disk strictly inside target; deleting target would destroy them."""
+    return sorted(
+        path for path in checkouts if _is_strict_descendant(path, target) and os.path.lexists(path / ".git")
+    )
+
+
+def containment_errors(
+    action_name: str,
+    target: Path,
+    repo_root: str | None,
+    config: DiskHygieneConfig,
+    registered_worktrees: Iterable[Path],
+    checkouts: Iterable[Path],
+) -> list[str]:
+    """Return why target may not be acted on; scan, plan and apply all ask this one question.
+
+    `registered_worktrees` may be removed wherever they live; `checkouts` are every checkout Git
+    lists, none of which may disappear as a side effect of removing something around it.
+    """
+    if action_name == "git-worktree-prune":
+        if not repo_root:
+            errors = ["missing_repo_root"]
+        else:
+            errors = validate_containment_and_symlinks(
+                Path(repo_root), config, expect_exists=True, allow_equal_repo_root=True
+            )
+        if target.exists() or target.is_symlink():
+            errors.append("target_unexpectedly_exists")
+        return errors
+    errors = validate_containment_and_symlinks(target, config, registered_worktrees=registered_worktrees)
+    if is_bounded_cache_path(target, config):
+        errors.append("bounded_cache_refused")
+    # Cold archive copies and verifies the contents first, so it destroys nothing.
+    if action_name != "archive-and-remove" and nested_checkouts(target, checkouts):
+        errors.append("contains_registered_worktree")
+    return errors
+
+
+def annotate_plannability(
+    items: list[dict[str, Any]],
+    config: DiskHygieneConfig,
+    registered_worktrees: Iterable[Path],
+    checkouts: Iterable[Path],
+) -> None:
+    """Mark items `plan` would refuse on containment, with what to change first."""
+    for item in items:
+        if item["classification"] in {CLASS_LIVE, CLASS_CACHE}:
+            continue
+        details = item.get("details") or {}
+        action_name, _, _ = _determine_action_and_preconditions(
+            item, mode="prune", delete_merged_branches=False, strip_builds=None, config=config
+        )
+        repo_root = details.get("repo_root")
+        target = Path(item["path"])
+        errors = containment_errors(action_name, target, repo_root, config, registered_worktrees, checkouts)
+        if not errors:
+            continue
+        item["plan_blocked_by"] = errors
+        if "contains_registered_worktree" in errors:
+            inner = ", ".join(str(path) for path in nested_checkouts(target, checkouts))
+            item["plan_fix"] = f"Remove the registered worktrees inside it first: {inner}"
+        elif "outside_watched_root" not in errors:
+            continue
+        elif repo_root and not is_watched_repo(Path(repo_root), config):
+            item["plan_fix"] = f"Add {repo_root!r} to 'repo_roots'."
+        elif item["category"] in {"staging-dir", "historical-artifact"}:
+            item["plan_fix"] = f"Its glob has no wildcard; list {item['path'] + '/*'!r} to remove its children."
+
+
+def empty_parent_candidates(target: Path, repo_root: Path | None, config: DiskHygieneConfig) -> list[Path]:
+    """Return target's parents strictly inside its worktree root, innermost first."""
+    roots = [_safe_resolve(root) for root in config.worktree_roots]
+    if repo_root is not None:
+        roots.extend(_safe_resolve(repo_root / sub) for sub in NESTED_WORKTREE_CONTAINERS)
+    containing = [root for root in roots if _is_strict_descendant(target, root)]
+    if not containing:
+        return []
+    root = max(containing, key=lambda path: len(path.parts))
+    return [parent for parent in target.parents if _is_strict_descendant(parent, root)]
+
+
 def _canonical_action_for_hash(act: dict[str, Any]) -> dict[str, Any]:
-    return {
+    canonical = {
         "action": act["action"],
         "item_id": act["item_id"],
         "category": act["category"],
@@ -267,6 +373,9 @@ def _canonical_action_for_hash(act: dict[str, Any]) -> dict[str, Any]:
         "target_identity": act["target_identity"],
         "preconditions": act["preconditions"],
     }
+    if act.get("remove_if_empty"):
+        canonical["remove_if_empty"] = list(act["remove_if_empty"])
+    return canonical
 
 
 def compute_plan_hash(plan_payload: dict[str, Any]) -> str:
@@ -369,12 +478,16 @@ def build_plan(
     archive_items: list[str] | None = None,
     delete_merged_branches: bool = False,
     strip_builds: bool | None = None,
+    registered_worktrees: Iterable[Path] = (),
+    checkouts: Iterable[Path] = (),
+    sizer: SizeIndex | None = None,
 ) -> dict[str, Any]:
     """Build a deterministic guarded prune/declutter/archive plan with set-level APFS math."""
     item_ids = list(item_ids or [])
     salvage_worktrees = list(salvage_worktrees or [])
     allow_dirty = list(allow_dirty or [])
     archive_items = list(archive_items or [])
+    sizer = sizer or SizeIndex()
 
     if tier is not None and tier != "safe-durable":
         raise PlanRefusalError(
@@ -401,6 +514,7 @@ def build_plan(
 
     all_items: list[dict[str, Any]] = list(scan_payload.get("items") or [])
     by_id: dict[str, dict[str, Any]] = {it["id"]: it for it in all_items}
+    stale_ids: dict[str, str] = scan_payload.get("_stale_ids") or {}
 
     # Track selected items as item_id -> (item_dict, mode)
     selected: dict[str, tuple[dict[str, Any], str]] = {}
@@ -417,6 +531,10 @@ def build_plan(
                 "reason": reason,
             }
         )
+        if item and item.get("protected_by"):
+            refusals[-1]["protected_by"] = item["protected_by"]
+        if item and item.get("plan_fix"):
+            refusals[-1]["plan_fix"] = item["plan_fix"]
 
     # Bulk durable selectors (silently skip live-protected, bounded-cache, needs-triage)
     if tier == "safe-durable":
@@ -475,6 +593,14 @@ def build_plan(
 
     for iid, mode in explicit_requests:
         it = by_id.get(iid)
+        if it is None and iid in stale_ids:
+            _refuse(
+                "stale_scan_item",
+                f"{stale_ids[iid]} is no longer {iid!r}: it was removed, changed kind, or is a build dir "
+                "idle for less than idle_build_days.",
+                item_id=iid,
+            )
+            continue
         if it is None:
             _refuse("unknown_item_id", f"Item ID {iid!r} was not found in the scan inventory.", item_id=iid)
             continue
@@ -576,6 +702,8 @@ def build_plan(
         )
 
     # Build candidate action entries and check watched-root containment / symlink escape
+    explicit_ids = {iid for iid, _mode in explicit_requests}
+    skipped: list[dict[str, Any]] = []
     raw_actions: list[dict[str, Any]] = []
     for iid, (it, mode) in selected.items():
         action_name, extra, preconditions = _determine_action_and_preconditions(
@@ -586,37 +714,28 @@ def build_plan(
             config=config,
         )
         target_path = Path(it["path"])
-        expect_exists = action_name != "git-worktree-prune"
-
-        if action_name == "git-worktree-prune":
-            repo_root_raw = extra.get("repo_root")
-            containment_errors = (
-                validate_containment_and_symlinks(
-                    Path(repo_root_raw),
-                    config,
-                    expect_exists=True,
-                    allow_equal_repo_root=True,
-                )
-                if repo_root_raw
-                else ["missing_repo_root"]
-            )
-            if target_path.exists() or target_path.is_symlink():
-                containment_errors.append("target_unexpectedly_exists")
-        else:
-            containment_errors = validate_containment_and_symlinks(target_path, config, expect_exists=expect_exists)
-            if is_bounded_cache_path(target_path, config):
-                containment_errors.append("bounded_cache_refused")
-
-        if containment_errors:
+        errors = containment_errors(
+            action_name, target_path, extra.get("repo_root"), config, registered_worktrees, checkouts
+        )
+        if errors and iid not in explicit_ids:
+            # A bulk selector takes what is eligible; only a named target fails the whole plan.
+            row = {"item_id": iid, "path": it["path"], "reasons": errors}
+            skipped.append({**row, "plan_fix": it["plan_fix"]} if it.get("plan_fix") else row)
+            continue
+        if errors:
             _refuse(
-                containment_errors[0],
-                f"Target failed safety containment/symlink checks: {', '.join(containment_errors)}",
+                errors[0],
+                f"Target failed safety containment/symlink checks: {', '.join(errors)}",
                 item_id=iid,
                 item=it,
             )
             continue
 
         identity = capture_target_identity(target_path)
+        parents: list[Path] = []
+        if it["category"] in {"worktree", "orphan-worktree-dir"}:
+            repo_root = Path(extra["repo_root"]) if extra["repo_root"] else None
+            parents = empty_parent_candidates(target_path, repo_root, config)
         raw_actions.append(
             {
                 "action": action_name,
@@ -632,6 +751,7 @@ def build_plan(
                 "strip_builds": extra["strip_builds"],
                 "target_identity": identity,
                 "preconditions": preconditions,
+                "remove_if_empty": [str(parent) for parent in parents],
                 "reason_codes": list(it.get("reason_codes") or []),
             }
         )
@@ -661,8 +781,7 @@ def build_plan(
     # Canonical deterministic ordering
     kept_actions.sort(key=lambda a: (ACTION_ORDER.get(a["action"], 99), a["path"], a["item_id"]))
 
-    # Measure each existing target (reusing in-memory SizeReport when provided by live plan inventory)
-    premeasured = scan_payload.get("_premeasured_sizes") if isinstance(scan_payload, dict) else None
+    # Measure each existing target (a shared sizer answers from the inventory walk)
     size_reports: list[SizeReport] = []
     warnings: list[str] = []
     for idx, act in enumerate(kept_actions, start=1):
@@ -670,9 +789,7 @@ def build_plan(
         if act["action"] == "git-worktree-prune" or not act["target_identity"]["exists"]:
             rep = SizeReport()
         else:
-            rep = premeasured.get(act["path"]) if isinstance(premeasured, dict) else None
-            if rep is None:
-                rep = measure_path(Path(act["path"]))
+            rep = sizer.measure(act["path"])
             size_reports.append(rep)
         act["estimated_bytes"] = rep.to_dict()
 
@@ -712,6 +829,7 @@ def build_plan(
         "warnings": warnings,
         "actions": kept_actions,
         "excluded": excluded_summary,
+        "skipped": skipped,
     }
     plan["plan_hash"] = compute_plan_hash(plan)
     return plan

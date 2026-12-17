@@ -20,15 +20,16 @@ CLI_SCRIPT = SCRIPTS_DIR / "disk_hygiene.py"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from fixture_isolation import isolate_config, isolated_env  # noqa: E402
 import dh_archive  # noqa: E402
 import dh_config  # noqa: E402
 
 
 def _run_cli(args: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None):
-    full_env = dict(os.environ)
-    full_env["PYTHONDONTWRITEBYTECODE"] = "1"
-    full_env.pop("DISK_HYGIENE_CONFIG", None)
+    full_env = isolated_env()
     if env:
         full_env.update(env)
     return subprocess.run(
@@ -58,7 +59,7 @@ def _backdate_tree(root: Path, days_ago: float = 15.0) -> None:
 
 def _write_config(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(isolate_config(data, path), indent=2) + "\n", encoding="utf-8")
     return path
 
 

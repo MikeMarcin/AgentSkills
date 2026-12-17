@@ -9,8 +9,9 @@ numeric thresholds live via `disk_hygiene.py init-config --dry-run`.
   `~/.config/disk-hygiene/config.json`. Missing or malformed config exits 2
   with `{"ok": false, "error": {...}}` and writes nothing.
 - **Key non-obvious personal fields**:
-  - `repo_roots` deduplicate by `--git-common-dir`; `worktree_roots` locate
-    unregistered orphan worktrees.
+  - `repo_roots` deduplicate by `--git-common-dir` and cover every worktree
+    registered to those repositories, wherever it lives. `worktree_roots` only
+    locate unregistered leftovers; ordinary projects in one are never orphans.
   - `agent_log_roots` entries containing `metadata.json` with a missing
     `worktree_path`/`project_path` classify as `orphaned-agent-log`.
   - `protected_globs` always tag `live-protected`; `bounded_caches` hold

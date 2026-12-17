@@ -12,11 +12,11 @@ import shutil
 import subprocess
 from typing import Any
 
-from dh_apfs import SizeReport, combine_size_reports, measure_path
+from dh_apfs import SizeIndex, SizeReport, combine_size_reports
 from dh_config import BoundedCacheRule, DiskHygieneConfig
-from dh_liveness import LivenessSnapshot, evaluate_liveness
+from dh_liveness import LivenessSnapshot, explain_liveness
 from dh_snapshots import parse_iso
-from dh_worktrees import OrphanWorktreeDir, RepoInventory
+from dh_worktrees import OrphanWorktreeDir, RepoInventory, Scope, in_scope
 
 CLASS_DURABLE = "durable-reclaimable"
 CLASS_TRIAGE = "needs-triage"
@@ -101,6 +101,7 @@ def _make_item(
     size: SizeReport,
     archive_recommended: bool = False,
     details: dict[str, Any] | None = None,
+    protected_by: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     item: dict[str, Any] = {
         "id": _item_id(category, path),
@@ -111,6 +112,8 @@ def _make_item(
         "archive_recommended": archive_recommended,
         **size.to_dict(),
     }
+    if protected_by:
+        item["protected_by"] = protected_by
     if details:
         item["details"] = details
     return item
@@ -121,13 +124,16 @@ def _classify_worktrees_and_builds(
     orphans: list[OrphanWorktreeDir],
     config: DiskHygieneConfig,
     liveness: LivenessSnapshot,
+    scope: Scope | None,
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     idle_build_seconds = config.thresholds.idle_build_days * 86400
 
     for repo in inventories:
         for wt in repo.worktrees:
-            if wt.live_protected:
+            if not wt.in_scope:
+                pass
+            elif wt.live_protected:
                 items.append(
                     _make_item(
                         category="worktree",
@@ -135,7 +141,13 @@ def _classify_worktrees_and_builds(
                         classification=CLASS_LIVE,
                         reason_codes=wt.live_reasons,
                         size=wt.size,
-                        details={"repo": wt.repo_name, "branch": wt.branch, "is_main": wt.is_main},
+                        protected_by=wt.protected_by,
+                        details={
+                            "repo": wt.repo_name,
+                            "repo_root": str(wt.repo_root),
+                            "branch": wt.branch,
+                            "is_main": wt.is_main,
+                        },
                     )
                 )
             elif wt.missing or wt.prunable:
@@ -156,7 +168,7 @@ def _classify_worktrees_and_builds(
                     )
                 )
             elif not wt.is_main:
-                if wt.merged_into_default is True and wt.modified == 0 and wt.untracked == 0:
+                if wt.merged_clean:
                     items.append(
                         _make_item(
                             category="worktree",
@@ -177,7 +189,7 @@ def _classify_worktrees_and_builds(
                         reasons.append("worktree-dirty")
                     if wt.merged_into_default is False:
                         reasons.append("worktree-unmerged")
-                    if not reasons:
+                    if not reasons or not wt.status_known:
                         reasons.append("worktree-status-unknown")
                     items.append(
                         _make_item(
@@ -207,7 +219,13 @@ def _classify_worktrees_and_builds(
                             classification=CLASS_LIVE,
                             reason_codes=bdir.live_reasons,
                             size=bdir.size,
-                            details={"repo": wt.repo_name, "worktree_path": str(wt.path), "rel_path": bdir.rel_path},
+                            protected_by=bdir.protected_by,
+                            details={
+                                "repo": wt.repo_name,
+                                "repo_root": str(wt.repo_root),
+                                "worktree_path": str(wt.path),
+                                "rel_path": bdir.rel_path,
+                            },
                         )
                     )
                     continue
@@ -222,6 +240,7 @@ def _classify_worktrees_and_builds(
                             size=bdir.size,
                             details={
                                 "repo": wt.repo_name,
+                                "repo_root": str(wt.repo_root),
                                 "worktree_path": str(wt.path),
                                 "rel_path": bdir.rel_path,
                                 "idle_days": round(age_sec / 86400.0, 1),
@@ -230,6 +249,11 @@ def _classify_worktrees_and_builds(
                     )
 
     for orphan in orphans:
+        orphan_details = {
+            "parent_root": str(orphan.parent_root),
+            "evidence": orphan.evidence,
+            "gitdir": orphan.gitdir,
+        }
         if orphan.live_protected:
             items.append(
                 _make_item(
@@ -238,7 +262,8 @@ def _classify_worktrees_and_builds(
                     classification=CLASS_LIVE,
                     reason_codes=orphan.live_reasons,
                     size=orphan.size,
-                    details={"parent_root": str(orphan.parent_root)},
+                    protected_by=orphan.protected_by,
+                    details=orphan_details,
                 )
             )
         else:
@@ -247,9 +272,9 @@ def _classify_worktrees_and_builds(
                     category="orphan-worktree-dir",
                     path=orphan.path,
                     classification=CLASS_DURABLE,
-                    reason_codes=["orphan-worktree-dir"],
+                    reason_codes=["orphan-worktree-dir", orphan.evidence],
                     size=orphan.size,
-                    details={"parent_root": str(orphan.parent_root)},
+                    details=orphan_details,
                 )
             )
 
@@ -263,17 +288,16 @@ def _classify_worktrees_and_builds(
             continue
         all_paths = [str(r.repo_root) for r in group]
         for repo in group:
-            main_wt = repo.worktrees[0] if repo.worktrees else None
-            if main_wt is not None and main_wt.live_protected:
+            main_wt = repo.worktrees[0]
+            if not in_scope(scope, repo.repo_root) or main_wt.live_protected:
                 continue
-            size = main_wt.size if main_wt is not None else measure_path(repo.repo_root)
             items.append(
                 _make_item(
                     category="duplicate-clone",
                     path=repo.repo_root,
                     classification=CLASS_TRIAGE,
                     reason_codes=["duplicate-origin-clone"],
-                    size=size,
+                    size=main_wt.size,
                     details={
                         "origin_url": repo.origin_url,
                         "normalized_origin": norm_origin,
@@ -285,7 +309,9 @@ def _classify_worktrees_and_builds(
     return items
 
 
-def _classify_salvage(config: DiskHygieneConfig, liveness: LivenessSnapshot) -> list[dict[str, Any]]:
+def _classify_salvage(
+    config: DiskHygieneConfig, liveness: LivenessSnapshot, sizer: SizeIndex, scope: Scope | None
+) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     if not config.salvage_root.is_dir():
         return items
@@ -301,23 +327,24 @@ def _classify_salvage(config: DiskHygieneConfig, liveness: LivenessSnapshot) -> 
     for child in children:
         resolved = _safe_resolve(child)
         manifest_path = resolved / "manifest.json"
-        if not manifest_path.is_file():
+        if not in_scope(scope, resolved) or not manifest_path.is_file():
             continue
-        size = measure_path(resolved)
-        live_reasons = evaluate_liveness(
+        size = sizer.measure(resolved)
+        protection = explain_liveness(
             resolved,
             liveness,
             config,
             latest_mtime=size.latest_mtime,
             check_recent_activity=False,
         )
-        if live_reasons:
+        if protection.reasons:
             items.append(
                 _make_item(
                     category="salvage-bundle",
                     path=resolved,
                     classification=CLASS_LIVE,
-                    reason_codes=live_reasons,
+                    reason_codes=protection.reasons,
+                    protected_by=protection.sources,
                     size=size,
                 )
             )
@@ -372,6 +399,8 @@ def _classify_staging_and_series(
     inventories: list[RepoInventory],
     liveness: LivenessSnapshot,
     known_paths: set[Path],
+    sizer: SizeIndex,
+    scope: Scope | None,
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     cold_configured = config.cold_archive is not None
@@ -426,21 +455,24 @@ def _classify_staging_and_series(
         latest_rev, latest_path, _latest_kind = members[-1]
         for rev_tuple, path, _kind in members[:-1]:
             superseded_paths.add(path)
-            size = measure_path(path)
-            live_reasons = evaluate_liveness(
+            if not in_scope(scope, path):
+                continue
+            size = sizer.measure(path)
+            protection = explain_liveness(
                 path,
                 liveness,
                 config,
                 latest_mtime=size.latest_mtime,
                 check_recent_activity=True,
             )
-            if live_reasons:
+            if protection.reasons:
                 items.append(
                     _make_item(
                         category="versioned-series",
                         path=path,
                         classification=CLASS_LIVE,
-                        reason_codes=live_reasons,
+                        reason_codes=protection.reasons,
+                        protected_by=protection.sources,
                         size=size,
                         details={"series": series_name, "revision": rev_tuple[0], "latest_path": str(latest_path)},
                     )
@@ -464,10 +496,10 @@ def _classify_staging_and_series(
                 )
 
     for path, kind in matched_entries:
-        if path in superseded_paths:
+        if path in superseded_paths or not in_scope(scope, path):
             continue
-        size = measure_path(path)
-        live_reasons = evaluate_liveness(
+        size = sizer.measure(path)
+        protection = explain_liveness(
             path,
             liveness,
             config,
@@ -475,13 +507,14 @@ def _classify_staging_and_series(
             check_recent_activity=True,
         )
         category = "historical-artifact" if kind == "historical" else "staging-dir"
-        if live_reasons:
+        if protection.reasons:
             items.append(
                 _make_item(
                     category=category,
                     path=path,
                     classification=CLASS_LIVE,
-                    reason_codes=live_reasons,
+                    reason_codes=protection.reasons,
+                    protected_by=protection.sources,
                     size=size,
                 )
             )
@@ -501,7 +534,9 @@ def _classify_staging_and_series(
     return items
 
 
-def _classify_agent_logs(config: DiskHygieneConfig, liveness: LivenessSnapshot) -> list[dict[str, Any]]:
+def _classify_agent_logs(
+    config: DiskHygieneConfig, liveness: LivenessSnapshot, sizer: SizeIndex, scope: Scope | None
+) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     cold_configured = config.cold_archive is not None
     for root in config.agent_log_roots:
@@ -516,21 +551,24 @@ def _classify_agent_logs(config: DiskHygieneConfig, liveness: LivenessSnapshot) 
             continue
         for child in children:
             resolved = _safe_resolve(child)
-            size = measure_path(resolved)
-            live_reasons = evaluate_liveness(
+            if not in_scope(scope, resolved):
+                continue
+            size = sizer.measure(resolved)
+            protection = explain_liveness(
                 resolved,
                 liveness,
                 config,
                 latest_mtime=size.latest_mtime,
                 check_recent_activity=True,
             )
-            if live_reasons:
+            if protection.reasons:
                 items.append(
                     _make_item(
                         category="agent-log",
                         path=resolved,
                         classification=CLASS_LIVE,
-                        reason_codes=live_reasons,
+                        reason_codes=protection.reasons,
+                        protected_by=protection.sources,
                         size=size,
                     )
                 )
@@ -573,12 +611,14 @@ def _classify_agent_logs(config: DiskHygieneConfig, liveness: LivenessSnapshot) 
     return items
 
 
-def _classify_bounded_caches(config: DiskHygieneConfig) -> list[dict[str, Any]]:
+def _classify_bounded_caches(
+    config: DiskHygieneConfig, sizer: SizeIndex, scope: Scope | None
+) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for rule in config.bounded_caches:
-        if not rule.path.exists():
+        if not in_scope(scope, rule.path) or not rule.path.exists():
             continue
-        size = measure_path(rule.path)
+        size = sizer.measure(rule.path)
         budget = _probe_tool_cache_cap(rule)
         uncapped = budget is None
         over_budget = budget is not None and size.logical_bytes > budget
@@ -621,6 +661,7 @@ def _classify_bounded_caches(config: DiskHygieneConfig) -> list[dict[str, Any]]:
 def detect_structural_findings(
     inventories: list[RepoInventory],
     config: DiskHygieneConfig,
+    sizer: SizeIndex,
 ) -> list[dict[str, Any]]:
     """Detect repeated per-worktree shareable caches and oversized per-worktree build dirs."""
     findings: list[dict[str, Any]] = []
@@ -647,7 +688,7 @@ def detect_structural_findings(
                     cand = wt.path / pat
                     if cand.is_dir() and not cand.is_symlink():
                         matched_paths.append(cand)
-                        matched_reports.append(measure_path(cand))
+                        matched_reports.append(sizer.measure(cand))
                 if len(matched_paths) < 2:
                     continue
                 combined = combine_size_reports(matched_reports)
@@ -702,7 +743,11 @@ def classify_all(
     orphans: list[OrphanWorktreeDir],
     config: DiskHygieneConfig,
     liveness: LivenessSnapshot,
+    sizer: SizeIndex | None = None,
+    scope: Scope | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return (items, structural findings); a scoped run yields only in-scope items and no findings."""
+    sizer = sizer or SizeIndex()
     known_paths: set[Path] = set()
     for repo in inventories:
         known_paths.add(repo.repo_root)
@@ -714,12 +759,12 @@ def classify_all(
         known_paths.add(cache.path)
 
     items: list[dict[str, Any]] = []
-    items.extend(_classify_worktrees_and_builds(inventories, orphans, config, liveness))
-    items.extend(_classify_salvage(config, liveness))
-    items.extend(_classify_staging_and_series(config, inventories, liveness, known_paths))
-    items.extend(_classify_agent_logs(config, liveness))
-    items.extend(_classify_bounded_caches(config))
+    items.extend(_classify_worktrees_and_builds(inventories, orphans, config, liveness, scope))
+    items.extend(_classify_salvage(config, liveness, sizer, scope))
+    items.extend(_classify_staging_and_series(config, inventories, liveness, known_paths, sizer, scope))
+    items.extend(_classify_agent_logs(config, liveness, sizer, scope))
+    items.extend(_classify_bounded_caches(config, sizer, scope))
 
     items.sort(key=lambda it: (it["classification"], -int(it["reclaimable_bytes"]), it["path"]))
-    structural = detect_structural_findings(inventories, config)
+    structural = detect_structural_findings(inventories, config, sizer) if scope is None else []
     return items, structural

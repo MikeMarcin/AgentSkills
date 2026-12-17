@@ -14,52 +14,54 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
-from dh_apfs import measure_path
 from dh_apply import ApplyError, execute_plan, load_and_verify_plan
 from dh_archive import query_archive_index
-from dh_classify import (
-    CLASS_CACHE,
-    CLASS_DURABLE,
-    CLASS_LIVE,
-    CLASS_TRIAGE,
-    classify_all,
-)
+from dh_classify import CLASS_CACHE, CLASS_DURABLE, CLASS_LIVE
 from dh_config import (
     ConfigError,
-    DiskHygieneConfig,
     WatchConfig,
     load_config,
     resolve_config_path,
     starter_config_template,
 )
-from dh_liveness import collect_liveness
-from dh_plan import PlanRefusalError, build_plan
-from dh_snapshots import (
-    build_snapshot_record,
-    collect_headroom,
-    compute_deltas,
-    format_iso,
-    load_relevant_snapshots,
-    parse_duration_seconds,
-    save_snapshot,
-    utc_now,
+from dh_inventory import (
+    collect_inventory,
+    load_scan,
+    refresh_for_plan,
+    run_scan,
+    run_scoped_scan,
+    summarize_worktrees,
 )
+from dh_plan import PlanRefusalError, build_plan
+from dh_report import DEFAULT_LIMIT, fmt_bytes as _fmt_bytes, render_scan_text, render_worktrees_text
+from dh_snapshots import format_iso, parse_duration_seconds
 from dh_watch import evaluate_watch_check, render_schedule
-from dh_worktrees import collect_worktrees_and_orphans
 
-SCAN_SCHEMA = "disk-hygiene.scan.v1"
 WORKTREES_SCHEMA = "disk-hygiene.worktrees.v1"
 INIT_SCHEMA = "disk-hygiene.init-config.v1"
+LIMIT_HELP = "Items to list per text section (0 for all)."
 
 
-def _fmt_bytes(num: int) -> str:
-    sign = "-" if num < 0 else ""
-    val = float(abs(num))
-    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
-        if val < 1024.0 or unit == "TiB":
-            return f"{sign}{val:.1f} {unit}" if unit != "B" else f"{sign}{int(val)} B"
-        val /= 1024.0
-    return f"{sign}{int(val)} B"
+def expand_ids(values: list[str] | None) -> list[str]:
+    """Accept IDs as separate arguments, comma/whitespace/newline separated, or as @FILE."""
+    ids: list[str] = []
+    for value in values or []:
+        text = value
+        if value.startswith("@"):
+            try:
+                lines = Path(value[1:]).expanduser().read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError) as exc:
+                raise PlanRefusalError("invalid_argument", f"Cannot read item IDs from {value[1:]}: {exc}") from exc
+            text = " ".join(line.split("#", 1)[0] for line in lines)
+        ids.extend(text.replace(",", " ").split())
+    return list(dict.fromkeys(ids))
+
+
+def _write_json_atomically(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.parent / f".{path.name}.tmp"
+    tmp_path.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    os.replace(tmp_path, path)
 
 
 def _emit_json(payload: dict[str, Any], *, compact: bool = False) -> None:
@@ -108,236 +110,26 @@ def _cmd_init_config(args: argparse.Namespace) -> int:
     return 0
 
 
-def _collect_root_totals(config: DiskHygieneConfig) -> dict[str, int]:
-    totals: dict[str, int] = {}
-    for root in config.watched_roots():
-        if root.exists():
-            totals[str(root)] = measure_path(root).reclaimable_bytes
-        else:
-            totals[str(root)] = 0
-    return totals
-
-
-def _summarize_worktrees(inventories: list[Any], orphans: list[Any]) -> dict[str, int]:
-    total = 0
-    missing = 0
-    merged_clean = 0
-    dirty_or_unmerged = 0
-    locked = 0
-    live = 0
-    for repo in inventories:
-        for wt in repo.worktrees:
-            total += 1
-            if wt.locked:
-                locked += 1
-            if wt.live_protected:
-                live += 1
-            if wt.missing or wt.prunable:
-                missing += 1
-            elif not wt.is_main:
-                if wt.merged_into_default is True and wt.modified == 0 and wt.untracked == 0:
-                    merged_clean += 1
-                else:
-                    dirty_or_unmerged += 1
-    return {
-        "registered_total": total,
-        "missing_prunable": missing,
-        "merged_clean_idle": merged_clean,
-        "dirty_or_unmerged": dirty_or_unmerged,
-        "locked": locked,
-        "live_protected": live,
-        "unregistered_orphans": len(orphans),
-    }
-
-
-def _render_worktrees_text(payload: dict[str, Any]) -> str:
-    lines = ["Worktree inventory (size-independent):"]
-    rows = payload["worktrees"]
-    if not rows:
-        lines.append("  (no registered Git worktrees found under configured repo_roots)")
-    for wt in rows:
-        flags: list[str] = []
-        if wt["is_main"]:
-            flags.append("MAIN")
-        if wt["missing"] or wt["prunable"]:
-            flags.append("MISSING")
-        elif wt["merged_into_default"] is True and wt["modified"] == 0 and wt["untracked"] == 0:
-            flags.append("MERGED,CLEAN")
-        else:
-            if wt["merged_into_default"] is False:
-                flags.append("UNMERGED")
-            if wt["modified"] or wt["untracked"]:
-                flags.append(f"DIRTY({wt['modified']}m,{wt['untracked']}u)")
-        if wt["locked"]:
-            flags.append("LOCKED")
-        if wt["live_protected"]:
-            flags.append("LIVE")
-        flag_str = ",".join(flags) or "OK"
-        branch = wt["branch"] or ("detached" if wt["detached"] else "-")
-        lines.append(
-            f"  [{flag_str}] {wt['repo']} ({branch}) "
-            f"logical={_fmt_bytes(wt['logical_bytes'])} reclaim={_fmt_bytes(wt['reclaimable_bytes'])} "
-            f"{wt['path']}"
-        )
-    if payload["orphans"]:
-        lines.append("Unregistered orphan worktree directories:")
-        for orph in payload["orphans"]:
-            tag = "LIVE" if orph["live_protected"] else "ORPHAN"
-            lines.append(
-                f"  [{tag}] reclaim={_fmt_bytes(orph['reclaimable_bytes'])} {orph['path']}"
-            )
-    return "\n".join(lines)
-
-
-def _render_scan_text(payload: dict[str, Any]) -> str:
-    head = payload["headroom"]
-    lines = [
-        f"Disk Hygiene Scan ({payload['generated_at']})",
-        f"Headroom: {_fmt_bytes(head['free_bytes'])} free / {_fmt_bytes(head['total_bytes'])} total "
-        f"({head['free_percent']}% free), APFS local snapshots: {head['apfs_local_snapshots']['count']}",
-    ]
-    deltas = payload["deltas"]
-    if deltas["has_prior"] and deltas["previous"] is not None:
-        prev = deltas["previous"]
-        lines.append(f"Delta vs previous snapshot ({prev['baseline_generated_at']}):")
-        for entry in prev["top_growing_roots"]:
-            lines.append(f"  +{_fmt_bytes(entry['delta_bytes'])}  {entry['root']}")
-    lines.append(_render_worktrees_text({"worktrees": payload["worktrees"], "orphans": payload["orphans"]}))
-    durable = [it for it in payload["items"] if it["classification"] == CLASS_DURABLE]
-    lines.append(f"Durable reclaimable items ({len(durable)}):")
-    for it in durable[:15]:
-        lines.append(
-            f"  {_fmt_bytes(it['reclaimable_bytes']):>10}  [{it['category']}] {','.join(it['reason_codes'])}  {it['path']}"
-        )
-    caches = [it for it in payload["items"] if it["classification"] == CLASS_CACHE]
-    if caches:
-        lines.append(f"Bounded caches ({len(caches)} — never wipe during normal prune):")
-        for it in caches:
-            advice = it.get("details", {}).get("cap_advice") or "within budget"
-            lines.append(f"  {_fmt_bytes(it['logical_bytes']):>10}  {it['path']}  ({advice})")
-    if payload["structural_findings"]:
-        lines.append(f"Structural findings ({len(payload['structural_findings'])}):")
-        for f in payload["structural_findings"]:
-            lines.append(
-                f"  [{f['kind']}] {f['repo']} {f.get('pattern', f.get('rel_path', ''))}: "
-                f"{f['recommendation']}"
-            )
-    return "\n".join(lines)
-
-
 def _cmd_worktrees(args: argparse.Namespace) -> int:
     config = load_config(args.config)
-    liveness = collect_liveness()
-    inventories, orphans = collect_worktrees_and_orphans(config, liveness)
-    flat_worktrees = [wt.to_dict() for repo in inventories for wt in repo.worktrees]
+    inventory = collect_inventory(config, classify=False)
     payload = {
         "ok": True,
         "schema": WORKTREES_SCHEMA,
-        "generated_at": format_iso(utc_now()),
+        "generated_at": format_iso(inventory.generated_at),
         "config_path": str(config.config_path),
         "include_small": True,
-        "liveness": liveness.to_summary(),
-        "summary": _summarize_worktrees(inventories, orphans),
-        "worktrees": flat_worktrees,
-        "orphans": [o.to_dict() for o in orphans],
+        "liveness": inventory.liveness.to_summary(),
+        "summary": summarize_worktrees(inventory.worktrees, inventory.orphans),
+        "worktrees": inventory.worktrees,
+        "orphans": inventory.orphans,
+        "unverified_worktree_dirs": inventory.unverified_worktree_dirs,
     }
     if args.text:
-        print(_render_worktrees_text(payload))
+        print(render_worktrees_text(payload))
     else:
         _emit_json(payload)
     return 0
-
-
-def _run_scan_payload(
-    config: DiskHygieneConfig,
-    *,
-    no_snapshot: bool,
-    since_seconds: float | None = None,
-) -> dict[str, Any]:
-    generated_at = utc_now()
-    liveness = collect_liveness(now_epoch=generated_at.timestamp())
-    inventories, orphans = collect_worktrees_and_orphans(config, liveness)
-    items, structural_findings = classify_all(inventories, orphans, config, liveness)
-
-    anchor = config.repo_roots[0] if config.repo_roots else config.config_path.parent
-    headroom = collect_headroom(anchor)
-    root_totals = _collect_root_totals(config)
-    wt_summary = _summarize_worktrees(inventories, orphans)
-
-    category_totals: dict[str, int] = {
-        CLASS_DURABLE: 0,
-        CLASS_TRIAGE: 0,
-        CLASS_CACHE: 0,
-        CLASS_LIVE: 0,
-    }
-    for it in items:
-        cls = it["classification"]
-        if cls in category_totals:
-            category_totals[cls] += int(it["reclaimable_bytes"])
-
-    prior_snapshots = load_relevant_snapshots(config.snapshot_dir, generated_at, since_seconds=since_seconds)
-    snapshot_record = build_snapshot_record(
-        generated_at=generated_at,
-        headroom=headroom,
-        root_totals=root_totals,
-        category_totals=category_totals,
-        worktree_summary=wt_summary,
-    )
-    deltas = compute_deltas(snapshot_record, generated_at, prior_snapshots, since_seconds=since_seconds)
-
-    saved_snapshot_path: str | None = None
-    if not no_snapshot:
-        saved_snapshot_path = str(save_snapshot(config.snapshot_dir, snapshot_record, generated_at))
-
-    sizing_modes = sorted({wt.size.sizing_mode for repo in inventories for wt in repo.worktrees if not wt.missing})
-    if not sizing_modes:
-        sizing_modes = [measure_path(anchor).sizing_mode] if anchor.exists() else ["posix-blocks"]
-
-    return {
-        "ok": True,
-        "schema": SCAN_SCHEMA,
-        "generated_at": format_iso(generated_at),
-        "config_path": str(config.config_path),
-        "sizing_mode": sizing_modes[0],
-        "headroom": headroom,
-        "liveness": liveness.to_summary(),
-        "root_totals": root_totals,
-        "category_totals": category_totals,
-        "deltas": deltas,
-        "snapshot_saved": saved_snapshot_path,
-        "worktree_summary": wt_summary,
-        "worktrees": [wt.to_dict() for repo in inventories for wt in repo.worktrees],
-        "orphans": [o.to_dict() for o in orphans],
-        "items": items,
-        "structural_findings": structural_findings,
-    }
-
-
-def _run_plan_inventory(config: DiskHygieneConfig) -> dict[str, Any]:
-    """Lightweight live inventory for `plan` without --from-scan; skips headroom/root totals/snapshots."""
-    generated_at = utc_now()
-    liveness = collect_liveness(now_epoch=generated_at.timestamp())
-    inventories, orphans = collect_worktrees_and_orphans(config, liveness)
-    items, _ = classify_all(inventories, orphans, config, liveness)
-    premeasured: dict[str, Any] = {}
-    for repo in inventories:
-        for wt in repo.worktrees:
-            if not wt.missing and not wt.bare:
-                premeasured[str(wt.path)] = wt.size
-            for bd in wt.build_dirs:
-                premeasured[str(bd.path)] = bd.size
-    for orphan in orphans:
-        premeasured[str(orphan.path)] = orphan.size
-    sizing_modes = sorted({wt.size.sizing_mode for repo in inventories for wt in repo.worktrees if not wt.missing})
-    return {
-        "ok": True,
-        "schema": SCAN_SCHEMA,
-        "generated_at": format_iso(generated_at),
-        "config_path": str(config.config_path),
-        "sizing_mode": sizing_modes[0] if sizing_modes else "posix-blocks",
-        "items": items,
-        "_premeasured_sizes": premeasured,
-    }
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
@@ -347,21 +139,36 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         try:
             since_seconds = parse_duration_seconds(args.since)
         except ValueError as exc:
-            _emit_json(ConfigError("invalid_argument", str(exc)).to_dict())
-            return 2
+            raise ConfigError("invalid_argument", str(exc)) from exc
 
-    payload = _run_scan_payload(config, no_snapshot=bool(args.no_snapshot), since_seconds=since_seconds)
-    if getattr(args, "out", None) is not None:
-        out_path = Path(args.out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = out_path.parent / f".{out_path.name}.tmp"
-        tmp_path.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
-        os.replace(tmp_path, out_path)
-        payload["scan_path"] = str(out_path.resolve())
-    if args.text:
-        print(_render_scan_text(payload))
+    item_ids = expand_ids(args.items)
+    if args.paths or item_ids:
+        if item_ids and args.from_scan is None:
+            raise ConfigError("invalid_argument", "scan --items needs --from-scan SCAN.json; use --paths without one.")
+        if args.since:
+            raise ConfigError("invalid_argument", "--since needs a full scan; drop --paths/--items.")
+        payload = run_scoped_scan(
+            config,
+            prior=load_scan(args.from_scan) if args.from_scan is not None else None,
+            paths=[path.expanduser().resolve() for path in args.paths],
+            item_ids=item_ids,
+        )
+    elif args.from_scan is not None:
+        raise ConfigError("invalid_argument", "scan --from-scan needs --items or --paths naming what to refresh.")
     else:
-        _emit_json(payload, compact=bool(getattr(args, "compact", False)))
+        payload = run_scan(config, no_snapshot=bool(args.no_snapshot), since_seconds=since_seconds)
+    if args.out is not None:
+        _write_json_atomically(args.out, payload)
+        payload["scan_path"] = str(args.out.resolve())
+    if args.text:
+        print(render_scan_text(payload, limit=args.limit))
+    else:
+        _emit_json(payload, compact=bool(args.compact))
+    return 0
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    print(render_scan_text(load_scan(args.from_scan), limit=args.limit))
     return 0
 
 
@@ -382,6 +189,12 @@ def _render_plan_text(plan: dict[str, Any]) -> str:
             f"  [{act['action_id']}] {act['action']:28} "
             f"{_fmt_bytes(act['estimated_bytes']['reclaimable_bytes']):>10}  {act['path']}"
         )
+        for parent in act.get("remove_if_empty") or []:
+            lines.append(f"         then remove if left empty: {parent}")
+    for row in plan.get("skipped") or []:
+        lines.append(f"Skipped: {row['item_id']} {', '.join(row['reasons'])} {row['path']}. {row.get('plan_fix', '')}")
+    for row in plan.get("reclassified") or []:
+        lines.append(f"Changed since the scan: {row['id']} {row['from']} -> {row['to'] or 'gone'} {row['path']}")
     return "\n".join(lines)
 
 
@@ -399,23 +212,49 @@ def _render_apply_text(result: dict[str, Any]) -> str:
         elif row["status"] == "failed":
             extra = f" ({(row.get('error') or {}).get('message', '')})"
         lines.append(f"  [{row['action_id']}] {row['status']:8} {row['action']:28} {row['path']}{extra}")
+        for parent in row.get("removed_empty_parents") or []:
+            lines.append(f"         removed empty parent {parent}")
     return "\n".join(lines)
+
+
+def _plan_candidate_paths(args: argparse.Namespace, scan_payload: dict[str, Any], explicit: set[str]) -> set[Path]:
+    """Return the targets whose current state can change what this selection plans.
+
+    Live-protected targets are included because they may have gone idle since the scan; primary
+    checkouts are not, because no bulk selector can ever remove one.
+    """
+    paths: set[Path] = set()
+    for item in scan_payload.get("items") or []:
+        category, cls = item["category"], item["classification"]
+        bulk = (
+            args.tier is not None
+            or (args.worktrees_only and category in {"worktree", "orphan-worktree-dir"})
+            or ((args.expired_salvage or args.archive_salvage) and category == "salvage-bundle")
+        )
+        if args.archive_salvage and category == "salvage-bundle":
+            eligible = True
+        else:
+            eligible = cls in {CLASS_DURABLE, CLASS_LIVE} and not (item.get("details") or {}).get("is_main")
+        if cls != CLASS_CACHE and (item["id"] in explicit or (bulk and eligible)):
+            paths.add(Path(item["path"]))
+    return paths
 
 
 def _cmd_plan(args: argparse.Namespace) -> int:
     config = load_config(args.config)
+    selections = {
+        name: expand_ids(getattr(args, name))
+        for name in ("items", "salvage_worktrees", "allow_dirty", "archive_items")
+    }
+    reclassified: list[dict[str, Any]] = []
     if args.from_scan is not None:
-        scan_path = Path(args.from_scan)
-        if not scan_path.is_file():
-            raise PlanRefusalError("scan_not_found", f"Scan file not found: {scan_path}")
-        try:
-            scan_payload = json.loads(scan_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise PlanRefusalError("invalid_scan", f"Failed to parse scan JSON at {scan_path}: {exc}") from exc
-        if not isinstance(scan_payload, dict) or scan_payload.get("schema") != SCAN_SCHEMA:
-            raise PlanRefusalError("invalid_scan", f"Expected scan schema {SCAN_SCHEMA!r} in {scan_path}.")
+        scan_payload = load_scan(args.from_scan)
+        explicit = {item_id for ids in selections.values() for item_id in ids}
+        paths = _plan_candidate_paths(args, scan_payload, explicit)
+        scan_payload, inventory, reclassified = refresh_for_plan(config, scan_payload, paths)
     else:
-        scan_payload = _run_plan_inventory(config)
+        inventory = collect_inventory(config)
+        scan_payload = {"items": inventory.items, "sizing_mode": (inventory.sizing_modes or ["posix-blocks"])[0]}
 
     strip_opt: bool | None = None
     if getattr(args, "strip_builds", False):
@@ -426,25 +265,26 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     plan = build_plan(
         scan_payload=scan_payload,
         config=config,
-        item_ids=args.items,
+        item_ids=selections["items"],
         tier=args.tier,
         worktrees_only=bool(args.worktrees_only),
         expired_salvage=bool(args.expired_salvage),
         archive_salvage=bool(args.archive_salvage),
-        salvage_worktrees=args.salvage_worktrees,
-        allow_dirty=args.allow_dirty,
-        archive_items=getattr(args, "archive_items", None),
+        salvage_worktrees=selections["salvage_worktrees"],
+        allow_dirty=selections["allow_dirty"],
+        archive_items=selections["archive_items"],
         delete_merged_branches=bool(args.delete_merged_branches),
         strip_builds=strip_opt,
+        registered_worktrees=inventory.registered_worktrees,
+        checkouts=inventory.checkouts,
+        sizer=inventory.sizer,
     )
+    if args.from_scan is not None:
+        plan["reclassified"] = reclassified
 
     if args.out is not None:
-        out_path = Path(args.out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = out_path.parent / f".{out_path.name}.tmp"
-        tmp_path.write_text(json.dumps(plan, indent=2, sort_keys=False) + "\n", encoding="utf-8")
-        os.replace(tmp_path, out_path)
-        plan["plan_path"] = str(out_path.resolve())
+        _write_json_atomically(args.out, plan)
+        plan["plan_path"] = str(args.out.resolve())
 
     if args.text:
         print(_render_plan_text(plan))
@@ -551,7 +391,7 @@ def _cmd_watch(args: argparse.Namespace) -> int:
         return 0
 
     config = load_config(args.config)
-    scan_payload = _run_scan_payload(config, no_snapshot=False)
+    scan_payload = run_scan(config, no_snapshot=False)
     result = evaluate_watch_check(
         scan_payload,
         config,
@@ -590,6 +430,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--out", type=Path, default=None, help="Write canonical scan JSON atomically to PATH for reuse with plan --from-scan.")
     p_scan.add_argument("--compact", action="store_true", help="Emit single-line compact JSON to stdout.")
 
+    p_scan.add_argument(
+        "--paths", nargs="+", action="extend", type=Path, default=[],
+        help="Refresh only targets at or below these paths; saves no snapshot.",
+    )
+    p_scan.add_argument(
+        "--items", nargs="+", action="extend", default=[], metavar="ID",
+        help="Refresh only these items of --from-scan. IDs: space or comma separated, or @FILE.",
+    )
+    p_scan.add_argument(
+        "--from-scan", type=Path, default=None, help="Earlier scan JSON to merge a --paths/--items refresh into."
+    )
+    p_scan.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help=LIMIT_HELP)
+
+    p_report = sub.add_parser("report", help="Print the six-section text report of a saved scan without rescanning.")
+    p_report.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_report.add_argument("--from-scan", type=Path, required=True, help="Scan JSON written by scan --out.")
+    p_report.add_argument("--text", action="store_true", default=True, help="Emit text (the only format).")
+    p_report.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help=LIMIT_HELP)
+
     p_wt = sub.add_parser("worktrees", help="List every registered Git worktree (any size) and orphan directories.")
     p_wt.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p_wt.add_argument("--json", action="store_true", default=True, help="Emit structured JSON (default).")
@@ -603,8 +462,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_plan = sub.add_parser("plan", help="Preview a deterministic hash-locked prune, declutter, salvage, or archive plan.")
     p_plan.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
-    p_plan.add_argument("--from-scan", type=Path, default=None, help="Use a previously saved scan --json file.")
-    p_plan.add_argument("--items", nargs="+", action="extend", default=[], help="Explicit scan item IDs to plan.")
+    p_plan.add_argument("--from-scan", type=Path, default=None, help="Select from a saved scan; candidates are re-checked live, nothing else is rescanned.")
+    p_plan.add_argument("--items", nargs="+", action="extend", default=[], help="Scan item IDs to plan: space or comma separated, or @FILE (as for every ID option).")
     p_plan.add_argument("--tier", type=str, default=None, help="Select tier (supported: safe-durable).")
     p_plan.add_argument("--worktrees-only", action="store_true", help="Select durable-reclaimable worktrees and orphans.")
     p_plan.add_argument("--expired-salvage", action="store_true", help="Select expired salvage bundles.")
@@ -703,6 +562,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_worktrees(args)
         if args.command == "scan":
             return _cmd_scan(args)
+        if args.command == "report":
+            return _cmd_report(args)
         if args.command == "plan":
             return _cmd_plan(args)
         if args.command == "apply":

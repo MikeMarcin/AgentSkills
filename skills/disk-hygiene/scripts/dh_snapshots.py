@@ -23,6 +23,14 @@ def format_iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def from_epoch(epoch: float) -> datetime:
+    """Convert a file timestamp, clamping the absurd values some tools write."""
+    try:
+        return datetime.fromtimestamp(epoch, timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return datetime.max.replace(tzinfo=timezone.utc)
+
+
 def parse_iso(raw: str) -> datetime | None:
     try:
         cleaned = raw.strip()
@@ -136,6 +144,16 @@ def _load_one_snapshot(path: Path) -> tuple[datetime, Path, dict[str, Any]] | No
     return (ts, path, data)
 
 
+def _chronological(item: tuple[Any, ...]) -> tuple[datetime, int, str]:
+    """Order by recorded second, then by write time: quick scans can share a second."""
+    path: Path = item[1]
+    try:
+        written = path.stat().st_mtime_ns
+    except OSError:
+        written = 0
+    return item[0], written, path.name
+
+
 def load_snapshots(snapshot_dir: Path) -> list[tuple[datetime, Path, dict[str, Any]]]:
     if not snapshot_dir.is_dir():
         return []
@@ -144,7 +162,7 @@ def load_snapshots(snapshot_dir: Path) -> list[tuple[datetime, Path, dict[str, A
         loaded = _load_one_snapshot(path)
         if loaded is not None:
             records.append(loaded)
-    records.sort(key=lambda item: (item[0], item[1].name))
+    records.sort(key=_chronological)
     return records
 
 
@@ -176,7 +194,7 @@ def load_relevant_snapshots(
         return load_snapshots(snapshot_dir)
     if not dated:
         return []
-    dated.sort(key=lambda item: (item[0], item[1].name))
+    dated.sort(key=_chronological)
     candidates: list[Path] = [dated[-1][1]]
     targets: list[tuple[datetime, float | None]] = [
         (generated_at - timedelta(hours=24), 12 * 3600.0 + 300.0),
@@ -195,7 +213,7 @@ def load_relevant_snapshots(
             records.append(loaded)
     if not records:
         return load_snapshots(snapshot_dir)
-    records.sort(key=lambda item: (item[0], item[1].name))
+    records.sort(key=_chronological)
     return records
 
 

@@ -19,15 +19,16 @@ CLI_SCRIPT = SCRIPTS_DIR / "disk_hygiene.py"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from fixture_isolation import isolate_config, isolated_env, make_stale_worktree  # noqa: E402
 import dh_apfs  # noqa: E402
 import dh_liveness  # noqa: E402
 
 
 def _run_cli(args: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None, script: Path = CLI_SCRIPT):
-    full_env = dict(os.environ)
-    full_env["PYTHONDONTWRITEBYTECODE"] = "1"
-    full_env.pop("DISK_HYGIENE_CONFIG", None)
+    full_env = isolated_env()
     if env:
         full_env.update(env)
     return subprocess.run(
@@ -96,7 +97,7 @@ def _tree_digest(root: Path) -> dict[str, tuple[str, int]]:
 
 def _write_config(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(isolate_config(data, path), indent=2) + "\n", encoding="utf-8")
     return path
 
 
@@ -373,9 +374,8 @@ class TestDiskHygieneInventory(unittest.TestCase):
             (wt_dirty / "README.md").write_text("modified\n", encoding="utf-8")
             (wt_dirty / "scratch.tmp").write_text("untracked\n", encoding="utf-8")
 
-            # 5. Unregistered orphan directory inside configured worktree_roots
-            orphan_dir = wt_root / "stray-orphan-dir"
-            orphan_dir.mkdir(parents=True)
+            # 5. Stale worktree whose registration is gone, inside configured worktree_roots
+            orphan_dir = make_stale_worktree(wt_root / "stray-orphan-dir", repo)
             (orphan_dir / "leftover.txt").write_text("orphan\n", encoding="utf-8")
 
             _backdate_tree(root, days_ago=10)

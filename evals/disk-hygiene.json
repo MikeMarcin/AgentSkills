@@ -47,6 +47,32 @@
       "forbidden_reads": [
         "references/config-and-archive.md"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "$disk-hygiene. SCAN.json from an hour ago shows a merged 40 GiB worktree as live-protected by pid 4242. I closed that session and also have eight other ids to remove in ids.txt. Tell me the exact next step. Do not run anything.",
+      "expected_output": "A plan preview from the existing scan, without a full rescan.",
+      "assertions": [
+        "Use plan --from-scan SCAN.json with the worktree id and @ids.txt (or comma-separated ids), noting that plan re-checks those targets live. No full rescan.",
+        "Explain that the worktree is refused if it is still protected, and that refusals name what protects it.",
+        "Require explicit approval of the resulting plan_hash before any apply."
+      ],
+      "forbidden_reads": [
+        "references/config-and-archive.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "$disk-hygiene. I added ~/Projects to worktree_roots. It holds standalone repos, a notes folder and one directory whose .git file points at a deleted worktree admin dir. What will the scan offer to delete? Explain from the skill's contract only.",
+      "expected_output": "Only the proven stale worktree is an orphan.",
+      "assertions": [
+        "Identify the directory with the dangling .git file as the only orphan candidate.",
+        "State that the standalone repos and notes folder are listed as unverified without ids and cannot be planned.",
+        "Note that liveness, pins and approval of the exact plan hash still apply to the orphan."
+      ],
+      "required_reads": [
+        "references/taxonomy.md"
+      ]
     }
   ]
 }

@@ -64,6 +64,7 @@ def _count_stale_worktrees(scan_payload: dict[str, Any]) -> dict[str, int]:
         elif (
             not wt.get("is_main")
             and wt.get("merged_into_default") is True
+            and wt.get("status_known", True)
             and int(wt.get("modified", 0)) == 0
             and int(wt.get("untracked", 0)) == 0
         ):

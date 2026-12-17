@@ -1,6 +1,7 @@
 """Fail-closed plan executor with plan_hash verification and immediate precondition re-checks."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hmac
 import json
 import os
@@ -11,18 +12,22 @@ import subprocess
 import sys
 from typing import Any
 
-from dh_config import DiskHygieneConfig
-from dh_liveness import collect_liveness, evaluate_liveness
+from dh_config import DiskHygieneConfig, matches_any_glob
+from dh_liveness import LivenessSnapshot, collect_liveness, evaluate_liveness
+from dh_orphans import inspect_unregistered_dir
 from dh_plan import (
     PLAN_SCHEMA,
     capture_target_identity,
     compute_plan_hash,
+    containment_errors,
+    empty_parent_candidates,
     is_bounded_cache_path,
-    validate_containment_and_symlinks,
+    is_watched_repo,
 )
 from dh_salvage import SalvageError, create_salvage_bundle
 from dh_snapshots import format_iso, parse_iso, utc_now
 from dh_worktrees import (
+    GIT_WORKERS,
     _discover_git_dirs,
     _git_common_dir,
     _git_is_merged,
@@ -32,6 +37,8 @@ from dh_worktrees import (
 )
 
 APPLY_SCHEMA = "disk-hygiene.apply.v1"
+# Git deletes the files itself; killing it midway through a huge build tree leaves half a worktree.
+WORKTREE_REMOVE_TIMEOUT = 3600.0
 
 
 class ApplyError(Exception):
@@ -144,20 +151,18 @@ def _query_repo_worktrees(repo_root: Path) -> tuple[list[dict[str, Any]], str | 
 
 
 def _collect_all_registered_worktrees(config: DiskHygieneConfig) -> set[Path]:
-    """Re-query all discovered repos under config.repo_roots to verify orphan status."""
-    registered: set[Path] = set()
-    seen_common: set[Path] = set()
-    for cand in _discover_git_dirs(config.repo_roots):
-        common = _git_common_dir(cand)
-        if common is None or common in seen_common:
-            continue
-        seen_common.add(common)
-        proc = _run_git_ro(cand, ["worktree", "list", "--porcelain"])
-        if proc is None or proc.returncode != 0:
-            continue
-        for entry in _parse_worktree_porcelain(proc.stdout):
-            registered.add(_safe_resolve(entry["path"]))
-    return registered
+    """Re-query every repository under config.repo_roots for the checkouts it registers now."""
+    candidates = _discover_git_dirs(config.repo_roots)
+    with ThreadPoolExecutor(max_workers=GIT_WORKERS) as pool:
+        commons = pool.map(_git_common_dir, candidates)
+        seeds = {common: cand for common, cand in zip(commons, candidates) if common is not None}
+        listings = pool.map(lambda seed: _run_git_ro(seed, ["worktree", "list", "--porcelain"]), seeds.values())
+        return {
+            _safe_resolve(entry["path"])
+            for proc in listings
+            if proc is not None and proc.returncode == 0
+            for entry in _parse_worktree_porcelain(proc.stdout)
+        }
 
 
 def load_and_verify_plan(plan_path: Path, approve_plan: str | None) -> dict[str, Any]:
@@ -232,7 +237,6 @@ def _reverify_action_preconditions(
     config: DiskHygieneConfig,
     *,
     pruned_repos: set[Path],
-    registered_cache: dict[str, set[Path]] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     """Immediately re-verify every safety precondition before executing an action."""
     blocking: list[str] = []
@@ -257,7 +261,10 @@ def _reverify_action_preconditions(
     repo_entries: list[dict[str, Any]] = []
     if repo_root is not None and repo_root.is_dir():
         repo_entries, default_ref = _query_repo_worktrees(repo_root)
-        for entry in repo_entries:
+        # Fresh registrations only: without them a parent CWD keeps protecting nested worktrees.
+        repo_key = _safe_resolve(repo_root)
+        for idx, entry in enumerate(repo_entries):
+            liveness.register_checkout(entry["resolved_path"], repo_key, linked=idx > 0)
             if entry["locked"]:
                 liveness.locked_worktrees.add(entry["resolved_path"])
             if entry["resolved_path"] == _safe_resolve(target) or str(entry["path"]) == str(target):
@@ -265,6 +272,7 @@ def _reverify_action_preconditions(
     context["wt_entry"] = wt_entry
     context["default_ref"] = default_ref
     context["repo_entries"] = repo_entries
+    context["liveness"] = liveness
 
     # 2. Hard bounded-cache refusal (always enforced regardless of plan flags)
     if is_bounded_cache_path(target, config):
@@ -272,22 +280,17 @@ def _reverify_action_preconditions(
 
     # 3. Watched-root containment & symlink-escape re-check
     expect_exists = act_type != "git-worktree-prune"
-    if act_type == "git-worktree-prune":
-        if repo_root is None:
-            blocking.append("missing_repo_root")
-        else:
-            blocking.extend(
-                validate_containment_and_symlinks(
-                    repo_root,
-                    config,
-                    expect_exists=True,
-                    allow_equal_repo_root=True,
-                )
-            )
-        if target.exists() or target.is_symlink():
-            blocking.append("target_unexpectedly_exists")
-    else:
-        blocking.extend(validate_containment_and_symlinks(target, config, expect_exists=True))
+    all_checkouts: set[Path] = set()
+    if act_type not in {"git-worktree-prune", "archive-and-remove"}:
+        all_checkouts = _collect_all_registered_worktrees(config)
+    registered_worktrees: list[Path] = []
+    if repo_root is not None and is_watched_repo(repo_root, config):
+        registered_worktrees = [entry["resolved_path"] for entry in repo_entries[1:]]
+    blocking.extend(
+        containment_errors(
+            act_type, target, action.get("repo_root"), config, registered_worktrees, all_checkouts
+        )
+    )
 
     # 4. Target identity (st_dev, st_ino, kind) re-check
     current_id = capture_target_identity(target)
@@ -352,8 +355,10 @@ def _reverify_action_preconditions(
         if act_type == "git-worktree-remove" and current_id["exists"] and current_id["kind"] == "dir":
             allow_dirty = bool(action.get("allow_dirty", False))
             if not allow_dirty or pre.get("require_git_clean"):
-                mod, untr = _git_status_counts(target)
-                if mod > 0 or untr > 0:
+                counts = _git_status_counts(target)
+                if counts is None:
+                    blocking.append("worktree_status_unknown")
+                elif any(counts):
                     blocking.append("worktree_became_dirty")
             if not allow_dirty or pre.get("require_git_merged"):
                 head_sha = wt_entry.get("head_sha") if wt_entry else None
@@ -386,21 +391,42 @@ def _reverify_action_preconditions(
                 blocking.append("salvage_manifest_invalid")
 
     elif act_type == "remove-dir" and pre.get("require_unregistered_orphan"):
-        if registered_cache is not None and "all" in registered_cache:
-            registered = registered_cache["all"]
-        else:
-            registered = _collect_all_registered_worktrees(config)
-            if registered_cache is not None:
-                registered_cache["all"] = registered
         res_target = _safe_resolve(target)
-        if any(_is_same_or_descendant(reg, res_target) or _is_same_or_descendant(res_target, reg) for reg in registered):
+        if any(_is_same_or_descendant(reg, res_target) or _is_same_or_descendant(res_target, reg) for reg in all_checkouts):
             blocking.append("registered_worktree_detected")
+        if inspect_unregistered_dir(target).evidence is None:
+            blocking.append("orphan_evidence_missing")
 
     elif act_type == "archive-and-remove":
         if config.cold_archive is None:
             blocking.append("cold_archive_not_configured")
 
     return list(dict.fromkeys(blocking)), context
+
+
+def _remove_empty_parents(
+    action: dict[str, Any], config: DiskHygieneConfig, liveness: LivenessSnapshot
+) -> list[str]:
+    """Remove the approved parents a removal left empty; os.rmdir refuses anything else."""
+    approved = set(action.get("remove_if_empty") or [])
+    repo_root = Path(action["repo_root"]) if action.get("repo_root") else None
+    occupied = liveness.processes_by_cwd()
+    removed: list[str] = []
+    for parent in empty_parent_candidates(Path(action["path"]), repo_root, config):
+        if (
+            str(parent) not in approved
+            or parent in occupied
+            or _safe_resolve(parent) != parent
+            or is_bounded_cache_path(parent, config)
+            or matches_any_glob(parent, config.protected_globs) is not None
+        ):
+            break
+        try:
+            os.rmdir(parent)
+        except OSError:
+            break
+        removed.append(str(parent))
+    return removed
 
 
 def execute_plan(
@@ -411,7 +437,6 @@ def execute_plan(
     """Execute an already hash-verified plan with immediate per-action precondition re-checks."""
     results: list[dict[str, Any]] = []
     pruned_repos: set[Path] = set()
-    registered_cache: dict[str, set[Path]] = {}
     applied_count = 0
     blocked_count = 0
     failed_count = 0
@@ -423,9 +448,7 @@ def execute_plan(
         target = Path(action["path"])
         repo_root = Path(action["repo_root"]) if action.get("repo_root") else None
 
-        blocking, ctx = _reverify_action_preconditions(
-            action, config, pruned_repos=pruned_repos, registered_cache=registered_cache
-        )
+        blocking, ctx = _reverify_action_preconditions(action, config, pruned_repos=pruned_repos)
         if blocking:
             blocked_count += 1
             results.append(
@@ -462,7 +485,6 @@ def execute_plan(
                     if proc.returncode != 0:
                         raise RuntimeError(proc.stderr.strip() or f"git worktree prune exited {proc.returncode}")
                     pruned_repos.add(resolved_repo)
-                    registered_cache.clear()
                     entry_result["details"] = {"git_output": (proc.stdout + proc.stderr).strip()}
                 # Confirm registration is gone
                 after_entries, _ = _query_repo_worktrees(repo_root)
@@ -475,10 +497,9 @@ def execute_plan(
                 if action.get("allow_dirty"):
                     cmd.append("--force")
                 cmd.append(str(target))
-                proc = _run_git_mut(repo_root, cmd)
+                proc = _run_git_mut(repo_root, cmd, timeout=WORKTREE_REMOVE_TIMEOUT)
                 if proc.returncode != 0:
                     raise RuntimeError(proc.stderr.strip() or f"git worktree remove exited {proc.returncode}")
-                registered_cache.clear()
                 details: dict[str, Any] = {}
                 branch = action.get("branch")
                 if action.get("delete_merged_branch") and branch:
@@ -504,7 +525,11 @@ def execute_plan(
                     config=config,
                 )
                 # Only remove worktree AFTER salvage creation & SHA-256 verification succeeded
-                proc = _run_git_mut(repo_root, ["worktree", "remove", "--force", str(target)])
+                proc = _run_git_mut(
+                    repo_root,
+                    ["worktree", "remove", "--force", str(target)],
+                    timeout=WORKTREE_REMOVE_TIMEOUT,
+                )
                 if proc.returncode != 0:
                     raise RuntimeError(
                         f"Salvage bundle saved at {salvage_info['salvage_dir']} but git worktree remove failed: "
@@ -531,6 +556,9 @@ def execute_plan(
             else:
                 raise RuntimeError(f"Unsupported action type: {act_type!r}")
 
+            removed_parents = _remove_empty_parents(action, config, ctx["liveness"])
+            if removed_parents:
+                entry_result["removed_empty_parents"] = removed_parents
             applied_count += 1
             total_estimated_reclaimed += est_bytes
             results.append(entry_result)

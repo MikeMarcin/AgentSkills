@@ -20,14 +20,15 @@ CLI_SCRIPT = SCRIPTS_DIR / "disk_hygiene.py"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from fixture_isolation import isolate_config, isolated_env, make_stale_worktree  # noqa: E402
 import dh_plan  # noqa: E402
 
 
 def _run_cli(args: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None):
-    full_env = dict(os.environ)
-    full_env["PYTHONDONTWRITEBYTECODE"] = "1"
-    full_env.pop("DISK_HYGIENE_CONFIG", None)
+    full_env = isolated_env()
     if env:
         full_env.update(env)
     return subprocess.run(
@@ -84,7 +85,7 @@ def _backdate_tree(root: Path, days_ago: float = 15.0) -> None:
 
 def _write_config(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(isolate_config(data, path), indent=2) + "\n", encoding="utf-8")
     return path
 
 
@@ -223,12 +224,10 @@ class TestDiskHygienePrune(unittest.TestCase):
             _git(repo, "worktree", "add", "-b", "b-live", str(wt_becomes_live), "main")
             _git(repo, "worktree", "add", "-b", "b-dirty", str(wt_becomes_dirty), "main")
 
-            orphan_symlink = wt_root / "orphan-swap"
-            orphan_symlink.mkdir(parents=True)
+            orphan_symlink = make_stale_worktree(wt_root / "orphan-swap", repo)
             (orphan_symlink / "a.txt").write_text("swap me\n", encoding="utf-8")
 
-            orphan_safe = wt_root / "orphan-safe"
-            orphan_safe.mkdir(parents=True)
+            orphan_safe = make_stale_worktree(wt_root / "orphan-safe", repo)
             (orphan_safe / "b.txt").write_text("safe to delete\n", encoding="utf-8")
 
             _backdate_tree(root, days_ago=10)
@@ -440,9 +439,8 @@ class TestDiskHygienePrune(unittest.TestCase):
             wt_tiny = wt_root / "wt-tiny-merged"
             _git(repo, "worktree", "add", "-b", "b-tiny-merged", str(wt_tiny), "main")
 
-            # 3. Unregistered orphan dir
-            orphan = wt_root / "orphan-leftover"
-            orphan.mkdir(parents=True)
+            # 3. Stale unregistered worktree dir
+            orphan = make_stale_worktree(wt_root / "orphan-leftover", repo)
             (orphan / "notes.txt").write_text("orphan\n", encoding="utf-8")
 
             # 4. Locked live worktree + dirty unselected worktree (must remain untouched)
