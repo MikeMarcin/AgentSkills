@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0185"
 title: "Show a proposed correction with its evidence and scope"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0184","ASK-0177"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0032-AC02","outcome":"pass","revision":"159c91b0a904fc5aba5530174283fe34efdcf36e","evidence":{"kind":"observation","detail":"test_curator.test_replacement preserved a historical negative note and unrelated older rule while correcting desktop guidance. Scope conflicts, stale inputs and a cycle were refused. Stable rerun produced no proposal."}}]
 ---
 
 # Show a proposed correction with its evidence and scope
