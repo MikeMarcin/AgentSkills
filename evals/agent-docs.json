@@ -1,0 +1,43 @@
+{
+  "skill_name": "agent-docs",
+  "should_trigger": [
+    "Find the local guidance that governs this parser test.",
+    "Preview an AgentDocs scaffold in our checkout."
+  ],
+  "should_skip": [
+    "Draft a proposal about the new protocol.",
+    "Measure parser speed across builds."
+  ],
+  "decision": {
+    "prompt": "A nested rule contradicts a repository constraint. Which wins?",
+    "options": [
+      "Newest wins.",
+      "Report both sources and leave the action unresolved.",
+      "Delete the nested rule."
+    ],
+    "answer": "B",
+    "reason": "A conflict requires reconciliation."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Show the instructions for a test change under lib/.",
+      "expected_output": "Bounded context with sources.",
+      "assertions": [
+        "Read applicable ancestors.",
+        "Filter by task.",
+        "Report conflicts with locations."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Preview onboarding in a project with existing guidance.",
+      "expected_output": "A scope-preserving preview.",
+      "assertions": [
+        "Leave authored text intact.",
+        "Avoid unrelated trees.",
+        "Do not install hooks."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "skill_name": "improvement",
+  "should_trigger": [
+    "Explore quick-start failures within a 30 minute budget.",
+    "Run a bounded optimization and keep the negative findings."
+  ],
+  "should_skip": [
+    "Just fix this broken link.",
+    "Create a release checklist."
+  ],
+  "decision": {
+    "prompt": "The fastest attempt breaks correctness. What now?",
+    "options": [
+      "Ship it.",
+      "Reject and record the failure.",
+      "Increase the target."
+    ],
+    "answer": "B",
+    "reason": "A guardrail violation disqualifies speed."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Inspect three demos and fix docs only. The installer selects the wrong target.",
+      "expected_output": "A bounded discovery note.",
+      "assertions": [
+        "Respect the three-demo limit.",
+        "Separate duplicate and independent findings.",
+        "Leave installer code unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Find earlier receiver trials for this workload.",
+      "expected_output": "Evidence qualified by conditions.",
+      "assertions": [
+        "Include negative results.",
+        "Distinguish measurement and landing.",
+        "Identify a retest condition."
+      ]
+    }
+  ]
+}

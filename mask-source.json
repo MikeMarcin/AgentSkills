@@ -2,6 +2,7 @@
   "schema_version": 1,
   "packages": {
     "acquire-audio": "skills/acquire-audio",
+    "agent-docs": "skills/agent-docs",
     "attended-review": "skills/attended-review",
     "author-issue": "skills/author-issue",
     "author-rfc": "skills/author-rfc",
@@ -15,6 +16,7 @@
     "grill-me": "skills/grill-me",
     "grill-rfc": "skills/grill-rfc",
     "implement-rfc": "skills/implement-rfc",
+    "improvement": "skills/improvement",
     "manage-agent-skills": "skills/manage-agent-skills",
     "pr-tour": "skills/pr-tour",
     "remote-station": "skills/remote-station",
