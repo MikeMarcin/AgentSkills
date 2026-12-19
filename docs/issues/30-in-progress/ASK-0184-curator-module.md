@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0184"
 title: "Enable curation for configured files without requiring a handbook"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0176"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
