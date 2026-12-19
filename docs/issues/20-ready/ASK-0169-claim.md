@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0169"
 title: "Prevent two sessions from finishing one claim"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0168"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC03","RFC-ASK-0028-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
