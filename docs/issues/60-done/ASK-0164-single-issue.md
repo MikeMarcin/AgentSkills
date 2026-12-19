@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0164"
 title: "File one verifiable outcome without a pack"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0027"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0027-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0027-AC01","outcome":"pass","revision":"b881e0b3bb93302b846b5d2c165b92fe266d7f33","evidence":{"kind":"observation","detail":"test_filing.Filing.test_native_round_trip filed and rediscovered the same independent Markdown through linked Git boards APP, LIB and private PRS. Removing epic metadata preserved empty dependencies. Changed bytes conflicted and a distinct UUID with the same title reserved a different ID."}}]
 ---
 
 # File one verifiable outcome without a pack
