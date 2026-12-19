@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0170"
 title: "Release only dependents whose evidence is satisfied"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0169","ASK-0174"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC05"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0028-AC05","outcome":"pass","revision":"d9f371479958dc1fd67baeace13645a1edf5843e","evidence":{"kind":"observation","detail":"test_evidence exercised accepted then withdrawn native Hand Back, blocked an active finish and verified independent landing. test_shared_board.test_done_and_cycle held cycles and external gaps and released a legacy dependent only after Done."}}]
 ---
 
 # Release only dependents whose evidence is satisfied
