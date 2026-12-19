@@ -120,3 +120,59 @@ class Guidance(unittest.TestCase):
                 ],
                 [],
             )
+
+    def test_contract_diff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        root,
+                        "-c",
+                        "user.name=Test",
+                        "-c",
+                        "user.email=test@example.invalid",
+                        *args,
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout
+
+            git("init", "-b", "main")
+            run(root, "scaffold", "--apply")
+            config = root / ".agent-docs.json"
+            cfg = json.loads(config.read_bytes())
+            cfg["sources"].append(
+                dict(kind="contract", path="spec.md", scope="app.py", status="current")
+            )
+            config.write_text(json.dumps(cfg))
+            for value in [1, 2]:
+                if value == 2:
+                    git("switch", "-c", "proposal")
+                (root / "app.py").write_text(f"limit = {value}\n")
+                (root / "check.py").write_text(
+                    f"from app import limit\nassert limit == {value}\n"
+                )
+                (root / "spec.md").write_text(
+                    f"Allow {value} per request. [Why](adr.md)\n"
+                )
+                (root / "adr.md").write_text(
+                    f"Batch size {value} fits the fixture. Larger batches exceed memory.\n"
+                )
+                git("add", ".")
+                git("commit", "-m", str(value))
+                subprocess.run([sys.executable, "-B", root / "check.py"], check=True)
+            self.assertEqual(
+                set(git("diff", "--name-only", "main...HEAD").splitlines()),
+                {"app.py", "check.py", "spec.md", "adr.md"},
+            )
+            for ref, value in [("main", 1), ("HEAD", 2)]:
+                result = run(
+                    root, "context", "app.py", "--task", "change", "--rev", ref
+                )
+                self.assertIn(f"Allow {value}", result["matches"][-1]["text"])
+                self.assertIn("Larger batches", git("show", ref + ":adr.md"))

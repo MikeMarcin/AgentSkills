@@ -43,3 +43,13 @@ Unclassified entries need review. Historical and superseded entries stay out.
 A source or anchor can include its reviewed SHA-256 in `sha256`. Keep extra
 build and inventory validation in the project's own profile and run those
 checks separately. No project-specific adapter is installed by default.
+
+## Review a standing contract
+
+Describe effective behavior in ordinary Markdown registered as a current
+contract. Compare `git diff TARGET...HEAD -- CODE TESTS SPEC ADR` and any
+working changes. Review the old and new wording using the same path and task
+with `--rev TARGET` and `--rev HEAD`. The branch proposes behavior for the
+target until integrated. Keep the rationale and rejected choices in a linked
+ADR. Leave the original RFC at its historical revision. If behavior is
+unchanged, record why the refactor needs no contract change in the review.
