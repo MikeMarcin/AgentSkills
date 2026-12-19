@@ -9,6 +9,14 @@ service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
 matching RFC workflow for each forwarding name.
 
+## Which implementation command to use
+
+Keep `implement-rfc` installed. It runs the workflow for both names.
+Use `implement-spec` for a card or standing specification change. It forwards
+the target and arguments to `implement-rfc` and resumes the same work.
+Existing RFC commands and scripts can keep using `implement-rfc`. Leave
+the project's configuration under `.mask/skill-config/implement-rfc/`.
+
 ## Switch from the RFC bundle
 
 From the intended project, check `mask capabilities --json`, `mask list --json`
@@ -30,7 +38,8 @@ Resolve collisions and conflicting pins before continuing.
 3. If the project has an RFC bundle selection, preview
    `mask bundle uninstall agentskills/rfc --dry-run --json`. Expect no skill
    removals. If any appear, keep both selections and inspect the actual
-   toolkit membership. No manual companion installs are needed.
+   toolkit membership. Remove only the old bundle selection. Uninstalling
+   the individual `implement-rfc` skill would break `implement-spec`.
 4. Check `mask status --check --json` and review the declaration and lockfile
    diff. Keep existing project rules, plans, claims and pending reviews.
 
