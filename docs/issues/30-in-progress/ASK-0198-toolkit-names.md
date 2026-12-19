@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0198"
 title: "Name the discovery skill improve and define the shared toolkit boundary"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"origin":"Toolkit naming follow-up","criterion_coverage":["AC01","AC02","AC03"]}
