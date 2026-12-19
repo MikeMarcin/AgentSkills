@@ -23,8 +23,12 @@ The authorized execution owner records the real pre-implementation baseline befo
 
 | Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
 |---|---|---|---|---|
-| RFC-ASK-0031-AC01 | ASK-0180 | A bounded discovery exercise finds a duplicate and a new improvement. Only the independent outcome becomes a new issue, with its source and disposition. The original scope and stop condition hold. | Not run | — |
-| RFC-ASK-0031-AC02 | ASK-0181 | Run the declared comparison against an unchanged baseline. Reject a faster result that breaks a guardrail and stop at the specified limit even when the target remains unmet. | Not run | — |
-| RFC-ASK-0031-AC03 | ASK-0182 | Retrieve a useful failure and a material uncommitted result by workload alone. Show source identities, conditions and retest triggers. A new landing receipt changes only the corresponding lifecycle fact. | Not run | — |
+| RFC-ASK-0031-AC01 | ASK-0180 | A bounded discovery exercise finds a duplicate and a new improvement. Only the independent outcome becomes a new issue, with its source and disposition. The original scope and stop condition hold. | Passed | Discovery walkthrough and independent installer draft, duplicate and incidental trials stayed out of the backlog (4c396f206c894634a67167b0998ceb400e480eb7) |
+| RFC-ASK-0031-AC02 | ASK-0181 | Run the declared comparison against an unchanged baseline. Reject a faster result that breaks a guardrail and stop at the specified limit even when the target remains unmet. | Passed | test_budget and test_drift_and_target, three-attempt limit, guardrail failures and incomparable control (5235e4e02238b717f2616a1b37288884daa8b10c) |
+| RFC-ASK-0031-AC03 | ASK-0182 | Retrieve a useful failure and a material uncommitted result by workload alone. Show source identities, conditions and retest triggers. A new landing receipt changes only the corresponding lifecycle fact. | Passed | test_retrieval and standalone historical receiver search, identity-bound landing only (19dc27f067b4f7b532c6e34e672679369ab6827f) |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
+
+## Execution record
+
+Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
