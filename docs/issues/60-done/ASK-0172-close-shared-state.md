@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0172"
 title: "Close RFC-ASK-0028 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0168","ASK-0169","ASK-0170","ASK-0171"]
 closeout_for: ["RFC-ASK-0028"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC01","RFC-ASK-0028-AC02","RFC-ASK-0028-AC03","RFC-ASK-0028-AC04","RFC-ASK-0028-AC05","RFC-ASK-0028-AC06"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0028-AC01","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}},{"criterion":"RFC-ASK-0028-AC02","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}},{"criterion":"RFC-ASK-0028-AC03","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}},{"criterion":"RFC-ASK-0028-AC04","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}},{"criterion":"RFC-ASK-0028-AC05","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}},{"criterion":"RFC-ASK-0028-AC06","outcome":"pass","revision":"f07d6ad29cc1a6e49c378d7338a2dc3d2070c086","evidence":{"kind":"observation","detail":"Reviewed all six rows. Two-process claim, lookup, reassignment, lost delivery and gated writes verified. Isolated Git to SQLite to Git preserved IDs, pending reviews and blocked predicates. No deployment."}}]
 ---
 
 # Close RFC-ASK-0028 against the reviewed evidence
