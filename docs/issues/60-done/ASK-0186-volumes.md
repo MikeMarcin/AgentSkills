@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0186"
 title: "Resolve a stable historical link through a sealed LFS volume"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0184"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC03","RFC-ASK-0032-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0032-AC03","outcome":"pass","revision":"c9f374fff0e535af9fcfcc99de3c84037f87906a","evidence":{"kind":"observation","detail":"test_history.test_search and test_unsafe used private LFS and a payload-skipping reader. Period, size and access split four volumes, repack made three. Workload, exact key and original alias resolved exact bytes. Unsafe and corrupt inputs failed. Scoped scratch reader fixed the initial local-transfer override failure."}},{"criterion":"RFC-ASK-0032-AC04","outcome":"pass","revision":"c9f374fff0e535af9fcfcc99de3c84037f87906a","evidence":{"kind":"observation","detail":"test_history.test_search and test_unsafe used private LFS and a payload-skipping reader. Period, size and access split four volumes, repack made three. Workload, exact key and original alias resolved exact bytes. Unsafe and corrupt inputs failed. Scoped scratch reader fixed the initial local-transfer override failure."}}]
 ---
 
 # Resolve a stable historical link through a sealed LFS volume
