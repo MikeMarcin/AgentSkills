@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0195"
 title: "Distinguish assignment from exclusive ownership"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0034"]
 depends_on: ["ASK-0193"]
 metadata: {"criterion_coverage":["RFC-ASK-0034-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
