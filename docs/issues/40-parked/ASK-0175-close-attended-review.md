@@ -2,11 +2,13 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0175"
 title: "Close RFC-ASK-0029 against the reviewed evidence"
-status: "In Progress"
+status: "Parked"
 rfcs: ["RFC-ASK-0029"]
 depends_on: ["ASK-0173","ASK-0174"]
 closeout_for: ["RFC-ASK-0029"]
 metadata: {"criterion_coverage":["RFC-ASK-0029-AC01","RFC-ASK-0029-AC02","RFC-ASK-0029-AC03","RFC-ASK-0029-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+parked_on: "human-review"
+acceptance: [{"criterion":"RFC-ASK-0029-AC01","outcome":"pending","revision":"3b625c13216583e3815a52ddae444f52e6ed0d10","evidence":{"kind":"observation","detail":"Native wiring verified. A genuine handback and reconciliation through the same private producer are required before RFC closeout. See adopted plan CONTINUATION.md."}},{"criterion":"RFC-ASK-0029-AC02","outcome":"pending","revision":"3b625c13216583e3815a52ddae444f52e6ed0d10","evidence":{"kind":"observation","detail":"Native wiring verified. A genuine handback and reconciliation through the same private producer are required before RFC closeout. See adopted plan CONTINUATION.md."}},{"criterion":"RFC-ASK-0029-AC03","outcome":"pending","revision":"3b625c13216583e3815a52ddae444f52e6ed0d10","evidence":{"kind":"observation","detail":"Native wiring verified. A genuine handback and reconciliation through the same private producer are required before RFC closeout. See adopted plan CONTINUATION.md."}},{"criterion":"RFC-ASK-0029-AC04","outcome":"pending","revision":"3b625c13216583e3815a52ddae444f52e6ed0d10","evidence":{"kind":"observation","detail":"Native wiring verified. A genuine handback and reconciliation through the same private producer are required before RFC closeout. See adopted plan CONTINUATION.md."}}]
 ---
 
 # Close RFC-ASK-0029 against the reviewed evidence
