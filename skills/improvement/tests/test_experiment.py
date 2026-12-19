@@ -80,3 +80,27 @@ class Trial(unittest.TestCase):
         self.assertIsNone(self.trial(24, 52, control=43)["effect"])
         self.assertEqual(self.trial(32, 60)["stop"], "target")
         self.trial(31, 60, code=1)
+
+    def test_retrieval(self):
+        self.trial(26, 44, False)
+        self.trial(30, 53)
+
+        def run(*args):
+            return json.loads(
+                subprocess.run(
+                    [sys.executable, SCRIPT.with_name("results.py"), self.base, *args],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    cwd=self.base,
+                ).stdout
+            )
+
+        a, b = run("find", "parser")
+        self.assertEqual((a["decision"], b["decision"]), ("rejected", "qualified"))
+        self.assertTrue(
+            all(x["landing"] is None and x["trial"]["retest"] for x in (a, b))
+        )
+        run("attach", b["measurement"], "landing", "fixture-ref")
+        b["landing"] = "fixture-ref"
+        self.assertEqual(run("find", "parser"), [a, b])

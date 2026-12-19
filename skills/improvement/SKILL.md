@@ -47,3 +47,16 @@ Replace the digest with the start result and report total elapsed minutes.
 Inconclusive attempts consume budget. A faster wrong answer or an excessive
 memory peak fails. Preserve the evidence, including rejected ideas and
 uncommitted improvements. Leave historical unknowns explicit.
+
+## Retrieve evidence
+
+`python3 scripts/results.py DIRECTORY find "workload terms"` reads plain
+`trial-*.json` records from individual studies. Each improvement.result.v1
+contains the original brief, inputs, source identity, decision, effect,
+dispersion, applicability, retest trigger and lifecycle fields. To record
+a verified later event use `attach MEASUREMENT_SHA landing REFERENCE` in
+place of `find QUERY`. The other fact kinds are `commit` and `review`.
+Facts are write-once alongside the exact result. Inspect the cited evidence.
+For old records map known conditions and samples explicitly, leave missing
+fields null and label superseding evidence and incompatibilities. A result
+alone cannot establish current guidance. Cite a reviewed current source too.
