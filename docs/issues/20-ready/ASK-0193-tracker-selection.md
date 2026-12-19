@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0193"
 title: "Select the existing external tracker with no new service"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0034"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0034-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
