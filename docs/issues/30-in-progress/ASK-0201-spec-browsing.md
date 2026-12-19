@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0201"
 title: "Browse standing specifications in the selected checkout"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"origin":"Spec browsing follow-up","criterion_coverage":["AC01","AC02","AC03"]}
