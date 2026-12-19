@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0194"
 title: "Preserve mapped work and recovery on the external path"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0034"]
 depends_on: ["ASK-0193"]
 metadata: {"criterion_coverage":["RFC-ASK-0034-AC02","RFC-ASK-0034-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0034-AC02","outcome":"pass","revision":"4139ae022c7c541a934fcbb288d53a72531b5d35","evidence":{"kind":"observation","detail":"49 source tests passed including test_personal_lifecycle_public, test_milestone_public and test_filing. Paired commit recovery preserved source isolation. Private filing retries reused native receipts, duplicate titles did not. Git has no generic exporter. The installed standalone milestone test lacked the repository fixture and passed from source."}},{"criterion":"RFC-ASK-0034-AC03","outcome":"pass","revision":"4139ae022c7c541a934fcbb288d53a72531b5d35","evidence":{"kind":"observation","detail":"49 source tests passed including test_personal_lifecycle_public, test_milestone_public and test_filing. Paired commit recovery preserved source isolation. Private filing retries reused native receipts, duplicate titles did not. Git has no generic exporter. The installed standalone milestone test lacked the repository fixture and passed from source."}}]
 ---
 
 # Preserve mapped work and recovery on the external path
