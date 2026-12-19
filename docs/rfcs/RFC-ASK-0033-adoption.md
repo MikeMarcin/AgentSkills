@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0033"
 title: "Qualify the toolkit in stages and preserve a way back"
-status: "Proposed"
+status: Implementing
 metadata: {"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
 ---
 

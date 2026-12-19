@@ -63,11 +63,11 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 | RFC | Status | Scope |
 |---|---|---|
-| RFC-ASK-0027 | Proposed | [Start with one issue and keep the authored plan](RFC-ASK-0027-issue-first.md) |
-| RFC-ASK-0028 | Proposed | [Coordinate workers without moving Markdown files](RFC-ASK-0028-shared-state.md) |
-| RFC-ASK-0029 | Proposed | [Bring exact revisions to a human and recover the decision](RFC-ASK-0029-attended-review.md) |
-| RFC-ASK-0030 | Proposed | [Install AgentDocs in an unfamiliar repository](RFC-ASK-0030-agentdocs.md) |
-| RFC-ASK-0031 | Proposed | [Find improvements and preserve useful experiments](RFC-ASK-0031-improvement.md) |
-| RFC-ASK-0032 | Proposed | [Curate guidance and retrieve sealed evidence](RFC-ASK-0032-curator.md) |
-| RFC-ASK-0033 | Proposed | [Qualify the toolkit in stages and preserve a way back](RFC-ASK-0033-adoption.md) |
-| RFC-ASK-0034 | Proposed | [Keep the existing external tracker and report its real capabilities](RFC-ASK-0034-external-trackers.md) |
+| RFC-ASK-0027 | Implementing | [Start with one issue and keep the authored plan](RFC-ASK-0027-issue-first.md) |
+| RFC-ASK-0028 | Implementing | [Coordinate workers without moving Markdown files](RFC-ASK-0028-shared-state.md) |
+| RFC-ASK-0029 | Implementing | [Bring exact revisions to a human and recover the decision](RFC-ASK-0029-attended-review.md) |
+| RFC-ASK-0030 | Implementing | [Install AgentDocs in an unfamiliar repository](RFC-ASK-0030-agentdocs.md) |
+| RFC-ASK-0031 | Implementing | [Find improvements and preserve useful experiments](RFC-ASK-0031-improvement.md) |
+| RFC-ASK-0032 | Implementing | [Curate guidance and retrieve sealed evidence](RFC-ASK-0032-curator.md) |
+| RFC-ASK-0033 | Implementing | [Qualify the toolkit in stages and preserve a way back](RFC-ASK-0033-adoption.md) |
+| RFC-ASK-0034 | Implementing | [Keep the existing external tracker and report its real capabilities](RFC-ASK-0034-external-trackers.md) |
