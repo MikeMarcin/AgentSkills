@@ -6,7 +6,8 @@
   ],
   "should_skip": [
     "Write a compact RFC using the decisions already listed. No interview.",
-    "Interview me about whether to renew my studio lease and push on weak assumptions."
+    "Interview me about whether to renew my studio lease and push on weak assumptions.",
+    "Check the draft pack for contradictions in the existing requirements. Send findings only, no interview."
   ],
   "decision": {
     "prompt": "A new answer changes the retry limit in a draft pack. What needs updating before continuing the interview?",
@@ -27,6 +28,14 @@
         "Walk through a timeout after a successful charge and the ambiguous retry.",
         "Ask for a decision on observable retry or deduplication semantics, offering a recommendation and cost.",
         "Do not assume a chosen fix or start implementation. Keep dependent questions for the next round."
+      ],
+      "required_reads": [
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/references/artifact-contract.md",
+        "skills/author-rfc/references/amendments.md"
       ]
     },
     {
@@ -37,6 +46,32 @@
         "Update the requirement and migration card to retain the field for two releases and propose checks across the removal boundary.",
         "Account for affected plan data and regeneration where necessary and keep the reporting milestone settled.",
         "Distinguish the actual answer from pending choices such as the exact starting version. No live adoption."
+      ],
+      "required_reads": [
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/SKILL.md",
+        "skills/author-rfc/references/artifact-contract.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Continue grilling my RFC, in chat only. I chose two retries, left the timeout open and confirmed the independent logging rule yesterday. The draft still says three retries. What changes and what is the next question?",
+      "expected_output": "A proposed correction and a focused next round.",
+      "assertions": [
+        "Show how the draft and its checks should change to two retries. Preserve logging.",
+        "Ask about the timeout with a recommendation and tradeoff. Leave it open until answered.",
+        "Do not edit files, start another interview, hand off to implementation or assume full confirmation."
+      ],
+      "required_reads": [
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
       ]
     }
   ]

@@ -2,11 +2,13 @@
   "skill_name": "attended-review",
   "should_trigger": [
     "Prepare a private human review of these two design candidates and record partial answers.",
-    "Resume the hosted acceptance session and reconcile the handback."
+    "Resume the hosted acceptance session and reconcile the handback.",
+    "The delivery receipt for my private offline review packet was lost. Recover that handback."
   ],
   "should_skip": [
     "Run automated unit tests and report failures.",
-    "Walk me one step at a time through manually signing into a new device."
+    "Walk me one step at a time through manually signing into a new device.",
+    "Check the RFC milestone for automated evidence gaps. No human review."
   ],
   "decision": {
     "prompt": "The saved session says hosted. The checkout now defaults to legacy. The hub already has a frozen handback. Which action is appropriate?",
@@ -26,7 +28,7 @@
       "assertions": [
         "Return a parseable object with schema_version 3 and one decision candidate with id clock and revision ui-17.",
         "Name both requested options and ask one plain-language decision with short criteria.",
-        "Use the manifest checker on the result when available. No launch, media, tracker clutter or assumed verdict."
+        "Check the manifest when the helper is available. Do not initialize a session, prepare, publish, launch or assume a verdict."
       ],
       "required_reads": [
         "references/question-authoring.md"
@@ -37,7 +39,8 @@
         "references/hub-publication.md",
         "references/tailscale-serve.md",
         "references/driver-wait.md",
-        "references/offline-and-recovery.md"
+        "references/offline-and-recovery.md",
+        "references/private-inbox.md"
       ]
     },
     {
@@ -78,12 +81,37 @@
     },
     {
       "id": 4,
-      "prompt": "A private offline snapshot reached its folder, but the receipt was lost. A correction is pending.",
+      "prompt": "The private local review inbox delivered frozen snapshot 17, but its receipt was lost. A correction is pending. The origin folder already contains a file for 17. Describe recovery without sending anything.",
       "expected_output": "Recover the exact archive first.",
       "assertions": [
-        "Verify origin, session, audience and digest.",
-        "Replay identical bytes and refuse a divergent destination.",
-        "Keep superseded verdicts distinct from current eligibility and landing."
+        "Verify the project, origin, recipient, session and frozen snapshot identity.",
+        "Retry delivery of sequence 17 with identical bytes only. Reconcile a divergent file before freezing the correction.",
+        "Preserve prior verdicts and pending items without inferring landing, resending live content or changing the writer."
+      ],
+      "required_reads": [
+        "references/private-inbox.md"
+      ],
+      "forbidden_reads": [
+        "references/hosted-review.md",
+        "references/tailscale-serve.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Session Q is hosted, but this checkout now defaults to legacy. At cursor 4 there is a frozen handback for revision a. Revision b is waiting. Explain how to resume without starting a new session.",
+      "expected_output": "Recovery using the saved hosted route.",
+      "assertions": [
+        "Check session Q and the saved route. Poll in the original session directory without reinitializing or republishing.",
+        "Apply only the authorized verdict at revision a. Leave b pending.",
+        "Reconcile events after cursor 4, then persist the consumed cursor before dispatch."
+      ],
+      "required_reads": [
+        "references/session-contract.md",
+        "references/hosted-review.md"
+      ],
+      "forbidden_reads": [
+        "references/tailscale-serve.md",
+        "references/private-inbox.md"
       ]
     }
   ]

@@ -85,10 +85,13 @@ runs `python3 scripts/file_issue.py --repo-root ROOT DRAFT [--area AREA]` on a
 saved author-issue draft. Keep private drafts outside product trees. Check the
 reported mode, roots, ID and digest. With filing authority repeat with `--apply`.
 At `commit-reservation`, review and commit just the reported counter and receipt
-in the selected workflow repository. Repeat the same invocation to create and
-commit the reported Backlog card. The helper leaves commits to the integrator.
-A retry returns the same mapping even after lane changes. Reconcile conflicts or
-uncommitted files first. Never issue a new UUID on timeout. The reservation maps
+in the selected workflow repository. Repeat with `--apply` to write the
+Backlog card. At `commit-card`, inspect and commit just the reported path.
+The helper never commits. On a lost reply, preview the same unchanged draft.
+`reserved` means the reservation is committed but the card is missing.
+`existing` identifies the mapped card even after lane changes. Verify its
+commit before reporting completion. Reconcile conflicts and uncommitted
+files first. Never issue a new UUID on timeout. The reservation maps
 one immutable filing to one native ID within this board. No third-party exporter
 or cross-machine exclusion is implied.
 

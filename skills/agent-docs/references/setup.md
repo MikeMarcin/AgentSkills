@@ -1,0 +1,23 @@
+# Set up guidance
+
+Run `python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" scaffold`.
+Review the proposed paths and conflicts. Add `--apply` only for authorized
+creation. Keep the reported digests for rollback. Remove only unchanged
+created files.
+Existing instructions remain authoritative. Keep repository policy in the
+checkout. A scaffold is a starting point, never evidence of host loading.
+
+Register additional sources in `.agent-docs.json`. The optional budget counts
+characters. Scope is a relative directory or file. Omit tasks for all tasks.
+Unclassified entries need review. Historical and superseded entries stay out.
+
+```json
+{"schema":"agent-docs.v1","budget":12000,"sources":[
+  {"path":"docs/parser.md","scope":"lib","tasks":["test"],"status":"current",
+   "kind":"contract","anchors":[{"path":"lib/parser.py","text":"def parse("}]}
+]}
+```
+
+A source or anchor can include its reviewed SHA-256 in `sha256`. Keep extra
+build and inventory validation in the project's own profile and run those
+checks separately. No project-specific adapter is installed by default.

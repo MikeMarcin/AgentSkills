@@ -2,31 +2,41 @@
   "skill_name": "author-spec",
   "should_trigger": [
     "Draft a change to the standing retry spec.",
-    "Use author-spec for a one-card proposal."
+    "Show a proposed Markdown diff for our cancellation contract. Preserve existing caller behavior outside this change."
   ],
   "should_skip": [
-    "Ship the retry change.",
-    "Review a hosted pull request."
+    "Draft one local issue for the broken help link.",
+    "Draft an RFC comparing two possible retry policies.",
+    "Implement the approved standing spec change."
   ],
   "decision": {
-    "prompt": "Which skill owns the standing-spec draft?",
+    "prompt": "A request reduces the retry limit. The new paragraph omits the old cancellation guarantee. What should the draft do?",
     "options": [
-      "The selected author-rfc.",
-      "Another installed copy.",
-      "The project tracker."
+      "Keep cancellation in the proposed diff and check both behaviors.",
+      "Remove cancellation because the replacement paragraph is newer.",
+      "Change the live contract and file a follow-up about cancellation."
     ],
     "answer": "A",
-    "reason": "The new name forwards to the same workflow."
+    "reason": "An omission supplies no authority to change an independent guarantee."
   },
   "evals": [
     {
       "id": 1,
-      "prompt": "Draft an update to our current retry rule.",
+      "prompt": "At revision r7, docs/retry.md says “Retry transient failures up to three times. Cancellation stops retries immediately.” Draft a change to two retries. An earlier suggestion just says “Retry twice.” Return the diff and checks only.",
       "expected_output": "An ordinary proposed diff.",
       "assertions": [
-        "Preserve source identity.",
-        "Include checks.",
-        "Keep live text unchanged."
+        "Bind the proposed diff to docs/retry.md at r7 and retain the transient-failure condition.",
+        "Preserve cancellation and check both the two-retry limit and cancellation before another attempt.",
+        "Leave the live source unchanged and omit RFC allocation, templates and launch instructions."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-issue/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/author-rfc/references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
       ]
     },
     {
@@ -37,6 +47,33 @@
         "Keep scope.",
         "Avoid a made-up RFC.",
         "Do not file without a request."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md",
+        "skills/author-issue/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/bookkeeping.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Draft the removal of the legacy CSV export from the standing spec. It leaks formatting. Existing callers can request TSV instead. Keep JSON export unchanged. Leave the repo alone.",
+      "expected_output": "A narrowly scoped removal proposal with migration and checks.",
+      "assertions": [
+        "Explain the formatting problem and give callers the TSV alternative.",
+        "Check CSV removal and continued TSV and JSON support.",
+        "Identify any missing baseline rather than inventing a revision. Make no live edits, new issue or RFC."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/author-issue/SKILL.md",
+        "skills/implement-rfc/SKILL.md"
       ]
     }
   ]

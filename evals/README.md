@@ -20,6 +20,13 @@ python3 -B scripts/skill_evals.py key --skill implement-rfc > "$run_dir/key.json
 python3 -B scripts/skill_evals.py score --skill implement-rfc "$run_dir/results.jsonl"
 ```
 
+Use `--bundle spec-toolkit` in place of `--skill ID` to select the local
+bundle declared in `mask-source.json`. This works with all five actions.
+For `--kind catalog-routing`, the bundle limits both the prompts and the
+candidate list. Omit the bundle to test confusion across the full catalog.
+Keep these runs separate because the same prompt can have different
+competitors. No installation is needed.
+
 Keep run files in a temporary directory outside the checkout. Use a fresh
 session per case with only the allowed inputs. Keep the key and this directory
 out of the subject's view. All scenarios use synthetic inputs. They grant no
@@ -62,6 +69,12 @@ structured `reasons`. The scorer checks recorded judgments and traces. A grader
 must verify the evidence itself. Exit 0 means all selected cases passed, 1 indicates
 a failed case and 2 indicates invalid or incomplete input. Keep the model, revision
 and run conditions with results.
+
+For a companion, use `skills/<id>/<file>` in the suite, for example
+`skills/author-issue/SKILL.md`. Record the same qualified path or a full
+installed path ending in `/<id>/<file>` in the trace. A bare `SKILL.md`
+refers only to the skill under evaluation. Record actual file reads,
+including preloads. Running a script alone does not imply reading its code.
 
 ## Add a suite
 

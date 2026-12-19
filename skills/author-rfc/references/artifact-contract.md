@@ -21,6 +21,11 @@ consumer discovery/adoption/binding later resolves actual live selectors and con
 Distributing the optional helper requires its existing relative contract module;
 normally use it from the discovered companion without copying a second engine.
 
+When checking a pack for consistency, trace each changed criterion to its
+card, verification and milestone exit. Compare units, limits and conditions
+even when the IDs resolve. Cite both sides of a mismatch. Distinguish missing
+coverage from explicit `unplanned_work`. A review alone leaves files unchanged.
+
 ## RFCs and cards
 
 Use [the RFC template](../assets/rfc.template.md) and link each RFC to its proposed

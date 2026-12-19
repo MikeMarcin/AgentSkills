@@ -81,6 +81,10 @@ class SkillEvals(unittest.TestCase):
                 ('empty assertions', lambda s: s['evals'][0].__setitem__('assertions', []), 'assertions'),
                 ('unknown suite key', lambda s: s.__setitem__('extra_key', 1), 'unknown suite keys'),
                 ('unknown task key', lambda s: s['evals'][0].__setitem__('bogus', True), 'unknown task keys'),
+                ('missing companion', lambda s: s['evals'][0].update(
+                    required_reads=['skills/retired/SKILL.md']), 'unknown companion'),
+                ('missing companion file', lambda s: s['evals'][0].update(
+                    forbidden_reads=['skills/wizard/missing.md']), 'unknown skill file'),
             ]:
                 with self.subTest(label=label):
                     suite = copy.deepcopy(original)
@@ -240,6 +244,52 @@ class SkillEvals(unittest.TestCase):
         self.assertFalse(runner.score(cr, passing)['failures'])
         failing = [{'id': cid, 'answer': 'none'} for cid in cr]
         self.assertEqual(len(runner.score(cr, failing)['failures']), len(cr))
+
+    def test_bundle_uses_declared_candidates_and_matching_grading_keys(self):
+        index = json.loads((runner.ROOT / 'mask-source.json').read_text())
+        members = {row['id'] for row in index['bundles']['spec-toolkit']['skills']}
+
+        def cli(*args):
+            return subprocess.run([sys.executable, '-B', runner.__file__, *args],
+                                  capture_output=True, text=True)
+
+        flags = ['--bundle', 'spec-toolkit']
+        self.assertEqual(json.loads(cli('stats', *flags).stdout)['skills'], len(members))
+        self.assertEqual(cli('check', '--bundle', 'unknown').returncode, 2)
+        self.assertEqual(cli('check', *flags, '--skill', 'author-issue').returncode, 2)
+        for kind in ('task', 'catalog-routing'):
+            args = [*flags, '--kind', kind]
+            prompts = [json.loads(line) for line in cli('export', *args).stdout.splitlines()]
+            keys = {row['id']: row for row in map(json.loads, cli('key', *args).stdout.splitlines())}
+            self.assertEqual({row['id'] for row in prompts}, set(keys))
+            self.assertEqual({row.get('skill') or keys[row['id']]['skill'] for row in prompts}, members)
+            for row in prompts:
+                self.assertFalse({'answer', 'assertions', 'required_reads'} & row.keys())
+                if kind == 'catalog-routing':
+                    self.assertNotIn('skill', row)
+                    self.assertEqual({entry['name'] for entry in row['catalog']}, members)
+            with tempfile.TemporaryDirectory() as tmp:
+                results = Path(tmp) / 'results.jsonl'
+                results.write_text(''.join(json.dumps(example_row(row, keys[row['id']])) + '\n'
+                                           for row in prompts))
+                scored = cli('score', str(results), *args)
+                self.assertEqual(scored.returncode, 0, scored.stderr + scored.stdout)
+
+    def test_companion_read_must_identify_the_companion(self):
+        request = dict(id='card', kind='task', skill='author-spec')
+        key = dict(assertions=['one card'], required_reads=['skills/author-issue/SKILL.md'],
+                   forbidden_reads=['skills/implement-rfc/references/import.md'])
+        row = example_row(request, key)
+
+        def failures(*paths):
+            return runner.score({'card': (request, key)}, [dict(row, reads=list(paths))])['failures']
+
+        for path in ('SKILL.md', '/repo/skills/author-spec/SKILL.md', 'skills/author-rfc/SKILL.md'):
+            self.assertTrue(failures(path))
+        for path in ('skills/author-issue/SKILL.md', '/store/payload/author-issue/SKILL.md',
+                     r'C:\repo\.agents\skills\author-issue\SKILL.md'):
+            self.assertFalse(failures(path, 'skills/another-skill/references/import.md'))
+            self.assertTrue(failures(path, '/store/payload/implement-rfc/references/import.md'))
 
     def test_stats_action_reports_zero_broken_links(self):
         report = runner.stats()

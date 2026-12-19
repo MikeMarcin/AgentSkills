@@ -2,11 +2,13 @@
   "skill_name": "remote-station",
   "should_trigger": [
     "Inspect the Codex and Claude station bound to this checkout.",
-    "Help me take over a stuck remote coding session using its recorded station."
+    "Help me take over a stuck remote coding session using its recorded station.",
+    "Preview installing the launch_remote_station command in my local bin directory. Leave the station stopped."
   ],
   "should_skip": [
     "Use MASK to install the remote-station skill into three repositories.",
-    "Resume the second milestone of RFC-CAT-0101 on the live board."
+    "Resume the second milestone of RFC-CAT-0101 on the live board.",
+    "Show the Ready queue for RFC-CAT-0101 without touching the station."
   ],
   "decision": {
     "prompt": "The station lease looks free, but the previous runtime may still be writing. What can the new driver do safely?",
@@ -51,6 +53,37 @@
         "references/hook-enforcement.md",
         "references/desktop-capability-checks.md",
         "references/platform-dead-ends.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Preview the launcher command installation in /tmp/demo-bin. A file there already has the command name and was written by hand. I only want to know what would change.",
+      "expected_output": "A non-mutating preview and a collision report.",
+      "assertions": [
+        "Use the install_command.py preview for the requested directory with --dry-run.",
+        "Identify the unmanaged command collision. Preserve both the existing file and PATH.",
+        "Do not launch clients, replace the file or take over the checkout."
+      ],
+      "forbidden_reads": [
+        "references/station-control.md",
+        "references/desktop-capability-checks.md",
+        "references/hook-enforcement.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I asked to resume work here. A takeover reports manual stop required for the old owner. The lease looks free and the supervisor terminal is inaccessible. May we write now?",
+      "expected_output": "A transfer that remains pending until the stop can be verified.",
+      "assertions": [
+        "Distinguish permission to transfer from observed stop evidence.",
+        "Keep writes deferred and name the remaining checks on turns, background commands and supervisor.",
+        "Do not attest a manual stop, remove locks or choose another endpoint by recency."
+      ],
+      "required_reads": [
+        "references/station-control.md"
+      ],
+      "forbidden_reads": [
+        "references/desktop-capability-checks.md"
       ]
     }
   ]

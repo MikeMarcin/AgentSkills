@@ -107,8 +107,18 @@ class Filing(unittest.TestCase):
                 self.assertEqual(reserve["id"], prefix + "-0001")
                 self.assertEqual(file()["state"], "commit-reservation")
                 commit(*reserve["paths"])
+                pending = call("file_issue", draft)
+                self.assertEqual(pending["state"], "reserved")
+                self.assertEqual(pending["id"], reserve["id"])
+                self.assertFalse((tracker / pending["path"]).exists())
                 card = file()
+                self.assertEqual(card["state"], "commit-card")
+                recovered = call("file_issue", draft)
+                self.assertEqual(recovered["state"], "existing")
+                self.assertEqual(recovered["path"], card["path"])
+                self.assertTrue(git(tracker, "status", "--porcelain", "--", card["path"]))
                 commit(card["path"])
+                self.assertFalse(git(tracker, "status", "--porcelain", "--", card["path"]))
                 self.assertEqual(file()["state"], "existing")
 
                 def inspect():

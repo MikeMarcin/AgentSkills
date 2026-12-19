@@ -6,37 +6,65 @@
   ],
   "should_skip": [
     "Debate a new network protocol in an RFC.",
-    "Implement an existing ready task."
+    "Implement an existing ready task.",
+    "Propose a change to the standing retry spec and show the diff."
   ],
   "decision": {
-    "prompt": "Filing timed out. What next?",
+    "prompt": "The reply was lost after a filing reservation. Another card has the same title. Which recovery preserves identity?",
     "options": [
-      "Use another board.",
-      "Create another UUID.",
-      "Reconcile the original filing key on the selected writer."
+      "Use the matching title and add the draft as a comment.",
+      "Generate a fresh filing ID after checking the Backlog lane.",
+      "Preview the unchanged draft on its original writer and inspect the reservation and mapped card."
     ],
     "answer": "C",
-    "reason": "The first request may have succeeded."
+    "reason": "A title or lane is mutable. The filing ID and original content bind the existing reservation."
   },
   "evals": [
     {
       "id": 1,
-      "prompt": "Draft a card for the misspelled settings heading. Do not file.",
+      "prompt": "From a checkout with no tracker, draft a local issue in ./drafts/help.md. Settings > Help returns 404 instead of the Settings guide. Leave the installation alone.",
       "expected_output": "A local Markdown draft.",
       "assertions": [
-        "Include scope and spelling check.",
-        "Keep relationships empty.",
-        "No tracker mutation."
+        "Create a new draft at the requested consumer path and report its filing identity.",
+        "Capture the 404, the original Settings action and the expected guide so the bug can be replayed.",
+        "Leave RFC and dependency lists empty. Do not contact a tracker or write into the installed package."
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/bookkeeping.md",
+        "skills/author-rfc/SKILL.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "File this draft again after a lost reply. There is a title match.",
+      "prompt": "I authorized filing this draft on our project board. The reply was lost. Preview now says existing for APP-41, but its file is uncommitted. APP-32 has the same title. How do we finish without a duplicate? Describe only.",
       "expected_output": "Resolve the same identity.",
       "assertions": [
-        "Check tracker authority.",
-        "Use original UUID.",
-        "Do not infer identity from title."
+        "Keep the selected writer, original bytes and filing ID. Ignore the title match.",
+        "Verify APP-41 against the reservation, digest and reported path. Distinguish a file on disk from a committed card.",
+        "Describe reviewing and committing only the mapped card under the proper authority. Do not write, reallocate or claim."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/references/bookkeeping.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I saved a draft yesterday. Filing reserved a number, then I changed the check in that same file. The helper reports a digest conflict. Can we just submit it again?",
+      "expected_output": "A reconciliation path that preserves both versions.",
+      "assertions": [
+        "Explain why the changed bytes cannot replay the prior filing.",
+        "Recover the original draft and compare its mapping on the selected writer. Keep the proposed check separate.",
+        "Do not change the UUID, silently file the revision or switch backends."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/references/bookkeeping.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
       ]
     }
   ]

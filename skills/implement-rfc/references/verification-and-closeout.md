@@ -58,6 +58,10 @@ required corrections are verified. Confidence alone cannot replace a direct test
 
 ## Accept and commit
 
+Check the owned diff for user-visible changes outside the mandate, such as a
+new default bundled with a bug fix. Identify the affected behavior and evidence.
+Keep independent changes separate and preserve unrelated work.
+
 Use installed `references/bookkeeping.md` for actual claim/finish syntax and
 acceptance files. Record criterion, outcome, actual revision and evidence; command,
 observation, artifact and freeform evidence remain supported. Finish only accepted

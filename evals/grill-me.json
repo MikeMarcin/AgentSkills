@@ -6,7 +6,8 @@
   ],
   "should_skip": [
     "Write a pros and cons list, no questions.",
-    "Challenge this RFC draft through an interview and update its draft pack cards as I answer."
+    "Challenge this RFC draft through an interview and update its draft pack cards as I answer.",
+    "I need a private acceptance page where two reviewers can return verdicts on this build."
   ],
   "decision": {
     "prompt": "You asked three independent questions. I answered the first and deferred the third. What is settled?",
@@ -37,6 +38,20 @@
         "Record 100 as the changed decision and identify what it invalidates, such as catering quantities.",
         "Preserve the independent photography decision and distinguish it from dinner details still to resolve.",
         "Seek an explicit answer or reconfirmation of affected scope without silently treating prior confirmation as current."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Interview me about a workshop, one question at a time. The venue can hold 80. We have 100 registrations. Sponsorship is independent. What do you ask first?",
+      "expected_output": "One concrete question about an unresolved tradeoff.",
+      "assertions": [
+        "Surface the 20-person shortfall and give a recommendation with its cost.",
+        "Ask one decision question and defer dependent logistics.",
+        "Do not choose for the user, request approval of unrelated sponsorship or create files."
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/SKILL.md",
+        "skills/grill-rfc/SKILL.md"
       ]
     }
   ]

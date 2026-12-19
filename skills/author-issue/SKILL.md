@@ -1,12 +1,29 @@
 ---
 name: author-issue
-description: Draft a single verifiable Markdown issue, or explicitly file it on the selected tracker with a stable filing identity.
+description: Draft one checkable issue or file a saved card on the selected tracker, including recovery after a lost reply.
 ---
 
-# One outcome
+# Author one issue
 
-Write a short title, scope and observable check. Split unrelated outcomes. Include the discovery or evidence when it explains why this matters. Keep optional epic and initiative labels descriptive. Leave ownership to claim time. A contract change may also need a standing spec or a debated proposal.
+Describe one outcome, its scope and an observable check. Include the source
+of the finding when useful. Split independent outcomes. Epic and initiative
+labels describe grouping. Leave ownership to claim time.
 
-Run `python3 scripts/draft.py FILE --title TITLE --scope TEXT --check TEXT [--origin TEXT] [--epic LABEL]` from this package with a new output path. Keep that file and its UUID across retries. A local draft needs no tracker.
+Set `SKILL_DIR` to this installed skill and `DRAFT` to a new absolute path
+outside the skill and live board. Keep personal drafts outside the product
+checkout. For a bug, capture the symptom and how to replay it.
 
-Only file when requested. Resolve the installed implement-rfc companion by name and follow its individual filing instructions. Respect the selected project, private tracker or explicit shared endpoint. A missing writer leaves the draft local. Never retry on another backend, match by title, create an RFC or add a finding to active work implicitly.
+```sh
+python3 "$SKILL_DIR/scripts/draft.py" "$DRAFT" --title "Fix Settings help" \
+  --scope "Settings > Help opens a missing page" \
+  --check "Open Settings > Help and verify the Settings guide appears"
+```
+
+Optional flags are `--origin`, `--epic` and `--initiative`. Return the saved
+path and `filing_id`. A draft needs no tracker, parent RFC or spec.
+
+Only for requested filing, resolve `implement-rfc` by name and follow
+**Individual filing** in its bookkeeping reference on the selected writer.
+On timeout reuse the original bytes and UUID, even if a title matches another
+card. If the writer or companion is unavailable, keep the draft and report
+the unresolved filing. Filing grants no claim or implementation authority.

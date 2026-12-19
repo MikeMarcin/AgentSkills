@@ -10,7 +10,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "adfa1809eea823d8ee15078846d2857f4927b094e5bdee48d99bf648bd8cafc6"
+      "sha256": "0da35948ea3c9e1fc05c73257e8806dd6fd0ad3a61c4646e00a8360e3d2aae4e"
     },
     {
       "path": "agents/openai.yaml",
@@ -82,7 +82,7 @@
     },
     {
       "path": "references/bookkeeping.md",
-      "sha256": "6019481a46ab718737cb15275c628786c923626ad0fa859a812fee64c575c675"
+      "sha256": "8f13fcad4c8f0be4d73164827fcaab3675a1595d00a97e9e6346f8228b078024"
     },
     {
       "path": "references/bounded-execution.md",
@@ -230,7 +230,7 @@
     },
     {
       "path": "references/verification-and-closeout.md",
-      "sha256": "d23ea9ebf25599429bc7f6ef70f58f6deef08a54659000a96eaad5459e9926c7"
+      "sha256": "641ad31706d90ec7d4e87d51a3d98a07733c4821be1c34203f6df72aadb8c1fe"
     },
     {
       "path": "schemas/issue-card.schema.json",
@@ -510,7 +510,7 @@
     },
     {
       "path": "tests/test_filing.py",
-      "sha256": "777567f23ee1781fc7638d4bd74fb74952434e469daac45d72fe093cb53220d5"
+      "sha256": "50562d71462dfc4c60de21d4affc3630133660e19d6697aa4c822a4ad72ac41a"
     },
     {
       "path": "tests/test_followup.py",
@@ -717,6 +717,6 @@
       "sha256": "954e426e57899bd6fc28774e308e1991efe185bf5abcd2b17cef8c2c334c79e8"
     }
   ],
-  "portable_digest": "5d95f298916e5d51",
+  "portable_digest": "31e37ffc6b0fcc9f",
   "schema": "implement-rfc.portable-manifest.v1"
 }

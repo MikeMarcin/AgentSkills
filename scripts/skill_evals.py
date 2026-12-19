@@ -66,12 +66,15 @@ def parse_frontmatter(source, expected_name):
     return frontmatter, fields
 
 
-def _validate_skill_relpath(root, folder, path, label):
+def _validate_skill_relpath(root, packages, skill, path, label):
     require(isinstance(path, str) and bool(path.strip()), f'empty {label} path')
     require('\\' not in path and not any(ch in path for ch in '*?[]'),
             f'{label} must be a literal POSIX relative path: {path}')
     p = Path(path)
-    require(not p.is_absolute() and '..' not in p.parts and (root / folder / p).is_file(),
+    if p.parts[:1] == ('skills',):
+        require(len(p.parts) >= 3 and p.parts[1] in packages, f'unknown companion in {label}: {path}')
+        skill, p = p.parts[1], Path(*p.parts[2:])
+    require(not p.is_absolute() and '..' not in p.parts and (root / packages[skill] / p).is_file(),
             f'unknown skill file in {label}: {path}')
 
 
@@ -88,6 +91,10 @@ def _match_skill_file(raw_read, target_rel, skill_name, known_skills=None):
     """Match a trace path against a skill-relative target without cross-skill collisions."""
     norm_read = _normalize_read_path(raw_read)
     norm_target = _normalize_read_path(target_rel)
+    if norm_target.startswith('skills/'):
+        # An installed link and a resolved payload share the same package ID.
+        package_file = norm_target.removeprefix('skills/')
+        return norm_read == package_file or norm_read.endswith('/' + package_file)
     if norm_read == norm_target:
         return True
     suffix = '/' + norm_target
@@ -191,8 +198,9 @@ def _check_openai_yaml_parity(skill_dir, manual_only):
                 'agents/openai.yaml disables implicit invocation without disable-model-invocation: true in SKILL.md')
 
 
-def _load_packages(root):
-    packages = json.loads((root / 'mask-source.json').read_text(encoding='utf-8'))['packages']
+def _load_packages(root, bundle=None):
+    index = json.loads((root / 'mask-source.json').read_text(encoding='utf-8'))
+    packages = index['packages']
     suites = {p.stem: p for p in (root / 'evals').glob('*.json')}
     require(packages and packages.keys() == suites.keys(),
             f'catalog/eval mismatch: {sorted(packages.keys() ^ suites.keys())}')
@@ -201,6 +209,14 @@ def _load_packages(root):
         on_disk = {p.parent.name for p in skills_dir.glob('*/SKILL.md')}
         require(on_disk == set(packages.keys()),
                 f'skills/ vs mask-source.json mismatch: {sorted(on_disk ^ set(packages.keys()))}')
+    if bundle is not None:
+        require(bundle in index.get('bundles', {}), f'unknown bundle: {bundle}')
+        bindings = index['bundles'][bundle]['skills']
+        names = {binding['id'] for binding in bindings}
+        require(names and len(names) == len(bindings) and names <= packages.keys()
+                and all(binding['source'] == 'agentskills' for binding in bindings),
+                f'expected distinct local skills in bundle: {bundle}')
+        packages = {name: packages[name] for name in sorted(names)}
     return packages, suites
 
 
@@ -223,9 +239,9 @@ def catalog(root=ROOT):
                 require(normalized not in prompts, f'repeated prompt: {prompt}')
                 prompts.add(normalized)
                 for path in key.get('forbidden_reads', []):
-                    _validate_skill_relpath(root, folder, path, 'forbidden_reads')
+                    _validate_skill_relpath(root, packages, name, path, 'forbidden_reads')
                 for path in key.get('required_reads', []):
-                    _validate_skill_relpath(root, folder, path, 'required_reads')
+                    _validate_skill_relpath(root, packages, name, path, 'required_reads')
                 request['skill'] = name
                 case_id = _case_id(name, request['kind'], prompt, request.get('options'))
                 require(case_id not in cases, 'case id collision')
@@ -235,9 +251,9 @@ def catalog(root=ROOT):
     return dict(sorted(cases.items()))
 
 
-def catalog_routing_cases(root=ROOT, skill=None):
-    """Build blind multi-skill routing confusion cases across the entire catalog."""
-    packages, suites = _load_packages(root)
+def catalog_routing_cases(root=ROOT, skill=None, bundle=None):
+    """Build blind routing cases with the selected set of visible skills."""
+    packages, suites = _load_packages(root, bundle)
     catalog_entries = []
     for name in sorted(packages):
         source = (root / packages[name] / 'SKILL.md').read_text(encoding='utf-8')
@@ -284,9 +300,9 @@ def _check_markdown_links(skill_dir):
     return broken
 
 
-def stats(root=ROOT, skill=None):
+def stats(root=ROOT, skill=None, bundle=None):
     """Report instruction/reference byte counts, eval coverage and broken local markdown links."""
-    packages, suites = _load_packages(root)
+    packages, suites = _load_packages(root, bundle)
     rows = []
     totals = Counter()
     all_broken = []
@@ -426,7 +442,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('check', 'export', 'key', 'score', 'stats'))
     parser.add_argument('results', nargs='?', type=Path, help='graded JSONL, for score only')
-    parser.add_argument('--skill', help='a single catalog ID')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--skill', help='a single catalog ID')
+    scope.add_argument('--bundle', help='a local bundle name from mask-source.json')
     parser.add_argument('--kind', choices=EXPORT_KINDS)
     args = parser.parse_args(argv)
     if (args.action == 'score') != bool(args.results):
@@ -435,19 +453,20 @@ def main(argv=None):
         parser.error('stats does not accept --kind')
     try:
         if args.action == 'stats':
-            report = stats(skill=args.skill)
+            report = stats(skill=args.skill, bundle=args.bundle)
             require(report['skills'] > 0, 'no matching skill')
             print(json.dumps(report, indent=2))
             return int(bool(report['broken_links']))
 
         if args.kind == 'catalog-routing':
-            cases = catalog_routing_cases(skill=args.skill)
+            cases = catalog_routing_cases(skill=args.skill, bundle=args.bundle)
             all_skills = {entry['name'] for req, _ in cases.values() for entry in req['catalog']}
         else:
             all_cases = catalog()
             all_skills = {item['skill'] for item, _ in all_cases.values()}
+            selected = _load_packages(ROOT, args.bundle)[0] if args.bundle is not None else all_skills
             cases = {i: (item, key) for i, (item, key) in all_cases.items()
-                     if (not args.skill or args.skill == item['skill'])
+                     if item['skill'] in selected and (not args.skill or args.skill == item['skill'])
                      and (not args.kind or args.kind == item['kind'])}
         require(cases, 'no matching skill or cases')
         if args.action in ('export', 'key'):

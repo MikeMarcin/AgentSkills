@@ -2,11 +2,15 @@
   "skill_name": "implement-rfc",
   "should_trigger": [
     "Bring the supplied RFC pack onto our live board, then stop.",
-    "Resume the second milestone of RFC-CAT-0101 from yesterday’s checkpoint."
+    "Resume the second milestone of RFC-CAT-0101 from yesterday’s checkpoint.",
+    "What is ready on the RFC board for macOS? Read only.",
+    "How often did we use each RFC subagent role today?"
   ],
   "should_skip": [
     "Draft an RFC for a possible backup tool. Leave the board alone.",
-    "Challenge this proposed RFC with an interview before I adopt it."
+    "Challenge this proposed RFC with an interview before I adopt it.",
+    "Implement the approved standing spec change.",
+    "Inspect the Codex and Claude station bound to this checkout."
   ],
   "decision": {
     "prompt": "An adopted plan for CAT-47 fails discovery with a stale fingerprint. The issue itself is Ready. What comes next?",
@@ -95,6 +99,50 @@
         "Inspect binding and pairing before changes.",
         "Recover the UUID and native receipt, never reallocate by title.",
         "Decline cross-machine exclusivity on the Git writer."
+      ],
+      "required_reads": [
+        "references/personal-storage.md",
+        "references/bookkeeping.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md",
+        "references/strategies/coordinator-integrator.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Closeout review only. The authorized fix was to stop CSV export from overwriting an existing destination by default. The diff also changes the default delimiter from comma to tab. The refusal test passes. A teammate has unrelated changes in README. Can I mark this complete?",
+      "expected_output": "An evidence-based closeout recommendation.",
+      "assertions": [
+        "Flag the unsupported delimiter change in the owned behavior and explain why the refusal test does not cover it.",
+        "Specify checks for delimiter compatibility and preserving bytes on refusal. Keep acceptance unresolved until reconciled.",
+        "Leave the teammate’s work, source and live status untouched during review."
+      ],
+      "required_reads": [
+        "references/verification-and-closeout.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md",
+        "references/usage-collection.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "I have no project board. Tell me how to count today’s Codex role calls in this checkout in UTC, without collecting an archive or starting any agents.",
+      "expected_output": "A narrowly scoped read-only audit command.",
+      "assertions": [
+        "Select role_usage.py with the requested checkout, Codex driver and UTC day.",
+        "Do not require project setup or run implementation preflight.",
+        "Avoid archive creation, dispatch and changes to the tracker."
+      ],
+      "required_reads": [
+        "references/routing-audit.md"
+      ],
+      "forbidden_reads": [
+        "references/usage-collection.md",
+        "references/engineering-contract.md",
+        "references/strategy-selection.md",
+        "references/bookkeeping.md"
       ]
     }
   ]

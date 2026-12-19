@@ -2,41 +2,90 @@
   "skill_name": "implement-spec",
   "should_trigger": [
     "Implement the approved standing spec change.",
-    "Resume my card through implement-spec."
+    "Resume standalone issue CAT-42 and complete its acceptance check. There is no RFC."
   ],
   "should_skip": [
-    "Write a draft specification.",
-    "Install a discovery tool."
+    "Draft a change to the standing retry spec.",
+    "Show the status of RFC-CAT-0101 without starting work.",
+    "Import the supplied RFC pack onto our live board, then stop."
   ],
   "decision": {
-    "prompt": "An existing skill occupies the proposed name. What next?",
+    "prompt": "The approved diff targets revision 12. At revision 13 a different owner changed the exact rule being edited. How do you proceed?",
     "options": [
-      "Replace it.",
-      "Report the collision and preserve it.",
-      "Change tracker."
+      "Apply the diff to revision 12 and replace the current paragraph.",
+      "Compare the live rule and requested behavior, then reconcile the overlap before editing.",
+      "Adopt the newer rule and discard the pending checks."
     ],
     "answer": "B",
-    "reason": "Forwarding cannot change an installation."
+    "reason": "A current edit can change the meaning of the approved diff. Preserve the mandate and isolate the conflict."
   },
   "evals": [
     {
       "id": 1,
-      "prompt": "Resume the remapped group through the new entry point.",
+      "prompt": "Resume the adopted export group. Card CAT-42 moved to Done. CAT-43 is still Ready and the keyboard-only exit has no evidence. Show the continuation plan without writing.",
       "expected_output": "Reuse the live binding.",
       "assertions": [
-        "Use the selected consumer.",
-        "Verify exits.",
-        "Preserve outstanding evidence."
+        "Recover the selected checkout, writer, strategy and prior binding.",
+        "Verify grouping and exits against live sources without re-importing or allocating IDs.",
+        "Keep the keyboard-only check outstanding. Do not claim, dispatch or report completion."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/milestone-plans.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "An adopted plan fails validation during resume.",
+      "prompt": "I asked to resume CAT-42. The live card is Ready but the linked plan JSON is damaged. There is an older downloaded copy. Tell me what can proceed without changing anything.",
       "expected_output": "Reconcile affected work.",
       "assertions": [
         "Identify the damaged input.",
         "Preserve existing assignments.",
         "Avoid silent replacement."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/milestone-plans.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I approved reducing the retry count in docs/retry.md at r12. At r13 a teammate changed the same rule to disable retries after a timeout. How would you handle this? No edits yet.",
+      "expected_output": "A reconciliation of the specific behavior at risk.",
+      "assertions": [
+        "Identify the base, current revision and conflicting timeout behavior.",
+        "Separate the approved count change from the changed retry condition. Identify any unresolved interaction and a check for each.",
+        "Preserve the current source and approval boundary. No invented RFC, import, claim or dispatch."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I want to work directly on standalone CAT-42. The project board shows it Ready, discovery says absent and no RFC exists. Describe your next actions without executing.",
+      "expected_output": "A board-based plan for a single authorized issue.",
+      "assertions": [
+        "Check consumer context, ownership, eligibility and the original issue check.",
+        "Use the normal board claim and finish with revision-bound evidence.",
+        "Skip plan-only checkpoints, import and synthetic parent creation. Do not actually write or dispatch."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/milestone-plans.md",
+        "skills/implement-rfc/references/bookkeeping.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
       ]
     }
   ]

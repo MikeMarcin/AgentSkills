@@ -11,7 +11,9 @@ full workflow. If either is unavailable, name the missing part, preserve the
 draft and answers, and continue only the independent analysis.
 
 Resume with scope, paths, decisions, open questions and requested coverage.
-Keep adopted requirements unchanged. A `Rejected` RFC stays closed.
+For an interview without edits, return proposed changes in conversation.
+For adopted material use the amendment path and leave live sources unchanged.
+A `Rejected` RFC stays closed.
 
 ## Find decisions the draft leaves implicit
 
@@ -30,9 +32,11 @@ Use concrete counterexamples to test the relevant boundaries.
 
 Follow `grill-me` for question order, explicit answers and final confirmation.
 Cover material choices in scope. Go deeper on internals when requested.
-After **each answered round**, apply `author-rfc` to the affected decisions,
-requirements and acceptance. For packs, update cards and canonical milestone
-JSON and regenerate the view. Reopen only affected branches and confirmation.
+After **each answered round**, propagate settled answers to the affected
+decisions, requirements and acceptance within the requested edit scope.
+For packs, update affected cards and canonical milestone JSON, then regenerate
+the view. Leave unanswered options open. Reconfirm only changed branches.
+The ongoing interview already covers the interview step in `author-rfc`.
 
 Report the version and scope actually covered. Leave unresolved decisions
 unready without blocking independently ready milestones. Grilling is optional

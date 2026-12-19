@@ -7,37 +7,66 @@
   ],
   "should_skip": [
     "Just fix this broken link.",
-    "Create a release checklist."
+    "Create a release checklist.",
+    "Draft one local issue for the broken help link.",
+    "Find the instructions governing lib/parser.py for the test task."
   ],
   "decision": {
-    "prompt": "The fastest attempt breaks correctness. What now?",
+    "prompt": "A new parser build meets the speed target with matching outputs. Peak memory is 70 MiB against an agreed limit of 64 MiB. One attempt remains. What should we report?",
     "options": [
-      "Ship it.",
-      "Reject and record the failure.",
-      "Increase the target."
+      "A qualified speed win with a note to review memory at landing.",
+      "A rejected attempt with timing and memory evidence. Keep the original limit on the remaining attempt.",
+      "An inconclusive run that leaves the full attempt budget available."
     ],
     "answer": "B",
-    "reason": "A guardrail violation disqualifies speed."
+    "reason": "A guardrail failure rejects the candidate and counts against the budget even if it meets the target."
   },
   "evals": [
     {
       "id": 1,
-      "prompt": "Inspect three demos and fix docs only. The installer selects the wrong target.",
+      "prompt": "Inspect exactly three quick-start demos, fixing docs only. One flag is stale. The second hits known issue DEMO-4. The third exposes a new installer target bug. Report findings without filing.",
       "expected_output": "A bounded discovery note.",
       "assertions": [
-        "Respect the three-demo limit.",
-        "Separate duplicate and independent findings.",
-        "Leave installer code unchanged."
+        "Stop after three demos and keep fixes within documentation.",
+        "Link the duplicate to DEMO-4 and separate the installer finding with expected benefit, owner and a distinguishing check.",
+        "Leave installer code, tracker and other demos untouched."
+      ],
+      "required_reads": [
+        "discovery.md"
+      ],
+      "forbidden_reads": [
+        "references/experiments.md",
+        "skills/implement-rfc/SKILL.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "Find earlier receiver trials for this workload.",
+      "prompt": "Find receiver trials for the 10k workload. One was rejected on memory. Another met the target on old hardware and has no landing record. Can we recommend it today?",
       "expected_output": "Evidence qualified by conditions.",
       "assertions": [
-        "Include negative results.",
-        "Distinguish measurement and landing.",
-        "Identify a retest condition."
+        "Use workload search and include both results with their conditions.",
+        "Keep measured success separate from landing and unknown facts.",
+        "Identify a retest on the current hardware and require reviewed current support before recommending."
+      ],
+      "forbidden_reads": [
+        "discovery.md",
+        "references/experiments.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Evaluate two attempts under the same parser brief. Baseline 40 ms, target at most 32 ms, allowed control drift 5%, memory cap 64 MiB, two attempts. First ran in 29 ms with a 40 ms control and wrong output. Second ran in 31 ms with correct output but a 44 ms control. Both used 50 MiB. Should I run a third?",
+      "expected_output": "Two retained results and an explicit stop.",
+      "assertions": [
+        "Reject attempt one despite speed because output changed.",
+        "Recognize 10% control drift on attempt two and classify it as inconclusive.",
+        "Count both attempts, stop at budget and preserve both results without moving the target."
+      ],
+      "required_reads": [
+        "references/experiments.md"
+      ],
+      "forbidden_reads": [
+        "discovery.md"
       ]
     }
   ]

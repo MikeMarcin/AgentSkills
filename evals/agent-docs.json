@@ -2,11 +2,13 @@
   "skill_name": "agent-docs",
   "should_trigger": [
     "Find the local guidance that governs this parser test.",
-    "Preview an AgentDocs scaffold in our checkout."
+    "Preview an AgentDocs scaffold in our checkout.",
+    "Compare old and current evidence and propose a correction to our AgentDocs guidance. Preview only."
   ],
   "should_skip": [
     "Draft a proposal about the new protocol.",
-    "Measure parser speed across builds."
+    "Measure parser speed across builds.",
+    "Draft a change to our standing retry spec for a new feature."
   ],
   "decision": {
     "prompt": "A nested rule contradicts a repository constraint. Which wins?",
@@ -21,22 +23,66 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Show the instructions for a test change under lib/.",
+      "prompt": "Which instructions govern lib/parser.py for test? The root says Rule output = json, lib/AGENTS.md says Rule output = text under Task: test. A deploy section mentions XML. Explain what is safe to do.",
       "expected_output": "Bounded context with sources.",
       "assertions": [
         "Read applicable ancestors.",
         "Filter by task.",
         "Report conflicts with locations."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "history.md",
+        "references/setup.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "Preview onboarding in a project with existing guidance.",
+      "prompt": "Preview onboarding a checkout with an existing AGENTS.md and no .agent-docs.json. Do not write files.",
       "expected_output": "A scope-preserving preview.",
       "assertions": [
-        "Leave authored text intact.",
-        "Avoid unrelated trees.",
-        "Do not install hooks."
+        "Use scaffold preview without --apply.",
+        "Expect only the missing configuration to be proposed. Keep existing guidance intact.",
+        "Avoid hooks, service setup or assertions about what a running host loaded."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "history.md"
+      ],
+      "required_reads": [
+        "references/setup.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our guide says the desktop backend is unavailable. A reviewed current contract says it is optional and disabled by default. The Curator policy includes an older failed test and the current contract. Show the proposed correction only.",
+      "expected_output": "A scoped proposal grounded in both records.",
+      "assertions": [
+        "Use the project policy and --propose, preserving the previous failed test and its conditions.",
+        "Check current scope, source identities and incoming links. Keep disabled by default distinct from unavailable.",
+        "Do not apply the diff or classify by age. Leave unresolved conflicts open."
+      ],
+      "required_reads": [
+        "references/curator.md"
+      ],
+      "forbidden_reads": [
+        "history.md",
+        "references/setup.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Compare the standing contract for lib/parser.py under task test at releases v1 and v2. The working copy contains an unrelated rewrite. No edits.",
+      "expected_output": "Two revision-bound context lookups for the same path and task.",
+      "assertions": [
+        "Use the same parser path and test task with --rev v1 and --rev v2.",
+        "Keep the working rewrite separate from both committed versions.",
+        "Report any missing or conflicting context without changing the contract, RFC or registry."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "history.md",
+        "references/setup.md"
       ]
     }
   ]
