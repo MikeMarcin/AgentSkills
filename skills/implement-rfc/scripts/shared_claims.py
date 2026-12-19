@@ -93,11 +93,14 @@ def transition(state, actor, role, r, config):
     row = state["items"][cid]
     require(
         binding(state, cid) == r["expected"]
-        and row["status"] not in ("done", "reserved", "retired", "published"),
+        and row["status"] not in ("reserved", "retired", "published")
+        and (row["status"] != "done" or action in ("review", "landing")),
         "stale or immutable binding",
     )
     if action in ("review", "landing"):
         require(r["proof"]["kind"] == action, "wrong receipt type")
+        if row.get(action) == r["proof"]:
+            return dict(binding=binding(state, cid), duplicate=True)
         evidence.ingest(row, r["proof"], config)
     elif action == "revise":
         require(r["locator"]["path"] == row["locator"]["path"], "unstable path")
@@ -151,7 +154,12 @@ def transition(state, actor, role, r, config):
                 dict(claim=row["claim"], action=action, reference=r["evidence"])
             )
             if action == "finish":
-                row.update(status="done", owner=None, claim=None)
+                row.update(
+                    status="done",
+                    owner=None,
+                    claim=None,
+                    completed_version=row["version"] + 1,
+                )
             elif action == "pause":
                 row["status"] = "paused"
     row["version"] += 1

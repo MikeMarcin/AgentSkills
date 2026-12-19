@@ -16,6 +16,11 @@ For explicit personal storage or a remembered external tracker, first read
 Read the reported `project.md` and applicable repository instructions.
 Inspect individual `project.json` link roots only for link work.
 
+For an individual filing or a read-only tracker capability report, use
+[Bookkeeping](references/bookkeeping.md#individual-filing). The optional
+[local coordination pilot](references/local-coordination.md) needs an explicit,
+isolated fixture. Never use it to recover a failed Git write.
+
 ## Limited requests
 
 - **Status** — Inspect the selected live queue ([Bookkeeping](references/bookkeeping.md))

@@ -332,7 +332,7 @@ Inspect the result.
         original = target.read_text()
         for key, links in (
             ("cycle", 'depends_on: ["APP-0002"]'),
-            ("external", 'depends_on: []\nexternal_depends_on: ["other/EXT-0001"]'),
+            ("external", 'depends_on: []\nexternal_depends_on: ["other:EXT-0001"]'),
             ("restore-body", "depends_on: []"),
         ):
             target.write_text(original.replace("depends_on: []", links))

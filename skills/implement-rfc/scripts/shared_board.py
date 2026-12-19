@@ -32,6 +32,7 @@ LIMIT = 2**20
 def persist(path, value):
     """Never replace a journal entry after a timeout or concurrent writer."""
     raw = encode(value)
+    require(not path.is_symlink(), "linked journal")
     with tempfile.NamedTemporaryFile(dir=path.parent) as out:
         out.write(raw)
         out.flush()
@@ -40,6 +41,11 @@ def persist(path, value):
             os.link(out.name, path)
         except FileExistsError:
             require(path.read_bytes() == raw, "conflicting local operation key")
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def reserve(state, source, actor):
@@ -155,6 +161,11 @@ def transaction(db, config, actor, request):
                 (actor, key, digest(encode(request)), encode(result)),
             )
             db.execute("UPDATE realm SET data=?", (encode(state),))
+    for cid, item in state["items"].items():
+        item["eligible"] = (
+            item["status"] == "ready"
+            and shared_claims.evidence.conditions(state, cid) is not None
+        )
     return dict(
         schema="shared-board.v1", as_of=time.time(), receipt=result, current=state
     )

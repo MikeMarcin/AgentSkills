@@ -53,6 +53,10 @@ class Evidence(unittest.TestCase):
         answer("accept")
         step("claim", "ok", "1")
         step("claim", "unlanded", "2", fail=True)
+        owner = json.loads((p.base / "after").read_bytes())["current"]["items"][
+            "APP-0003"
+        ]["owner"]
+        step("finish", "accepted-work", "3", owner, evidence="Completed review task")
         answer("withdrawn")
         step("finish", "revoked", "1", evidence="check", fail=True)
         (p.a / "guide.md").write_text(local_pilot.TEXT)

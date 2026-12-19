@@ -125,7 +125,9 @@ def conditions(state, cid):
         target = items[other]
         if target["status"] != "done":
             return None
-        facts.append((other, "done", target["version"]))
+        facts.append(
+            (other, "done", target.get("completed_version", target["version"]))
+        )
     for edge in row.get("edges", []):
         target = items[edge["target"]]
         if edge["kind"] not in ("review", "landing"):

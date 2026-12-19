@@ -10,7 +10,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "90256af03e0bb0304a151546594fe46ad70db30f52960c68884e7d745a06f6c0"
+      "sha256": "306937c6e293f728667a147b3da422fc7128f1ba45cf8b9acd39515b52c105b1"
     },
     {
       "path": "agents/openai.yaml",
@@ -374,15 +374,15 @@
     },
     {
       "path": "scripts/shared_board.py",
-      "sha256": "18b59eb825acccbb4774370f462a6bea407d19661ee0bc70665ffa7fe08a4775"
+      "sha256": "d769c8356dc11b840c0580805d9d7754c1e1b1de6d951fd024264d3c32f51379"
     },
     {
       "path": "scripts/shared_claims.py",
-      "sha256": "8a7a42222bad40fa45804ceb31c31739f9fc2097e5a12c0d747a1f868e3a2b2e"
+      "sha256": "0e92de5f520c58193e07958bd2b69e3d3516d44cd03381e1055405f6798b93ed"
     },
     {
       "path": "scripts/shared_evidence.py",
-      "sha256": "9132e3daed50471109dd9a37e1458739604fc789bdefbf84eb249fcf6bd47d92"
+      "sha256": "2cc535a19ea6ae91961c71fedec9472471b7dbe555ca6ce35547cef12405dfbe"
     },
     {
       "path": "scripts/shared_intake.py",
@@ -490,7 +490,7 @@
     },
     {
       "path": "tests/test_evidence.py",
-      "sha256": "5ba762667edda5878630b9892f06c33e450d5e14a391f9cb47f27446302d8d58"
+      "sha256": "67ee62e2d393450efda752b3011d933f0cb8593ce81298670d176532dd02ce30"
     },
     {
       "path": "tests/test_execution_strategy.py",
@@ -606,7 +606,7 @@
     },
     {
       "path": "tests/test_shared_board.py",
-      "sha256": "36b9e806d36f8e4a39540310f8ed66af01f306bdab6ac58a132a963277681429"
+      "sha256": "edc129c04d1e3d2451df9a8b57685dfe6190ddae8dc7ecc5ab21de56562c7d26"
     },
     {
       "path": "tests/test_slice_claude.py",
@@ -685,6 +685,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "d9712e78cba4ff4e",
+  "portable_digest": "3551f8e6b2558cbc",
   "schema": "implement-rfc.portable-manifest.v1"
 }
