@@ -59,6 +59,6 @@ This changes current checkout contents. It does not shrink prior Git history. Re
 - [ASK-0185](../issues/60-done/ASK-0185-supersession.md) · Show a proposed correction with its evidence and scope
 - [ASK-0186](../issues/60-done/ASK-0186-volumes.md) · Resolve a stable historical link through a sealed LFS volume
 - [ASK-0187](../issues/60-done/ASK-0187-restore.md) · Prove a record can leave the working tree and return intact
-- [ASK-0188](../issues/10-backlog/ASK-0188-close-curator.md) · Closeout
+- [ASK-0188](../issues/20-ready/ASK-0188-close-curator.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.
