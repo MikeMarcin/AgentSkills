@@ -9,7 +9,7 @@ checkout. A scaffold is a starting point, never evidence of host loading.
 
 Register additional sources in `.agent-docs.json`. The optional budget counts
 characters. Scope is a relative directory or file. Omit tasks for all tasks.
-Unclassified entries need review. Historical and superseded entries stay out.
+Unclassified entries need review. Historical and superseded entries stay out of task context.
 
 ```json
 {"schema":"agent-docs.v1","budget":12000,"sources":[
@@ -17,6 +17,12 @@ Unclassified entries need review. Historical and superseded entries stay out.
    "kind":"contract","anchors":[{"path":"lib/parser.py","text":"def parse("}]}
 ]}
 ```
+
+Use `"kind":"contract"` for a standing spec. Run `specs` to check that a
+current contract appears and `specs --show docs/parser.md` to check its links
+and source anchors. A contract may link an RFC, issue or ADR directly.
+It needs no parent document. To register the same path in more than one
+scope, make sure the path and task filters can identify a single entry.
 
 A source or anchor can include its reviewed SHA-256 in `sha256`. Keep extra
 build and inventory validation in the project's own profile and run those

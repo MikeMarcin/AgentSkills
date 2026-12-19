@@ -7,7 +7,9 @@
   "should_skip": [
     "Draft a change to the standing retry spec.",
     "Show the status of RFC-CAT-0101 without starting work.",
-    "Import the supplied RFC pack onto our live board, then stop."
+    "Import the supplied RFC pack onto our live board, then stop.",
+    "List our current specs and show where each one applies. I do not know which code path to start from.",
+    "Find the retry behavior in our standing specs at release-3 and open the matching contract without editing it."
   ],
   "decision": {
     "prompt": "The approved diff targets revision 12. At revision 13 a different owner changed the exact rule being edited. How do you proceed?",

@@ -7,7 +7,9 @@
   "should_skip": [
     "Draft one local issue for the broken help link.",
     "Draft an RFC comparing two possible retry policies.",
-    "Implement the approved standing spec change."
+    "Implement the approved standing spec change.",
+    "List our current specs and show where each one applies. I do not know which code path to start from.",
+    "Find the retry behavior in our standing specs at release-3 and open the matching contract without editing it."
   ],
   "decision": {
     "prompt": "A request reduces the retry limit. The new paragraph omits the old cancellation guarantee. What should the draft do?",

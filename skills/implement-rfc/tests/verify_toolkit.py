@@ -60,6 +60,25 @@ def exercise(base, mask, revision, rfc_revision):
             actual = (skill / relative).read_bytes()
             assert actual.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n"), source
 
+    def check_browsing(root, skill):
+        script = skill / "scripts/agent_docs.py"
+        check_installed(skill, "scripts/agent_docs.py")
+        args = (script, "--root", root, "specs")
+        registry = root / ".agent-docs.json"
+        contract = root / "retry.md"
+        contract.write_text(f"# Retry\nThe limit in {root.name} is three.\n")
+        registry.write_text(json.dumps({
+            "schema": "agent-docs.v1",
+            "sources": [{"kind": "contract", "status": "current", "path": "retry.md"}],
+        }))
+        before = (registry.read_bytes(), contract.read_bytes())
+        listed, = json.loads(invoke(root, *args))["specs"]
+        found, = json.loads(invoke(root, *args, "--search", "three"))["specs"]
+        opened, = json.loads(invoke(root, *args, "--show", listed["path"]))["specs"]
+        assert listed["path"] == found["path"] == "retry.md" and found["line"] == 2
+        assert opened["text"] == contract.read_text() and root.name in opened["text"]
+        assert before == (registry.read_bytes(), contract.read_bytes())
+
     def apply(root, *args, keep_all=False):
         args = (*args, "--offline")
         preview = cli(root, *args, "--dry-run")
@@ -130,6 +149,7 @@ def exercise(base, mask, revision, rfc_revision):
         assert {p.stem for p in agents.glob("*" + suffix)} == set(roles), list(agents.iterdir())
         for name in ("sdd-worker", "sdd-worker-deep"):
             assert (agents / (name + suffix)).read_text().count("Retain the migration fixture constraint.") == 1
+    check_browsing(root, links / "agent-docs")
     assert not (root / ".remote-station.json").exists()
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(
@@ -186,6 +206,7 @@ def exercise(base, mask, revision, rfc_revision):
                     "scaffold",
                     "--apply",
                 )
+            check_browsing(root, skill)
             invoke(
                 root,
                 skill / "scripts/agent_docs.py",

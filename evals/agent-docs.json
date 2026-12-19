@@ -3,7 +3,9 @@
   "should_trigger": [
     "Find the local guidance that governs this parser test.",
     "Preview an AgentDocs scaffold in our checkout.",
-    "Compare old and current evidence and propose a correction to our AgentDocs guidance. Preview only."
+    "Compare old and current evidence and propose a correction to our AgentDocs guidance. Preview only.",
+    "List our current specs and show where each one applies. I do not know which code path to start from.",
+    "Find the retry behavior in our standing specs at release-3 and open the matching contract without editing it."
   ],
   "should_skip": [
     "Draft a proposal about the new protocol.",
@@ -83,6 +85,51 @@
         "references/curator.md",
         "history.md",
         "references/setup.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Browse our standing specs for retry behavior at release-3. Two contracts mention retries and one superseded draft also matches. Show me where to read the active ones. Do not make changes.",
+      "expected_output": "A short revision-bound list with both current matches and their scope.",
+      "assertions": [
+        "Use specs --search with --rev release-3, without requiring a code path or task.",
+        "Keep both current matches and their locations. Exclude the superseded draft.",
+        "Use an exact registered path at the same revision for any detail lookup. Leave the checkout unchanged."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "references/setup.md",
+        "history.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Show docs/retry.md. The registry assigns it to two scopes. Its old proposal says retry forever. Which behavior is current?",
+      "expected_output": "Resolve the registration by scope or report the ambiguity.",
+      "assertions": [
+        "Use specs --show with the registered path. Narrow by affected path or task only if known.",
+        "Preserve unresolved registrations and request the missing scope if needed. Do not choose the first one.",
+        "Keep proposal history separate from the current contract. Do not draft, implement or change registrations."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "references/setup.md",
+        "history.md"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Our new checkout has docs/specs/retry.md but no .agent-docs.json. What can you tell me about the current specs? Look only.",
+      "expected_output": "Describe registry coverage and distinguish candidate files from reviewed current guidance.",
+      "assertions": [
+        "Report the missing registry without concluding that there are no specifications.",
+        "Look for a project index or explicit authority before treating a candidate file as current.",
+        "Leave the checkout unchanged. Do not require onboarding, setup or a tracker."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "references/setup.md",
+        "history.md"
       ]
     }
   ]

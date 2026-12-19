@@ -9,6 +9,13 @@ service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
 matching RFC workflow for each forwarding name.
 
+## Find a spec
+
+Use `agent-docs` to list current contracts, search for a behavior or open an
+exact path at a selected revision. Carry the path and revision into
+`author-spec` for a proposed change or `implement-spec` for approved work.
+A linked RFC or issue can explain the history. A standalone spec also works.
+
 ## Which implementation command to use
 
 Keep `implement-rfc` installed. It runs the workflow for both names.

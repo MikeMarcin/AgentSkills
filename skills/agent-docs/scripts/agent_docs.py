@@ -3,10 +3,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
-import subprocess
 import posixpath
 import re
+import subprocess
+from pathlib import Path
 from urllib.parse import unquote
 
 CONFIG = ".agent-docs.json"
@@ -47,10 +47,15 @@ def scaffold(root, apply):
                 name == CONFIG
                 and json.loads(path.read_bytes()).get("schema") != DEFAULT["schema"]
             ):
-                changes.append(dict(path=name, action="conflict", purpose=purpose))
+                changes.append({"path": name, "action": "conflict", "purpose": purpose})
             continue
         changes.append(
-            dict(path=name, action="create", purpose=purpose, sha256=sha(body.encode()))
+            {
+                "path": name,
+                "action": "create",
+                "purpose": purpose,
+                "sha256": sha(body.encode()),
+            }
         )
     if apply:
         if any(item["action"] == "conflict" for item in changes):
@@ -79,6 +84,8 @@ MAX_BYTES = 512 * 1024
 class Sources:
     def __init__(self, root, rev):
         self.root = root
+        if rev is not None and not rev.strip():
+            raise ValueError("empty revision")
         self.revision = (
             self.git("rev-parse", "--verify", "--end-of-options", rev + "^{commit}")
             .decode()
@@ -137,10 +144,15 @@ class Sources:
         raw = self.read(name)
         if raw is None:
             raise ValueError(f"missing {name}")
-        return dict(path=name, sha256=sha(raw), revision=self.revision or "working")
+        return {
+            "path": name,
+            "sha256": sha(raw),
+            "revision": self.revision or "working",
+        }
 
 
 def check_links(files, name, text, issues):
+    links = []
     for line, body in enumerate(text.splitlines(), 1):
         for target in re.findall(r"\[[^]]*\]\(([^)]+)\)", body):
             if re.match(r"^[A-Za-z]+:", target):
@@ -157,11 +169,12 @@ def check_links(files, name, text, issues):
                     if relative
                     else name
                 )
+                links.append({"path": path, "anchor": anchor, "line": line})
                 raw = files.read(path)
                 if raw is None:
                     raise ValueError("missing link target")
                 if anchor and not re.fullmatch(r"L[1-9]\d*", anchor):
-                    headings = re.findall(r"^#+\s+(.+)$", raw.decode(), re.M)
+                    headings = re.findall(r"^#+\s+(.+)$", raw.decode(), re.MULTILINE)
                     if anchor not in [
                         re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
                         for h in headings
@@ -169,20 +182,168 @@ def check_links(files, name, text, issues):
                         raise ValueError("missing section")
                 elif anchor and int(anchor[1:]) > len(raw.splitlines()):
                     raise ValueError("lost line anchor")
-            except ValueError as e:
+            except (ValueError, OSError) as e:
                 issues.append(f"{location} {target}: {e}")
+    return links
 
 
-def context(files, path, task):
-    cfg = json.loads(files.read(CONFIG) or encoded_default())
-    if cfg["schema"] != DEFAULT["schema"]:
+def configuration(files):
+    raw = files.read(CONFIG)
+    cfg = DEFAULT if raw is None else json.loads(raw)
+    if not isinstance(cfg, dict) or cfg.get("schema") != DEFAULT["schema"]:
         raise ValueError("unknown configuration")
-    budget = cfg.get("budget", 12000)
-    if not isinstance(budget, int) or not 0 < budget <= 100000:
-        raise ValueError("invalid budget")
+    if not isinstance(cfg.get("sources"), list) or not all(
+        isinstance(item, dict) for item in cfg["sources"]
+    ):
+        raise ValueError("invalid source list")
+    return cfg
+
+
+def target_parts(path):
     parts = path.split("/")
     if set(parts) & (EXCLUDE | {"", ".", ".."}) or "\\" in path or ":" in path:
         raise ValueError("invalid target")
+    return parts
+
+
+def applies(spec, path, task):
+    scope = spec.get("scope", "")
+    tasks = spec.get("tasks", [])
+    if (
+        not isinstance(scope, str)
+        or not isinstance(tasks, list)
+        or not all(isinstance(t, str) for t in tasks)
+    ):
+        raise ValueError("invalid source scope or tasks")
+    if scope:
+        target_parts(scope)
+        if path and path != scope and not path.startswith(scope + "/"):
+            return False
+    return task is None or not tasks or task in tasks
+
+
+def valid_anchor(anchor):
+    return isinstance(anchor, dict) and all(
+        isinstance(anchor.get(key), str) and anchor[key] for key in ("path", "text")
+    )
+
+
+def read_source(files, spec, issues, *, check=True):
+    name = spec["path"]
+    identity = files.descriptor(name)
+    text = files.read(name).decode()
+    if spec.get("sha256", identity["sha256"]) != identity["sha256"]:
+        issues.append(name + ": changed provenance")
+    links = []
+    if check:
+        for anchor in spec.get("anchors", []):
+            if not valid_anchor(anchor):
+                raise ValueError("invalid source anchor")
+            try:
+                evidence = files.descriptor(anchor["path"])
+            except (ValueError, OSError) as error:
+                issues.append(f"{name}: {error}")
+                continue
+            if anchor["text"].encode() not in files.read(anchor["path"]):
+                issues.append(name + ": lost anchor " + anchor["path"])
+            if anchor.get("sha256", evidence["sha256"]) != evidence["sha256"]:
+                issues.append(name + ": changed source " + anchor["path"])
+        links = check_links(files, name, text, issues)
+    return identity, text, links
+
+
+def registration(spec):
+    return {
+        "path": spec["path"],
+        "scope": spec.get("scope") or ".",
+        "tasks": spec.get("tasks", []),
+        "status": spec.get("status", "unclassified"),
+    }
+
+
+def first_match(query, text):
+    for line, body in enumerate(text.splitlines(), 1):
+        position = body.casefold().find(query)
+        if position != -1:
+            start = max(0, position - 60)
+            return {"line": line, "excerpt": body[start : start + 180]}
+    return None
+
+
+def specs(files, *, show=None, search=None, path=None, task=None, include_all=False):
+    """Browse registered contracts. Only an exact selection expands the body."""
+    cfg = configuration(files)
+    if path is not None:
+        target_parts(path)
+    if search is not None and not search.strip():
+        raise ValueError("empty search")
+    rows, issues = [], []
+    result = {
+        "revision": files.revision or "working",
+        "registry": files.descriptor(CONFIG)
+        if files.read(CONFIG) is not None
+        else None,
+        "specs": rows,
+        "issues": issues,
+    }
+    selected = []
+    for spec in cfg["sources"]:
+        if spec.get("kind") != "contract":
+            continue
+        name = spec.get("path")
+        if not isinstance(name, str) or not name:
+            raise ValueError("contract requires a path")
+        if show is not None and name != show:
+            continue
+        if (include_all or spec.get("status") == "current") and applies(
+            spec, path, task
+        ):
+            selected.append(spec)
+
+    if show is not None and len(selected) != 1:
+        if not selected:
+            issues.append(f"{show}: no registered contract matches these filters")
+        else:
+            issues.append(f"{show}: ambiguous registration, check scope and task")
+        # Keep candidate scopes visible without reading an ambiguous document.
+        rows.extend(registration(spec) for spec in selected)
+        return result
+
+    query = search.casefold() if search else None
+    for spec in sorted(selected, key=lambda s: s["path"]):
+        name = spec["path"]
+        try:
+            identity, text, links = read_source(
+                files, spec, issues, check=show is not None
+            )
+        except (ValueError, OSError) as error:
+            issues.append(f"{name}: {error}")
+            continue
+        heading = re.search(r"^# [ \t]*(.+)$", text, re.MULTILINE)
+        row = registration(spec)
+        row.update(
+            sha256=identity["sha256"],
+            title=heading[1].strip()[:160] if heading else name,
+        )
+        if query and query not in name.casefold():
+            hit = first_match(query, text)
+            if hit is None:
+                continue
+            row.update(hit)
+        if row["status"] not in ("current", "historical", "superseded"):
+            issues.append(name + ": unclassified, review before use")
+        if show is not None:
+            row.update(text=text, links=links)
+        rows.append(row)
+    return result
+
+
+def context(files, path, task):
+    cfg = configuration(files)
+    budget = cfg.get("budget", 12000)
+    if not isinstance(budget, int) or not 0 < budget <= 100000:
+        raise ValueError("invalid budget")
+    parts = target_parts(path)
     rules = {}
     issues = []
     matches = []
@@ -191,19 +352,17 @@ def context(files, path, task):
         name = "/".join(parts[:i] + ["AGENTS.md"])
         if files.read(name) is not None:
             sources.append(
-                dict(
-                    path=name,
-                    scope="/".join(parts[:i]),
-                    kind="instructions",
-                    status="current",
-                )
+                {
+                    "path": name,
+                    "scope": "/".join(parts[:i]),
+                    "kind": "instructions",
+                    "status": "current",
+                }
             )
     sources.extend(cfg["sources"])
     for spec in sources:
         scope = spec.get("scope", "")
-        if scope and not (path == scope or path.startswith(scope + "/")):
-            continue
-        if spec.get("tasks") and task not in spec["tasks"]:
+        if not applies(spec, path, task):
             continue
         name = spec["path"]
         if spec.get("status") in ("historical", "superseded"):
@@ -212,18 +371,7 @@ def context(files, path, task):
             issues.append(name + ": unclassified, review before use")
             continue
         try:
-            identity = files.descriptor(name)
-            raw = files.read(name)
-            if spec.get("sha256", identity["sha256"]) != identity["sha256"]:
-                issues.append(name + ": changed provenance")
-            for anchor in spec.get("anchors", []):
-                evidence = files.descriptor(anchor["path"])
-                if anchor["text"].encode() not in files.read(anchor["path"]):
-                    issues.append(name + ": lost anchor " + anchor["path"])
-                if anchor.get("sha256", evidence["sha256"]) != evidence["sha256"]:
-                    issues.append(name + ": changed source " + anchor["path"])
-            text = raw.decode()
-            check_links(files, name, text, issues)
+            identity, text, _ = read_source(files, spec, issues)
             sections = re.split(r"(?m)(?=^## )", text)
             for section in sections:
                 header = section.partition("\n")[0].removeprefix("## ").strip()
@@ -259,7 +407,7 @@ def context(files, path, task):
             issues.append(f"{name}: {error}")
     if not matches:
         issues.append("no applicable guidance")
-    return dict(matches=matches, issues=issues)
+    return {"matches": matches, "issues": issues}
 
 
 def encoded_default():
@@ -271,6 +419,25 @@ def main():
     p.add_argument("--root", type=Path, required=True)
     cmd = p.add_subparsers(dest="action", required=True)
     cmd.add_parser("scaffold").add_argument("--apply", action="store_true")
+    browse = cmd.add_parser("specs", help="List registered standing contracts")
+    selection = browse.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--show", metavar="PATH", help="Open one exact registered path"
+    )
+    selection.add_argument(
+        "--search", metavar="TEXT", help="Find literal text in paths and bodies"
+    )
+    browse.add_argument("--path", help="Filter by the affected checkout path")
+    browse.add_argument("--task", help="Filter by registered task")
+    browse.add_argument(
+        "--all",
+        dest="include_all",
+        action="store_true",
+        help="Include historical, superseded and unclassified contracts",
+    )
+    browse.add_argument(
+        "--rev", help="Read the registry and documents at this Git revision"
+    )
     for action in ("context", "validate"):
         read = cmd.add_parser(action)
         read.add_argument("path")
@@ -283,7 +450,18 @@ def main():
     if args.action == "scaffold":
         result = scaffold(root, args.apply)
     else:
-        result = context(Sources(root, args.rev), args.path, args.task)
+        files = Sources(root, args.rev)
+        if args.action == "specs":
+            result = specs(
+                files,
+                show=args.show,
+                search=args.search,
+                path=args.path,
+                task=args.task,
+                include_all=args.include_all,
+            )
+        else:
+            result = context(files, args.path, args.task)
         if result["issues"]:
             print(json.dumps(result))
             raise SystemExit(2)

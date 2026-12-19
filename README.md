@@ -24,7 +24,7 @@ how to handle a consequential decision and what a successful result looks like.
 | Skill | Use it for |
 |---|---|
 | [author-issue](skills/author-issue/SKILL.md) | Draft one checkable card and optionally file it with a stable identity. |
-| [agent-docs](skills/agent-docs/SKILL.md) | Find current instructions and specs for a task, scaffold a checkout and verify local references. |
+| [agent-docs](skills/agent-docs/SKILL.md) | Browse standing specs, find instructions for a task and verify local references. |
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
 | [implement-spec](skills/implement-spec/SKILL.md) | Resume a card, specification change or adopted group through implement-rfc. |
@@ -90,6 +90,12 @@ plus `author-issue`, `author-spec`, `implement-spec`, `agent-docs`,
 `attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
 keeps both grilling skills and `remote-station` available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
+
+To [browse standing specifications](skills/agent-docs/SKILL.md#browse-standing-specs),
+ask `agent-docs` to list current specs or find a behavior. You can also run
+`python3 .agents/skills/agent-docs/scripts/agent_docs.py --root . specs`
+in a project with the toolkit installed. Add `--search "retry"` to find
+matches or `--show docs/retry.md` to open a registered contract.
 
 ## Personal selections and project context
 

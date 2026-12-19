@@ -1,6 +1,6 @@
 ---
 name: agent-docs
-description: Find and validate instructions and standing specs for a path and task, scaffold AgentDocs, or propose guidance corrections from evidence.
+description: Browse and search standing specs, find instructions for a path and task, validate guidance, scaffold AgentDocs or propose evidence-based corrections.
 ---
 
 # AgentDocs
@@ -8,6 +8,28 @@ description: Find and validate instructions and standing specs for a path and ta
 Use Python 3.11+. Set `SKILL_DIR` to this installed skill and `ROOT` to the
 consumer checkout. `scripts/agent_docs.py` also runs alone with the standard library.
 Context lookup and validation need no scaffold or installation changes.
+
+## Browse standing specs
+
+Start with `specs` when the user wants to see what exists. No target path
+or task is required. Return a short list with titles, paths and scope.
+
+```sh
+python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" specs
+python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" specs --search "retry"
+python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" specs --show docs/retry.md --rev main
+```
+
+Search matches literal text in paths and bodies. Open an exact listed path
+to see its Markdown and local links. Keep the selected revision across calls.
+Use `--path lib/client.py` and `--task test` to narrow registrations.
+For governing instructions and task sections, use **Find applicable guidance**.
+
+The default lists current contracts in `.agent-docs.json`. Add `--all` for
+history and unclassified candidates. If the registry is absent or empty,
+say so. Follow the project's own index if available. A filename or linked
+proposal alone cannot establish current behavior. Report unresolved matches
+and stale evidence. Browsing leaves the checkout unchanged.
 
 ## Find applicable guidance
 
