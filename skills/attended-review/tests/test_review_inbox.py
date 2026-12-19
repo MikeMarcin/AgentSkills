@@ -140,3 +140,30 @@ class Inbox(unittest.TestCase):
         with self.assertRaises(ValueError):
             inbox.deliver(second, self.box, self.scope)
         self.assertEqual(target.read_bytes(), b"conflict")
+
+    def test_replacement_does_not_inherit_approval(self):
+        self.verdict()
+        self.s.hand_back()
+        out = inbox.freeze(self.s, self.scope)
+        inbox.deliver(out, self.box, self.scope)
+        self.s.resume_development(selected=["retry"])
+        self.s.initialize(
+            dict(schema_version=3, candidates=[candidate("retry", "New retry rule.")])
+        )
+        self.s.prepare()
+        inbox.notify(self.s, self.box, self.scope, ["retry"])
+        self.s.hand_back()
+        inbox.deliver(inbox.freeze(self.s, self.scope), self.box, self.scope)
+        (original,) = inbox.search(self.box, "demo", "owner", "after a lost reply")
+        (revised,) = inbox.search(self.box, "demo", "owner", "New retry rule.")
+        self.assertEqual(
+            original["document"], "Check current ownership after a lost reply."
+        )
+        self.assertEqual(
+            original["decision"]["fingerprint"], original["candidate"]["fingerprint"]
+        )
+        self.assertEqual(original["outcome"], "accept")
+        self.assertEqual(revised["document"], "New retry rule.")
+        self.assertNotEqual(original["candidate"], revised["candidate"])
+        self.assertEqual(revised["outcome"], "pending")
+        self.assertIsNone(revised["decision"])
