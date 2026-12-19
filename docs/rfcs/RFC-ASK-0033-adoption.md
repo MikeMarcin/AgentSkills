@@ -47,7 +47,7 @@ Offer a cohesive opt-in preset. Keep service access and review permissions separ
 
 ## Work and implementation handoff
 
-- [ASK-0189](../issues/30-in-progress/ASK-0189-pilot.md) · Demonstrate a two-worker handoff without chat
+- [ASK-0189](../issues/40-parked/ASK-0189-pilot.md) · Demonstrate a two-worker handoff without chat
 - [ASK-0190](../issues/10-backlog/ASK-0190-preset.md) · Compose and remove the optional toolkit preset
 - [ASK-0191](../issues/10-backlog/ASK-0191-placement.md) · Give the owner a measured placement and recovery decision
 - [ASK-0192](../issues/10-backlog/ASK-0192-close-adoption.md) · Closeout
