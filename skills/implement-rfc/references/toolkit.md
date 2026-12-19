@@ -3,7 +3,7 @@
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
 Both include `author-rfc`, `grill-rfc`, `grill-me`, `implement-rfc` and
 `remote-station`. The toolkit adds `author-issue`, `author-spec`,
-`implement-spec`, `attended-review`, `agent-docs` and `improvement`.
+`implement-spec`, `attended-review`, `agent-docs` and `improve`.
 Grilling and station use remain optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
@@ -45,6 +45,19 @@ Resolve collisions and conflicting pins before continuing.
 
 To switch back, restore the RFC bundle selection first, then preview removal
 of the toolkit. Check that separately selected tools remain installed.
+
+## Upgrade from the earlier improvement skill
+
+The skill is now `improve`. When upgrading an earlier toolkit, expect
+`agentskills/improve` to replace the bundle's `agentskills/improvement`.
+If you installed the old skill separately, preview `mask install agentskills/improve
+--dry-run --json` first. Update saved invocations and script paths, then preview
+`mask uninstall agentskills/improvement --dry-run --json` for the old manual
+selection. Review each plan as above. Respect any holds or local edits.
+
+Keep the study directories, trial files and attached facts unchanged. The
+`measurement` action still reads `improvement.result.v1`. Rewriting a trial
+would break its link to the original evidence.
 
 ## Preview an adapter
 

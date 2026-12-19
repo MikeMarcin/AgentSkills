@@ -12,6 +12,26 @@ third-party copyright and license notices and record adapted sources in
 
 When changing shared skill content, edit the canonical AgentSkills source through ordinary Git, not a per-project copy. MASK deploys links and has no automatic commit/push or writeback synchronization. Bootstrap and retired-copy provenance remain in `docs/development/`; active deployment uses MASK.
 
+## Shared specification tooling
+
+`spec-toolkit-core` names the shared library behind authoring and
+implementation. It has no user command. The
+[offline authoring validator](skills/implement-rfc/examples/milestone-plans/validate.py)
+and [plan adoption](skills/implement-rfc/scripts/milestone_plan.py) already
+use the same [plan contract](skills/implement-rfc/scripts/milestone_plan_contract.py).
+
+Keep schemas, validation, project discovery, tracker operations, continuation
+and evidence handling shared. Each entry point defines what the user asked
+to draft or deliver. An issue can stand alone, and an RFC can stand without
+a parent spec. The optional `improve` skill owns its experiments and can
+hand a finding to `author-issue`.
+
+The shared code currently ships inside `implement-rfc`. MASK installs flat bundles
+and individual skills. Before moving the library to a separate package,
+verify that a standalone RFC install can still run its scripts and that
+existing projects can resume with their original settings, claims and plans.
+Keep `.mask/skill-config/implement-rfc/` and the existing schema IDs stable.
+
 ## Skill evaluations
 
 Add or revise the matching [evaluation suite](evals/README.md) when a skill's

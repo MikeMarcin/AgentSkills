@@ -19,7 +19,7 @@ CORES = [
     "implement-rfc",
     "agent-docs",
     "attended-review",
-    "improvement",
+    "improve",
 ]
 
 

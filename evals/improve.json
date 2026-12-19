@@ -1,8 +1,9 @@
 {
-  "skill_name": "improvement",
+  "skill_name": "improve",
   "should_trigger": [
-    "Explore quick-start failures within a 30 minute budget.",
-    "Run a bounded optimization and keep the negative findings."
+    "Improve the quick-start guide. Spend at most 30 minutes trying the examples and fix only documentation.",
+    "Run a bounded optimization and keep the negative findings.",
+    "Which experiments failed on the parser workload and when should we try them again?"
   ],
   "should_skip": [
     "Just fix this broken link.",

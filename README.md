@@ -25,7 +25,7 @@ how to handle a consequential decision and what a successful result looks like.
 |---|---|
 | [author-issue](skills/author-issue/SKILL.md) | Draft one checkable card and optionally file it with a stable identity. |
 | [agent-docs](skills/agent-docs/SKILL.md) | Find current instructions and specs for a task, scaffold a checkout and verify local references. |
-| [improvement](skills/improvement/SKILL.md) | Bound a discovery pass or analyze optimization trials and retrieve earlier results. |
+| [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
 | [implement-spec](skills/implement-spec/SKILL.md) | Resume a card, specification change or adopted group through implement-rfc. |
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
@@ -87,7 +87,7 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 
 `agentskills/spec-toolkit` includes all five skills in `agentskills/rfc`
 plus `author-issue`, `author-spec`, `implement-spec`, `agent-docs`,
-`attended-review` and `improvement`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
+`attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
 keeps both grilling skills and `remote-station` available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
 

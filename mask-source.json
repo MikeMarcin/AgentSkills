@@ -18,7 +18,7 @@
     "grill-rfc": "skills/grill-rfc",
     "implement-rfc": "skills/implement-rfc",
     "implement-spec": "skills/implement-spec",
-    "improvement": "skills/improvement",
+    "improve": "skills/improve",
     "manage-agent-skills": "skills/manage-agent-skills",
     "pr-tour": "skills/pr-tour",
     "remote-station": "skills/remote-station",
@@ -113,7 +113,7 @@
         },
         {
           "source": "agentskills",
-          "id": "improvement"
+          "id": "improve"
         }
       ]
     }

@@ -218,7 +218,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "959a8c67e0d1e418bb4593154213feea1462a2fb7b8fc65dd9f86534de244f81"
+      "sha256": "40a3ec24be39823b2d0b5acea3af54b53e3650d9e20d4cbe2879e4e5e3962994"
     },
     {
       "path": "references/usage-accounting.md",
@@ -426,7 +426,7 @@
     },
     {
       "path": "scripts/toolkit.py",
-      "sha256": "e468f0e336507af3449437706bef6604435558d051357b55b30898524e43b022"
+      "sha256": "f0f2549b676ffddf2dcd0430c78cd386b00a26322d5d15b7159883edb6a7e933"
     },
     {
       "path": "scripts/tracker_capabilities.py",
@@ -674,7 +674,7 @@
     },
     {
       "path": "tests/test_toolkit.py",
-      "sha256": "5a715bfafbd4c8b17d28e922e04432dfcd2059617aa179c82342986a3021870b"
+      "sha256": "0881b75b5e9aa0773640d8d9b596e39c69a095ecc815761fba751aeec98f92e9"
     },
     {
       "path": "tests/test_unified_workflow.py",
@@ -714,9 +714,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "7c39a591ef051db85cb923072e7bf4989f31c00c7287417fc9bfa5157a3be52b"
+      "sha256": "954e426e57899bd6fc28774e308e1991efe185bf5abcd2b17cef8c2c334c79e8"
     }
   ],
-  "portable_digest": "55b0d9b9514fca0b",
+  "portable_digest": "5d95f298916e5d51",
   "schema": "implement-rfc.portable-manifest.v1"
 }

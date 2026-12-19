@@ -97,6 +97,7 @@ class Trial(unittest.TestCase):
             )
 
         a, b = run("find", "parser")
+        self.assertEqual(a["schema"], "improvement.result.v1")
         self.assertEqual((a["decision"], b["decision"]), ("rejected", "qualified"))
         self.assertTrue(
             all(x["landing"] is None and x["trial"]["retest"] for x in (a, b))

@@ -19,19 +19,25 @@ class Preview(unittest.TestCase):
             init_repo(root)
             links = root / ".agents/skills"
             links.mkdir(parents=True)
-            for name in ("implement-rfc", "agent-docs"):
+            for name in ("implement-rfc", "agent-docs", "improve"):
                 (links / name).symlink_to(SKILLS / name, target_is_directory=True)
             path = root / "policy.json"
             guidance = root / "rules.json"
             guidance.write_text('{"schema":"agent-docs.v1","sources":[]}')
             review = root / "receipt.json"
             review.write_text('{"schema":"review.handback.v2"}')
+            trial = root / "trial-0001.json"
+            trial.write_text('{"schema":"improvement.result.v1"}')
             settings = dict(
                 schema="spec-toolkit.v1",
                 project="fixture",
                 actions={
                     k: dict(input=str(v), versions=[1, 1])
-                    for k, v in [("review", review), ("guidance", guidance)]
+                    for k, v in [
+                        ("review", review),
+                        ("guidance", guidance),
+                        ("measurement", trial),
+                    ]
                 },
             )
 
@@ -67,6 +73,11 @@ class Preview(unittest.TestCase):
                 run("--action", "review", code=2)["actions"]["review"]["error"],
             )
             run("--action", "guidance")
+            result = run("--action", "measurement")["actions"]["measurement"]
+            self.assertEqual(result["reader"], "improve")
+            self.assertEqual(result["schema"], "improvement.result.v1")
+            trial.write_text('{"schema":"improve.result.v1"}')
+            run("--action", "measurement", code=2)
             review.write_text(
                 '{"schema":"review.handback.v1","scope":{"project":"other"}}'
             )

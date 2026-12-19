@@ -1,9 +1,17 @@
 ---
-name: improvement
-description: Run bounded improvement discovery, define focused optimization trials and recover qualified wins and negative results by workload.
+name: improve
+description: Explore ways to improve an area within a budget, run measured optimization trials, or find prior wins and failed attempts by workload.
 ---
 
-# Bounded improvement
+# Improve
+
+Choose the starting point that matches the goal.
+
+- “Improve the quick-start guide in 30 minutes” starts with discovery.
+- “Reduce parser CPU time to 32 ms” starts with a focused experiment.
+- “What have we tried on this workload?” starts with the saved results.
+
+## Discover improvements
 
 For a broad goal, fill out the [discovery note](discovery.md) before exploring.
 Work only inside the agreed area and change authority. Keep incidental trials
@@ -51,7 +59,7 @@ uncommitted improvements. Leave historical unknowns explicit.
 ## Retrieve evidence
 
 `python3 scripts/results.py DIRECTORY find "workload terms"` reads plain
-`trial-*.json` records from individual studies. Each improvement.result.v1
+`trial-*.json` records from individual studies. Each `improvement.result.v1`
 contains the original brief, inputs, source identity, decision, effect,
 dispersion, applicability, retest trigger and lifecycle fields. To record
 a verified later event use `attach MEASUREMENT_SHA landing REFERENCE` in

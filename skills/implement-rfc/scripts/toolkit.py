@@ -17,7 +17,7 @@ READERS = {
     "curation": ("agent-docs", "curator.py", "agent-docs.curator.v1"),
     "history": ("agent-docs", "history.py", "curator.catalog.v1"),
     "review": ("attended-review", "review_inbox.py", "review.handback.v1"),
-    "measurement": ("improvement", "results.py", "improvement.result.v1"),
+    "measurement": ("improve", "results.py", "improvement.result.v1"),
 }
 
 

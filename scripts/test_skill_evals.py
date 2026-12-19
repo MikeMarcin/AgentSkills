@@ -35,6 +35,8 @@ class SkillEvals(unittest.TestCase):
         coordinates = {(entry['source'], entry['id']) for entry in toolkit}
         self.assertEqual(len(coordinates), len(toolkit))
         self.assertGreater(len(toolkit), len(rfc))
+        self.assertIn(('agentskills', 'improve'), coordinates)
+        self.assertNotIn(('agentskills', 'improvement'), coordinates)
 
     def test_whole_catalog_and_blind_export(self):
         all_skills = {p.parent.name for p in (runner.ROOT / 'skills').glob('*/SKILL.md')}
