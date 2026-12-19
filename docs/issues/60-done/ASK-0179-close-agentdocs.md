@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0179"
 title: "Close RFC-ASK-0030 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0030"]
 depends_on: ["ASK-0176","ASK-0177","ASK-0178"]
 closeout_for: ["RFC-ASK-0030"]
 metadata: {"criterion_coverage":["RFC-ASK-0030-AC01","RFC-ASK-0030-AC02","RFC-ASK-0030-AC03","RFC-ASK-0030-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0030-AC01","outcome":"pass","revision":"f08c0b7bfdd136d39cc88326f6e43be085912fc1","evidence":{"kind":"observation","detail":"Three public AgentDocs fixture tests passed offline without Curator. Verified current working and tree inputs, standalone installs, per-task scoping, conflict and local reference diagnostics, branch spec diff and ADR. Consumer-specific adapter code was not migrated."}},{"criterion":"RFC-ASK-0030-AC02","outcome":"pass","revision":"f08c0b7bfdd136d39cc88326f6e43be085912fc1","evidence":{"kind":"observation","detail":"Three public AgentDocs fixture tests passed offline without Curator. Verified current working and tree inputs, standalone installs, per-task scoping, conflict and local reference diagnostics, branch spec diff and ADR. Consumer-specific adapter code was not migrated."}},{"criterion":"RFC-ASK-0030-AC03","outcome":"pass","revision":"f08c0b7bfdd136d39cc88326f6e43be085912fc1","evidence":{"kind":"observation","detail":"Three public AgentDocs fixture tests passed offline without Curator. Verified current working and tree inputs, standalone installs, per-task scoping, conflict and local reference diagnostics, branch spec diff and ADR. Consumer-specific adapter code was not migrated."}},{"criterion":"RFC-ASK-0030-AC04","outcome":"pass","revision":"f08c0b7bfdd136d39cc88326f6e43be085912fc1","evidence":{"kind":"observation","detail":"Three public AgentDocs fixture tests passed offline without Curator. Verified current working and tree inputs, standalone installs, per-task scoping, conflict and local reference diagnostics, branch spec diff and ADR. Consumer-specific adapter code was not migrated."}}]
 ---
 
 # Close RFC-ASK-0030 against the reviewed evidence
