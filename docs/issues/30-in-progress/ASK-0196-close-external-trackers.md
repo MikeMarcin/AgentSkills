@@ -23,9 +23,13 @@ The authorized execution owner records the real pre-implementation baseline befo
 
 | Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
 |---|---|---|---|---|
-| RFC-ASK-0034-AC01 | ASK-0193 | Use the original project and personal entry points with no coordinator installed. Verify explicit override, remembered selection, a distinct tracker, an unmodified product tree during board actions and refusal of wrong pair or malformed binding. | Not run | — |
-| RFC-ASK-0034-AC02 | ASK-0194 | Drive a private fixture through reservation, plan mapping, queue, claim, partial human acceptance, interruption and recovery. The tracker retains the actual source revision and private details stay outside product history. | Not run | — |
-| RFC-ASK-0034-AC03 | ASK-0194 | Round-trip an authorized pack and a mid-work issue through each supported export path. Original and native IDs, links, dependency facts and milestones resolve once. An unsupported or lossy path reports its limit. | Not run | — |
-| RFC-ASK-0034-AC04 | ASK-0195 | Compare a conditional writer, an advisory assignment and an unknown or read-only adapter. Only the proven scope advertises atomic claims. A lost reply creates no duplicate or second writer. | Not run | — |
+| RFC-ASK-0034-AC01 | ASK-0193 | Use the original project and personal entry points with no coordinator installed. Verify explicit override, remembered selection, a distinct tracker, an unmodified product tree during board actions and refusal of wrong pair or malformed binding. | Passed | test_personal_binding and test_filing, remembered tracker, explicit roots, wrong pair and product isolation (b881e0b3bb93302b846b5d2c165b92fe266d7f33) |
+| RFC-ASK-0034-AC02 | ASK-0194 | Drive a private fixture through reservation, plan mapping, queue, claim, partial human acceptance, interruption and recovery. The tracker retains the actual source revision and private details stay outside product history. | Passed | test_personal_lifecycle_public and test_filing, reservation, adoption, claim, parked acceptance and interrupted commit recovery (b881e0b3bb93302b846b5d2c165b92fe266d7f33) |
+| RFC-ASK-0034-AC03 | ASK-0194 | Round-trip an authorized pack and a mid-work issue through each supported export path. Original and native IDs, links, dependency facts and milestones resolve once. An unsupported or lossy path reports its limit. | Passed | test_milestone_public plus test_filing, retained Git native IDs and re-intake. No generic exporter, unsupported transfer explicitly refused (b881e0b3bb93302b846b5d2c165b92fe266d7f33) |
+| RFC-ASK-0034-AC04 | ASK-0195 | Compare a conditional writer, an advisory assignment and an unknown or read-only adapter. Only the proven scope advertises atomic claims. A lost reply creates no duplicate or second writer. | Passed | CapabilityMatrix and two-client race. See plan TRACKERS.md for baseline and actual scope (2d781bbc2577bd39d89baa53983af6ddfcb15049) |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
+
+## Execution record
+
+Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
