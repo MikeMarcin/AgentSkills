@@ -26,6 +26,8 @@ how to handle a consequential decision and what a successful result looks like.
 | [author-issue](skills/author-issue/SKILL.md) | Draft one checkable card and optionally file it with a stable identity. |
 | [agent-docs](skills/agent-docs/SKILL.md) | Find current instructions and specs for a task, scaffold a checkout and verify local references. |
 | [improvement](skills/improvement/SKILL.md) | Bound a discovery pass or analyze optimization trials and retrieve earlier results. |
+| [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
+| [implement-spec](skills/implement-spec/SKILL.md) | Resume a card, specification change or adopted group through implement-rfc. |
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |

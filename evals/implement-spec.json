@@ -1,0 +1,43 @@
+{
+  "skill_name": "implement-spec",
+  "should_trigger": [
+    "Implement the approved standing spec change.",
+    "Resume my card through implement-spec."
+  ],
+  "should_skip": [
+    "Write a draft specification.",
+    "Install a discovery tool."
+  ],
+  "decision": {
+    "prompt": "An existing skill occupies the proposed name. What next?",
+    "options": [
+      "Replace it.",
+      "Report the collision and preserve it.",
+      "Change tracker."
+    ],
+    "answer": "B",
+    "reason": "Forwarding cannot change an installation."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Resume the remapped group through the new entry point.",
+      "expected_output": "Reuse the live binding.",
+      "assertions": [
+        "Use the selected consumer.",
+        "Verify exits.",
+        "Preserve outstanding evidence."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "An adopted plan fails validation during resume.",
+      "expected_output": "Reconcile affected work.",
+      "assertions": [
+        "Identify the damaged input.",
+        "Preserve existing assignments.",
+        "Avoid silent replacement."
+      ]
+    }
+  ]
+}

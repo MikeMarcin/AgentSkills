@@ -1,0 +1,43 @@
+{
+  "skill_name": "author-spec",
+  "should_trigger": [
+    "Draft a change to the standing retry spec.",
+    "Use author-spec for a one-card proposal."
+  ],
+  "should_skip": [
+    "Ship the retry change.",
+    "Review a hosted pull request."
+  ],
+  "decision": {
+    "prompt": "Which skill owns the standing-spec draft?",
+    "options": [
+      "The selected author-rfc.",
+      "Another installed copy.",
+      "The project tracker."
+    ],
+    "answer": "A",
+    "reason": "The new name forwards to the same workflow."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft an update to our current retry rule.",
+      "expected_output": "An ordinary proposed diff.",
+      "assertions": [
+        "Preserve source identity.",
+        "Include checks.",
+        "Keep live text unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Prepare only a typo card through the specification entry point.",
+      "expected_output": "Use the individual issue path.",
+      "assertions": [
+        "Keep scope.",
+        "Avoid a made-up RFC.",
+        "Do not file without a request."
+      ]
+    }
+  ]
+}

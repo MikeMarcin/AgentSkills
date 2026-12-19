@@ -11,6 +11,17 @@ Revise an unadopted working draft directly. For adopted requirements, follow
 [Amendments](references/amendments.md) and leave live sources unchanged.
 A `Rejected` RFC is terminal. Reconsider the idea in a new RFC.
 
+## Requested artifact
+
+Keep RFC semantics for the original command. When invoked through
+`author-spec`, honor the requested artifact. For one card use `author-issue`
+without adding an RFC. For a standing specification, use the grounding and
+decision steps below and supply an ordinary Markdown diff against the exact
+current revision. Include changed behavior, boundaries, checks and open
+choices. Keep the source unchanged during drafting. For these two artifacts
+hand off the actual draft, scope and checks without an RFC template or ID.
+Use the usual RFC path for proposals that need debate.
+
 ## Ground and write
 
 Read applicable instructions, available project context, relevant RFCs and the

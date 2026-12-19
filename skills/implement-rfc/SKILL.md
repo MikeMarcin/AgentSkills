@@ -21,6 +21,17 @@ For an individual filing or a read-only tracker capability report, use
 [local coordination pilot](references/local-coordination.md) needs an explicit,
 isolated fixture. Never use it to recover a failed Git write.
 
+## Specification targets
+
+For `implement-spec` use this same workflow. A single authorized card can
+run directly. For a standing-spec change bind the current path and revision,
+proposed diff and exact checks to the authorized work. Use the consumer's
+normal change and verification process. Preserve unresolved decisions.
+Create no synthetic RFC or plan. Where grouping exists, rediscover it from
+the linked live source and check the saved binding before resuming. Report
+competing, damaged or changed sources and reconcile affected work first.
+Keep normal RFC semantics for RFC invocations.
+
 ## Limited requests
 
 - **Status** — Inspect the selected live queue ([Bookkeeping](references/bookkeeping.md))
