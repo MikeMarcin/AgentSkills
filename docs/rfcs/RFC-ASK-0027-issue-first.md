@@ -39,7 +39,7 @@ Keep the bespoke workflow and its portable format. Familiar practices from other
 ## Work and implementation handoff
 
 - [ASK-0164](../issues/60-done/ASK-0164-single-issue.md) · File one verifiable outcome without a pack
-- [ASK-0165](../issues/10-backlog/ASK-0165-spec-entry.md) · Resume the same authored work under both command names
+- [ASK-0165](../issues/20-ready/ASK-0165-spec-entry.md) · Resume the same authored work under both command names
 - [ASK-0166](../issues/10-backlog/ASK-0166-amend.md) · Reconcile a finding without expanding active scope
 - [ASK-0167](../issues/10-backlog/ASK-0167-close-issue-first.md) · Closeout
 
