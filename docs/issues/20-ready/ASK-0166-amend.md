@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0166"
 title: "Reconcile a finding without expanding active scope"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0027"]
 depends_on: ["ASK-0164","ASK-0165"]
 metadata: {"criterion_coverage":["RFC-ASK-0027-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
