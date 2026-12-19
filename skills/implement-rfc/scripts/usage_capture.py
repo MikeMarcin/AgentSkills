@@ -42,7 +42,7 @@ CONTROL_TOOLS = {'SendMessage', 'send_input', 'resume_agent', 'wait', 'close_age
 EFFORTS = {'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'unknown'}
 LIMIT_RE = re.compile(r'(?:max(?:imum)?[ _-]?(?:turns?|iterations?)|turn[ -]limit|'
                       r'reached[^\n]{0,60}(?:turn|iteration)|exceeded[^\n]{0,60}(?:turn|iteration))', re.I)
-ROLE_RE = re.compile(r'\ARole:\s*(rfc-[a-z-]+)\s*\|')
+ROLE_RE = re.compile(r'\ARole:\s*((?:rfc|sdd)-[a-z-]+)\s*\|')
 SECRETS = re.compile(r'(?:sk[-_]|gh[pousr]_|github_pat_|AKIA)[A-Za-z0-9_-]{8,}|'
                      r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+')
 SECRET_ASSIGN = re.compile(r'(?i)((?:api[_-]?key|access[_-]?token|password|secret|authorization)'
@@ -674,7 +674,7 @@ def inventory(projects, claude_home, codex_home):
                 if path.stat().st_size > 2 * 1024 * 1024: continue
                 raw = path.read_bytes(); st = raw.decode('utf-8', errors='replace')
                 rows.append({'project': None, 'provider': provider, 'scope': 'user', 'path_id': ident(str(path)),
-                             'basename': path.name if path.name in names or path.stem.startswith('rfc-') else 'custom-agent',
+                             'basename': path.name if path.name in names or path.stem.startswith(('rfc-', 'sdd-')) else 'custom-agent',
                              'bytes': len(raw), 'chars': len(st), 'lines': len(st.splitlines()), 'sha256': digest(raw)})
             except OSError: rows.append({'provider': provider, 'scope': 'user', 'error': 'unreadable'})
     # Never open auth.json, .credentials.json, the keychain, or environment dumps.

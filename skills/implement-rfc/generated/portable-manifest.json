@@ -6,7 +6,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a32ed5a9cf974f8ef19832f95afa62002467a9054e10557743a4f2631aec7d9b"
+      "sha256": "ae8b58557769b16771c51f09da66dc45bd34f35a13524b1b793d5b25640f7f92"
     },
     {
       "path": "SKILL.md",
@@ -26,15 +26,15 @@
     },
     {
       "path": "config/roles.json",
-      "sha256": "21d11245deb089bb155bcc719ed85b75cc49fabd2476dc96591625e8e452370d"
+      "sha256": "cdf15e3fd00a16c5b862990edc58ecda847dba787330a1833221bce52c17a67b"
     },
     {
       "path": "config/routing-profiles.json",
-      "sha256": "a17a971736be4ab80e648be26da72c16168c54f2390de5b4702ffd84d14f2321"
+      "sha256": "da30bf5a8134eba13da642ab35794d0631894c4a9e9307086b3cd5badc235b7d"
     },
     {
       "path": "config/routing.json",
-      "sha256": "4bfea89410a000fc5a6f5b54e08f2f5d876f35f3ed25d38aca890e3f6e6f3c03"
+      "sha256": "4e3d3774d22d75b451f214de8958f89f243109417c7cd58a6aa45e5cecb45e1a"
     },
     {
       "path": "config/strategy-catalog.json",
@@ -62,7 +62,7 @@
     },
     {
       "path": "examples/projects/sample-review/project.json",
-      "sha256": "1e8a1ca4c954f174a3b1ebb6b1d8c99461bb5ab65eaf983de9367c8f6c3ac7ea"
+      "sha256": "48823eb10befea1a900a0b90ad7eea874b6515a36fbfe15550f273da59212e8f"
     },
     {
       "path": "examples/projects/sample-review/project.md",
@@ -70,11 +70,11 @@
     },
     {
       "path": "mask-workflow.json",
-      "sha256": "6659ab54f4dc8e28fcf71f7c0f43b540289d4c86d62ac5fddf979237cfce9835"
+      "sha256": "8579bf071279a4c626a0eb93b7a6f05f2df108645db943badc389fa3106cd600"
     },
     {
       "path": "references/attendance.md",
-      "sha256": "e4a0cf3410d0d202c85fbc3409decc28da7185a3da50c0d6b3edd9f8b6f82536"
+      "sha256": "d94313cffd6ce5b385b541491abe58281ec431cdb1e6725cb639368832ca25f7"
     },
     {
       "path": "references/board-admin.md",
@@ -90,15 +90,15 @@
     },
     {
       "path": "references/codex-lanes.md",
-      "sha256": "db85aee2f48edd71f39f47fd425d9a94125ea987cee361fe85678b6a165409fb"
+      "sha256": "5457696c596858198c091ab72a515ee4d7ff829dcd1254c7ebabf70638826744"
     },
     {
       "path": "references/coordination-handoff.md",
-      "sha256": "b47ad94cc9ddc9e72059e5a89b710df4ed9bfbeefcf0ae7dda684c5ce013be0b"
+      "sha256": "8eae63e2ba67540021da46681e131df9fa0a6af642f7d08161371f62f17335a8"
     },
     {
       "path": "references/delegated-execution.md",
-      "sha256": "d1bd6b2693f4f940c9d4c287b865bcbbfc1be1af341292340e5079cfd64026bd"
+      "sha256": "e66f4e16b3bd32932c4e6108bd4dff56d4280841ccbf19877544ea275b11bc4e"
     },
     {
       "path": "references/engineering-contract.md",
@@ -122,7 +122,7 @@
     },
     {
       "path": "references/model-routing.md",
-      "sha256": "2d2ce967537009097a1d662d2fd0ffe75c69b43a1285af17d0564fcd7f1859d6"
+      "sha256": "c820e86578bba6c3aefa615565da061658fc078242a5992fe9a5c365decc3970"
     },
     {
       "path": "references/native-role-dispatch.md",
@@ -146,7 +146,7 @@
     },
     {
       "path": "references/progress-relay.md",
-      "sha256": "108ff2b705e3b171a313d785580834e8729cccbd79307c9421ea5f957462b58d"
+      "sha256": "f5c51e1e560e717cfba4983e081c8a4eb0ef661ad368cb5faef0d15eedc245c1"
     },
     {
       "path": "references/qualification-guard.md",
@@ -162,23 +162,23 @@
     },
     {
       "path": "references/role-adoption.md",
-      "sha256": "8b5bb51b9eb7b1c078b4560f57d747c3ee78acae1709a8fe9a3dec7da894cf85"
+      "sha256": "2f8552d3f838411cafb70ce33902e2c5fb828cc4a5c38b8bc3f5c1e2a75bf956"
     },
     {
       "path": "references/routing-audit.md",
-      "sha256": "e3bd3ea8ef3461df9bab70943ecf057dda0985362b6156c06a6554387817a16a"
+      "sha256": "b4409e4854be9dc276e51130d1773c9b0a20fd237bdea60e0f18895aa2051b96"
     },
     {
       "path": "references/runtime-compatibility.md",
-      "sha256": "54bdcaf81bf671de34e1ded8c4d44c995ddb6a34f5cd9460432364bd6640fe9c"
+      "sha256": "5afd81780a0aa93bfcb5888a7497c373f3f354b5b16e633046aed5649761214a"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
-      "sha256": "d3befa46ff4223840cc86715583b6812ca647127f0162a2c86263b90f435029b"
+      "sha256": "d6fdaa76ff95e20d915f09a5abaf474d731c7f1ec8403f6060c9e29d83e99773"
     },
     {
       "path": "references/strategies/coordinator-integrator.md",
-      "sha256": "8222aa93e06853be9097ac3f4ef6d6ec151f667093e1d1d5d6f0e90ec3b0a51f"
+      "sha256": "0afab1f06a7f7008e2c1a9fc982bb72a3a9d3eec85e94a6f83f5632cc1016c88"
     },
     {
       "path": "references/strategies/direct.md",
@@ -194,11 +194,11 @@
     },
     {
       "path": "references/strategy-host-controls.md",
-      "sha256": "fdfa9a7b13a94f3568f8cbbeffdce2356693d5b5ad5df89d2cbcb7165cb61bab"
+      "sha256": "02e8557b06b0ed28ef8b50a969d17dc7a1a1b8529d50db719027dcc0f372549d"
     },
     {
       "path": "references/strategy-selection.md",
-      "sha256": "586667b558f97605aa705ec1ee12c6c4d45432256415333708fbff7c0b293a64"
+      "sha256": "52d55ca08ac115be0122e233c067f583ab51ba993a98805590f3ff8625c5e397"
     },
     {
       "path": "references/strategy-study/README.md",
@@ -218,7 +218,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "40a3ec24be39823b2d0b5acea3af54b53e3650d9e20d4cbe2879e4e5e3962994"
+      "sha256": "02441d9c1713fcd0c151d2acb887bfe036d5197aad616c8bde28b74890ac9730"
     },
     {
       "path": "references/usage-accounting.md",
@@ -246,11 +246,11 @@
     },
     {
       "path": "schemas/milestone-return-v2.schema.json",
-      "sha256": "4703f06da21007f2c184677bff4bc119661101ed3cbcbfd76c99e56e3ac37a0e"
+      "sha256": "669de76d23469b22f2f93a6363e02f64b86aee13cd9ebcf71e9ea7145561e2c8"
     },
     {
       "path": "schemas/milestone-return.schema.json",
-      "sha256": "55d57097c3c1f58c52bd32a6cedd7b1e6f4ef6f2f25904cc3affe4e2e1bd14e7"
+      "sha256": "72b44c1c8c04e57614fa62c1326feb51da82af3c2561b383c0ecf38b9020f95b"
     },
     {
       "path": "schemas/project.schema.json",
@@ -258,11 +258,11 @@
     },
     {
       "path": "schemas/roles.schema.json",
-      "sha256": "00be7d08967c8900885c669d2e947643a4b42c1eb593eb16cf94a9ff80a624c0"
+      "sha256": "9b4c61bbb9399675fa84ea9a841f33a6a797c11c3922601ff205e5d7127a9dc3"
     },
     {
       "path": "schemas/routing.schema.json",
-      "sha256": "42682a1aa4006e102305925189243c26f58a7bf5804244e0995d9e989692dc8a"
+      "sha256": "615b406222498c5ecab2f02b31c527b85277335b3afb5a2d4f2d1b8789fbb324"
     },
     {
       "path": "scripts/allocation.py",
@@ -278,11 +278,11 @@
     },
     {
       "path": "scripts/codex_lane.py",
-      "sha256": "ed7af60de48638c61749000695c486e341e569a4a2a92c307dfd153c2cd02783"
+      "sha256": "e15e59fcc034735bac3a99a584dfea7bd5d533987d033ac0b5c76367e7adae5d"
     },
     {
       "path": "scripts/coordinator_handoff.py",
-      "sha256": "a8b86eb4fcf8d9c1cd9522e19bcf9bf6e666e05225f3286847db18b50c95588a"
+      "sha256": "83358e73fa6ae80367809d622e5b9497c42110a3bc1ce8df709b0aba144878e5"
     },
     {
       "path": "scripts/execution_strategy.py",
@@ -366,15 +366,15 @@
     },
     {
       "path": "scripts/render_runtime_adapters.py",
-      "sha256": "36bf30c8cc10564644bcb12d2be3344e30fbebfd5b0b856b90b32d08aaa3c06c"
+      "sha256": "b0b40215886d72deea527f883dc09faec1a7e8b8a6aa9ef0c734c331ac38780c"
     },
     {
       "path": "scripts/role_usage.py",
-      "sha256": "4b1acbea70adca9c67305e810b2c3f447dfa01a3b7069f239f2afe2eca946aa2"
+      "sha256": "20bebb995a9a8ddc73c23d6866e9e68b6100847d53797ab7f06f68ebe1694845"
     },
     {
       "path": "scripts/run_slice.py",
-      "sha256": "bf2f170039eb731fc150b4a2565608262d240abaed0a25f8fc1f712e02a52009"
+      "sha256": "6ec4564a677cbb9853873792e0d0b30bc0e28296872cbfbb28dd0a8a78abe3d4"
     },
     {
       "path": "scripts/shared_board.py",
@@ -406,7 +406,7 @@
     },
     {
       "path": "scripts/slice_model.py",
-      "sha256": "9ae23b0aaf95839aeec6eb1ef0b12fa7a7524c167bf17391cdd6399810e9945f"
+      "sha256": "db968aa5fcbb4594a9d863cb4904b368ca3b531b173cb9fc482ec0cf5c1fa99c"
     },
     {
       "path": "scripts/slice_runtime.py",
@@ -418,7 +418,7 @@
     },
     {
       "path": "scripts/strategy_host.py",
-      "sha256": "204da9564441109c1adce7f514616dd14874973a4c4645159dc888317256b18a"
+      "sha256": "f948827e400aebe454fdded77981d6baf9872dd89b56a355ae3652955b72a4ec"
     },
     {
       "path": "scripts/strategy_study.py",
@@ -442,7 +442,7 @@
     },
     {
       "path": "scripts/usage_capture.py",
-      "sha256": "b2475756b51e6e583be5534d1d0d6131aa70f4e061d31f08f1741cce64cd015a"
+      "sha256": "aa24f189eb17ac8d22a51fac6a7b9e24f644e9e89d4e226810a4bf4ab8a069e5"
     },
     {
       "path": "scripts/usage_experiments.py",
@@ -490,11 +490,11 @@
     },
     {
       "path": "tests/test_codex_lane.py",
-      "sha256": "f4f01386b2a839eae8734795e05c8397e0411b6a6ba98d2904d0a98d6d942218"
+      "sha256": "78876564537aa33f09a4785e3aa9e82ff7e9c42bd25b9798ed6d772ae24fda5d"
     },
     {
       "path": "tests/test_coordinator_handoff.py",
-      "sha256": "4b2fc53bce99ab08c2d354a6647d29a786b0af177d4dd78ebb5f6c2f601974ba"
+      "sha256": "e7fe1a620eb4715f44a10c3808beb22ea6de5a9620f3b80d9095a85f23270f50"
     },
     {
       "path": "tests/test_counter_retirement.py",
@@ -506,7 +506,7 @@
     },
     {
       "path": "tests/test_execution_strategy.py",
-      "sha256": "3d9ad35bf9856fb15415dcf792d1b54181c2fd0bbd6988c2aefad4ec41168745"
+      "sha256": "71b0b49c24357a183ce59d8f6fd3003f05b55b75a6afae0723abafb36f029ea9"
     },
     {
       "path": "tests/test_filing.py",
@@ -518,11 +518,11 @@
     },
     {
       "path": "tests/test_instruction_paths.py",
-      "sha256": "31c7f5bc11360d7abb04ac6c8ab3143309dde3c8079198c18c73e797a40ce4cf"
+      "sha256": "e2c42bcd40f7ecff81812ca5e81a32f9f3479678ede4f333fe46906436c8eca3"
     },
     {
       "path": "tests/test_integrator_waits.py",
-      "sha256": "cf54ced48b2cbbfcc259d27515e6e411f9811d23d0c974d164907b59beaeeecc"
+      "sha256": "a2a495560176f831b4abaf08176eed7b596c29ec4990aac5bfc88e93025d1cf7"
     },
     {
       "path": "tests/test_issue_board.py",
@@ -534,7 +534,7 @@
     },
     {
       "path": "tests/test_mask_workflow.py",
-      "sha256": "60e34fb5e80d7222258087986bc58b79841558587519dc2de1b19b970ae8e549"
+      "sha256": "953499eca73219a14ac0220e91cfb677ba9065e76cdacb04734f50477509cc19"
     },
     {
       "path": "tests/test_milestone_adaptive.py",
@@ -550,7 +550,7 @@
     },
     {
       "path": "tests/test_milestone_continuation.py",
-      "sha256": "6b4351a15fd326ab33d777091339eff0e532f4625f356da306f430a1061a339c"
+      "sha256": "8e349f91f5c73defb7c571fb1a12ee499b7b3464c67dbd44a5121b6dc53b6d69"
     },
     {
       "path": "tests/test_milestone_diagnostics.py",
@@ -578,7 +578,7 @@
     },
     {
       "path": "tests/test_personal_companion_state.py",
-      "sha256": "bb0b8724a0c214540cfd05dd44fb5b09f562716712a533c7e228910d5a67fd1a"
+      "sha256": "2f0029a807d6b17cb3af9e4645fe4f65e13a09228b264809fe44b44f487362fa"
     },
     {
       "path": "tests/test_personal_lanes.py",
@@ -606,7 +606,7 @@
     },
     {
       "path": "tests/test_project_config.py",
-      "sha256": "48c4acba5fdfff413b45ed3d474ca5912bd45386093c42f5e3eb31c3fa7acf04"
+      "sha256": "35cea3606f33a0ab723489d9bef33599b5be883c0102c5b6d57710bdd5c67fec"
     },
     {
       "path": "tests/test_qualification_guard.py",
@@ -614,15 +614,15 @@
     },
     {
       "path": "tests/test_render_runtime_adapters.py",
-      "sha256": "2dbf7401506eae416096699e37011e25c460865820e26f51ece91dc577d006e4"
+      "sha256": "2b2fdd54169193743fbfcf78bf7f837954042d6259dcf02a9b8fc4ea28ef03ce"
     },
     {
       "path": "tests/test_role_migration.py",
-      "sha256": "fcb1b946012df07cc92dcf00ab55c6c6096e3f234d0a67aa8b14039f4dcf0807"
+      "sha256": "c5da73a075bae8fb615ed14f5bc9046085c72b86a4e58bba736d14ec861a1ac4"
     },
     {
       "path": "tests/test_role_usage.py",
-      "sha256": "caa7c7721e72a18318a8e8579ce122b0c1314b4e40674a997afeeca699bdaec2"
+      "sha256": "9c60944ff67f72f78e7fe379fb60ec992e8d99bd5afabe7cd8f1a357d171e47c"
     },
     {
       "path": "tests/test_shared_board.py",
@@ -642,7 +642,7 @@
     },
     {
       "path": "tests/test_slice_integration.py",
-      "sha256": "14dd34f1867cce6f28a9b941e924a5d621688222e5adcabf54c7d07a4aa3e421"
+      "sha256": "20b50f5258fd28af28a62627389975bb209da51fe5800e691da8860d4dea1c8a"
     },
     {
       "path": "tests/test_slice_recovery.py",
@@ -654,7 +654,7 @@
     },
     {
       "path": "tests/test_standard_worker_target.py",
-      "sha256": "8d403ee2e91223970a84c2d4010c76d152d495c54f6eb336db95ab616785f40f"
+      "sha256": "a1801e90aa16152221e47623460999fbb28055ffccd578c0ee2c4e82296fd71d"
     },
     {
       "path": "tests/test_station_forwarders.py",
@@ -662,11 +662,11 @@
     },
     {
       "path": "tests/test_strategy_host.py",
-      "sha256": "ccc9083924685e1f7af3214da47a33ccfddf56175ab1322ca2017e5c355028c1"
+      "sha256": "9b610d73dae4b20acdf89fad77785626c1ba31cc7a9c4128c9a5b9124be5fa93"
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "67d85e52e9fdc12f3601b732ad9329ed4bf8c23566b639f50624923e57da666c"
+      "sha256": "139e5bf6b815b6278973fb92b3cb8da3b06a9c2a30d53eff928540aeba53d8ad"
     },
     {
       "path": "tests/test_strategy_study.py",
@@ -678,7 +678,7 @@
     },
     {
       "path": "tests/test_unified_workflow.py",
-      "sha256": "08c5b1d8b9172e1d2a441f967e7cf3e30828781bee67aed1a387968d4685161c"
+      "sha256": "7d8c7aea502f5c175386a5b33af93e075939e92cf6faa53f371dc1210955b486"
     },
     {
       "path": "tests/test_usage_accounting.py",
@@ -686,7 +686,7 @@
     },
     {
       "path": "tests/test_usage_capture.py",
-      "sha256": "86aaaf19d2acf7418f343f8c639dff2bf31d04d02c08138620df5cbeb40bd2e2"
+      "sha256": "c1fe5e896d260fcbbe7ea43c2866c152e31dd75ad32d49472ee3bb7226876a46"
     },
     {
       "path": "tests/test_usage_cli.py",
@@ -714,9 +714,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "5993a63956d7e91fa39ce7c64fdd0e49d21880de295f9d84e227688a186752f1"
+      "sha256": "8c4f35258ddd475ff08c2ec8458d5349fec251df336cc25eeed511dddd19eca4"
     }
   ],
-  "portable_digest": "97cdf3d52435056a",
+  "portable_digest": "5828163a744e1e76",
   "schema": "implement-rfc.portable-manifest.v1"
 }

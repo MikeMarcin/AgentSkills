@@ -197,8 +197,8 @@ def start(order, approval):
     context = resolve_context(repo_root=root)
     if context.mode == "personal" and any(task["kind"] == "agent" for task in order["tasks"]):
         raise ValueError("native slice adapters do not support paired source/tracker handoffs")
-    if any(task.get('route', {}).get('role') in ('rfc-worker-routine', 'rfc-critical-reviewer')
-           for task in order['tasks']):
+    if any(task['route']['role'].startswith('rfc-')
+           for task in order['tasks'] if task['kind'] == 'agent'):
         raise ValueError('Retired role selector: explicitly reissue new work using current roles; retained admitted orders remain unchanged')
     pending = root / '.mask/generated/implement-rfc/runtime-adapters.pending.json'
     if pending.exists() or pending.is_symlink():

@@ -18,11 +18,11 @@ gap is known and deliberately left open.
 ## When A Codex Lane Is The Better Choice
 
 - **Cross-family independent review.** When review is useful, prefer the Codex
-  route for a Claude-authored implementation. Select either `rfc-reviewer` or
-  `rfc-reviewer-critical` according to the named risk. Run a second review only
+  route for a Claude-authored implementation. Select either `sdd-reviewer` or
+  `sdd-reviewer-critical` according to the named risk. Run a second review only
   for an unresolved material concern or an explicit request; see
   [model-routing.md](model-routing.md).
-- **Mechanical bulk.** Offloading bulk `rfc-utility` and `rfc-test-runner`
+- **Mechanical bulk.** Offloading bulk `sdd-utility` and `sdd-test-runner`
   token volume to Codex preserves the primary integrator's budget, the run's
   scarcest resource, when the allowance economics favor it.
 - **Second opinion when stuck.** That is `codex:codex-rescue`'s job; it
@@ -36,7 +36,7 @@ Use the launcher, never a hand-rolled companion or Codex CLI invocation:
 
 ```sh
 python3 .agents/skills/implement-rfc/scripts/codex_lane.py launch \
-  --role rfc-reviewer --lane-name rfc_reviewer_snp_0042_closeout \
+  --role sdd-reviewer --lane-name sdd_reviewer_snp_0042_closeout \
   --task-file /path/to/assignment.md [--background]
 ```
 
@@ -48,7 +48,7 @@ appends a launch record to the checkout's Codex lane log
 (`<git-common-dir>/<project>-codex-lanes.jsonl`, named from the selected consumer's `project.json`).
 
 Native adapters and plugin launches use the same routing source for all leaf
-roles, including `rfc-test-runner` and `rfc-worker-deep`. Model and effort are
+roles, including `sdd-test-runner` and `sdd-worker-deep`. Model and effort are
 passed explicitly, so plugin defaults do not select a different route. The test
 runner remains limited to assigned disposable outputs even when `--write` is
 used; that flag grants a workspace sandbox, not permission to change source.
@@ -62,8 +62,8 @@ Lane rules:
 1. The assignment follows the assignment contract in
    [delegated-execution.md](delegated-execution.md). The launcher supplies
    the role instructions and identity line; do not restate them.
-2. `--lane-name` must keep the role prefix (`rfc_reviewer_*`,
-   `rfc_utility_*`); the launcher refuses other names.
+2. `--lane-name` must keep the role prefix (`sdd_reviewer_*`,
+   `sdd_utility_*`); the launcher refuses other names.
 3. Read-only roles run in the companion's read-only sandbox; the launcher
    refuses `--write` for them. Inspect `git status --short` after the lane
    anyway — an unexpected source write invalidates the result.

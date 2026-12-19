@@ -108,22 +108,22 @@
       },
       "propertyNames": {
         "enum": [
-          "rfc-utility",
-          "rfc-scout",
-          "rfc-test-runner",
-          "rfc-reviewer",
-          "rfc-worker",
-          "rfc-worker-deep",
-          "rfc-reviewer-critical",
-          "rfc-implementer",
-          "rfc-integrator"
+          "sdd-utility",
+          "sdd-scout",
+          "sdd-test-runner",
+          "sdd-reviewer",
+          "sdd-worker",
+          "sdd-worker-deep",
+          "sdd-reviewer-critical",
+          "sdd-implementer",
+          "sdd-integrator"
         ]
       },
       "properties": {
-        "rfc-integrator": {
+        "sdd-integrator": {
           "const": "integration"
         },
-        "rfc-implementer": {
+        "sdd-implementer": {
           "const": "implementation"
         }
       }
@@ -147,10 +147,10 @@
     "session_routes": {
       "type": "object",
       "required": [
-        "rfc-coordinator"
+        "sdd-coordinator"
       ],
       "properties": {
-        "rfc-coordinator": {
+        "sdd-coordinator": {
           "type": "object",
           "required": [
             "codex",

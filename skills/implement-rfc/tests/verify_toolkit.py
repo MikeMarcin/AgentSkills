@@ -76,7 +76,9 @@ def exercise(base, mask, revision, rfc_revision):
 
     # Start with only the RFC bundle so manual selections cannot hide a lost skill.
     root = base / "migration"
-    init_repo(root, token="migration")
+    project = init_repo(root, token="migration")
+    project["role_addenda"]["rfc-worker"] = ["Retain the migration fixture constraint."]
+    (root / ".mask/skill-config/implement-rfc/project.json").write_text(json.dumps(project))
     links = root / ".agents/skills"
     old = cli(root, "bundle", "show", RFC)["bundle"]
     assert old["commit"] == rfc_revision
@@ -121,6 +123,13 @@ def exercise(base, mask, revision, rfc_revision):
         assert (links / name).is_symlink()
         check_installed(links / name)
     assert all(p.read_bytes() == data for p, data in saved.items())
+    roles = json.loads((links / "implement-rfc/config/roles.json").read_text())["roles"]
+    assert len(roles) == 9 and all(name.startswith("sdd-") for name in roles)
+    for directory, suffix in ((".codex/agents", ".toml"), (".claude/agents", ".md"), (".agents/agents", ".md")):
+        agents = root / directory
+        assert {p.stem for p in agents.glob("*" + suffix)} == set(roles), list(agents.iterdir())
+        for name in ("sdd-worker", "sdd-worker-deep"):
+            assert (agents / (name + suffix)).read_text().count("Retain the migration fixture constraint.") == 1
     assert not (root / ".remote-station.json").exists()
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(

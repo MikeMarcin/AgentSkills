@@ -29,7 +29,7 @@ class AdmissionTests(unittest.TestCase):
     def agent_order(self):
         task = self.order['tasks'][0]
         task.pop('argv'); task.pop('predicate'); task['kind']='agent'
-        task['route']={'provider':'claude','role':'rfc-scout','profile':'baseline',
+        task['route']={'provider':'claude','role':'sdd-scout','profile':'baseline',
                        'model':'sonnet','effort':'high','permission_policy':'read-only-leaf'}
         task['task_packet']='packet.json'
         packet={'cwd':str(self.root),'prompt':'Read the assigned file and report established facts.',
@@ -64,14 +64,14 @@ class AdmissionTests(unittest.TestCase):
 
     def test_renamed_reviewer_admission_and_retired_new_dispatch(self):
         task = self.agent_order()
-        for role in ('rfc-reviewer-critical', 'rfc-critical-reviewer'):
+        for role in ('sdd-reviewer-critical', 'rfc-critical-reviewer', 'rfc-reviewer-critical', 'rfc-scout'):
             task['route']['role'] = role
             policy = self.root / 'permission.json'
             data = json.loads(policy.read_text()); data['allowed_agents'] = [task['route']]
             policy.write_text(json.dumps(data))
             self.order['input_hashes']['permission.json'] = model.file_hash(policy)
             model.validate(self.order)  # Historical frozen orders remain structurally readable.
-            if role == 'rfc-critical-reviewer':
+            if role.startswith('rfc-'):
                 with self.assertRaisesRegex(ValueError, 'Retired role selector'):
                     self.execute()
                 self.assertFalse((self.root / '.mask/generated').exists())

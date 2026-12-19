@@ -14,11 +14,11 @@
       },
       "overrides": {
         "claude": {
-          "rfc-worker-deep": {
+          "sdd-worker-deep": {
             "model": "claude-opus-5-5",
             "effort": "max"
           },
-          "rfc-reviewer-critical": {
+          "sdd-reviewer-critical": {
             "model": "claude-opus-5-5",
             "effort": "xhigh"
           }

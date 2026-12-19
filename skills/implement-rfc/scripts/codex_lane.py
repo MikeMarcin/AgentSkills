@@ -75,7 +75,7 @@ def load_role_route(role_name: str) -> tuple[dict, dict]:
     routing = renderer.load_json(SKILL_DIR / "config" / "routing.json")
     assignments, codex_classes, _ = renderer.validate_routing(routing, roles)
     if role_name in renderer.RETIRED_ROLES:
-        raise LaunchError("retired role selector; explicitly reissue using rfc-worker or rfc-reviewer-critical; preserve original route evidence")
+        raise LaunchError("retired role selector; explicitly reissue with a current sdd- role; preserve original route evidence")
     if role_name not in roles:
         raise LaunchError(f"unknown role {role_name!r}; known roles: {', '.join(sorted(roles))}")
     if role_name not in renderer.LEAF_ROLES:
@@ -248,7 +248,7 @@ def main() -> int:
 
     launch = sub.add_parser("launch", help="Launch one routed Codex lane through the companion runtime.")
     launch.add_argument("--role", required=True)
-    launch.add_argument("--lane-name", help="Role-prefixed session name, e.g. rfc_reviewer_srv_0042.")
+    launch.add_argument("--lane-name", help="Role-prefixed session name, e.g. sdd_reviewer_srv_0042.")
     launch.add_argument("--task", help="Lane assignment text.")
     launch.add_argument("--task-file", help="File containing the lane assignment text.")
     launch.add_argument("--cwd", help="Working directory for the lane; a worktree for write lanes.")

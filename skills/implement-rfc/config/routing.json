@@ -2,15 +2,15 @@
   "schema": "implement-rfc.routing.v2",
   "verified_as_of": "2026-11-18",
   "assignments": {
-    "rfc-utility": "mechanical",
-    "rfc-scout": "balanced",
-    "rfc-worker": "standard",
-    "rfc-test-runner": "mechanical",
-    "rfc-reviewer": "review",
-    "rfc-worker-deep": "deep",
-    "rfc-reviewer-critical": "critical",
-    "rfc-implementer": "implementation",
-    "rfc-integrator": "integration"
+    "sdd-utility": "mechanical",
+    "sdd-scout": "balanced",
+    "sdd-worker": "standard",
+    "sdd-test-runner": "mechanical",
+    "sdd-reviewer": "review",
+    "sdd-worker-deep": "deep",
+    "sdd-reviewer-critical": "critical",
+    "sdd-implementer": "implementation",
+    "sdd-integrator": "integration"
   },
   "providers": {
     "codex": {
@@ -124,7 +124,7 @@
     }
   },
   "session_routes": {
-    "rfc-coordinator": {
+    "sdd-coordinator": {
       "codex": {
         "model": "gpt-6.2-sol",
         "effort": "low"

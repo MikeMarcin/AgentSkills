@@ -102,7 +102,11 @@ older or cached role adapters are expected and remain unknown. Shared skill
 links update policy immediately on disk; generated role adapters need an
 explicit render in the selected consumer, and active hosts may cache both.
 
-Historical `rfc-worker-routine`, `rfc-critical-reviewer` and routine decisions remain raw history. New selectors use `rfc-worker`, `rfc-worker-deep` and `rfc-reviewer-critical`. A generic historical worker without contemporaneous routing evidence remains unclassified; current models and dates cannot relabel it. Collect admitted assignments before regenerating; explicitly reissue when necessary, preserving original route evidence. No live session is hot-migrated.
+Both `rfc-` and `sdd-` identities remain visible under their recorded names.
+The role filter is exact. Omit it to see both generations. Keep historical
+`rfc-worker` decisions unclassified when routing evidence is missing.
+A model name or date cannot resolve that ambiguity. Collect admitted work
+before [upgrading roles](role-adoption.md).
 
 For whole-family consumption, use [usage collection](usage-collection.md) and
 `usage_report.py`. Its ancestry comes from observed native parent identities,

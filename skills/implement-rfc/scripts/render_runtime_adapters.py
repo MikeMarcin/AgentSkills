@@ -75,16 +75,18 @@ def deep_merge(base: Any, override: Any) -> Any:
     return override
 
 
-LEAF_ROLES = {"rfc-utility", "rfc-scout", "rfc-test-runner", "rfc-worker",
-              "rfc-worker-deep", "rfc-reviewer", "rfc-reviewer-critical", "rfc-implementer"}
-INTEGRATOR = "rfc-integrator"
+LEAF_ROLES = {"sdd-utility", "sdd-scout", "sdd-test-runner", "sdd-worker",
+              "sdd-worker-deep", "sdd-reviewer", "sdd-reviewer-critical", "sdd-implementer"}
+INTEGRATOR = "sdd-integrator"
+PREVIOUS_NAMES = {name: "rfc-" + name.removeprefix("sdd-") for name in LEAF_ROLES | {INTEGRATOR}}
+RETIRED_ROLES = ("rfc-worker-routine", "rfc-critical-reviewer", *sorted(PREVIOUS_NAMES.values()))
 # Milestone owners run a complete engineering cycle and are each host's main agent.
-MILESTONE_OWNERS = {INTEGRATOR, "rfc-implementer"}
+MILESTONE_OWNERS = {INTEGRATOR, "sdd-implementer"}
 # A host turn cap truncates productive work and forces resumes, so these roles
 # may omit max_turns. Utility and test runner keep caps as cheap-task bounds
 # (ASK-0163).
-UNCAPPED_ROLES = MILESTONE_OWNERS | {"rfc-scout", "rfc-worker", "rfc-worker-deep",
-                                     "rfc-reviewer", "rfc-reviewer-critical"}
+UNCAPPED_ROLES = MILESTONE_OWNERS | {"sdd-scout", "sdd-worker", "sdd-worker-deep",
+                                     "sdd-reviewer", "sdd-reviewer-critical"}
 # Resume, collect from and release delegated children. A delegating role cannot
 # reuse the same slice owner for correction without these.
 # TaskOutput is stripped from every subagent, so granting it only misleads; see
@@ -101,7 +103,9 @@ def validate_roles(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     roles = data.get("roles")
     if not isinstance(roles, dict) or not roles:
         raise ValueError("roles.json must contain a non-empty roles object")
-    known = LEAF_ROLES | (set(RETIRED_ROLES) if legacy else {INTEGRATOR})
+    known = LEAF_ROLES | {INTEGRATOR}
+    if legacy:
+        known = LEAF_ROLES | (set(RETIRED_ROLES) - {"rfc-integrator", "rfc-implementer"})
     if set(roles) - known:
         raise ValueError("unknown role selector")
     normalized = {}
@@ -136,7 +140,8 @@ def validate_roles(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise ValueError(f"role {name} has invalid mutation")
         if "background" in role and role["background"] is not True:
             raise ValueError(f"role {name} has invalid background")
-        if name not in UNCAPPED_ROLES or "max_turns" in role:
+        current = name.replace("rfc-", "sdd-", 1) if legacy else name
+        if current not in UNCAPPED_ROLES or "max_turns" in role:
             if type(role.get("max_turns")) is not int or role["max_turns"] < 1:
                 raise ValueError(f"role {name} has invalid max_turns")
         instructions = role.get("instructions")
@@ -190,7 +195,7 @@ def validate_routing(data, roles):
             raise ValueError(f"routing assigns invalid class {model_class} to {name}")
         if (name == INTEGRATOR) != (model_class == "integration"):
             raise ValueError("integrator requires its independent integration class")
-        if (name == "rfc-implementer") != (model_class == "implementation"):
+        if (name == "sdd-implementer") != (model_class == "implementation"):
             raise ValueError("implementer requires its independent implementation class")
     valid_provider_sets = ({"codex", "claude"}, {"codex", "claude", "gemini"}) if legacy else ({"codex", "claude", "gemini"},)
     if not isinstance(providers, dict) or set(providers) not in valid_provider_sets:
@@ -205,9 +210,9 @@ def validate_routing(data, roles):
             validate_route(classes.get(model_class), f"{provider} route {model_class}")
     if not legacy:
         sessions = data.get("session_routes")
-        if not isinstance(sessions, dict) or set(sessions) != {"rfc-coordinator"}:
-            raise ValueError("routing requires the session-only rfc-coordinator route")
-        coordinator = sessions["rfc-coordinator"]
+        if not isinstance(sessions, dict) or set(sessions) != {"sdd-coordinator"}:
+            raise ValueError("routing requires the session-only sdd-coordinator route")
+        coordinator = sessions["sdd-coordinator"]
         if not isinstance(coordinator, dict) or set(coordinator) != set(providers):
             raise ValueError("coordinator session route requires all providers")
         for provider, route in coordinator.items():
@@ -243,7 +248,7 @@ def select_routes(routing, roles, profiles, profile="baseline", capabilities=Non
             raise ValueError("invalid route override providers")
         for provider, changes in overlay.items():
             if isinstance(changes, dict) and set(changes) & set(RETIRED_ROLES):
-                raise ValueError("retired role selector; explicitly reissue using rfc-worker or rfc-reviewer-critical; preserve old assignment evidence")
+                raise ValueError("retired role selector; explicitly reissue with a current sdd- role; preserve old assignment evidence")
             if not isinstance(changes, dict) or set(changes) - set(roles):
                 raise ValueError("invalid route override roles")
             for name, route in changes.items():
@@ -328,14 +333,17 @@ def rendered_role_instructions(
     *, provider: str = "codex",
 ) -> list[str]:
     banner = startup_banner(name, route)
-    addenda_roles = {
-        "rfc-worker": ("rfc-worker", "rfc-worker-routine"),
-        "rfc-worker-deep": ("rfc-worker", "rfc-worker-deep"),
-        "rfc-reviewer-critical": ("rfc-critical-reviewer", "rfc-reviewer-critical"),
-    }.get(name, (name,))
+    # Retain constraints during staged upgrades, even if both keys are present.
+    addenda_roles = [PREVIOUS_NAMES.get(name, name), name]
+    if name == "sdd-worker":
+        addenda_roles.append("rfc-worker-routine")
+    elif name == "sdd-worker-deep":
+        addenda_roles[:0] = ["rfc-worker", "sdd-worker"]
+    elif name == "sdd-reviewer-critical":
+        addenda_roles.insert(0, "rfc-critical-reviewer")
     addenda = [line for role_name in addenda_roles for line in project["role_addenda"].get(role_name, [])]
     addenda = list(dict.fromkeys(addenda))
-    if name == "rfc-worker" and project["role_addenda"].get("rfc-worker-routine"):
+    if name == "sdd-worker" and project["role_addenda"].get("rfc-worker-routine"):
         addenda.append("Legacy routine restrictions are retained; flag stricter local constraints for owner review without erasing them.")
     instructions = [
         "Before any analysis or tool call, emit exactly this startup line: "
@@ -551,7 +559,6 @@ def safe_destination(root: Path, path: Path) -> None:
             raise ValueError(f"unsafe adapter destination type: {current}")
 
 
-RETIRED_ROLES = ("rfc-worker-routine", "rfc-critical-reviewer")
 ADAPTER_MARKER = "Generated by implement-rfc/scripts/render_runtime_adapters.py ("
 MASK_LOCK_SCHEMA = "mask.native-role-lock.v1"
 
@@ -767,7 +774,7 @@ def manifest_hashes(manifest, project):
     for item in files:
         relative, digest = item.get("path"), item.get("sha256")
         if (not isinstance(relative, str) or not re.fullmatch(
-                r"\.(?:codex/agents/rfc-[a-z-]+\.toml|claude/agents/rfc-[a-z-]+\.md|agents/agents/rfc-[a-z-]+\.md)", relative)
+                r"\.(?:codex/agents/(?:rfc|sdd)-[a-z-]+\.toml|claude/agents/(?:rfc|sdd)-[a-z-]+\.md|agents/agents/(?:rfc|sdd)-[a-z-]+\.md)", relative)
                 or relative in result or not isinstance(digest, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", digest)):
             raise ValueError("invalid consumer adapter manifest files")
@@ -904,6 +911,11 @@ def generate_roles(
     if routing_override:
         override_path = routing_override.resolve()
         overlay = load_json(override_path)
+        sessions = overlay.get("session_routes")
+        if isinstance(sessions, dict) and "rfc-coordinator" in sessions:
+            if "sdd-coordinator" in sessions:
+                raise ValueError("conflicting coordinator routes")
+            sessions["sdd-coordinator"] = sessions.pop("rfc-coordinator")
         for provider in overlay.get("providers", {}).values():
             for route in provider.get("classes", {}).values():
                 validate_route(route, "candidate override")
@@ -931,8 +943,8 @@ def generate_roles(
         for name, route in definition["classes"].items():
             if route != original_routing["providers"][provider]["classes"].get(name):
                 validate_capability(provider, route, capabilities)
-    for provider, route in routing_data.get("session_routes", {}).get("rfc-coordinator", {}).items():
-        if route != original_routing.get("session_routes", {}).get("rfc-coordinator", {}).get(provider):
+    for provider, route in routing_data.get("session_routes", {}).get("sdd-coordinator", {}).items():
+        if route != original_routing.get("session_routes", {}).get("sdd-coordinator", {}).get(provider):
             validate_capability(provider, route, capabilities)
     preserved = load_json(preserved_route_path) if preserved_route_path else None
     explicit = load_json(integrator_route_path) if integrator_route_path else {}

@@ -154,11 +154,11 @@ class SelectedInstructionTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         roles = renderer.load_json(root / 'config/roles.json')['roles']
         project = copy.deepcopy(CONFIG)
-        project['role_addenda'] = {'rfc-worker':['Preserve fixture-owner constraint exactly.']}
+        project['role_addenda'] = {'sdd-worker':['Preserve fixture-owner constraint exactly.']}
         route = {'model':'fixture-model','effort':'high'}
-        utility = renderer.role_prompt('rfc-utility', roles['rfc-utility'], route, project)
-        runner = renderer.role_prompt('rfc-test-runner', roles['rfc-test-runner'], route, project)
-        worker = renderer.role_prompt('rfc-worker', roles['rfc-worker'], route, project)
+        utility = renderer.role_prompt('sdd-utility', roles['sdd-utility'], route, project)
+        runner = renderer.role_prompt('sdd-test-runner', roles['sdd-test-runner'], route, project)
+        worker = renderer.role_prompt('sdd-worker', roles['sdd-worker'], route, project)
         self.assertIn('do not broaden the question or infer architecture', utility)
         self.assertIn('Distinguish not-found from not-searched', utility)
         self.assertNotIn('Preserve fixture-owner constraint exactly.', utility)

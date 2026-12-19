@@ -16,43 +16,43 @@
       "additionalProperties": false,
       "propertyNames": {
         "enum": [
-          "rfc-utility",
-          "rfc-scout",
-          "rfc-test-runner",
-          "rfc-reviewer",
-          "rfc-worker",
-          "rfc-worker-deep",
-          "rfc-reviewer-critical",
-          "rfc-implementer",
-          "rfc-integrator"
+          "sdd-utility",
+          "sdd-scout",
+          "sdd-test-runner",
+          "sdd-reviewer",
+          "sdd-worker",
+          "sdd-worker-deep",
+          "sdd-reviewer-critical",
+          "sdd-implementer",
+          "sdd-integrator"
         ]
       },
       "properties": {
-        "rfc-utility": {
+        "sdd-utility": {
           "$ref": "#/$defs/leaf"
         },
-        "rfc-scout": {
+        "sdd-scout": {
           "$ref": "#/$defs/uncapped-leaf"
         },
-        "rfc-test-runner": {
+        "sdd-test-runner": {
           "$ref": "#/$defs/leaf"
         },
-        "rfc-reviewer": {
+        "sdd-reviewer": {
           "$ref": "#/$defs/uncapped-leaf"
         },
-        "rfc-worker": {
+        "sdd-worker": {
           "$ref": "#/$defs/uncapped-leaf"
         },
-        "rfc-worker-deep": {
+        "sdd-worker-deep": {
           "$ref": "#/$defs/uncapped-leaf"
         },
-        "rfc-reviewer-critical": {
+        "sdd-reviewer-critical": {
           "$ref": "#/$defs/uncapped-leaf"
         },
-        "rfc-implementer": {
+        "sdd-implementer": {
           "$ref": "#/$defs/milestone-leaf"
         },
-        "rfc-integrator": {
+        "sdd-integrator": {
           "$ref": "#/$defs/role"
         }
       }
@@ -103,14 +103,14 @@
               "uniqueItems": true,
               "items": {
                 "enum": [
-                  "rfc-utility",
-                  "rfc-scout",
-                  "rfc-test-runner",
-                  "rfc-reviewer",
-                  "rfc-worker",
-                  "rfc-worker-deep",
-                  "rfc-reviewer-critical",
-                  "rfc-implementer"
+                  "sdd-utility",
+                  "sdd-scout",
+                  "sdd-test-runner",
+                  "sdd-reviewer",
+                  "sdd-worker",
+                  "sdd-worker-deep",
+                  "sdd-reviewer-critical",
+                  "sdd-implementer"
                 ]
               }
             }

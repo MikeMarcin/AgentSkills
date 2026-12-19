@@ -72,7 +72,7 @@ an empty queue remembered in conversation. Nor does it interpret them: it forwar
 the session id, the event cursor and the candidate ids, and leaves what a rejection
 means, which other candidates it touches and whether a remark is a defect or a
 requirement change to the integrator. Interpreting a rejection to a root cause is a
-named unresolved reasoning problem the integrator may delegate to `rfc-worker-deep`.
+named unresolved reasoning problem the integrator may delegate to `sdd-worker-deep`.
 
 **Consumed:** received decisions remain attached to their actual candidates,
 unanswered requirements stay pending, and conflicting protection is resolved

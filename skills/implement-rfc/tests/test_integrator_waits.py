@@ -34,11 +34,11 @@ class IntegratorWaits(unittest.TestCase):
     def test_role_prompts_carry_the_waiting_contract(self):
         roles=renderer.validate_roles(json.loads((ROOT/'config/roles.json').read_text()))
         route={'model':'fixture','effort':'low'}
-        integrator=renderer.role_prompt('rfc-integrator',roles['rfc-integrator'],route,CONFIG,provider='claude')
+        integrator=renderer.role_prompt('sdd-integrator',roles['sdd-integrator'],route,CONFIG,provider='claude')
         self.assertIn('collect every child inside your turn',integrator)
         # TaskOutput is stripped from every subagent, so the adapter must not grant it.
         self.assertNotIn('TaskOutput',renderer.COORDINATION_TOOLS)
-        rendered=renderer.render_claude_agent('rfc-integrator',roles['rfc-integrator'],route,CONFIG,'test')
+        rendered=renderer.render_claude_agent('sdd-integrator',roles['sdd-integrator'],route,CONFIG,'test')
         self.assertNotIn('TaskOutput',rendered)
         self.assertIn('SendMessage',rendered)
         for name in renderer.LEAF_ROLES:

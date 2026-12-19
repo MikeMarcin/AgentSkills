@@ -16,6 +16,10 @@ __pycache__/
 /.mask/sessions/
 /.claude/agents/rfc-*.md
 /.codex/agents/rfc-*.toml
+/.agents/agents/rfc-*.md
+/.codex/agents/sdd-*.toml
+/.claude/agents/sdd-*.md
+/.agents/agents/sdd-*.md
 /.mask/skill-config/*/native-roles.lock.json
 .DS_Store
 /.venv/

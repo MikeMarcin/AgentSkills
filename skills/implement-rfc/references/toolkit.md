@@ -17,6 +17,13 @@ the target and arguments to `implement-rfc` and resumes the same work.
 Existing RFC commands and scripts can keep using `implement-rfc`. Leave
 the project's configuration under `.mask/skill-config/implement-rfc/`.
 
+## Upgrading native roles
+
+Both bundles use the same nine `sdd-` roles. Before upgrading from `rfc-`
+roles, [finish active assignments and review the role changes](role-adoption.md).
+Keep project addenda and historical records. After setup, start a fresh host
+session and verify the selected roles. A pinned installation keeps its own names.
+
 ## Switch from the RFC bundle
 
 From the intended project, check `mask capabilities --json`, `mask list --json`

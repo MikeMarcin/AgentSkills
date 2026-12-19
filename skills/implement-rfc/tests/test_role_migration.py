@@ -22,13 +22,13 @@ class RoleMigrationTests(adapter_tests.MaskPathsFixture, unittest.TestCase):
         manifest = json.loads(manifest_path.read_text())
         for item in list(manifest['files']):
             path = root / item['path']
-            if path.stem == 'rfc-integrator':
+            if path.stem == 'sdd-integrator':
                 path.unlink()
                 manifest['files'].remove(item)
                 continue
             name = path.stem
-            old = {'rfc-worker': 'rfc-worker-routine', 'rfc-worker-deep': 'rfc-worker',
-                   'rfc-reviewer-critical': 'rfc-critical-reviewer'}.get(name)
+            old = {'sdd-worker': 'rfc-worker-routine', 'sdd-worker-deep': 'rfc-worker',
+                   'sdd-reviewer-critical': 'rfc-critical-reviewer'}.get(name, renderer.PREVIOUS_NAMES[name])
             if old:
                 content = path.read_text().replace(name, old) + '\n# old generation\n'
                 # Delay publication to avoid the overlapping worker destination.
@@ -110,7 +110,7 @@ class RoleMigrationTests(adapter_tests.MaskPathsFixture, unittest.TestCase):
             self.assertEqual(after, self.snapshot(root))
 
     def test_conflicts_preflight_entire_set(self):
-        for name in ('rfc-worker', 'rfc-worker-routine', 'rfc-critical-reviewer', 'rfc-worker-deep'):
+        for name in ('rfc-worker', 'rfc-worker-routine', 'rfc-critical-reviewer', 'rfc-worker-deep', 'sdd-scout'):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp); self.legacy(root)
                 path = root / f'.codex/agents/{name}.toml'
@@ -160,16 +160,19 @@ class RoleMigrationTests(adapter_tests.MaskPathsFixture, unittest.TestCase):
         project = {**PROJECT, 'role_addenda': {'rfc-worker': ['common'],
             'rfc-worker-routine': ['common', 'legacy standard only'],
             'rfc-worker-deep': ['deep only'], 'rfc-critical-reviewer': ['legacy review'],
-            'rfc-reviewer-critical': ['legacy review', 'new review']}}
-        for name in ('rfc-worker', 'rfc-worker-deep', 'rfc-reviewer-critical'):
+            'rfc-reviewer-critical': ['legacy review', 'new review'],
+            'sdd-worker': ['common', 'current common'], 'sdd-reviewer-critical': ['current review']}}
+        for name in ('sdd-worker', 'sdd-worker-deep', 'sdd-reviewer-critical'):
             lines = renderer.rendered_role_instructions(name, roles[name], {'model': 'fixture', 'effort': 'low'}, project)
-            if name.startswith('rfc-worker'):
+            if name.startswith('sdd-worker'):
                 self.assertEqual(lines.count('common'), 1)
-                self.assertEqual('legacy standard only' in lines, name == 'rfc-worker')
-                self.assertEqual('deep only' in lines, name == 'rfc-worker-deep')
+                self.assertIn('current common', lines)
+                self.assertEqual('legacy standard only' in lines, name == 'sdd-worker')
+                self.assertEqual('deep only' in lines, name == 'sdd-worker-deep')
             else:
                 self.assertEqual(lines.count('legacy review'), 1)
                 self.assertIn('new review', lines)
+                self.assertIn('current review', lines)
 
     def test_active_frozen_order_blocks_until_collected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -270,15 +273,15 @@ class RoleMigrationTests(adapter_tests.MaskPathsFixture, unittest.TestCase):
         profiles = {'schema': 'implement-rfc.routing-profiles.v1', 'profiles': {'baseline': {}}}
         capabilities = {p: {'fixture': ['high', 'medium', 'low']} for p in ('codex', 'claude')}
         for provider in capabilities:
-            for worker in ('rfc-worker', 'rfc-worker-deep'):
+            for worker in ('sdd-worker', 'sdd-worker-deep'):
                 routes, receipt = renderer.select_routes(ROUTING, roles, profiles, capabilities=capabilities,
                     order_routes={provider: {worker: {'model': 'fixture', 'effort': 'low'}}},
-                    explicit_routes={provider: {'rfc-reviewer': {'model': 'fixture', 'effort': 'medium'}}})
+                    explicit_routes={provider: {'sdd-reviewer': {'model': 'fixture', 'effort': 'medium'}}})
                 self.assertEqual(routes[provider][worker]['effort'], 'low')
-                self.assertEqual(routes[provider]['rfc-reviewer']['effort'], 'medium')
+                self.assertEqual(routes[provider]['sdd-reviewer']['effort'], 'medium')
                 self.assertEqual(receipt['origins'][provider][worker], 'admitted_order')
-                self.assertEqual(receipt['origins'][provider]['rfc-reviewer'], 'explicit_user')
-                other = 'rfc-worker-deep' if worker == 'rfc-worker' else 'rfc-worker'
+                self.assertEqual(receipt['origins'][provider]['sdd-reviewer'], 'explicit_user')
+                other = 'sdd-worker-deep' if worker == 'sdd-worker' else 'sdd-worker'
                 self.assertEqual(routes[provider][other], ROUTING['providers'][provider]['classes'][ROUTING['assignments'][other]])
                 self.assertIsNone(receipt['observed'])
 
@@ -292,9 +295,9 @@ class RoleMigrationTests(adapter_tests.MaskPathsFixture, unittest.TestCase):
             renderer.publish_adapters(root, snapshot, manifest_path, prior, False)
             for path, content in snapshot.items():
                 self.assertEqual(path.read_text(), content)
-            self.assertFalse((root / '.codex/agents/rfc-integrator.toml').exists())
-            self.assertFalse((root / '.codex/agents/rfc-worker-deep.toml').exists())
-            self.assertFalse((root / '.codex/agents/rfc-reviewer-critical.toml').exists())
+            self.assertFalse((root / '.codex/agents/sdd-integrator.toml').exists())
+            self.assertFalse((root / '.codex/agents/sdd-worker-deep.toml').exists())
+            self.assertFalse((root / '.codex/agents/sdd-reviewer-critical.toml').exists())
             self.assertEqual(self.run_renderer(root, '--check').returncode, 1)
 
 
@@ -302,7 +305,7 @@ class SchemaMigrationTests(unittest.TestCase):
     def test_narrow_v1_leaf_reader_and_extension_refusals(self):
         import copy
         original = renderer.load_json(Path(__file__).resolve().parents[1] / 'config/roles.json')
-        legacy = copy.deepcopy(original)
+        legacy = json.loads(json.dumps(original).replace('sdd-', 'rfc-'))
         legacy['schema'] = 'implement-rfc.roles.v1'
         del legacy['roles']['rfc-integrator']
         del legacy['roles']['rfc-implementer']
@@ -310,7 +313,7 @@ class SchemaMigrationTests(unittest.TestCase):
             del role['delegation']; role['may_spawn_utility'] = False
         roles = renderer.validate_roles(legacy)
         self.assertTrue(all(role['delegation'] == {'allowed_roles': []} for role in roles.values()))
-        routing = copy.deepcopy(ROUTING); routing['schema'] = 'implement-rfc.routing.v1'
+        routing = json.loads(json.dumps(ROUTING).replace('sdd-', 'rfc-')); routing['schema'] = 'implement-rfc.routing.v1'
         del routing['assignments']['rfc-integrator']; del routing['session_routes']
         del routing['assignments']['rfc-implementer']
         for provider in routing['providers'].values():

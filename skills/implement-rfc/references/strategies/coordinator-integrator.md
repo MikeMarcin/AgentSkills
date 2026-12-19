@@ -18,7 +18,7 @@ Keep the authorized pack moving. In the native interactive session, act as its
 **coordinator**: preserve the user mandate, dispatch one milestone integrator,
 wait, then continue from its compact result. Engineering belongs to that integrator.
 
-An assigned **rfc-integrator** enters [Milestone integration](../milestone-integration.md)
+An assigned **sdd-integrator** enters [Milestone integration](../milestone-integration.md)
 directly. Workers and reviewers follow their bounded assignment and role, rather
 than this coordinator loop.
 
@@ -75,7 +75,7 @@ belong to the first integrator's preparation-and-execution assignment.
 Send the current mandate revision, objective, live RFC/card references, baseline
 and current handoff references, authorized integration scope and return contract.
 Include adopted plan/current milestone binding, or exact raw-plan bootstrap scope
-until intake permits binding. Use a fresh native non-history-copying `rfc-integrator`
+until intake permits binding. Use a fresh native non-history-copying `sdd-integrator`
 for the initial assignment; keep the coordinator
 conversation and previous engineering transcripts out of its assignment.
 

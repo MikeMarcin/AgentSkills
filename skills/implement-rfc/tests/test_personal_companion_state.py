@@ -50,7 +50,7 @@ class CompanionStateTests(unittest.TestCase):
         before = fixtures.snapshot(self.root)
         with self.assertRaisesRegex(codex_lane.LaunchError, 'paired'):
             codex_lane.cmd_launch(argparse.Namespace(context=self.context))
-        for script, extra in ((codex_lane.__file__, ['launch', '--role', 'rfc-worker', '--task', 'fixture']),):
+        for script, extra in ((codex_lane.__file__, ['launch', '--role', 'sdd-worker', '--task', 'fixture']),):
             result = subprocess.run([sys.executable, '-B', script, '--repo-root', str(self.root), *extra], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('paired source/tracker', result.stdout + result.stderr)

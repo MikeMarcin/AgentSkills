@@ -79,7 +79,7 @@ mask uninstall manage-agent-skills --project /absolute/path/to/project --dry-run
 `install` and `uninstall` preserve unrelated selections. `register` prepares an
 existing declaration in a fresh clone or worktree.
 
-Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts can restore the same selections and versions. Ignore generated entries under `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, `.agents/skills.json` and generated agent role files (`.agents/agents/rfc-*.md`, `.claude/agents/rfc-*.md`, `.codex/agents/rfc-*.toml`). Preserve unrelated real skills and unmanaged discovery manifests.
+Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts can restore the same selections and versions. Ignore generated entries under `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, `.agents/skills.json` and generated agent role files (`.agents/agents/sdd-*.md`, `.claude/agents/sdd-*.md`, `.codex/agents/sdd-*.toml`). Preserve unrelated real skills and unmanaged discovery manifests.
 
 For hosted art approvals, install the flat `agentskills/art-review` bundle. It selects `concept-art-approval-pipeline` and its required `attended-review` companion together. Run `mask bundle install agentskills/art-review --project /absolute/path/to/project --dry-run --json`, inspect the two selections, then apply the same command with `--approve-plan RETURNED_HASH` in place of `--dry-run`.
 
@@ -138,7 +138,7 @@ installable with `mask install agentskills/SKILL`. The source index lists every 
 package; adding this bundle does not change real project or personal selections here.
 
 New runs default to `coordinator-implementer`: a low-effort coordinator and one fresh
-provider-routed `rfc-implementer` per milestone or post-review engineering round.
+provider-routed `sdd-implementer` per milestone or post-review engineering round.
 The implementer owns planning, coding, checks, integration and upkeep; the coordinator
 advances milestones and owns attended-review hand-back watches. No additional agents
 are dispatched. Explicit
@@ -164,7 +164,7 @@ python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/project_c
 python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/audit_board.py --repo-root /absolute/path/to/project
 ```
 
-The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/implement-rfc/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `coordinator-implementer` requires the `rfc-implementer` adapter, prepared by MASK's reviewed setup. See the [workflow instructions](skills/implement-rfc/SKILL.md).
+The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/implement-rfc/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `coordinator-implementer` requires the `sdd-implementer` adapter, prepared by MASK's reviewed setup. See the [workflow instructions](skills/implement-rfc/SKILL.md).
 
 ## Author a skill
 

@@ -64,7 +64,7 @@ class AuditTests(unittest.TestCase):
                   'content': [{'type': 'text', 'text': 'You hit your usage limit'}], 'usage': {'input_tokens': 0}},
                   isApiErrorMessage=True)
         path = write(self.ch/'projects/r/parent/subagents/agent-child.jsonl', [child])
-        path.with_suffix('.meta.json').write_text(json.dumps({'agentType': 'rfc-scout', 'toolUseId': 'call1'}))
+        path.with_suffix('.meta.json').write_text(json.dumps({'agentType': 'sdd-scout', 'toolUseId': 'call1'}))
         write(self.ch/'projects/other/a.jsonl', [self.ce(cwd=str(self.other))])
         a = self.audit()
         self.assertEqual(len(a.sessions), 2)
@@ -88,7 +88,7 @@ class AuditTests(unittest.TestCase):
 
     def test_tool_limit_join_does_not_count_bash_grep(self):
         calls = self.ce(message={'id':'m1','model':'claude-opus-5','content':[
-          {'type':'tool_use','id':'agentcall','name':'Agent','input':{'subagent_type':'rfc-scout','prompt':'private'}},
+          {'type':'tool_use','id':'agentcall','name':'Agent','input':{'subagent_type':'sdd-scout','prompt':'private'}},
           {'type':'tool_use','id':'bashcall','name':'Bash','input':{'command':'grep private'}}]})
         results = self.ce('user', message={'content':[
           {'type':'tool_result','tool_use_id':'agentcall','content':'Maximum turns reached. Partial result.\nagentId: child'},
@@ -104,7 +104,7 @@ class AuditTests(unittest.TestCase):
 
     def test_codex_child_ownership_cumulative_and_last_separate(self):
         rows=[self.xe('session_meta', {'id':'child','cwd':str(self.project),
-                  'source': {'subagent': {'thread_spawn': {'parent_thread_id':'parent','agent_role':'rfc-worker'}}}}),
+                  'source': {'subagent': {'thread_spawn': {'parent_thread_id':'parent','agent_role':'sdd-worker'}}}}),
               self.xe('turn_context', {'turn_id':'t0','model':'gpt-5.6-sol','effort':'high'}),
               self.xe('event_msg', {'type':'token_count','info': {'total_token_usage':{'input_tokens':100}}}),
               self.xe('event_msg', {'type':'task_started','thread_id':'child','turn_id':'t1'}),
@@ -225,7 +225,7 @@ class AuditTests(unittest.TestCase):
         for thread in value['lineage']:
             native=thread['thread'];parent=thread['parent']
             rows=[self.xe('session_meta',{'id':native,'cwd':str(self.project),
-                  'parent_thread_id':parent,'agent_role':'rfc-integrator' if native.startswith('integrator') else 'unknown'})]
+                  'parent_thread_id':parent,'agent_role':'sdd-integrator' if native.startswith('integrator') else 'unknown'})]
             baseline=self.xe('event_msg',{'type':'token_count','thread_id':native,
                      'info':{'total_token_usage':{'input_tokens':0,'output_tokens':0}}})
             baseline['timestamp']='2026-09-06T23:59:59Z';rows.append(baseline)

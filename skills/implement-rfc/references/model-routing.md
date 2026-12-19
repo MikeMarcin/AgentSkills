@@ -29,10 +29,10 @@ In a Claude Code primary session, native Claude agents are default;
 - Prefer the opposite model family from implementation for independent review
   when available (for critical review of a Claude deep-worker diff, prefer the
   Codex Astra lane since Claude deep worker and critical reviewer share Fable).
-- Use `rfc-reviewer-critical` instead of `rfc-reviewer` for a named material
+- Use `sdd-reviewer-critical` instead of `sdd-reviewer` for a named material
   risk (never both as a pipeline). A second review requires an unresolved
   material concern or explicit request; adjudicate by direct evidence.
-- Prefer Codex for mechanical bulk (`rfc-utility`/`rfc-test-runner`) when
+- Prefer Codex for mechanical bulk (`sdd-utility`/`sdd-test-runner`) when
   allowance economics favor it. The designated integrator never runs through
   `codex_lane.py`; it launches lanes only.
 - When cross-family launch is unavailable, use the native reviewer and record

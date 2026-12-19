@@ -18,9 +18,9 @@ def coordinator_implementer_routes(selection):
     roles = adapters.validate_roles(adapters.load_json(package / 'config/roles.json'))
     selected, _ = adapters.select_routes(
         routing, roles, adapters.load_json(package / 'config/routing-profiles.json'))
-    coordinator = {'provider': 'codex', **routing['session_routes']['rfc-coordinator']['codex'],
+    coordinator = {'provider': 'codex', **routing['session_routes']['sdd-coordinator']['codex'],
                    **selection['routing'].get('primary', {})}
-    implementer = {'provider': 'codex', **selected['codex']['rfc-implementer'],
+    implementer = {'provider': 'codex', **selected['codex']['sdd-implementer'],
                    **selection['routing'].get('implementer', {})}
     return coordinator, implementer
 
@@ -85,7 +85,7 @@ def inspect(selection, configs=(), instructions=(), agent_roots=(), *, complete_
     for path in instructions:
         path=Path(path);text=path.read_text(encoding='utf-8');observed.append(str(path))
         # These are review signals, not a semantic proof that arbitrary prose is clean.
-        if (native or strict) and re.search(r'(?:act as|you are|dispatch|spawn|must use)[^\n]{0,100}(?:coordinator|rfc-integrator|rfc-worker)',text,re.I):
+        if (native or strict) and re.search(r'(?:act as|you are|dispatch|spawn|must use)[^\n]{0,100}(?:coordinator|(?:rfc|sdd)-(?:integrator|worker))',text,re.I):
             findings.append(dict(path=str(path),kind='possible_custom_coordination_instruction'))
     for root in agent_roots:
         root=Path(root); observed.append(str(root))

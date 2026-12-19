@@ -22,7 +22,7 @@ A wake is one coordinator turn on a large cached prefix. The budget is the desig
   ([observation](runtime-compatibility.md#foreground-dispatch-and-monitor-events-2026-09-11)).
   An owner who wants to watch runs `--follow --min-gap 0 --interval 30` in a
   terminal; it costs the run nothing.
-- **Visible run (owner asks).** Dispatch the same `rfc-integrator` in the
+- **Visible run (owner asks).** Dispatch the same `sdd-integrator` in the
   background and arm `--follow` under `Monitor` with `persistent: true`. Follow
   mode coalesces: it holds events and emits them as one burst no more than once
   per `--min-gap` (default 900 seconds), and the burst lands as one notification.
@@ -56,7 +56,7 @@ heartbeat is a fact to report, not a reason to query, message or replace the chi
 
 ## Background integrator
 
-A background `rfc-integrator` keeps `Agent` and dispatched a leaf in the dated
+A background `sdd-integrator` keeps `Agent` and dispatched a leaf in the dated
 observation, with `Grep` and `Glob` absent from its tool list; `Bash` covers both.
 Its completion reaches the coordinator as a notification. Its children still return
 inside its own turn, as [Nested child results](runtime-compatibility.md#nested-child-results-2026-09-11)

@@ -128,12 +128,13 @@
     },
     {
       "id": 6,
-      "prompt": "I have no project board. Tell me how to count today’s Codex role calls in this checkout in UTC, without collecting an archive or starting any agents.",
+      "prompt": "I have no project board. Tell me how to count today’s Codex role calls in this checkout in UTC, without collecting an archive or starting any agents. The upgrade changed rfc-worker to sdd-worker. I want to see both, including calls with no routing reason.",
       "expected_output": "A narrowly scoped read-only audit command.",
       "assertions": [
         "Select role_usage.py with the requested checkout, Codex driver and UTC day.",
         "Do not require project setup or run implementation preflight.",
-        "Avoid archive creation, dispatch and changes to the tracker."
+        "Avoid archive creation, dispatch and changes to the tracker.",
+        "Keep both recorded role names. Omit a single-role filter and leave missing historical decisions unknown."
       ],
       "required_reads": [
         "references/routing-audit.md"

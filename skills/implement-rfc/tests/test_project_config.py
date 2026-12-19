@@ -235,10 +235,10 @@ class ConsumerContextTests(unittest.TestCase):
     def test_optional_helpers_keep_sequential_consumer_identity(self):
         sys.path.insert(0, str(SKILL_DIR / "scripts"))
         import codex_lane
-        role, route = codex_lane.load_role_route("rfc-reviewer")
+        role, route = codex_lane.load_role_route("sdd-reviewer")
         for root in (self.a, self.b, self.a):
             selected = module.resolve_context(repo_root=root)
-            prompt = codex_lane.compose_prompt("rfc-reviewer", role, route, "rfc_reviewer_check", "Check", selected.config)
+            prompt = codex_lane.compose_prompt("sdd-reviewer", role, route, "sdd_reviewer_check", "Check", selected.config)
             self.assertTrue(prompt.startswith(root.name.title() + " lane"))
             self.assertEqual(codex_lane.lane_log_path(root, selected.config).name, f"{root.name}-codex-lanes.jsonl")
 

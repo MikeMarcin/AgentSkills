@@ -92,27 +92,27 @@ class CodexLaneTest(unittest.TestCase):
         return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
 
     def test_retired_selectors_refuse_without_launch(self):
-        for role in ('rfc-worker-routine', 'rfc-critical-reviewer'):
+        for role in ('rfc-worker-routine', 'rfc-critical-reviewer', 'rfc-scout', 'rfc-worker'):
             result = self._launch('--role', role, '--task', 'Do not launch.')
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('retired role selector', result.stderr)
         self.assertEqual(self._lane_log(), [])
 
     def test_integrator_cannot_enter_external_companion(self) -> None:
-        result = self._launch('--role', 'rfc-integrator', '--task', 'Integrate.', '--write')
+        result = self._launch('--role', 'sdd-integrator', '--task', 'Integrate.', '--write')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('integrators require native interactive delegation', result.stderr)
 
     def test_all_routes_are_forwarded_with_role_instructions_and_identity(self) -> None:
         module = _load_codex_lane()
         expected = {
-            "rfc-utility": ("gpt-6-luna", "xhigh", "xhigh"),
-            "rfc-test-runner": ("gpt-6-luna", "xhigh", "xhigh"),
-            "rfc-scout": ("gpt-6.2-sol", "medium", "medium"),
-            "rfc-worker": ("gpt-6.2-sol", "high", "high"),
-            "rfc-worker-deep": ("gpt-6.3-astra", "xhigh", "xhigh"),
-            "rfc-reviewer": ("gpt-6.2-sol", "xhigh", "xhigh"),
-            "rfc-reviewer-critical": ("gpt-6.3-astra", "xhigh", "xhigh"),
+            "sdd-utility": ("gpt-6-luna", "xhigh", "xhigh"),
+            "sdd-test-runner": ("gpt-6-luna", "xhigh", "xhigh"),
+            "sdd-scout": ("gpt-6.2-sol", "medium", "medium"),
+            "sdd-worker": ("gpt-6.2-sol", "high", "high"),
+            "sdd-worker-deep": ("gpt-6.3-astra", "xhigh", "xhigh"),
+            "sdd-reviewer": ("gpt-6.2-sol", "xhigh", "xhigh"),
+            "sdd-reviewer-critical": ("gpt-6.3-astra", "xhigh", "xhigh"),
         }
         for name, (model, requested_effort, effort) in expected.items():
             with self.subTest(role=name):
@@ -140,7 +140,7 @@ class CodexLaneTest(unittest.TestCase):
                     self.assertNotIn(module.renderer.startup_banner(name, route), payload["prompt"])
                 for instruction in module.renderer.project_instructions(role, PROJECT):
                     self.assertIn(instruction, payload["prompt"])
-                addenda_roles = ("rfc-worker", name) if name == "rfc-worker-deep" else (name,)
+                addenda_roles = ("sdd-worker", name) if name == "sdd-worker-deep" else (name,)
                 for addenda_role in addenda_roles:
                     for addendum in PROJECT["role_addenda"].get(addenda_role, []):
                         self.assertIn(addendum, payload["prompt"])
@@ -158,10 +158,10 @@ class CodexLaneTest(unittest.TestCase):
     def test_effort_max_downgrades_to_xhigh(self) -> None:
         # Exercise the fallback independently of the canonical role selection.
         module = _load_codex_lane()
-        role, route = module.load_role_route("rfc-utility")
+        role, route = module.load_role_route("sdd-utility")
         route = {**route, "effort": "max"}
         args = argparse.Namespace(
-            role="rfc-utility", task_file=None, task="Inventory changed files.",
+            role="sdd-utility", task_file=None, task="Inventory changed files.",
             lane_name=None, write=False, allow_shared_write=False,
             cwd=str(self.repo), repo_root=self.repo, background=False,
             context=module.project_config.resolve_context(repo_root=self.repo),
@@ -195,7 +195,7 @@ class CodexLaneTest(unittest.TestCase):
         self.assertEqual(self._lane_log(), [])
 
     def test_write_refused_in_shared_checkout(self) -> None:
-        for role in ("rfc-worker", "rfc-worker-deep", "rfc-test-runner"):
+        for role in ("sdd-worker", "sdd-worker-deep", "sdd-test-runner"):
             with self.subTest(role=role):
                 result = self._launch("--role", role, "--task", "Execute assignment.", "--write")
                 self.assertEqual(result.returncode, 2)
@@ -205,7 +205,7 @@ class CodexLaneTest(unittest.TestCase):
     def test_write_allowed_in_lane_worktree(self) -> None:
         worktree = self.root / "wt-a"
         _git(self.repo, "worktree", "add", "-b", "lane/a", str(worktree), "HEAD")
-        for role in ("rfc-worker", "rfc-worker-deep", "rfc-test-runner"):
+        for role in ("sdd-worker", "sdd-worker-deep", "sdd-test-runner"):
             with self.subTest(role=role):
                 result = self._launch(
                     "--role", role, "--task", "Execute the bounded assignment.",
@@ -216,18 +216,18 @@ class CodexLaneTest(unittest.TestCase):
                 self.assertIn("--write", payload["args"])
                 self.assertIn("--cwd", payload["args"])
                 self.assertTrue(self._lane_log()[-1]["write"])
-                if role == "rfc-test-runner":
+                if role == "sdd-test-runner":
                     self.assertIn("Do not edit source", payload["prompt"])
                     self.assertIn("Do not spawn another agent", payload["prompt"])
 
     def test_write_refused_for_read_only_role(self) -> None:
-        result = self._launch("--role", "rfc-reviewer", "--task", "Review.", "--write")
+        result = self._launch("--role", "sdd-reviewer", "--task", "Review.", "--write")
         self.assertEqual(result.returncode, 2)
         self.assertIn("read-only", result.stderr)
 
     def test_lane_name_must_keep_role_prefix(self) -> None:
         result = self._launch(
-            "--role", "rfc-scout", "--lane-name", "sync_path_scan", "--task", "Trace."
+            "--role", "sdd-scout", "--lane-name", "sync_path_scan", "--task", "Trace."
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("role prefix", result.stderr)
@@ -255,27 +255,27 @@ class ComposePromptNamingTests(unittest.TestCase):
         # The companion labels a job by shortening the prompt's first line, so
         # a lane whose prompt led with the role instructions would be labelled
         # identically to every other lane of any role.
-        role, route = _load_codex_lane().load_role_route("rfc-reviewer")
+        role, route = _load_codex_lane().load_role_route("sdd-reviewer")
         prompt = _load_codex_lane().compose_prompt(
-            "rfc-reviewer", role, route, "rfc_reviewer_snp_0042_closeout", "Do the thing.", PROJECT
+            "sdd-reviewer", role, route, "sdd_reviewer_snp_0042_closeout", "Do the thing.", PROJECT
         )
         first_line = prompt.splitlines()[0]
-        self.assertIn("rfc_reviewer_snp_0042_closeout", first_line)
-        self.assertIn("rfc-reviewer", first_line)
+        self.assertIn("sdd_reviewer_snp_0042_closeout", first_line)
+        self.assertIn("sdd-reviewer", first_line)
 
     def test_two_lanes_of_one_role_get_distinct_names(self) -> None:
-        role, route = _load_codex_lane().load_role_route("rfc-reviewer")
+        role, route = _load_codex_lane().load_role_route("sdd-reviewer")
         first, second = (
-            _load_codex_lane().compose_prompt("rfc-reviewer", role, route, lane, "task", PROJECT).splitlines()[0]
-            for lane in ("rfc_reviewer_alpha", "rfc_reviewer_beta")
+            _load_codex_lane().compose_prompt("sdd-reviewer", role, route, lane, "task", PROJECT).splitlines()[0]
+            for lane in ("sdd_reviewer_alpha", "sdd_reviewer_beta")
         )
         self.assertNotEqual(first, second)
 
     def test_the_role_prompt_still_leads_the_instructions(self) -> None:
         # The banner is a label, not a replacement: the role's own instructions
         # must still be the first thing the agent is told to do.
-        role, route = _load_codex_lane().load_role_route("rfc-reviewer")
-        prompt = _load_codex_lane().compose_prompt("rfc-reviewer", role, route, "rfc_reviewer_x", "task", PROJECT)
+        role, route = _load_codex_lane().load_role_route("sdd-reviewer")
+        prompt = _load_codex_lane().compose_prompt("sdd-reviewer", role, route, "sdd_reviewer_x", "task", PROJECT)
         self.assertIn("emit exactly this startup line", prompt)
         self.assertLess(prompt.index(f"{PROJECT['display_name']} lane"), prompt.index("emit exactly this startup line"))
 

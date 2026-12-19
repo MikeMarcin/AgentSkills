@@ -37,7 +37,7 @@ instruction and observed lifecycle still need checking. No custom RFC roles are
 required. MASK readiness remains separate from configuration and serving evidence.
 
 The coordinator-implementer default uses the same one-child cap. The coordinator
-session and generated `rfc-implementer` role have independent provider-specific
+session and generated `sdd-implementer` role have independent provider-specific
 routes. `render` prints the Codex coordinator's scoped settings;
 `render-implementer` prints the Codex implementer's exact generated route with
 delegation disabled. Claude selects the corresponding generated native role. Inspect

@@ -181,7 +181,7 @@ Generate optional role adapters with `scripts/render_runtime_adapters.py --repo-
 that carries MASK's `native-roles.lock.json` is judged against the fresh render and
 that lock, its legacy publication manifest is ignored, and direct rendering into it
 is refused in favour of `mask repair`. Without a lock the renderer writes
-`.codex/agents/rfc-*.toml`, `.claude/agents/rfc-*.md`, `.agents/agents/rfc-*.md`, and
+`.codex/agents/sdd-*.toml`, `.claude/agents/sdd-*.md`, `.agents/agents/sdd-*.md`, and
 `.mask/generated/implement-rfc/runtime-adapters.json`. It never emits a Claude
 skill shim or writes through either skill link. Linked destination parents and
 unrecognized existing files refuse. Replacement requires a generated marker

@@ -9,8 +9,8 @@ semantics. Remote-station transport facts live in `remote-station`'s
 Project custom agents live in `.codex/agents/*.toml` (setting `model`,
 `model_reasoning_effort`, `sandbox_mode`, nested sessions). Generated agents:
 - `sandbox_mode = "read-only"` for utility, scout and reviewer leaves;
-  `"workspace-write"` for workers and `rfc-test-runner`.
-- Nested sessions enabled only for `rfc-integrator`; `[agents] enabled = false`
+  `"workspace-write"` for workers and `sdd-test-runner`.
+- Nested sessions enabled only for `sdd-integrator`; `[agents] enabled = false`
   for every leaf (child-type allowlists remain policy where unenforced).
 - Merge `config/codex-config.fragment.toml` into `.codex/config.toml` (cap of
   10 concurrent child threads; schedule only bounded useful lanes).
@@ -22,7 +22,7 @@ Project custom agents live in `.codex/agents/*.toml` (setting `model`,
 Custom agents live in `.claude/agents/*.md` (`permissionMode: plan` +
 read-focused allowlist for utility/scout/reviewers; `acceptEdits` for workers
 and test runner without Edit/Write tools; `Agent` listed only for
-`rfc-integrator`, which must dispatch leaf roles in the foreground, several per
+`sdd-integrator`, which must dispatch leaf roles in the foreground, several per
 message for concurrency — see [nested child results](#nested-child-results-2026-09-11)).
 
 - Parent permission modes can override a child's `permissionMode` — keep the
@@ -43,7 +43,7 @@ message for concurrency — see [nested child results](#nested-child-results-202
   and manages `.agents/skills.json` (`~/.gemini/config/skills.json`) with
   resolved payload parents (`include_only`), because Antigravity skips
   workspace directory symlinks under `.agents/skills/`.
-- **Native roles**: `.agents/agents/rfc-*.md` (`~/.gemini/config/agents/rfc-*.md`)
+- **Native roles**: `.agents/agents/sdd-*.md` (`~/.gemini/config/agents/sdd-*.md`)
   with Antigravity frontmatter (`model`, `mainAgent`, `subagent`, `tools`).
 - **Qualification**: `gemini` routes default to `inherit` (`effort: null`);
   override via `--routing-override` or a profile when needed. Live serving and
@@ -95,7 +95,7 @@ a raw transcript, not a report).
 
 Observed in Claude desktop Code tab (2.1.266): `Monitor` events
 queue behind a foreground dispatch and arrive as one batch only after the
-`Agent` call returns (no in-session relay turns while blocked). A background `rfc-integrator`
+`Agent` call returns (no in-session relay turns while blocked). A background `sdd-integrator`
 (`run_in_background: true`) could still dispatch foreground leaves and return
 their replies. A background integrator can therefore assign slices on this
 host; [Progress relay](progress-relay.md) selects dispatch mode accordingly.

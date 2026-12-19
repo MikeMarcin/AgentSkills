@@ -105,7 +105,7 @@ Record the actual tool and behavior at bind time: some hosts separate messaging 
 active child from resuming an idle child (for example `send_message` and
 `followup_task`). An exposed message tool alone does not prove idle resume works.
 Where no native resume is available, treat every continue-milestone and review-request as a fresh
-`rfc-integrator` dispatch carrying the previous return's continuation pointers,
+`sdd-integrator` dispatch carrying the previous return's continuation pointers,
 current candidate, evidence locations and a renewed dispatch identity. Every compact
 return must therefore already be fresh-dispatch-ready: a successor reading only the
 durable continuation and the return can take over without the retired context.

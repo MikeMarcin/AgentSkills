@@ -105,6 +105,14 @@ class RoleUsageTests(unittest.TestCase):
         self.assertEqual({r['model'] for r in row['models']}, {'claude-opus-5'})
         self.assertIn(None, [r['effort'] for r in row['models']])
 
+    def test_sdd_banner_retains_exact_name_and_decision(self):
+        banner = 'Role: sdd-worker | Model: fixture | Effort: high'
+        content = banner + '\nRouting: standard | Reason: bounded update'
+        self.audit.claude_file(write(self.root / 'agent-new.jsonl', [claude(content=content)]))
+        record, = self.audit.records
+        self.assertEqual(record['role'], 'sdd-worker')
+        self.assertEqual(record['routing_decisions'][0]['choice'], 'standard')
+
     def test_claude_user_prompt_cannot_assign_role(self):
         banner = 'Role: rfc-worker | Model: fake | Effort: high'
         user = claude(content=banner)
@@ -127,7 +135,8 @@ class RoleUsageTests(unittest.TestCase):
 
     def test_new_standard_deep_and_ambiguous_generic_history(self):
         for index, (role, choice) in enumerate((('rfc-worker', 'standard'),
-                ('rfc-worker-deep', 'deep'), ('rfc-worker', None))):
+                ('rfc-worker-deep', 'deep'), ('rfc-worker', None),
+                ('sdd-worker', 'standard'), ('sdd-worker-deep', 'deep'))):
             identity = f'worker-{index}'
             banner = '' if choice is None else f'Routing: {choice} | Reason: supplied problem'
             path = write(self.root / f'{identity}.jsonl', [meta(identity=identity, role=role),
@@ -135,7 +144,9 @@ class RoleUsageTests(unittest.TestCase):
                 owned(identity=identity, text=banner)])
             self.audit.codex_file(path)
         records = self.audit.records
-        self.assertEqual([r['role'] for r in records], ['rfc-worker', 'rfc-worker-deep', 'rfc-worker'])
+        self.assertEqual([r['role'] for r in records], ['rfc-worker', 'rfc-worker-deep', 'rfc-worker',
+                                                          'sdd-worker', 'sdd-worker-deep'])
+        self.assertEqual([r['routing_decisions'][0]['choice'] for r in records[3:]], ['standard', 'deep'])
         self.assertEqual(records[0]['routing_decisions'][0]['choice'], 'standard')
         self.assertEqual(records[1]['routing_decisions'][0]['choice'], 'deep')
         self.assertEqual(len(records[0]['routing_decisions']), 1)

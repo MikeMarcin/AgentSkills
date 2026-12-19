@@ -77,7 +77,7 @@ class NativeReturnTests(unittest.TestCase):
 
     def test_review_relay_preserves_integrator_adjudication(self):
         request = dict(self.reply, disposition="review-request", review_request={
-            "role":"rfc-reviewer", "candidate_ref":"a"*40,
+            "role":"sdd-reviewer", "candidate_ref":"a"*40,
             "assignment":"Review the exact Unicode/order invariant."})
         result = continuation(request,self.assignment,execution="quiescent")
         self.assertEqual(result["action"],"clarify")
@@ -85,7 +85,7 @@ class NativeReturnTests(unittest.TestCase):
         qualified = continuation(request,self.assignment,execution="quiescent",review_relay=True)
         self.assertEqual(qualified["action"],"relay-review")
         self.assertEqual(qualified["engineering_acceptance"],"not-evaluated")
-        request["review_request"]["role"]="rfc-worker"
+        request["review_request"]["role"]="sdd-worker"
         self.assertTrue(validate_return(request))
 
     def test_human_and_blocked_results_do_not_close_pack(self):

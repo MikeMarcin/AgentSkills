@@ -79,8 +79,8 @@ class HostTests(unittest.TestCase):
             root=Path(directory);inherited=root/'global.toml';scoped=root/'scoped.toml';instructions=root/'AGENTS.md';agents=root/'agents';agents.mkdir()
             inherited.write_text('[agents]\ndefault_subagent_model="custom"\ndefault_subagent_reasoning_effort="low"\n')
             selected=strategy.resolve('native-astra-max');scoped.write_text(host.render(selected))
-            instructions.write_text('You are the coordinator. Dispatch an rfc-integrator.\n')
-            (agents/'rfc-worker.toml').write_text('name="rfc-worker"\n')
+            instructions.write_text('You are the coordinator. Dispatch an sdd-integrator.\n')
+            (agents/'sdd-worker.toml').write_text('name="sdd-worker"\n')
             result=host.inspect(selected,[inherited,scoped],[instructions],[agents],complete_inputs=True)
             kinds={item['kind'] for item in result['findings']}
             self.assertTrue({'inherited_child_route_override','possible_custom_coordination_instruction','custom_agent_definition'}<=kinds)

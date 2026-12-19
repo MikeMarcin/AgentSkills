@@ -54,11 +54,11 @@
     }
   },
   "role_addenda": {
-    "rfc-worker": [
+    "sdd-worker": [
       "Preserve the governing rule: the core decides, the host performs, Qt presents.",
       "Do not contact or mutate a live GitHub or GHES pull request unless the delegation explicitly names a user-approved safe target."
     ],
-    "rfc-reviewer": [
+    "sdd-reviewer": [
       "Do not perform GitHub or GHES mutations while reviewing."
     ],
     "rfc-critical-reviewer": [

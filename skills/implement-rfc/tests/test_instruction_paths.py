@@ -17,7 +17,7 @@ class InstructionPaths(unittest.TestCase):
             self.assertIn('project_config.py --repo-root ROOT --compact', guide)
             self.assertIn('project.md', guide)
         roles = renderer.validate_roles(json.loads((ROOT / 'config/roles.json').read_text()))
-        for name in ('rfc-implementer', 'rfc-integrator'):
+        for name in ('sdd-implementer', 'sdd-integrator'):
             for facts in (CONFIG, dict(CONFIG, _personal_scope=True)):
                 prompt = renderer.role_prompt(name, roles[name], {'model': 'fixture', 'effort': 'high'}, facts)
                 self.assertIn('project_config.py --repo-root ROOT --compact', prompt)
@@ -38,9 +38,9 @@ class InstructionPaths(unittest.TestCase):
         self.assertIn('Required human',rules)
         roles=renderer.validate_roles(json.loads((ROOT/'config/roles.json').read_text()))
         for host_render in (renderer.render_codex_agent,renderer.render_claude_agent):
-            for name in ('rfc-integrator','rfc-worker','rfc-worker-deep'):
+            for name in ('sdd-integrator','sdd-worker','sdd-worker-deep'):
                 rendered=host_render(name,roles[name],{'model':'fixture','effort':'low'},CONFIG,'test')
-                if name=='rfc-integrator':
+                if name=='sdd-integrator':
                     self.assertIn('assigned authored plan',rendered)
                     self.assertIn('explicit continue/fresh/wait/stop',rendered)
                     self.assertIn('bound obligations and exit evidence',rendered)
@@ -59,7 +59,7 @@ class InstructionPaths(unittest.TestCase):
         self.assertIn('otherwise dispatch a fresh integrator',recipe)
         attendance=(ROOT/'references/attendance.md').read_text()
         self.assertIn('it forwards\nthe session id, the event cursor and the candidate ids',attendance)
-        self.assertIn('may delegate to `rfc-worker-deep`',attendance)
+        self.assertIn('may delegate to `sdd-worker-deep`',attendance)
         handoff=(ROOT/'references/coordination-handoff.md').read_text()
         self.assertIn('## Hosts without SendMessage',handoff)
         self.assertIn('fresh-dispatch-ready',handoff)
@@ -126,16 +126,16 @@ class InstructionPaths(unittest.TestCase):
 
     def test_integrator_enters_engineering_without_coordinator_loop(self):
         roles=renderer.validate_roles(json.loads((ROOT/'config/roles.json').read_text()))
-        self.assertEqual(roles['rfc-integrator']['entrypoint'],'references/milestone-integration.md')
+        self.assertEqual(roles['sdd-integrator']['entrypoint'],'references/milestone-integration.md')
         for name in renderer.LEAF_ROLES:
             self.assertEqual(roles[name]['delegation']['allowed_roles'],[])
             self.assertNotIn('entrypoint',roles[name])
         # Discovery roots are host-specific; an ordinary role does not acquire the
         # coordinator entrypoint just because it can use the shared skill.
         project=CONFIG
-        role=roles['rfc-integrator'];route={'model':'fixture','effort':'high'}
-        codex=renderer.render_codex_agent('rfc-integrator',role,route,project,'test')
-        claude=renderer.render_claude_agent('rfc-integrator',role,route,project,'test')
+        role=roles['sdd-integrator'];route={'model':'fixture','effort':'high'}
+        codex=renderer.render_codex_agent('sdd-integrator',role,route,project,'test')
+        claude=renderer.render_claude_agent('sdd-integrator',role,route,project,'test')
         self.assertIn('.agents/skills/implement-rfc/references/milestone-integration.md',codex)
         self.assertIn('.claude/skills/implement-rfc/references/milestone-integration.md',claude)
         self.assertNotIn('permissionMode:',claude)

@@ -10,12 +10,12 @@ is justified by context isolation even when it has no useful parallel work.
 | Work | Owner |
 |---|---|
 | Small or tightly coupled engineering | Milestone integrator |
-| Exact read-only lookup or mechanical inventory | rfc-utility, only when a separate agent materially helps |
-| Bounded semantic investigation | rfc-scout |
-| Normal engineering, diagnosis, refactoring or local design | rfc-worker |
-| Named unresolved difficult reasoning problem | rfc-worker-deep |
-| Prescribed commands benefiting from separate output ownership | rfc-test-runner |
-| Requested or risk-selected independent review | rfc-reviewer or rfc-reviewer-critical |
+| Exact read-only lookup or mechanical inventory | sdd-utility, only when a separate agent materially helps |
+| Bounded semantic investigation | sdd-scout |
+| Normal engineering, diagnosis, refactoring or local design | sdd-worker |
+| Named unresolved difficult reasoning problem | sdd-worker-deep |
+| Prescribed commands benefiting from separate output ownership | sdd-test-runner |
+| Requested or risk-selected independent review | sdd-reviewer or sdd-reviewer-critical |
 
 Canonical configuration supplies routes. Standard engineering needs bounded scope,
 constraints, ownership and credible verification; the worker may develop the local
@@ -115,8 +115,8 @@ helpers only for already-selected supported mechanics; they do not decide accept
 
 ## Native assignment details
 
-Use role-prefixed task names or descriptions, such as `rfc_scout_backend_selection` or
-`rfc_utility_cache_inventory`, and fresh non-history-copying contexts where supported.
+Use role-prefixed task names or descriptions, such as `sdd_scout_backend_selection` or
+`sdd_utility_cache_inventory`, and fresh non-history-copying contexts where supported.
 Retain the startup banner `Role: <role> | Model: <model> | Effort: <effort>`
 when the selected adapter requires it; this records requested identity, not proof
 of the served route.

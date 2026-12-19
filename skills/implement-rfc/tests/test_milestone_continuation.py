@@ -95,7 +95,7 @@ class BoundReturnTests(unittest.TestCase):
         self.assertEqual(self.action(pending),'pending')
         self.assertEqual(self.action(cancelled=True),'stop')
         review=copy.deepcopy(self.reply)
-        review.update(disposition='review-request',review_request={'role':'rfc-reviewer','candidate_ref':'a'*40,'assignment':'Check the bounded candidate'})
+        review.update(disposition='review-request',review_request={'role':'sdd-reviewer','candidate_ref':'a'*40,'assignment':'Check the bounded candidate'})
         review['continuation'].update(intent='wait',reason='pending-obligation')
         self.assertEqual(self.action(review),'clarify')
         self.assertEqual(self.action(review,review_relay=True),'relay-review')

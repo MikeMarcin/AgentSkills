@@ -53,7 +53,7 @@ class DescriptorTests(unittest.TestCase):
         self.assertEqual(personal["inputs"], [])
         self.assertEqual({(row["agent"], row["name"]) for row in personal["native_roles"]}, declared)
         self.assertEqual(personal["setup"][0]["inputs"], [])
-        expected_profile = ["codex/rfc-implementer", "claude/rfc-implementer", "gemini/rfc-implementer"]
+        expected_profile = ["codex/sdd-implementer", "claude/sdd-implementer", "gemini/sdd-implementer"]
         self.assertEqual(value["profiles"]["coordinator-implementer"]["native_roles"], expected_profile)
         self.assertEqual(personal["profiles"]["coordinator-implementer"]["native_roles"], expected_profile)
 
@@ -89,21 +89,21 @@ class StagingEntrypointTests(unittest.TestCase):
         return sorted(path.relative_to(self.stage).as_posix() for path in self.stage.rglob("*") if path.is_file())
 
     def test_stages_exactly_the_requested_roles_with_renderer_bytes(self) -> None:
-        roles = [dict(agent="codex", name="rfc-integrator"), dict(agent="claude", name="rfc-worker"), dict(agent="gemini", name="rfc-implementer")]
+        roles = [dict(agent="codex", name="sdd-integrator"), dict(agent="claude", name="sdd-worker"), dict(agent="gemini", name="sdd-implementer")]
         result = self.run_entrypoint(self.request(roles))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.staged(), ["claude/rfc-worker.md", "codex/rfc-integrator.toml", "gemini/rfc-implementer.md"])
+        self.assertEqual(self.staged(), ["claude/sdd-worker.md", "codex/sdd-integrator.toml", "gemini/sdd-implementer.md"])
         generated, _ = renderer.generate_roles(project_config.resolve_context(repo_root=self.consumer))
-        self.assertEqual((self.stage / "codex/rfc-integrator.toml").read_text(encoding="utf-8"), generated[("codex", "rfc-integrator")])
-        self.assertEqual((self.stage / "claude/rfc-worker.md").read_text(encoding="utf-8"), generated[("claude", "rfc-worker")])
-        self.assertEqual((self.stage / "gemini/rfc-implementer.md").read_text(encoding="utf-8"), generated[("gemini", "rfc-implementer")])
+        self.assertEqual((self.stage / "codex/sdd-integrator.toml").read_text(encoding="utf-8"), generated[("codex", "sdd-integrator")])
+        self.assertEqual((self.stage / "claude/sdd-worker.md").read_text(encoding="utf-8"), generated[("claude", "sdd-worker")])
+        self.assertEqual((self.stage / "gemini/sdd-implementer.md").read_text(encoding="utf-8"), generated[("gemini", "sdd-implementer")])
         self.assertFalse((self.consumer / ".codex/agents").exists())
         self.assertFalse((self.consumer / ".claude/agents").exists())
         self.assertFalse((self.consumer / ".agents/agents").exists())
         self.assertEqual(sorted(path.name for path in (self.base / "work").iterdir()), ["output", "request.json"])
 
     def test_changed_or_appeared_inputs_are_refused_before_staging(self) -> None:
-        roles = [dict(agent="codex", name="rfc-integrator")]
+        roles = [dict(agent="codex", name="sdd-integrator")]
         request = self.request(roles)
         (self.consumer / ".mask/skill-config/implement-rfc/project.md").write_text("# edited after observation\n", encoding="utf-8")
         result = self.run_entrypoint(request)
@@ -125,7 +125,7 @@ class StagingEntrypointTests(unittest.TestCase):
         selection.write_text(json.dumps(dict(schema='implement-rfc.execution-selection.v1',
                                               profile='fable-quota-fallback')))
         roles = [dict(agent='claude', name=name)
-                 for name in ('rfc-worker-deep', 'rfc-reviewer-critical')]
+                 for name in ('sdd-worker-deep', 'sdd-reviewer-critical')]
         result = self.run_entrypoint(self.request(roles))
         self.assertEqual(result.returncode, 0, result.stderr)
         for role, effort in zip(roles, ('max', 'xhigh')):
@@ -135,15 +135,15 @@ class StagingEntrypointTests(unittest.TestCase):
         self.assertFalse((self.consumer / '.claude/agents').exists())
 
     def test_unknown_action_role_or_parameters_are_refused(self) -> None:
-        for request in (self.request([dict(agent="codex", name="rfc-integrator")], action="other"),
+        for request in (self.request([dict(agent="codex", name="sdd-integrator")], action="other"),
                         self.request([dict(agent="codex", name="rfc-nonexistent")]),
-                        self.request([dict(agent="codex", name="rfc-integrator")], parameters={"x": 1})):
+                        self.request([dict(agent="codex", name="sdd-integrator")], parameters={"x": 1})):
             result = self.run_entrypoint(request)
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertEqual(self.staged(), [])
 
     def test_personal_roles_render_without_a_git_consumer_or_project_addenda(self) -> None:
-        roles = [dict(agent="codex", name="rfc-integrator"), dict(agent="claude", name="rfc-worker")]
+        roles = [dict(agent="codex", name="sdd-integrator"), dict(agent="claude", name="sdd-worker")]
         for source in (self.base / "home-a", self.base / "home-b"):
             source.mkdir()
             request = self.base / f"request-{source.name}.json"
@@ -164,11 +164,11 @@ class StagingEntrypointTests(unittest.TestCase):
     def test_explicit_project_setup_survives_remembered_personal_binding(self) -> None:
         with patch.dict(os.environ, {"IMPLEMENT_RFC_HOME": str(self.base / "personal-state")}):
             personal_state.initialize(self.consumer)
-            role = dict(agent="codex", name="rfc-integrator")
+            role = dict(agent="codex", name="sdd-integrator")
             result = self.run_entrypoint(self.request([role]))
         self.assertEqual(result.returncode, 0, result.stderr)
         expected, _ = renderer.generate_roles(project_config.resolve_context(repo_root=self.consumer, mode="project"))
-        self.assertEqual((self.stage / "codex/rfc-integrator.toml").read_text(), expected[("codex", "rfc-integrator")])
+        self.assertEqual((self.stage / "codex/sdd-integrator.toml").read_text(), expected[("codex", "sdd-integrator")])
 
 
 STUB = '''#!/usr/bin/env python3
@@ -191,12 +191,12 @@ scope = "user" if user else "project"
 if mode == "old":
     print(json.dumps({{"ok": True, "schema_version": 1, "data": {{"readiness": "ready_pinned"}}, "error": None}}))
     raise SystemExit(0)
-roles = [dict(agent="codex", name="rfc-integrator", state="ok" if mode == "ready" else "missing", route={{"model": "m"}}, host_load="not_verified")]
+roles = [dict(agent="codex", name="sdd-integrator", state="ok" if mode == "ready" else "missing", route={{"model": "m"}}, host_load="not_verified")]
 report = dict(skill="implement-rfc", workflow="declared", complete=mode == "ready", roles=roles)
 data = dict(readiness="ready_pinned" if mode == "ready" else "workflow_incomplete",
             scope_readiness=[dict(root=root, scope=scope, readiness="ready_pinned", workflow="complete" if mode == "ready" else "incomplete")],
             workflow_readiness=[dict(root=root, scope=scope, complete=mode == "ready", skills=[report])])
-error = None if mode == "ready" else dict(code="workflow.incomplete", message="incomplete", details=dict(workflow=["implement-rfc codex/rfc-integrator: missing"]))
+error = None if mode == "ready" else dict(code="workflow.incomplete", message="incomplete", details=dict(workflow=["implement-rfc codex/sdd-integrator: missing"]))
 print(json.dumps({{"ok": mode == "ready", "schema_version": 1, "data": data, "error": error}}))
 raise SystemExit(0 if mode == "ready" else 4)
 '''
@@ -226,7 +226,7 @@ class PreflightTests(unittest.TestCase):
     def test_complete_declared_readiness_is_ready(self) -> None:
         code, result = self.preflight("ready")
         self.assertEqual((code, result["state"], result["host_load"]), (0, "ready", "not_verified"))
-        self.assertEqual(result["roles"], [dict(agent="codex", name="rfc-integrator", state="ok", route={"model": "m"})])
+        self.assertEqual(result["roles"], [dict(agent="codex", name="sdd-integrator", state="ok", route={"model": "m"})])
 
     def test_v2_program_uses_advertised_status(self) -> None:
         code, result = self.preflight("v2")
@@ -235,7 +235,7 @@ class PreflightTests(unittest.TestCase):
     def test_incomplete_readiness_reports_blockers(self) -> None:
         code, result = self.preflight("incomplete")
         self.assertEqual((code, result["state"]), (1, "incomplete"))
-        self.assertEqual(result["blockers"], ["implement-rfc codex/rfc-integrator: missing"])
+        self.assertEqual(result["blockers"], ["implement-rfc codex/sdd-integrator: missing"])
 
     def test_missing_program_is_an_error(self) -> None:
         result = subprocess.run([sys.executable, "-B", str(PREFLIGHT), "--repo-root", str(self.base), "--mask", "no-such-mask-program", "--json"],

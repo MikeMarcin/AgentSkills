@@ -118,7 +118,9 @@
         "role": {
           "enum": [
             "rfc-reviewer",
-            "rfc-reviewer-critical"
+            "rfc-reviewer-critical",
+            "sdd-reviewer",
+            "sdd-reviewer-critical"
           ]
         },
         "candidate_ref": {

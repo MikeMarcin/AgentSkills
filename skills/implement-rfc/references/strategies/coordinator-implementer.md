@@ -1,7 +1,7 @@
 # Coordinator and milestone implementer
 
 Use one coordinator and one engineering owner at a time. Select the generated
-`rfc-implementer` role on the active host; its provider-specific route is independent
+`sdd-implementer` role on the active host; its provider-specific route is independent
 of the coordinator session route. A dispatched implementer enters **Implement the
 milestone** below; it does not run the coordinator loop.
 
@@ -15,11 +15,11 @@ configured coordinator session route and the generated route for the child.
 Unavailable required model or effort controls block dispatch under this strategy.
 
 Before releasing an assignment, follow [Native dispatch](../native-role-dispatch.md)
-for `rfc-implementer`. This check is required even when the file preflight succeeds.
+for `sdd-implementer`. This check is required even when the file preflight succeeds.
 
 For each milestone:
 
-1. Start a **fresh native `rfc-implementer` without copied conversation history**.
+1. Start a **fresh native `sdd-implementer` without copied conversation history**.
    Supply the exact repository and branch, user mandate and amendments, current
    milestone and live RFC/card/plan
    references, baseline, prior handoff, permitted effects and a durable return
@@ -49,7 +49,7 @@ For each milestone:
    Partial decisions remain durable; no recurring model checks are required.
 5. Treat an attended-review wait as a context boundary. After hand-back, reconcile
    the recorded candidate, verdicts, protections and command state. If engineering,
-   interpretation or upkeep remains, start a **fresh `rfc-implementer`** with the
+   interpretation or upkeep remains, start a **fresh `sdd-implementer`** with the
    durable checkpoint and new events. If the verdict completes acceptance with no
    engineering work, the coordinator may close the milestone directly.
 6. When the milestone is accepted and upkeep is finished, confirm the owner and its
@@ -74,7 +74,7 @@ record evidence and decisions, and clean up task-owned temporary work. Complete 
 constituent cards and exits in the bound milestone before handing back. Preserve
 unrelated work and existing permission/publication boundaries.
 
-Work directly as the non-delegating `rfc-implementer` leaf. Never claim native
+Work directly as the non-delegating `sdd-implementer` leaf. Never claim native
 enforcement or observed serving from a configuration file.
 
 Use `milestone_checkpoint.py bind/check` for the selected milestone's obligations

@@ -49,22 +49,22 @@ class StrategyMaskPublicTests(unittest.TestCase):
                     self.assertEqual((result['state'], result['host_load']), ('ready', 'not_verified'))
                     if strategy == 'coordinator-implementer':
                         roles = {(row['agent'], row['name']): row for row in result['roles']}
-                        self.assertEqual(set(roles), {('codex', 'rfc-implementer'),
-                                                      ('claude', 'rfc-implementer'),
-                                                      ('gemini', 'rfc-implementer')})
+                        self.assertEqual(set(roles), {('codex', 'sdd-implementer'),
+                                                      ('claude', 'sdd-implementer'),
+                                                      ('gemini', 'sdd-implementer')})
                         self.assertTrue(all(row['state'] == 'ok' for row in roles.values()))
-                        self.assertEqual(roles[('codex', 'rfc-implementer')]['route'],
+                        self.assertEqual(roles[('codex', 'sdd-implementer')]['route'],
                                          {'model': 'gpt-6.2-sol', 'model_reasoning_effort': 'xhigh'})
-                        self.assertEqual(roles[('claude', 'rfc-implementer')]['route'],
+                        self.assertEqual(roles[('claude', 'sdd-implementer')]['route'],
                                          {'model': 'claude-opus-5-5', 'effort': 'medium'})
-                        self.assertEqual(roles[('gemini', 'rfc-implementer')]['route'],
+                        self.assertEqual(roles[('gemini', 'sdd-implementer')]['route'],
                                          {'model': 'inherit'})
                     else:
                         self.assertEqual(result['roles'], [])
                 for agent, tool, file in (
-                        ('codex', 'collaboration.spawn_agent', '.codex/agents/rfc-implementer.toml'),
-                        ('claude', 'Agent', '.claude/agents/rfc-implementer.md'),
-                        ('gemini', 'invoke_subagent', '.agents/agents/rfc-implementer.md')):
+                        ('codex', 'collaboration.spawn_agent', '.codex/agents/sdd-implementer.toml'),
+                        ('claude', 'Agent', '.claude/agents/sdd-implementer.md'),
+                        ('gemini', 'invoke_subagent', '.agents/agents/sdd-implementer.md')):
                     done = subprocess.run([sys.executable, '-B', str(script), '--repo-root', str(root),
                                            '--mask', os.environ['MASK_TEST_PROGRAM'], '--agent', agent, '--json'],
                                           env=env, capture_output=True, text=True)
@@ -80,9 +80,9 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 default=mask('status','--project',root,'--check')
                 self.assertTrue(default['ok'], default)
                 self.assertEqual((base/'machine/state.json').read_bytes(),before)
-                self.assertTrue((root/'.codex/agents/rfc-implementer.toml').is_file())
-                self.assertTrue((root/'.claude/agents/rfc-implementer.md').is_file())
-                self.assertTrue((root/'.agents/agents/rfc-implementer.md').is_file())
+                self.assertTrue((root/'.codex/agents/sdd-implementer.toml').is_file())
+                self.assertTrue((root/'.claude/agents/sdd-implementer.md').is_file())
+                self.assertTrue((root/'.agents/agents/sdd-implementer.md').is_file())
                 self.assertFalse((root/'.gemini/agents').exists())
                 self.assertTrue((root/'.gemini/skills/implement-rfc').is_symlink())
                 self.assertTrue((root/'.agents/skills.json').is_file())
@@ -107,7 +107,7 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 self.assertEqual(result['state'], 'ready')
                 self.assertEqual(result['deployment_readiness'], 'ready_dev_link')
                 self.assertEqual({(row['agent'], row['name']) for row in result['roles']},
-                                 {('codex', 'rfc-implementer'), ('claude', 'rfc-implementer'), ('gemini', 'rfc-implementer')})
+                                 {('codex', 'sdd-implementer'), ('claude', 'sdd-implementer'), ('gemini', 'sdd-implementer')})
                 self.assertEqual((base/'machine/state.json').read_bytes(),before)
                 (root/'.mask/skill-config/implement-rfc/project.md').unlink()
                 self.assertFalse(mask('status','--project',root,'--check','--workflow-profile','implement-rfc=direct')['ok'])

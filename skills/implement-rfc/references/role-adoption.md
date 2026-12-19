@@ -1,21 +1,24 @@
 # Scoped role adoption and rollback
 
-The interactive coordinator is a session route, not a generated subagent. Bind
-its low setting independently of the designated `rfc-integrator`: an explicit
-engineering pair wins, then a preserved owner-selected engineering pair, then
-the independent integration default. All eight leaf routes remain explicit.
-Capture those choices before changing the coordinator setting; a requested pair
-or generated file is not an observation of a serving model or effort.
+The nine shared roles use the `sdd-` prefix for spec, RFC and issue work.
+Use the same suffix when updating a launch command or role override, for
+example `rfc-scout` becomes `sdd-scout`. For older selectors use
+`sdd-worker` for routine work and `sdd-reviewer-critical` for critical review.
+New dispatch rejects retired selectors. Check the original routing decision
+before reissuing an old `rfc-worker` assignment that might require
+`sdd-worker-deep`.
 
+The interactive `sdd-coordinator` is a session route. Its setting stays
+independent of `sdd-integrator`. An explicit engineering pair wins, followed
+by a preserved owner-selected pair, then the integration default. Capture
+the settings before a change. A requested route alone cannot establish
+which model or effort served a call.
 
-The canonical source now uses standard `rfc-worker`, explicit `rfc-worker-deep`,
-normal `rfc-reviewer` and `rfc-reviewer-critical`. The two retired selectors
-`rfc-worker-routine` and `rfc-critical-reviewer` refuse new companion dispatch or
-route overrides with a migration diagnostic. Historical records remain readable.
-Common worker addenda apply once to both workers; legacy routine addenda additionally
-constrain standard, and deep addenda constrain deep. Legacy critical-reviewer
-addenda are preserved in reviewer-critical. Stricter local constraints are retained
-and flagged for owner review, never erased to match the broader shared policy.
+Project `role_addenda` accept old and new names. Identical lines apply once.
+Common worker constraints apply to both workers. Legacy routine restrictions
+apply to standard work only. Deep restrictions stay with deep work.
+Review local constraints before removing old keys. Keep them while projects
+still use older installations.
 
 ## Inspect the selected consumer
 
@@ -60,7 +63,7 @@ it does not collect a report or accept work, and never rewrites the old journals
 External/native sessions require integrator inventory;
 there is no global session registry or automatic hot migration. Existing frozen
 orders keep exact role/model/effort evidence, including the former deep meaning of
-`rfc-worker`. A new generic worker launch means standard; it is not a resume API.
+`rfc-worker`. A new `sdd-worker` launch starts standard work.
 
 ```sh
 python /selected/implement-rfc/scripts/render_runtime_adapters.py --repo-root ROOT --check

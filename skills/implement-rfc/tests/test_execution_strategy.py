@@ -56,7 +56,7 @@ class StrategyTests(unittest.TestCase):
         self.assertIn('explicit manual resume applies when that idle wait is unavailable', recipe)
         self.assertLess(recipe.index(wait),
                         recipe.index('persist consumed cursor after reconciliation before dispatch'))
-        self.assertIn('start a **fresh `rfc-implementer`**', recipe)
+        self.assertIn('start a **fresh `sdd-implementer`**', recipe)
 
     def test_unknown_duplicate_escape_incompatible_and_stale(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -3,7 +3,7 @@
 Run the installed `scripts/execution_strategy.py resolve --json` with the
 applicable inputs. Selection precedence is the user's explicit `--strategy NAME`,
 a saved `--preserved FILE`, an explicitly configured `--preference NAME`, then
-`coordinator-implementer`. The default uses a fresh `rfc-implementer` for
+`coordinator-implementer`. The default uses a fresh `sdd-implementer` for
 each milestone and post-review engineering round. The coordinator has its
 own session route.
 

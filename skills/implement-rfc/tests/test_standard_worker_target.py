@@ -18,17 +18,19 @@ class StandardWorkerTargetTests(unittest.TestCase):
         routing = json.loads((config / 'routing.json').read_text())
         target = json.loads((PACK / 'fixtures/target-routing.json').read_text().replace(
             'rfc-critical-reviewer', 'rfc-reviewer-critical'))
+        for key in ('roles', 'assignments'):
+            target[key] = {name.replace('rfc-', 'sdd-', 1): value for name, value in target[key].items()}
         target['provider_classes']['claude']['critical']['effort'] = 'xhigh'
         # ASK-0163 removed the packet's turn caps from scout, workers and reviewers.
-        for uncapped in ('rfc-scout', 'rfc-worker', 'rfc-worker-deep', 'rfc-reviewer', 'rfc-reviewer-critical'):
+        for uncapped in ('sdd-scout', 'sdd-worker', 'sdd-worker-deep', 'sdd-reviewer', 'sdd-reviewer-critical'):
             target['roles'][uncapped].pop('max_turns')
-        integrator = roles['roles'].pop('rfc-integrator')
-        implementer = roles['roles'].pop('rfc-implementer')
+        integrator = roles['roles'].pop('sdd-integrator')
+        implementer = roles['roles'].pop('sdd-implementer')
         self.assertEqual(set(integrator['delegation']['allowed_roles']), set(target['roles']))
         self.assertEqual(integrator['mutation'], 'workspace-write')
         self.assertEqual(implementer['delegation']['allowed_roles'], [])
-        self.assertEqual(routing['assignments'].pop('rfc-integrator'), 'integration')
-        self.assertEqual(routing['assignments'].pop('rfc-implementer'), 'implementation')
+        self.assertEqual(routing['assignments'].pop('sdd-integrator'), 'integration')
+        self.assertEqual(routing['assignments'].pop('sdd-implementer'), 'implementation')
         # The packet is immutable provenance. Current defaults and their emitted
         # requests are checked independently by test_render_runtime_adapters.
         # Reuse the old exact pairs here to verify historical routing readability

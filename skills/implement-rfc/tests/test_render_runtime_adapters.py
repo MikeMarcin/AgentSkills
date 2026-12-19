@@ -85,15 +85,15 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
         # Approved role assignments are an independent expectation, not derived
         # from the routing file whose accidental edits this test should catch.
         expected = {
-            "rfc-integrator": ("gpt-6.2-sol", "high", "claude-opus-5-5", "high", "workspace-write", True),
-            "rfc-utility": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "read-only", False),
-            "rfc-test-runner": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "build-write", False),
-            "rfc-scout": ("gpt-6.2-sol", "medium", "claude-sonnet-5-5", "medium", "read-only", False),
-            "rfc-worker": ("gpt-6.2-sol", "high", "claude-opus-5-5", "medium", "workspace-write", False),
-            "rfc-implementer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "medium", "workspace-write", False),
-            "rfc-worker-deep": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "high", "workspace-write", False),
-            "rfc-reviewer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "xhigh", "read-only", False),
-            "rfc-reviewer-critical": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "xhigh", "read-only", False),
+            "sdd-integrator": ("gpt-6.2-sol", "high", "claude-opus-5-5", "high", "workspace-write", True),
+            "sdd-utility": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "read-only", False),
+            "sdd-test-runner": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "build-write", False),
+            "sdd-scout": ("gpt-6.2-sol", "medium", "claude-sonnet-5-5", "medium", "read-only", False),
+            "sdd-worker": ("gpt-6.2-sol", "high", "claude-opus-5-5", "medium", "workspace-write", False),
+            "sdd-implementer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "medium", "workspace-write", False),
+            "sdd-worker-deep": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "high", "workspace-write", False),
+            "sdd-reviewer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "xhigh", "read-only", False),
+            "sdd-reviewer-critical": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "xhigh", "read-only", False),
         }
         self.assertEqual(set(ROUTING["assignments"]), set(expected))
         with tempfile.TemporaryDirectory() as temp:
@@ -122,7 +122,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                     self.assertEqual(header["name"], role)
                     self.assertEqual(json.loads(header["model"]), claude_model)
                     self.assertEqual(header.get("effort"), claude_effort)
-                    permission = None if role == "rfc-integrator" else ("plan" if mutation == "read-only" else "acceptEdits")
+                    permission = None if role == "sdd-integrator" else ("plan" if mutation == "read-only" else "acceptEdits")
                     self.assertEqual(header.get("permissionMode"), permission)
                     configured = VALIDATOR_MODULE.renderer.load_json(SKILL_DIR / "config/roles.json")["roles"][role]
                     tools = set(header["tools"].split(", "))
@@ -189,12 +189,12 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             self.assertEqual(len(manifest["files"]), 27)
             self.assertEqual(manifest["project"], PROJECT["project"])
 
-            for worker in ("rfc-worker", "rfc-worker-deep"):
+            for worker in ("sdd-worker", "sdd-worker-deep"):
                 claude_worker = (root / f".claude/agents/{worker}.md").read_text()
                 agy_worker = (root / f".agents/agents/{worker}.md").read_text()
                 codex_worker = tomllib.loads((root / f".codex/agents/{worker}.toml").read_text())
                 for content in (claude_worker, agy_worker, codex_worker["developer_instructions"]):
-                    for addendum in PROJECT["role_addenda"].get("rfc-worker", []):
+                    for addendum in PROJECT["role_addenda"].get("sdd-worker", []):
                         self.assertIn(addendum, content)
                     for addendum in PROJECT["role_addenda"].get(worker, []):
                         self.assertIn(addendum, content)
@@ -227,16 +227,16 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             caps.write_text(json.dumps({"codex": {"candidate-codex": ["low"]}, "claude": {"claude-candidate": ["low"]}}))
             rendered = self.run_renderer(root, "--routing-override", str(override), "--capabilities", str(caps))
             self.assertEqual(rendered.returncode, 0, rendered.stderr)
-            scout = tomllib.loads((root / ".codex/agents/rfc-scout.toml").read_text())
+            scout = tomllib.loads((root / ".codex/agents/sdd-scout.toml").read_text())
             self.assertEqual(scout["model"], "candidate-codex")
             self.assertIn(
-                "Role: rfc-scout | Model: candidate-codex | Effort: low",
+                "Role: sdd-scout | Model: candidate-codex | Effort: low",
                 scout["developer_instructions"],
             )
-            claude_scout = (root / ".claude/agents/rfc-scout.md").read_text()
+            claude_scout = (root / ".claude/agents/sdd-scout.md").read_text()
             self.assertIn('model: "claude-candidate"', claude_scout)
             self.assertIn(
-                "Role: rfc-scout | Model: claude-candidate | Effort: low",
+                "Role: sdd-scout | Model: claude-candidate | Effort: low",
                 claude_scout,
             )
             self.assertIn("Do not edit files", claude_scout)
@@ -246,7 +246,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             root = Path(temp)
             rendered = self.run_renderer(root)
             self.assertEqual(rendered.returncode, 0, rendered.stderr)
-            path = root / ".codex/agents/rfc-worker.toml"
+            path = root / ".codex/agents/sdd-worker.toml"
             path.write_text(path.read_text() + "# drift\n", encoding="utf-8")
             check = self.run_renderer(root, "--check")
             self.assertEqual(check.returncode, 1)
@@ -288,8 +288,8 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
         delegation = (SKILL_DIR / "references" / "delegated-execution.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("rfc_scout_backend_selection", delegation)
-        self.assertIn("rfc_utility_cache_inventory", delegation)
+        self.assertIn("sdd_scout_backend_selection", delegation)
+        self.assertIn("sdd_utility_cache_inventory", delegation)
         self.assertIn("Role: <role> | Model: <model> | Effort: <effort>", delegation)
 
 
@@ -301,7 +301,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                 root = Path(temp) / name
                 init_repo(root, token=name)
                 facts = write_context(root, token=name)
-                facts['role_addenda'] = {'rfc-worker': [f'Only {name} project rules.']}
+                facts['role_addenda'] = {'sdd-worker': [f'Only {name} project rules.']}
                 write_context(root, config=facts)
                 for target in ('.agents', '.claude'):
                     entry = root / target / 'skills/implement-rfc'
@@ -310,7 +310,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
                 result = self.run_renderer(root)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for family, suffix in (('codex', 'toml'), ('claude', 'md')):
-                    content = (root / f'.{family}/agents/rfc-worker.{suffix}').read_text()
+                    content = (root / f'.{family}/agents/sdd-worker.{suffix}').read_text()
                     self.assertIn(f'Only {name} project rules.', content)
                 check = subprocess.run([sys.executable, str(VALIDATOR), '--repo-root', str(root)], capture_output=True, text=True)
                 self.assertEqual(check.returncode, 0, check.stderr)
@@ -323,7 +323,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             for kind in ('parent', 'leaf', 'unknown', 'marker_without_manifest'):
                 root = base / kind
                 init_repo(root)
-                target = root / '.codex/agents/rfc-worker.toml'
+                target = root / '.codex/agents/sdd-worker.toml'
                 if kind == 'parent':
                     outside = base / 'outside'; outside.mkdir()
                     (root / '.codex').symlink_to(outside, target_is_directory=True)
@@ -364,8 +364,8 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             # MASK publishes the same files under its own lock and never touches the
             # renderer's manifest; leave that manifest carrying digests from an older render.
             roles = []
-            for path in sorted([*root.glob(".claude/agents/rfc-*.md"), *root.glob(".codex/agents/rfc-*.toml"),
-                                *root.glob(".agents/agents/rfc-*.md")]):
+            for path in sorted([*root.glob(".claude/agents/sdd-*.md"), *root.glob(".codex/agents/sdd-*.toml"),
+                                *root.glob(".agents/agents/sdd-*.md")]):
                 folder = path.parts[-3]
                 roles.append({"agent": "gemini" if folder == ".agents" else folder.lstrip("."), "name": path.stem,
                               "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()})
@@ -382,7 +382,7 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
             self.assertEqual(direct.returncode, 2)
             self.assertIn("run mask repair", direct.stderr)
             # A file that no longer equals the fresh render is stale, and it no longer matches the lock either.
-            drifted = root / ".codex/agents/rfc-worker.toml"
+            drifted = root / ".codex/agents/sdd-worker.toml"
             original = drifted.read_text(encoding="utf-8")
             drifted.write_text(original + "# drift\n", encoding="utf-8")
             check = self.run_renderer(root, "--check")
@@ -451,7 +451,7 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
         profiles = renderer.load_json(SKILL_DIR / 'config/routing-profiles.json')
         with self.assertRaisesRegex(ValueError, 'unverified'):
             renderer.select_routes(ROUTING, roles, profiles, 'fable-quota-fallback',
-                explicit_routes={'claude': {'rfc-worker':
+                explicit_routes={'claude': {'sdd-worker':
                     {'model': 'claude-opus-5-5', 'effort': 'max'}}})
 
     def test_explicit_override_is_capability_checked(self):
@@ -459,22 +459,22 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
         roles = renderer.load_json(SKILL_DIR / 'config/roles.json')['roles']
         profiles = renderer.load_json(SKILL_DIR / 'config/routing-profiles.json')
         baseline, _ = renderer.select_routes(ROUTING, roles, profiles)
-        profiles['profiles']['test-candidate'] = {'overrides': {'codex': {'rfc-worker': {'model': 'gpt-6-astra', 'effort': 'low'}}}}
+        profiles['profiles']['test-candidate'] = {'overrides': {'codex': {'sdd-worker': {'model': 'gpt-6-astra', 'effort': 'low'}}}}
         with self.assertRaisesRegex(ValueError, 'unverified'):
             renderer.select_routes(ROUTING, roles, profiles, 'test-candidate')
         caps = {'codex': {'gpt-6-astra': ['low', 'high']}}
         candidate, receipt = renderer.select_routes(ROUTING, roles, profiles, 'test-candidate', caps)
-        self.assertEqual(candidate['codex']['rfc-worker'], {'model':'gpt-6-astra','effort':'low'})
+        self.assertEqual(candidate['codex']['sdd-worker'], {'model':'gpt-6-astra','effort':'low'})
         for name in roles:
-            if name != 'rfc-worker':
+            if name != 'sdd-worker':
                 self.assertEqual(candidate['codex'][name], baseline['codex'][name])
         self.assertEqual(candidate['claude'], baseline['claude'])
         self.assertIsNone(receipt['observed'])
-        explicit = {'codex': {'rfc-worker': {'model':'gpt-6-astra','effort':'high'}}}
+        explicit = {'codex': {'sdd-worker': {'model':'gpt-6-astra','effort':'high'}}}
         resolved, receipt = renderer.select_routes(ROUTING, roles, profiles, 'test-candidate', caps,
                                                   explicit_routes=explicit)
-        self.assertEqual(resolved['codex']['rfc-worker']['effort'], 'high')
-        self.assertEqual(receipt['origins']['codex']['rfc-worker'], 'explicit_user')
+        self.assertEqual(resolved['codex']['sdd-worker']['effort'], 'high')
+        self.assertEqual(receipt['origins']['codex']['sdd-worker'], 'explicit_user')
 
     def test_public_profile_and_selection_preserve_native_settings(self):
         runner = RenderRuntimeAdaptersTests()
@@ -485,14 +485,14 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
             config.write_text('model = "user-choice"\n')
             caps = root / 'caps.json'
             caps.write_text(json.dumps({'codex': {'gpt-6-astra':['low']}}))
-            before = (root / '.codex/agents/rfc-reviewer.toml').read_text()
+            before = (root / '.codex/agents/sdd-reviewer.toml').read_text()
             refused = runner.run_renderer(root, '--profile', 'astra-low-first')
             self.assertNotEqual(refused.returncode, 0)
-            self.assertEqual((root / '.codex/agents/rfc-reviewer.toml').read_text(), before)
+            self.assertEqual((root / '.codex/agents/sdd-reviewer.toml').read_text(), before)
             result = runner.run_renderer(root, '--profile', 'baseline')
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(config.read_text(), 'model = "user-choice"\n')
-            data = tomllib.loads((root / '.codex/agents/rfc-worker.toml').read_text())
+            data = tomllib.loads((root / '.codex/agents/sdd-worker.toml').read_text())
             self.assertEqual(data['model'], 'gpt-6.2-sol')
             self.assertEqual(data['model_reasoning_effort'], 'high')
             profiles = json.loads((SKILL_DIR / 'config/routing-profiles.json').read_text())
@@ -506,7 +506,7 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
             linked.symlink_to(SKILL_DIR, target_is_directory=True)
             caps = base / 'caps.json'
             caps.write_text(json.dumps({'claude': {'claude-opus-5-5': ['max', 'xhigh']}}))
-            fallback = {'rfc-worker-deep': 'max', 'rfc-reviewer-critical': 'xhigh'}
+            fallback = {'sdd-worker-deep': 'max', 'sdd-reviewer-critical': 'xhigh'}
             for consumer in ('one', 'two'):
                 root = base / consumer
                 root.mkdir()
@@ -591,22 +591,22 @@ class IntegratorRoutingTests(MaskPathsFixture, unittest.TestCase):
         for provider in ('codex', 'claude'):
             changed['providers'][provider]['classes']['balanced'] = {'model': 'scout', 'effort': 'low'}
             changed['providers'][provider]['classes']['standard'] = {'model': 'worker', 'effort': 'medium'}
-            changed['session_routes']['rfc-coordinator'][provider] = {'model': 'coordinator', 'effort': 'low'}
+            changed['session_routes']['sdd-coordinator'][provider] = {'model': 'coordinator', 'effort': 'low'}
         actual, receipt = self.renderer.select_routes(changed, self.roles, self.profiles)
         for provider in ('codex', 'claude'):
-            self.assertEqual(actual[provider]['rfc-integrator'], base[provider]['rfc-integrator'])
-            self.assertEqual(receipt['origins'][provider]['rfc-integrator'], 'integration_default')
+            self.assertEqual(actual[provider]['sdd-integrator'], base[provider]['sdd-integrator'])
+            self.assertEqual(receipt['origins'][provider]['sdd-integrator'], 'integration_default')
             preserved = {provider: {'model': 'strong-prior', 'effort': 'high'}}
             caps = {provider: {'strong-prior': ['high'], 'explicit': ['xhigh']}}
             actual, receipt = self.renderer.select_routes(changed, self.roles, self.profiles,
                 capabilities=caps, preserved_integrator_routes=preserved)
-            self.assertEqual(actual[provider]['rfc-integrator'], preserved[provider])
-            self.assertEqual(receipt['origins'][provider]['rfc-integrator'], 'preserved_owner')
-            explicit = {provider: {'rfc-integrator': {'model': 'explicit', 'effort': 'xhigh'}}}
+            self.assertEqual(actual[provider]['sdd-integrator'], preserved[provider])
+            self.assertEqual(receipt['origins'][provider]['sdd-integrator'], 'preserved_owner')
+            explicit = {provider: {'sdd-integrator': {'model': 'explicit', 'effort': 'xhigh'}}}
             actual, receipt = self.renderer.select_routes(changed, self.roles, self.profiles,
                 capabilities=caps, preserved_integrator_routes=preserved, explicit_routes=explicit)
-            self.assertEqual(actual[provider]['rfc-integrator'], explicit[provider]['rfc-integrator'])
-            self.assertEqual(receipt['origins'][provider]['rfc-integrator'], 'explicit_user')
+            self.assertEqual(actual[provider]['sdd-integrator'], explicit[provider]['sdd-integrator'])
+            self.assertEqual(receipt['origins'][provider]['sdd-integrator'], 'explicit_user')
             self.assertIsNone(receipt['observed'])
             self.assertFalse(receipt['session_selection']['applied'])
 
@@ -616,18 +616,18 @@ class IntegratorRoutingTests(MaskPathsFixture, unittest.TestCase):
         for change in ('unknown-version', 'unknown-role', 'leaf-delegation', 'recursive', 'old-field', 'entrypoint'):
             value = copy.deepcopy(original)
             if change == 'unknown-version': value['schema'] = 'implement-rfc.roles.v3'
-            if change == 'unknown-role': value['roles']['rfc-surprise'] = value['roles']['rfc-worker']
-            if change == 'leaf-delegation': value['roles']['rfc-worker']['delegation']['allowed_roles'] = ['rfc-utility']
-            if change == 'recursive': value['roles']['rfc-integrator']['delegation']['allowed_roles'] = ['rfc-integrator']
-            if change == 'old-field': value['roles']['rfc-worker']['may_spawn_utility'] = True
-            if change == 'entrypoint': value['roles']['rfc-integrator']['entrypoint'] = '../escape.md'
+            if change == 'unknown-role': value['roles']['rfc-surprise'] = value['roles']['sdd-worker']
+            if change == 'leaf-delegation': value['roles']['sdd-worker']['delegation']['allowed_roles'] = ['sdd-utility']
+            if change == 'recursive': value['roles']['sdd-integrator']['delegation']['allowed_roles'] = ['sdd-integrator']
+            if change == 'old-field': value['roles']['sdd-worker']['may_spawn_utility'] = True
+            if change == 'entrypoint': value['roles']['sdd-integrator']['entrypoint'] = '../escape.md'
             with self.subTest(change=change), self.assertRaises(ValueError): self.renderer.validate_roles(value)
         for change in ('missing-integration', 'missing-session', 'unknown-version', 'integrator-class', 'unknown-session'):
             value = copy.deepcopy(ROUTING)
             if change == 'missing-integration': del value['providers']['codex']['classes']['integration']
             if change == 'missing-session': del value['session_routes']
             if change == 'unknown-version': value['schema'] = 'implement-rfc.routing.v3'
-            if change == 'integrator-class': value['assignments']['rfc-integrator'] = 'balanced'
+            if change == 'integrator-class': value['assignments']['sdd-integrator'] = 'balanced'
             if change == 'unknown-session': value['session_routes']['rfc-extra'] = {}
             with self.subTest(change=change), self.assertRaises(ValueError): self.renderer.validate_routing(value, self.roles)
         for route in ({'model': 'prior'}, {'model': 'prior', 'effort': 'high'}):
@@ -653,18 +653,18 @@ class IntegratorRoutingTests(MaskPathsFixture, unittest.TestCase):
             args = (*options, '--capabilities', str(caps))
             result = runner.run_renderer(root, *args)
             self.assertEqual(result.returncode, 0, result.stderr)
-            codex = tomllib.loads((root / '.codex/agents/rfc-integrator.toml').read_text())
+            codex = tomllib.loads((root / '.codex/agents/sdd-integrator.toml').read_text())
             self.assertEqual((codex['model'], codex['model_reasoning_effort']), ('chosen','xhigh'))
             self.assertTrue(codex['agents']['enabled'])
             self.assertNotIn('max_depth', codex['agents'])
-            claude = (root / '.claude/agents/rfc-integrator.md').read_text()
+            claude = (root / '.claude/agents/sdd-integrator.md').read_text()
             self.assertIn('model: "chosen"', claude); self.assertIn('effort: xhigh', claude)
             self.assertNotIn('permissionMode:', claude)
             for p, content in leaves.items(): self.assertEqual(p.read_bytes(), content)
-            self.assertFalse((root / '.codex/agents/rfc-coordinator.toml').exists())
-            self.assertFalse((root / '.claude/agents/rfc-coordinator.md').exists())
+            self.assertFalse((root / '.codex/agents/sdd-coordinator.toml').exists())
+            self.assertFalse((root / '.claude/agents/sdd-coordinator.md').exists())
             self.assertEqual(runner.run_renderer(root, *args, '--check').returncode, 0)
-            path = root / '.codex/agents/rfc-integrator.toml'; path.write_text(path.read_text() + '# owner edit\n')
+            path = root / '.codex/agents/sdd-integrator.toml'; path.write_text(path.read_text() + '# owner edit\n')
             before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
             self.assertEqual(runner.run_renderer(root, *args).returncode, 2)
             self.assertEqual(before, {p: p.read_bytes() for p in root.rglob('*') if p.is_file()})
@@ -687,7 +687,7 @@ class IntegratorRoutingTests(MaskPathsFixture, unittest.TestCase):
             self.assertEqual(settings.read_text(), 'model = "owner-selected"\n')
             manifest = json.loads((root / '.mask/generated/implement-rfc/runtime-adapters.json').read_text())
             session = manifest['routing_provenance']['session_selection']
-            self.assertEqual(session['requested']['rfc-coordinator']['codex'], {'model':'session-choice','effort':'medium'})
+            self.assertEqual(session['requested']['sdd-coordinator']['codex'], {'model':'session-choice','effort':'medium'})
             self.assertFalse(session['applied']); self.assertIsNone(session['observed'])
 
 
@@ -703,7 +703,7 @@ class IntegratorRoutingTests(MaskPathsFixture, unittest.TestCase):
                 result = subprocess.run([sys.executable, '-B', str(entry / 'scripts/render_runtime_adapters.py'),
                                          '--repo-root', str(root)], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                content = (root / f'.{provider}/agents/rfc-integrator.{suffix}').read_text()
+                content = (root / f'.{provider}/agents/sdd-integrator.{suffix}').read_text()
                 expected = f'{discovery}/skills/implement-rfc/references/milestone-integration.md'
                 self.assertIn(expected, content)
                 self.assertTrue((root / expected).is_file())

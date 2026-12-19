@@ -68,7 +68,7 @@ def validate_return(value: object) -> list[str]:
     review = value.get("review_request")
     if disposition == "review-request":
         if (not isinstance(review, dict) or set(review) != {"role", "candidate_ref", "assignment"}
-                or review.get("role") not in ("rfc-reviewer", "rfc-reviewer-critical")
+                or review.get("role") not in ("sdd-reviewer", "sdd-reviewer-critical", "rfc-reviewer", "rfc-reviewer-critical")
                 or any(not isinstance(review.get(key), str) or not review[key].strip()
                        for key in ("candidate_ref", "assignment"))
                 or value["ownership"] != "quiescent"):

@@ -69,7 +69,7 @@ def main():
         assert (consumer / '.agents/skills.json').is_file()
         assert not (consumer / '.agents/agents.json').exists()
         assert not (consumer / '.gemini/agents').exists()
-        assert (consumer / '.agents/agents/rfc-implementer.md').is_file()
+        assert (consumer / '.agents/agents/sdd-implementer.md').is_file()
         assert {row['id'] for row in json.loads((consumer / '.mask.json').read_text())['skills']} == set(names)
         assert all(row['state'] == 'published' for row in installed['data']['setup']['actions']), installed
         status = mask('status', '--check')
