@@ -53,7 +53,7 @@ Keep existing storage, providers and tracker permissions by default. Use a backe
 
 - [ASK-0193](../issues/60-done/ASK-0193-tracker-selection.md) · Select the existing external tracker with no new service
 - [ASK-0194](../issues/30-in-progress/ASK-0194-tracker-roundtrip.md) · Preserve mapped work and recovery on the external path
-- [ASK-0195](../issues/10-backlog/ASK-0195-tracker-capabilities.md) · Distinguish assignment from exclusive ownership
+- [ASK-0195](../issues/20-ready/ASK-0195-tracker-capabilities.md) · Distinguish assignment from exclusive ownership
 - [ASK-0196](../issues/10-backlog/ASK-0196-close-external-trackers.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.
