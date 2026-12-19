@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0191"
 title: "Give the owner a measured placement and recovery decision"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0033"]
 depends_on: ["ASK-0171","ASK-0189","ASK-0190"]
 metadata: {"criterion_coverage":["RFC-ASK-0033-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0033-AC03","outcome":"pass","revision":"ab27dde1427d74b43e253547659d02a7a7fad11b","evidence":{"kind":"observation","detail":"PLACEMENT.md records measured local costs, six-operation recovery, stale and incomplete controls, private routing limits, archive comparison and no-go for remote deployment."}}]
 ---
 
 # Give the owner a measured placement and recovery decision
