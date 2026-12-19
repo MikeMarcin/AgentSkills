@@ -15,6 +15,7 @@ import uuid
 from contextlib import ExitStack
 
 import board_model
+import shared_claims
 from shared_intake import (
     digest,
     encode,
@@ -137,7 +138,12 @@ def transaction(db, config, actor, request):
                 "wrong authority",
             )
             require(role in ("worker", "coordinator"), "read only")
-            effect = apply(state, actor, role, request)
+            if action in shared_claims.ACTIONS:
+                effect = shared_claims.transition(
+                    state, actor, role, request, config["sessions"]
+                )
+            else:
+                effect = apply(state, actor, role, request)
             result = dict(
                 actor=actor,
                 key=key,
@@ -255,6 +261,7 @@ def main():
         "action",
         choices=[
             "serve",
+            *sorted(shared_claims.ACTIONS),
             "read",
             "lookup",
             "reserve",
@@ -269,7 +276,7 @@ def main():
     parser.add_argument("endpoint", type=Path)
     for flag in ("source", "root", "journal", "output", "snapshot"):
         parser.add_argument("--" + flag, type=Path)
-    for flag in ("namespace", "ref", "commit", "id", "reason", "key"):
+    for flag in ("namespace", "to", "evidence", "ref", "commit", "id", "reason", "key"):
         parser.add_argument("--" + flag)
     a = parser.parse_args()
     if a.action == "serve":
@@ -298,6 +305,9 @@ def main():
     else:
         state = exchange(a.endpoint, dict(action="read"))["current"]
         payload = {}
+        if a.action in shared_claims.ACTIONS:
+            require(a.snapshot, "supply last verified snapshot")
+            payload = shared_claims.prepare(a, json.loads(a.snapshot.read_text()))
         if a.action == "resolve":
             loc = state["items"][a.id]["locator"]
             check, data = locate(a.root, loc["ref"], loc["commit"], loc["path"])

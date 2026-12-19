@@ -205,3 +205,103 @@ Inspect the result.
         self.assertEqual(
             (self.a / "issues/APP-0003.md").read_bytes(), path.read_bytes()
         )
+
+    def race(self):
+        self.call("a", "reserve", "ad-hoc", source=self.draft)
+        self.publish(self.draft)
+        cid = "APP-0001"
+        before = self.base / "ready"
+        self.call("b", "read", snapshot=before)
+        jobs = {
+            name: subprocess.Popen(
+                self.command(name, "claim", "race", snapshot=before, id=cid, root=root),
+                cwd=root,
+                stdout=subprocess.DEVNULL,
+            )
+            for name, root in [("a", self.a), ("b", self.b)]
+        }
+        codes = {name: job.wait(timeout=10) for name, job in jobs.items()}
+        self.assertEqual(sorted(codes.values()), [0, 1])
+        owner = next(name for name in jobs if not codes[name])
+        other = "b" if owner == "a" else "a"
+        lost = self.base / "won"
+        original = self.call(owner, "lookup", "race", snapshot=lost)
+        self.assertEqual(original["receipt"]["result"]["binding"]["owner"], owner)
+        self.call(
+            "audit",
+            "reassign",
+            "take",
+            snapshot=lost,
+            id=cid,
+            root=self.a,
+            to=other,
+            reason="Writer stopped and edits inspected",
+        )
+        replay = self.call(owner, "replay", "race")
+        self.assertEqual(replay["receipt"], original["receipt"])
+        self.assertEqual(replay["current"]["items"][cid]["owner"], other)
+        for action in ("release", "submit", "attach", "finish"):
+            self.call(
+                owner,
+                action,
+                "stale-" + action,
+                snapshot=lost,
+                id=cid,
+                root=self.a,
+                evidence="old",
+                fail=True,
+            )
+        return other
+
+    def test_sessions(self):
+        owner = self.race()
+        snap = self.base / "last"
+        self.call(owner, "read", snapshot=snap)
+        self.stop(self.server)
+        data = self.call(owner, "offline", snapshot=snap)
+        self.assertEqual(data["ownership"], "unknown")
+        self.assertGreaterEqual(data["age_seconds"], 0)
+        self.call(
+            owner, "claim", "down", snapshot=snap, id="APP-0001", root=self.a, fail=True
+        )
+        path = self.b / "issues/APP-0001.md"
+        path.write_text(path.read_text() + "New check\n")
+        git(self.b, "commit", "-am", "Edit")
+        (self.b / "local").write_text("unpublished")
+        self.start()
+        self.call(
+            "audit",
+            "revise",
+            "update",
+            snapshot=snap,
+            id="APP-0001",
+            root=self.a,
+            reason="Reviewed changed check",
+            ref="refs/heads/topic",
+            commit=git(self.b, "rev-parse", "HEAD"),
+        )
+        self.call(
+            owner,
+            "finish",
+            "outdated",
+            snapshot=snap,
+            id="APP-0001",
+            root=self.a,
+            evidence="old",
+            fail=True,
+        )
+        snap = self.base / "new"
+        self.call(owner, "read", snapshot=snap)
+        self.call(
+            "audit", "restore", "rotate", snapshot=snap, reason="reconciled backup"
+        )
+        self.call(
+            owner,
+            "claim",
+            "epoch",
+            snapshot=snap,
+            id="APP-0001",
+            root=self.a,
+            fail=True,
+        )
+        self.assertEqual((self.b / "local").read_text(), "unpublished")
