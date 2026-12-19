@@ -25,7 +25,7 @@ The authorized execution owner records the real pre-implementation baseline befo
 |---|---|---|---|---|
 | RFC-ASK-0033-AC01 | ASK-0189 | Run the two-worker exercise end to end and reconstruct its accepted and pending facts from fresh clients. No main-branch bookkeeping commit, stale finish or missing handback is tolerated. | Passed | PILOT.md, real partial handback at sequence 10 and successful review-only claim after delivery retry (cfeffc938d2ab7475850d8c8593686898b9a9b67) |
 | RFC-ASK-0033-AC02 | ASK-0190 | Install each core alone, then compose and remove the preset. An unavailable optional adapter does not break unrelated operations. An incompatible required record blocks only its action. | Passed | verify_toolkit.py and test_toolkit, six standalone installs and offline preset install/removal retained independent AgentDocs and user records. Guard passed (6c62cb7abbbc8faa7cd04734d9bf97fc880a8970) |
-| RFC-ASK-0033-AC03 | ASK-0191 | Rehearse a restore and reverse export. Record measured costs and a reasoned placement or no-go decision with outstanding owner choices. Real access, endpoints and live writer selection remain unchanged. | Not run | — |
+| RFC-ASK-0033-AC03 | ASK-0191 | Rehearse a restore and reverse export. Record measured costs and a reasoned placement or no-go decision with outstanding owner choices. Real access, endpoints and live writer selection remain unchanged. | Passed | PLACEMENT.md, verified recovery timing, failed stale backup and single-writer reverse projection. Local-only recommendation with owner choices outstanding (ab27dde1427d74b43e253547659d02a7a7fad11b) |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
 
