@@ -53,3 +53,28 @@ with `--rev TARGET` and `--rev HEAD`. The branch proposes behavior for the
 target until integrated. Keep the rationale and rejected choices in a linked
 ADR. Leave the original RFC at its historical revision. If behavior is
 unchanged, record why the refactor needs no contract change in the review.
+
+## Optional Curator
+
+Supply `scripts/curator.py` alongside core only for evidence work. Run
+`python3 scripts/curator.py --root ROOT` with a project-owned .curator.json.
+No scaffold or live tracker is needed. Treat exports as private. Example policy
+
+```json
+{"schema":"agent-docs.curator.v1","inputs":[
+ {"id":"note@1","path":"past.md","scope":"desktop","status":"historical",
+  "conditions":"no plugin","retest":"plugin introduced"},
+ {"id":"support@2","path":"contract.md","scope":"desktop","status":"current"}],
+ "link_sources":["README.md"],"changes":[
+ {"old":"note@1","new":"support@2","guide":"guide.md","before":"Unavailable.",
+ "after":"Optional on desktop.","scope":"desktop","reason":"Plugin introduced",
+ "revision":"v2","impact":"setup instructions","conditions":"requires plugin"}]}
+```
+
+An input can specify `"reader":"handback","candidate":"NAME"` for an exported
+producer snapshot. Set disputed to true on conflicting changes. Use
+`--propose` to see the diff, provenance, affected scope and configured incoming
+references. Inspect the sources and check completeness of the reference list.
+Only apply a single reviewed proposal with `--apply-reviewed SAVED_JSON`.
+Review and commit the ordinary diff and retain the policy and evidence.
+Do not classify by age or infer that optional support is enabled.

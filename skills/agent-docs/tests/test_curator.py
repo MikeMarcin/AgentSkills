@@ -80,3 +80,36 @@ class Curation(unittest.TestCase):
         self.assertEqual(report["old@1"], result["old@1"])
         self.assertIsNone(report["decision@2"]["content"]["decision"])
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.iterdir()})
+
+    def test_replacement(self):
+        change = dict(
+            old="old@1",
+            new="source@2",
+            scope="desktop",
+            guide="guide.md",
+            before="No backend on desktop.",
+            after="Optional backend, default off.",
+            reason="Backend introduced",
+            revision="v2",
+            impact="setup",
+            conditions="optional plugin",
+        )
+        self.write(changes=[change])
+        proposal = self.call("--propose")
+        self.assertEqual(proposal, self.call("--propose"))
+        approved = self.root / "review.json"
+        approved.write_text(json.dumps(proposal))
+        self.write(changes=[change, dict(change, old="source@2", new="old@1")])
+        self.assertIn("cycle", self.call("--propose", code=1)["error"])
+        self.write(changes=[dict(change, scope="all")])
+        self.assertEqual(self.call("--propose")[0]["action"], "resolve-conflict")
+        self.write(changes=[change])
+        evidence = self.root / "feature.txt"
+        before = evidence.read_bytes()
+        evidence.write_bytes(before + b" drift")
+        self.call("--apply-reviewed", approved, code=1)
+        evidence.write_bytes(before)
+        self.call("--apply-reviewed", approved)
+        self.assertEqual(self.call("--propose"), [])
+        self.assertIn("Old rule still applies.", (self.root / "guide.md").read_text())
+        self.assertEqual((self.root / "negative.md").read_text(), change["before"])
