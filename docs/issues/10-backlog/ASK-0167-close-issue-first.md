@@ -23,9 +23,13 @@ The authorized execution owner records the real pre-implementation baseline befo
 
 | Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
 |---|---|---|---|---|
-| RFC-ASK-0027-AC01 | ASK-0164 | File and retrieve one independently testable card with empty relationships and no pack. A second project keeps its existing ID. Grouping or ungrouping changes no eligibility. | Not run | — |
+| RFC-ASK-0027-AC01 | ASK-0164 | File and retrieve one independently testable card with empty relationships and no pack. A second project keeps its existing ID. Grouping or ungrouping changes no eligibility. | Passed | test_filing, isolated APP and LIB boards plus private PRS, stable filing IDs and neutral epic metadata (b881e0b3bb93302b846b5d2c165b92fe266d7f33) |
 | RFC-ASK-0027-AC02 | ASK-0165 | Invoke both name pairs in an existing consumer. Compare the selected source, authority and continuation. The individual issue path creates no RFC and a name collision overwrites nothing. | Not run | — |
 | RFC-ASK-0027-AC03 | ASK-0165 | Round-trip a sequenced bundle through a typed remap and restart. The same group, exits and unmet items return. A damaged or ambiguous supplied plan fails visibly without replacement. | Not run | — |
 | RFC-ASK-0027-AC04 | ASK-0166 | Compare a newly discovered follow-up, an evidence-backed compatible refinement and a changed exit. Only an authorized revision changes bound work, and a stale candidate stays attached to its original obligation. | Not run | — |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
+
+## Execution record
+
+Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
