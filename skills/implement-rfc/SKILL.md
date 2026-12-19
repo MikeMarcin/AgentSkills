@@ -21,6 +21,9 @@ For an individual filing or a read-only tracker capability report, use
 [local coordination pilot](references/local-coordination.md) needs an explicit,
 isolated fixture. Never use it to recover a failed Git write.
 
+For the optional [specification toolkit](references/toolkit.md), preview each
+selected connection separately. Bundle membership grants no authority.
+
 ## Specification targets
 
 For `implement-spec` use this same workflow. A single authorized card can

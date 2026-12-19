@@ -83,6 +83,13 @@ Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts c
 
 For hosted art approvals, install the flat `agentskills/art-review` bundle. It selects `concept-art-approval-pipeline` and its required `attended-review` companion together. Run `mask bundle install agentskills/art-review --project /absolute/path/to/project --dry-run --json`, inspect the two selections, then apply the same command with `--approve-plan RETURNED_HASH` in place of `--dry-run`.
 
+### Optional specification toolkit
+
+The [spec-toolkit preset](skills/implement-rfc/references/toolkit.md) adds
+authoring, implementation, review, guidance and improvement skills in one
+selection. It leaves tracker selection and service access with the consumer.
+The existing RFC bundle and individual selections remain available.
+
 ## Personal selections and project context
 
 Use `mask install ID --user --dry-run --json`, followed by the same command with

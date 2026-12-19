@@ -67,6 +67,43 @@
           "id": "attended-review"
         }
       ]
+    },
+    "spec-toolkit": {
+      "description": "Select issue and specification workflows, local guidance, review and improvement tools. Adapters require separate opt-in.",
+      "skills": [
+        {
+          "source": "agentskills",
+          "id": "author-issue"
+        },
+        {
+          "source": "agentskills",
+          "id": "author-rfc"
+        },
+        {
+          "source": "agentskills",
+          "id": "author-spec"
+        },
+        {
+          "source": "agentskills",
+          "id": "implement-rfc"
+        },
+        {
+          "source": "agentskills",
+          "id": "implement-spec"
+        },
+        {
+          "source": "agentskills",
+          "id": "agent-docs"
+        },
+        {
+          "source": "agentskills",
+          "id": "attended-review"
+        },
+        {
+          "source": "agentskills",
+          "id": "improvement"
+        }
+      ]
     }
   }
 }

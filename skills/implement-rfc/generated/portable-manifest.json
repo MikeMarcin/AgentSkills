@@ -10,7 +10,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "1fb5ae2f454d83424a647b4b5708536987b51434d729602cd2659c7a21ad9088"
+      "sha256": "adfa1809eea823d8ee15078846d2857f4927b094e5bdee48d99bf648bd8cafc6"
     },
     {
       "path": "agents/openai.yaml",
@@ -217,6 +217,10 @@
       "sha256": "4a2e485de72adea6e1f73bf48468e5b69cf4f8f57a52812a47541bae40f7d2bd"
     },
     {
+      "path": "references/toolkit.md",
+      "sha256": "aeb5fed8ff981d67fc0581835d40ada63c7d01295513bc76a1ecdfb0886850b7"
+    },
+    {
       "path": "references/usage-accounting.md",
       "sha256": "9e85669a20b0847bba83f8482e78d9517eec53a5a9b43534000e571b4b057ac3"
     },
@@ -419,6 +423,10 @@
     {
       "path": "scripts/strategy_study.py",
       "sha256": "6de25b463f11c8cd72aa1e1998a628960c4583ed722efe4cc687a837513cd730"
+    },
+    {
+      "path": "scripts/toolkit.py",
+      "sha256": "e468f0e336507af3449437706bef6604435558d051357b55b30898524e43b022"
     },
     {
       "path": "scripts/tracker_capabilities.py",
@@ -665,6 +673,10 @@
       "sha256": "12ab96704e9a121c407a34a4cf3803044a5389e0b288aeffcf3b35b7d5e9c271"
     },
     {
+      "path": "tests/test_toolkit.py",
+      "sha256": "5a715bfafbd4c8b17d28e922e04432dfcd2059617aa179c82342986a3021870b"
+    },
+    {
       "path": "tests/test_unified_workflow.py",
       "sha256": "08c5b1d8b9172e1d2a441f967e7cf3e30828781bee67aed1a387968d4685161c"
     },
@@ -699,8 +711,12 @@
     {
       "path": "tests/test_usage_windows.py",
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
+    },
+    {
+      "path": "tests/verify_toolkit.py",
+      "sha256": "efbb089b91f55065da1c4e8141460fa97c824b97524f4f52e6c3701534972bc8"
     }
   ],
-  "portable_digest": "1c64d6e31aa60d3e",
+  "portable_digest": "684eab54e8422baf",
   "schema": "implement-rfc.portable-manifest.v1"
 }
