@@ -47,6 +47,8 @@ def main():
         return result.returncode
     for skill, directory, pattern in (
         ('implement-rfc', 'tests', 'test_*.py'),
+        ('agent-docs', 'tests', 'test_*.py'),
+        ('improvement', 'tests', 'test_*.py'),
         ('remote-station', 'tests', 'test_*.py'),
         ('attended-review', 'tests', 'test_*.py'),
         ('author-rfc', 'tests', 'test_*.py'),

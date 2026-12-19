@@ -24,6 +24,7 @@ class SkillEvals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = runner.catalog()
+        cls.packages = set(json.loads((runner.ROOT / 'mask-source.json').read_text())['packages'])
 
     def test_whole_catalog_and_blind_export(self):
         all_skills = {p.parent.name for p in (runner.ROOT / 'skills').glob('*/SKILL.md')}
@@ -222,7 +223,7 @@ class SkillEvals(unittest.TestCase):
         for req, key in cr.values():
             self.assertNotIn('skill', req)
             self.assertNotIn('answer', req)
-            self.assertEqual(len(req['catalog']), 22)
+            self.assertEqual(len(req['catalog']), len(self.packages))
         passing = [{'id': cid, 'answer': key['answer']} for cid, (_, key) in cr.items()]
         self.assertFalse(runner.score(cr, passing)['failures'])
         failing = [{'id': cid, 'answer': 'none'} for cid in cr]
@@ -230,7 +231,7 @@ class SkillEvals(unittest.TestCase):
 
     def test_stats_action_reports_zero_broken_links(self):
         report = runner.stats()
-        self.assertEqual(report['skills'], 22)
+        self.assertEqual(report['skills'], len(self.packages))
         self.assertEqual(report['broken_links'], [])
         self.assertGreater(report['totals']['skill_md_bytes'], 0)
 
