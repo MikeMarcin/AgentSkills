@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0168"
 title: "Resolve both intake paths to one stable Git locator"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0028"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC01","RFC-ASK-0028-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0028-AC01","outcome":"pass","revision":"aa0772831b39149d34697c5cc0de75f4eee0d6c8","evidence":{"kind":"observation","detail":"test_shared_board.Shared.test_intake passed with two worktrees, restarted endpoint, disjoint filings, changed-content refusal, inaccessible ref, exact pinned premerge body and ordinary topic edit merge."}},{"criterion":"RFC-ASK-0028-AC02","outcome":"pass","revision":"aa0772831b39149d34697c5cc0de75f4eee0d6c8","evidence":{"kind":"observation","detail":"test_shared_board.Shared.test_intake passed with two worktrees, restarted endpoint, disjoint filings, changed-content refusal, inaccessible ref, exact pinned premerge body and ordinary topic edit merge."}}]
 ---
 
 # Resolve both intake paths to one stable Git locator
