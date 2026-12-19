@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0192"
 title: "Close RFC-ASK-0033 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0033"]
 depends_on: ["ASK-0189","ASK-0190","ASK-0191"]
 closeout_for: ["RFC-ASK-0033"]
 metadata: {"criterion_coverage":["RFC-ASK-0033-AC01","RFC-ASK-0033-AC02","RFC-ASK-0033-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0033-AC01","outcome":"pass","revision":"c60ae3389525cea534bbfad0ff0b07234cf9157c","evidence":{"kind":"observation","detail":"All three rows cross-checked against PILOT.md, PLACEMENT.md, HISTORY.md and TRACKERS.md. No deployment or migration. The timestamp question remains a distinct open review item."}},{"criterion":"RFC-ASK-0033-AC02","outcome":"pass","revision":"c60ae3389525cea534bbfad0ff0b07234cf9157c","evidence":{"kind":"observation","detail":"All three rows cross-checked against PILOT.md, PLACEMENT.md, HISTORY.md and TRACKERS.md. No deployment or migration. The timestamp question remains a distinct open review item."}},{"criterion":"RFC-ASK-0033-AC03","outcome":"pass","revision":"c60ae3389525cea534bbfad0ff0b07234cf9157c","evidence":{"kind":"observation","detail":"All three rows cross-checked against PILOT.md, PLACEMENT.md, HISTORY.md and TRACKERS.md. No deployment or migration. The timestamp question remains a distinct open review item."}}]
 ---
 
 # Close RFC-ASK-0033 against the reviewed evidence
