@@ -714,9 +714,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "003e006125068359d6d2fef286715d8477ddcaa9adcb9d263b609c6c4673ad77"
+      "sha256": "81dceaa001a4692a5aba17717d418b171b8db06df5060d1cdba5c1f0e482312a"
     }
   ],
-  "portable_digest": "7886d5cfc3b83be6",
+  "portable_digest": "20f62ddec6e655ff",
   "schema": "implement-rfc.portable-manifest.v1"
 }

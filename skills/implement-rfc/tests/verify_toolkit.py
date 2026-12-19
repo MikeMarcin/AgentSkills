@@ -91,6 +91,8 @@ def exercise(base, mask, revision, rfc_revision):
 
     cli(base, "capabilities")
     cli(base, "tap", "agentskills", str(upstream), "--ref", "refs/heads/main")
+    # Allow the local Git transfer to finish under load within the CLI deadline.
+    cli(base, "config", "set", "--git-timeout", "90")
     cli(base, "tap", "fetch", "agentskills")
 
     # Start with only the RFC bundle so manual selections cannot hide a lost skill.
