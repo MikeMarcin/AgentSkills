@@ -53,6 +53,13 @@ def exercise(base, mask, revision, rfc_revision):
         assert result["ok"], result
         return result["data"]
 
+    def check_installed(skill, *files):
+        for relative in ("SKILL.md", *files):
+            source = f"{revision}:skills/{skill.name}/{relative}"
+            expected = subprocess.check_output(["git", "-C", upstream, "show", source])
+            actual = (skill / relative).read_bytes()
+            assert actual.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n"), source
+
     def apply(root, *args, keep_all=False):
         args = (*args, "--offline")
         preview = cli(root, *args, "--dry-run")
@@ -110,13 +117,11 @@ def exercise(base, mask, revision, rfc_revision):
     apply(root, "bundle", "uninstall", RFC, keep_all=True)
     assert cli(root, "status", "--check")["healthy"]
     assert {p.name for p in links.iterdir()} == expected
-    assert all(
-        (links / name).is_symlink() and (links / name / "SKILL.md").is_file()
-        for name in expected
-    )
+    for name in expected:
+        assert (links / name).is_symlink()
+        check_installed(links / name)
     assert all(p.read_bytes() == data for p, data in saved.items())
     assert not (root / ".remote-station.json").exists()
-    assert "## Requested artifact" in (links / "author-rfc/SKILL.md").read_text()
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(
         root,
@@ -151,8 +156,7 @@ def exercise(base, mask, revision, rfc_revision):
             )
             assert "rfcs: []" in (root / "draft.md").read_text()
         elif name == "author-rfc":
-            assert "standing specification" in (skill / "SKILL.md").read_text()
-            assert (skill / "assets/rfc.template.md").is_file()
+            check_installed(skill, "assets/rfc.template.md", "references/artifact-contract.md")
         elif name == "implement-rfc":
             invoke(
                 root,
@@ -163,6 +167,7 @@ def exercise(base, mask, revision, rfc_revision):
             )
             invoke(root, skill / "scripts/shared_board.py", "--help")
         elif name == "agent-docs":
+            check_installed(skill, "references/setup.md", "references/curator.md")
             for _ in range(2):
                 invoke(
                     root,
@@ -183,6 +188,8 @@ def exercise(base, mask, revision, rfc_revision):
                 "test",
             )
         else:
+            if name == "improve":
+                check_installed(skill, "references/experiments.md")
             case = (
                 "test_review_inbox.py"
                 if name == "attended-review"
