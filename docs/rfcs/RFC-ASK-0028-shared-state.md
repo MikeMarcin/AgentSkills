@@ -64,7 +64,7 @@ Choose a small service over shared folders or distributed synchronization for th
 
 ## Work and implementation handoff
 
-- [ASK-0168](../issues/10-backlog/ASK-0168-allocate.md) · Resolve both intake paths to one stable Git locator
+- [ASK-0168](../issues/20-ready/ASK-0168-allocate.md) · Resolve both intake paths to one stable Git locator
 - [ASK-0169](../issues/10-backlog/ASK-0169-claim.md) · Prevent two sessions from finishing one claim
 - [ASK-0170](../issues/10-backlog/ASK-0170-edges.md) · Release only dependents whose evidence is satisfied
 - [ASK-0171](../issues/10-backlog/ASK-0171-switch.md) · Rehearse switching a legacy project without two writers
