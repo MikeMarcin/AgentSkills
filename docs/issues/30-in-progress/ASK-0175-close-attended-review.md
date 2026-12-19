@@ -23,9 +23,13 @@ The authorized execution owner records the real pre-implementation baseline befo
 
 | Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
 |---|---|---|---|---|
-| RFC-ASK-0029-AC01 | ASK-0173 | From a standalone checkout publish one decision twice and a new revision once. A person receives one actionable request per revision. Unavailable delivery remains pending. No tracker or chat polling is needed. | Not run | — |
-| RFC-ASK-0029-AC02 | ASK-0173 | Decide one of two candidates and pause. Reject a stale decision, keep the other pending, preserve a correction and verify the reviewed bytes even when the work is uncommitted. | Not run | — |
-| RFC-ASK-0029-AC03 | ASK-0174 | Freeze and deliver the exact snapshot. Drop the acknowledgement, retry after restart and read one equivalent result through the supported history reader. A conflicting destination remains unchanged. | Not run | — |
-| RFC-ASK-0029-AC04 | ASK-0174 | Search by topic from a new session with no card or chat. Find the unlanded result, its superseded predecessor and actual evidence. A different project's user cannot see them. No inferred landing appears. | Not run | — |
+| RFC-ASK-0029-AC01 | ASK-0173 | From a standalone checkout publish one decision twice and a new revision once. A person receives one actionable request per revision. Unavailable delivery remains pending. No tracker or chat polling is needed. | Pending | Private request deduplicated at cf90a7a. Genuine reviewer handback still required (Open) |
+| RFC-ASK-0029-AC02 | ASK-0173 | Decide one of two candidates and pause. Reject a stale decision, keep the other pending, preserve a correction and verify the reviewed bytes even when the work is uncommitted. | Pending | Synthetic correction and partial decision exercised at cf90a7a. Both real pilot answers still open (Open) |
+| RFC-ASK-0029-AC03 | ASK-0174 | Freeze and deliver the exact snapshot. Drop the acknowledgement, retry after restart and read one equivalent result through the supported history reader. A conflicting destination remains unchanged. | Passed | test_handback, producer archive reader, acknowledgement loss and conflict refusal on fixture data (d1b191dfb53c2e41a7800b5200f17f8ce26089a8) |
+| RFC-ASK-0029-AC04 | ASK-0174 | Search by topic from a new session with no card or chat. Find the unlanded result, its superseded predecessor and actual evidence. A different project's user cannot see them. No inferred landing appears. | Passed | test_handback, fresh standalone search found old and withdrawn evidence, refused different audience, landing unknown (d1b191dfb53c2e41a7800b5200f17f8ce26089a8) |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
+
+## Execution record
+
+Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
