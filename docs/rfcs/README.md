@@ -61,13 +61,17 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 ## Spec-driven development toolkit
 
+[Local acceptance](plans/spec-driven-development-toolkit/CONTINUATION.md) ·
+[Human handback](plans/spec-driven-development-toolkit/PILOT.md) ·
+[Placement decision](plans/spec-driven-development-toolkit/PLACEMENT.md)
+
 | RFC | Status | Scope |
 |---|---|---|
-| RFC-ASK-0027 | Implementing | [Start with one issue and keep the authored plan](RFC-ASK-0027-issue-first.md) |
-| RFC-ASK-0028 | Implementing | [Coordinate workers without moving Markdown files](RFC-ASK-0028-shared-state.md) |
-| RFC-ASK-0029 | Implementing | [Bring exact revisions to a human and recover the decision](RFC-ASK-0029-attended-review.md) |
+| RFC-ASK-0027 | Auto-Verified | [Start with one issue and keep the authored plan](RFC-ASK-0027-issue-first.md) |
+| RFC-ASK-0028 | Auto-Verified | [Coordinate workers without moving Markdown files](RFC-ASK-0028-shared-state.md) |
+| RFC-ASK-0029 | Auto-Verified | [Bring exact revisions to a human and recover the decision](RFC-ASK-0029-attended-review.md) |
 | RFC-ASK-0030 | Auto-Verified | [Install AgentDocs in an unfamiliar repository](RFC-ASK-0030-agentdocs.md) |
 | RFC-ASK-0031 | Auto-Verified | [Find improvements and preserve useful experiments](RFC-ASK-0031-improvement.md) |
 | RFC-ASK-0032 | Auto-Verified | [Curate guidance and retrieve sealed evidence](RFC-ASK-0032-curator.md) |
-| RFC-ASK-0033 | Implementing | [Qualify the toolkit in stages and preserve a way back](RFC-ASK-0033-adoption.md) |
+| RFC-ASK-0033 | Auto-Verified | [Qualify the toolkit in stages and preserve a way back](RFC-ASK-0033-adoption.md) |
 | RFC-ASK-0034 | Auto-Verified | [Keep the existing external tracker and report its real capabilities](RFC-ASK-0034-external-trackers.md) |

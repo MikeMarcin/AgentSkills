@@ -1,11 +1,11 @@
-# Direct implementation checkpoint
+# Local implementation closeout
 
 Local implementation only. The [source mapping](source.json) and
 [authored plan](milestone-plan.json) remain authoritative. The user selected
 [direct execution](strategy.json). No model delegation, provider change,
 production enrollment or remote publication. Baseline
-`533cae4ff958eea6b6a6938b467a239c661e303c` precedes implementation. Local
-integration candidate `0d78661efc98862f38dbbbd520c6fd14c64d2749`.
+`533cae4ff958eea6b6a6938b467a239c661e303c` precedes implementation. Local main
+integrated the full candidate at `0ced9ea6248ad84a0d5cbd8ad30c6365a1689a9b`.
 
 ## Accepted independent work
 
@@ -33,4 +33,27 @@ regenerated portable manifest. No running host reload is claimed.
 The [pilot](PILOT.md) reached a genuine partial handback. The recovery
 rule was accepted and its review gate was exercised. Timestamp remains
 pending in the private producer. No deployment or landing is implied.
-Continue with compatible-intake, then adoption-rehearsal.
+
+## Compatible intake and adoption
+
+ASK-0167 covers forwarding, typed restart, independent filing and amendment
+comparison. ASK-0172 covers authority, evidence and the reversible writer
+switch. ASK-0175 records review delivery and recovery. ASK-0192 links the
+local acceptance results to the [placement decision](PLACEMENT.md).
+Keep the pilot local. A remote trial and live migration remain outside scope.
+
+All eight milestone checkpoints were compared with live sources after
+reconciling closeout evidence. The last comparison returned report-closeout.
+The primary verified 33 acceptance rows against 33 card records, eight
+closeouts and 35 reachable evidence revisions. All 61 retained source files
+match the supplied originals, including the Markdown hard break in the
+retained README. Whitespace checks on authored changes passed.
+
+The integrated main checkout passed 16 focused tests across direct
+checkpoints, name forwarding, follow-ups, adaptive planning, shared claims,
+evidence, rollback and adapter compatibility. The portable source manifest,
+11 catalog tests and documentation structure checks passed. The catalog has
+27 skills. Discovery routing cases were checked structurally. No model
+routing trial was launched. The service was stopped and temporary install
+roots removed. The private handback and unanswered candidate remain with
+the original local producer. Acceptance covers this local course only.

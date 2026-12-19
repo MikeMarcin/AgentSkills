@@ -33,3 +33,5 @@ Keep the RFC open if any required observation is missing. Record integration ide
 ## Execution record
 
 Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
+
+Local main integrated the complete pack at `0ced9ea6248ad84a0d5cbd8ad30c6365a1689a9b`. See the [integrated checks](../../rfcs/plans/spec-driven-development-toolkit/CONTINUATION.md).
