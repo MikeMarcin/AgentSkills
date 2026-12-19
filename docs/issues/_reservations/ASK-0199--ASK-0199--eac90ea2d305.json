@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0199"
+  ],
+  "reserve_for": "toolkit-skill-audit",
+  "purpose": "",
+  "created": "2026-12-19T18:45:16.818367+00:00",
+  "base": "eaba4571a459e393091c71d2442c36633f4075f4"
+}
