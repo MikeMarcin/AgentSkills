@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0187"
 title: "Prove a record can leave the working tree and return intact"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0185","ASK-0186"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC05"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0032-AC05","outcome":"pass","revision":"83f889560ae2e7f385d6a08febc534a6de46f19b","evidence":{"kind":"observation","detail":"test_history.test_retirement verified clean second-client LFS fetch and external restore. Grace, broken incoming reference and source drift refused a patch. A separate fixture patch left a current control visible while ordinary search missed the retired phrase. Exact restore refused a later edit."}}]
 ---
 
 # Prove a record can leave the working tree and return intact
