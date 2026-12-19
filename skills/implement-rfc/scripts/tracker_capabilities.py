@@ -9,6 +9,41 @@ import allocation
 import project_config
 
 
+def claim_policy(scope, observation):
+    """Conservatively project an adapter's trusted observations for one operation."""
+    if (
+        not observation
+        or observation.get("scope") != scope
+        or not observation.get("reachable")
+    ):
+        return dict(
+            guarantee="unknown",
+            exclusive=False,
+            reason="unavailable or unverified scope",
+        )
+    if observation.get("writable") is not True:
+        return dict(
+            guarantee="read-only"
+            if observation.get("writable") is False
+            else "unknown",
+            exclusive=False,
+            reason="write access unconfirmed",
+        )
+    if (
+        observation.get("conditional")
+        and observation.get("race_winners") == 1
+        and observation.get("stale_refused") is True
+    ):
+        return dict(
+            guarantee="conditional",
+            exclusive=True,
+            reason="qualified for this scope only",
+        )
+    return dict(
+        guarantee="advisory", exclusive=False, reason="global exclusion unproven"
+    )
+
+
 def capabilities(ctx):
     root = ctx.workflow_root
     branch = allocation.git(root, "branch", "--show-current").stdout.strip()
@@ -63,7 +98,17 @@ def capabilities(ctx):
                 else "unknown"
             )
             operations[op] = dict(support="guarded-workflow", allowed=allowed)
+    scope = dict(
+        provider="git",
+        version=ctx.config["schema"],
+        project=ctx.config["project"],
+        mode=ctx.mode,
+        operation="claim",
+    )
     return dict(
+        claim_policy=claim_policy(
+            scope, dict(scope=scope, reachable=True, writable=None)
+        ),
         schema="implement-rfc.tracker.v1",
         project=ctx.config["project"],
         mode=ctx.mode,

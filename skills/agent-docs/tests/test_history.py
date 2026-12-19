@@ -1,9 +1,7 @@
 """Only local Git LFS objects in a private throw-away repository."""
 
-import hashlib
 import io
 import json
-import os
 from pathlib import Path
 import secrets
 import shutil

@@ -82,7 +82,7 @@
     },
     {
       "path": "references/bookkeeping.md",
-      "sha256": "e4a184a90b8af1d3d8bdbaddbe9cbfbe98a3d46e2b96e200b192d6e9b67f1f09"
+      "sha256": "6019481a46ab718737cb15275c628786c923626ad0fa859a812fee64c575c675"
     },
     {
       "path": "references/bounded-execution.md",
@@ -107,6 +107,10 @@
     {
       "path": "references/import.md",
       "sha256": "c548ddc132c9c524a392400edbe39a0dae8e6bd777bff1f49f2a11093c4cf30c"
+    },
+    {
+      "path": "references/local-coordination.md",
+      "sha256": "72458dab520febed28901242866fa8b741da10a2a4d137097a4c12f0b3809d6b"
     },
     {
       "path": "references/milestone-integration.md",
@@ -258,7 +262,7 @@
     },
     {
       "path": "scripts/allocation.py",
-      "sha256": "1d4721a9e154f6d4e8df56b9c7c0864fd6d01eae276c2f80889252e0360689a2"
+      "sha256": "38a889cfd21e9c10843aebc3efe7fea9144b7feb6b77124c9daeb3be7b0ef6d8"
     },
     {
       "path": "scripts/audit_board.py",
@@ -279,6 +283,10 @@
     {
       "path": "scripts/execution_strategy.py",
       "sha256": "e08a5146f66b895c87af9c131aba46118e60cb5541f94136441ea29ffc75f69d"
+    },
+    {
+      "path": "scripts/file_issue.py",
+      "sha256": "1f939114d2b6087ef8077c6fb491f6f209f5bb83162d93c73ae583fb668f8b59"
     },
     {
       "path": "scripts/issue_board.py",
@@ -365,6 +373,22 @@
       "sha256": "bf2f170039eb731fc150b4a2565608262d240abaed0a25f8fc1f712e02a52009"
     },
     {
+      "path": "scripts/shared_board.py",
+      "sha256": "18b59eb825acccbb4774370f462a6bea407d19661ee0bc70665ffa7fe08a4775"
+    },
+    {
+      "path": "scripts/shared_claims.py",
+      "sha256": "8a7a42222bad40fa45804ceb31c31739f9fc2097e5a12c0d747a1f868e3a2b2e"
+    },
+    {
+      "path": "scripts/shared_evidence.py",
+      "sha256": "9132e3daed50471109dd9a37e1458739604fc789bdefbf84eb249fcf6bd47d92"
+    },
+    {
+      "path": "scripts/shared_intake.py",
+      "sha256": "2612d95b75e1d19b349742de9db16756617c7e2b5fbc0a02c54efc9325a111e3"
+    },
+    {
       "path": "scripts/slice_claude.py",
       "sha256": "ffb5a816f68dc2bedd362d0e418fbc1204c05deef300637c0a0fbe46ce12cdb4"
     },
@@ -395,6 +419,10 @@
     {
       "path": "scripts/strategy_study.py",
       "sha256": "6de25b463f11c8cd72aa1e1998a628960c4583ed722efe4cc687a837513cd730"
+    },
+    {
+      "path": "scripts/tracker_capabilities.py",
+      "sha256": "aef3b18d39e6ee2b3ab397ea3e8be99b9ef241ad69704b2c6c026749d4d0de11"
     },
     {
       "path": "scripts/usage.py",
@@ -437,6 +465,10 @@
       "sha256": "2b5ee599431e880045b190bab8a58676f821a7203dfbe6275a3d7c4d65d87d8d"
     },
     {
+      "path": "tests/local_pilot.py",
+      "sha256": "ffb19774844647b981d4a4cb472cdc7e2e206c2e6a6788873ef2541df1efce83"
+    },
+    {
       "path": "tests/project_fixtures.py",
       "sha256": "7af10cd326600db6946babd1f702b9aa3a8deb6de3b56da98dcaff93bca2e04e"
     },
@@ -457,8 +489,16 @@
       "sha256": "fa2b913f97523ebd8ce6ee4c864d50db0aff77bcfa7e5517c1bcbf566dafde62"
     },
     {
+      "path": "tests/test_evidence.py",
+      "sha256": "5ba762667edda5878630b9892f06c33e450d5e14a391f9cb47f27446302d8d58"
+    },
+    {
       "path": "tests/test_execution_strategy.py",
       "sha256": "3d9ad35bf9856fb15415dcf792d1b54181c2fd0bbd6988c2aefad4ec41168745"
+    },
+    {
+      "path": "tests/test_filing.py",
+      "sha256": "777567f23ee1781fc7638d4bd74fb74952434e469daac45d72fe093cb53220d5"
     },
     {
       "path": "tests/test_instruction_paths.py",
@@ -565,6 +605,10 @@
       "sha256": "caa7c7721e72a18318a8e8579ce122b0c1314b4e40674a997afeeca699bdaec2"
     },
     {
+      "path": "tests/test_shared_board.py",
+      "sha256": "36b9e806d36f8e4a39540310f8ed66af01f306bdab6ac58a132a963277681429"
+    },
+    {
       "path": "tests/test_slice_claude.py",
       "sha256": "9328db9eb2eee35c73882a0729c30698413a81c229259cc9af161b532547452f"
     },
@@ -641,6 +685,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "0200ff202ba78143",
+  "portable_digest": "d9712e78cba4ff4e",
   "schema": "implement-rfc.portable-manifest.v1"
 }

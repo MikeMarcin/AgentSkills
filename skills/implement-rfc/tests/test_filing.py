@@ -135,3 +135,27 @@ class Filing(unittest.TestCase):
                 if name == "personal":
                     self.assertEqual(git(root, "rev-parse", "HEAD"), prior)
                     self.assertFalse((root / "docs").exists())
+
+
+class CapabilityMatrix(unittest.TestCase):
+    def test_qualification_scope(self):
+        sys.path.insert(0, str(SKILL / "scripts"))
+        self.addCleanup(sys.path.pop, 0)
+        from tracker_capabilities import claim_policy
+
+        scope = dict(project="fixture", version="1", operation="claim")
+        observation = dict(scope=scope, reachable=True, writable=True)
+        self.assertEqual(claim_policy(scope, observation)["guarantee"], "advisory")
+        observation.update(conditional=True, race_winners=1, stale_refused=True)
+        self.assertTrue(claim_policy(scope, observation)["exclusive"])
+        for delta in [
+            dict(writable=False),
+            dict(reachable=False),
+            dict(stale_refused=False),
+            dict(race_winners=2),
+            dict(scope=dict(scope, version="2")),
+        ]:
+            self.assertFalse(
+                claim_policy(scope, dict(observation, **delta))["exclusive"]
+            )
+        self.assertEqual(claim_policy(scope, None)["guarantee"], "unknown")

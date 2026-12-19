@@ -74,6 +74,7 @@ def groups(root, policy):
     seen = set()
     batches = []
     boundary = None
+    size = 0
     for entry in sorted(
         policy["records"],
         key=lambda e: (e["project"], e["access"], e["period"], e["id"]),
