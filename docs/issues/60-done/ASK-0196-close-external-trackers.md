@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0196"
 title: "Close RFC-ASK-0034 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0034"]
 depends_on: ["ASK-0193","ASK-0194","ASK-0195"]
 closeout_for: ["RFC-ASK-0034"]
 metadata: {"criterion_coverage":["RFC-ASK-0034-AC01","RFC-ASK-0034-AC02","RFC-ASK-0034-AC03","RFC-ASK-0034-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0034-AC01","outcome":"pass","revision":"1e679c9de41ece487d5e2946c8bdab2bb31bec62","evidence":{"kind":"observation","detail":"Project and personal Git passed under v2 context with no coordinator. No additional provider configured. TRACKERS.md records pre/post results, repository-only milestone fixture gap and scope of capability observations."}},{"criterion":"RFC-ASK-0034-AC02","outcome":"pass","revision":"1e679c9de41ece487d5e2946c8bdab2bb31bec62","evidence":{"kind":"observation","detail":"Project and personal Git passed under v2 context with no coordinator. No additional provider configured. TRACKERS.md records pre/post results, repository-only milestone fixture gap and scope of capability observations."}},{"criterion":"RFC-ASK-0034-AC03","outcome":"pass","revision":"1e679c9de41ece487d5e2946c8bdab2bb31bec62","evidence":{"kind":"observation","detail":"Project and personal Git passed under v2 context with no coordinator. No additional provider configured. TRACKERS.md records pre/post results, repository-only milestone fixture gap and scope of capability observations."}},{"criterion":"RFC-ASK-0034-AC04","outcome":"pass","revision":"1e679c9de41ece487d5e2946c8bdab2bb31bec62","evidence":{"kind":"observation","detail":"Project and personal Git passed under v2 context with no coordinator. No additional provider configured. TRACKERS.md records pre/post results, repository-only milestone fixture gap and scope of capability observations."}}]
 ---
 
 # Close RFC-ASK-0034 against the reviewed evidence
