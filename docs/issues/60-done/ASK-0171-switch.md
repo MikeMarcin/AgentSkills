@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0171"
 title: "Rehearse switching a legacy project without two writers"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0168","ASK-0169","ASK-0170"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC06"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0028-AC06","outcome":"pass","revision":"c9557fa2cd6f29f9fe3f09db4e1837c990b2eb8f","evidence":{"kind":"observation","detail":"test_legacy_rehearsal rejected shallow and bounded history, refused a competing allocator and old restore, rebound the active claim, restored two pending reviews and projected an unsupported edge as blocked. Burned 6, shared 7, next legacy 8."}}]
 ---
 
 # Rehearse switching a legacy project without two writers
