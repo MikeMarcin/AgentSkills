@@ -45,6 +45,6 @@ Keep discovery and validation in core. [Curator](RFC-ASK-0032-curator.md) uses a
 - [ASK-0176](../issues/60-done/ASK-0176-install-docs.md) · Install and scaffold AgentDocs in an unrelated repository
 - [ASK-0177](../issues/60-done/ASK-0177-discover.md) · Explain the guidance selected for a path and task
 - [ASK-0178](../issues/60-done/ASK-0178-current-spec.md) · Review one standing contract in a normal change
-- [ASK-0179](../issues/20-ready/ASK-0179-close-agentdocs.md) · Closeout
+- [ASK-0179](../issues/30-in-progress/ASK-0179-close-agentdocs.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.
