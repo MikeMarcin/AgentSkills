@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0167"
 title: "Close RFC-ASK-0027 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0027"]
 depends_on: ["ASK-0164","ASK-0165","ASK-0166"]
 closeout_for: ["RFC-ASK-0027"]
 metadata: {"criterion_coverage":["RFC-ASK-0027-AC01","RFC-ASK-0027-AC02","RFC-ASK-0027-AC03","RFC-ASK-0027-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0027-AC01","outcome":"pass","revision":"96cd8151021048e20c088fb0c1ed37569b8667e9","evidence":{"kind":"observation","detail":"Reviewed all four rows against filing, name forwarding, remap and amendment tests. Existing RFC paths remained available without an alias."}},{"criterion":"RFC-ASK-0027-AC02","outcome":"pass","revision":"96cd8151021048e20c088fb0c1ed37569b8667e9","evidence":{"kind":"observation","detail":"Reviewed all four rows against filing, name forwarding, remap and amendment tests. Existing RFC paths remained available without an alias."}},{"criterion":"RFC-ASK-0027-AC03","outcome":"pass","revision":"96cd8151021048e20c088fb0c1ed37569b8667e9","evidence":{"kind":"observation","detail":"Reviewed all four rows against filing, name forwarding, remap and amendment tests. Existing RFC paths remained available without an alias."}},{"criterion":"RFC-ASK-0027-AC04","outcome":"pass","revision":"96cd8151021048e20c088fb0c1ed37569b8667e9","evidence":{"kind":"observation","detail":"Reviewed all four rows against filing, name forwarding, remap and amendment tests. Existing RFC paths remained available without an alias."}}]
 ---
 
 # Close RFC-ASK-0027 against the reviewed evidence
