@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0197"
 title: "Keep every RFC skill when switching to the specification toolkit"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"origin":"ASK-0190","criterion_coverage":["AC01","AC02"]}
