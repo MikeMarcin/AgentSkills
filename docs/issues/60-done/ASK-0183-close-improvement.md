@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0183"
 title: "Close RFC-ASK-0031 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0031"]
 depends_on: ["ASK-0180","ASK-0181","ASK-0182"]
 closeout_for: ["RFC-ASK-0031"]
 metadata: {"criterion_coverage":["RFC-ASK-0031-AC01","RFC-ASK-0031-AC02","RFC-ASK-0031-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0031-AC01","outcome":"pass","revision":"2d7169986a8bb548ff828939ba919078cf6c0fb2","evidence":{"kind":"observation","detail":"Checked the discovery note and three synthetic comparisons against BRIEFS.md. Both exercises stopped as declared. Results disclose workload, limits and separate lifecycle facts. No new performance claim."}},{"criterion":"RFC-ASK-0031-AC02","outcome":"pass","revision":"2d7169986a8bb548ff828939ba919078cf6c0fb2","evidence":{"kind":"observation","detail":"Checked the discovery note and three synthetic comparisons against BRIEFS.md. Both exercises stopped as declared. Results disclose workload, limits and separate lifecycle facts. No new performance claim."}},{"criterion":"RFC-ASK-0031-AC03","outcome":"pass","revision":"2d7169986a8bb548ff828939ba919078cf6c0fb2","evidence":{"kind":"observation","detail":"Checked the discovery note and three synthetic comparisons against BRIEFS.md. Both exercises stopped as declared. Results disclose workload, limits and separate lifecycle facts. No new performance claim."}}]
 ---
 
 # Close RFC-ASK-0031 against the reviewed evidence
