@@ -40,7 +40,7 @@ Keep the bespoke workflow and its portable format. Familiar practices from other
 
 - [ASK-0164](../issues/60-done/ASK-0164-single-issue.md) · File one verifiable outcome without a pack
 - [ASK-0165](../issues/60-done/ASK-0165-spec-entry.md) · Resume the same authored work under both command names
-- [ASK-0166](../issues/30-in-progress/ASK-0166-amend.md) · Reconcile a finding without expanding active scope
+- [ASK-0166](../issues/60-done/ASK-0166-amend.md) · Reconcile a finding without expanding active scope
 - [ASK-0167](../issues/10-backlog/ASK-0167-close-issue-first.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.

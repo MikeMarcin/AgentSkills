@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0166"
 title: "Reconcile a finding without expanding active scope"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0027"]
 depends_on: ["ASK-0164","ASK-0165"]
 metadata: {"criterion_coverage":["RFC-ASK-0027-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0027-AC04","outcome":"pass","revision":"b3d728cb7c7d7c6595c7e9071a316b0811bcbf2e","evidence":{"kind":"observation","detail":"test_followup claimed an adopted issue and filed an independent origin-linked card without changing its binding. Adaptive and public milestone tests checked carried work, exit conflicts, pending candidates and stale returns."}}]
 ---
 
 # Reconcile a finding without expanding active scope
