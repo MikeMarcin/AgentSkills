@@ -2,11 +2,12 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0188"
 title: "Close RFC-ASK-0032 against the reviewed evidence"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0184","ASK-0185","ASK-0186","ASK-0187"]
 closeout_for: ["RFC-ASK-0032"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC01","RFC-ASK-0032-AC02","RFC-ASK-0032-AC03","RFC-ASK-0032-AC04","RFC-ASK-0032-AC05"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0032-AC01","outcome":"pass","revision":"bc1ee1ebb408286fb54fd8e9e9cbcc246ca61ee0","evidence":{"kind":"observation","detail":"Curator proposal and independent Git LFS reader tests passed. HISTORY.md records measured costs and limits. Only a synthetic fixture was retired. No real retention decision."}},{"criterion":"RFC-ASK-0032-AC02","outcome":"pass","revision":"bc1ee1ebb408286fb54fd8e9e9cbcc246ca61ee0","evidence":{"kind":"observation","detail":"Curator proposal and independent Git LFS reader tests passed. HISTORY.md records measured costs and limits. Only a synthetic fixture was retired. No real retention decision."}},{"criterion":"RFC-ASK-0032-AC03","outcome":"pass","revision":"bc1ee1ebb408286fb54fd8e9e9cbcc246ca61ee0","evidence":{"kind":"observation","detail":"Curator proposal and independent Git LFS reader tests passed. HISTORY.md records measured costs and limits. Only a synthetic fixture was retired. No real retention decision."}},{"criterion":"RFC-ASK-0032-AC04","outcome":"pass","revision":"bc1ee1ebb408286fb54fd8e9e9cbcc246ca61ee0","evidence":{"kind":"observation","detail":"Curator proposal and independent Git LFS reader tests passed. HISTORY.md records measured costs and limits. Only a synthetic fixture was retired. No real retention decision."}},{"criterion":"RFC-ASK-0032-AC05","outcome":"pass","revision":"bc1ee1ebb408286fb54fd8e9e9cbcc246ca61ee0","evidence":{"kind":"observation","detail":"Curator proposal and independent Git LFS reader tests passed. HISTORY.md records measured costs and limits. Only a synthetic fixture was retired. No real retention decision."}}]
 ---
 
 # Close RFC-ASK-0032 against the reviewed evidence
