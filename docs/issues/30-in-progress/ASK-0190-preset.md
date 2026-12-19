@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0190"
 title: "Compose and remove the optional toolkit preset"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0033"]
 depends_on: ["ASK-0167","ASK-0172","ASK-0175","ASK-0179","ASK-0183","ASK-0188","ASK-0189","ASK-0196"]
 metadata: {"criterion_coverage":["RFC-ASK-0033-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
