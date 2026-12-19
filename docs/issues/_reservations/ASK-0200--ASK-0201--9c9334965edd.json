@@ -1,0 +1,11 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0200",
+    "ASK-0201"
+  ],
+  "reserve_for": "sdd-roles-and-spec-browsing",
+  "purpose": "",
+  "created": "2026-12-19T20:49:36.108172+00:00",
+  "base": "3ec2ffcf7d55fbebcb84047a34a833766cd79140"
+}
