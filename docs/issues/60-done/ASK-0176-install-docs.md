@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0176"
 title: "Install and scaffold AgentDocs in an unrelated repository"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0030"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0030-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0030-AC01","outcome":"pass","revision":"4c396f206c894634a67167b0998ceb400e480eb7","evidence":{"kind":"observation","detail":"test_guidance.test_clean_install passed on two standalone Python environments with only the CLI. Repeated preview and application preserved authored instructions. The first test interpreter copy could not locate libpython on macOS. POSIX venv symlinks resolved it."}}]
 ---
 
 # Install and scaffold AgentDocs in an unrelated repository
