@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0189"
 title: "Demonstrate a two-worker handoff without chat"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0033"]
 depends_on: ["ASK-0164","ASK-0168","ASK-0169","ASK-0170","ASK-0173","ASK-0174"]
 metadata: {"criterion_coverage":["RFC-ASK-0033-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
