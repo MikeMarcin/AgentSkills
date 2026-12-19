@@ -43,7 +43,7 @@ Keep discovery and validation in core. [Curator](RFC-ASK-0032-curator.md) uses a
 ## Work and implementation handoff
 
 - [ASK-0176](../issues/60-done/ASK-0176-install-docs.md) · Install and scaffold AgentDocs in an unrelated repository
-- [ASK-0177](../issues/10-backlog/ASK-0177-discover.md) · Explain the guidance selected for a path and task
+- [ASK-0177](../issues/20-ready/ASK-0177-discover.md) · Explain the guidance selected for a path and task
 - [ASK-0178](../issues/10-backlog/ASK-0178-current-spec.md) · Review one standing contract in a normal change
 - [ASK-0179](../issues/10-backlog/ASK-0179-close-agentdocs.md) · Closeout
 
