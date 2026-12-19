@@ -1,0 +1,548 @@
+{
+  "id": "spec-driven-development-toolkit",
+  "milestone_plan": "milestone-plan.json",
+  "entrypoint": "IMPLEMENTATION_PROMPT.md",
+  "rfcs": [
+    {
+      "id": "RFC-DRAFT-0001",
+      "path": "rfcs/RFC-DRAFT-0001-issue-first.md"
+    },
+    {
+      "id": "RFC-DRAFT-0002",
+      "path": "rfcs/RFC-DRAFT-0002-shared-state.md"
+    },
+    {
+      "id": "RFC-DRAFT-0003",
+      "path": "rfcs/RFC-DRAFT-0003-attended-review.md"
+    },
+    {
+      "id": "RFC-DRAFT-0004",
+      "path": "rfcs/RFC-DRAFT-0004-agentdocs.md"
+    },
+    {
+      "id": "RFC-DRAFT-0005",
+      "path": "rfcs/RFC-DRAFT-0005-improvement.md"
+    },
+    {
+      "id": "RFC-DRAFT-0006",
+      "path": "rfcs/RFC-DRAFT-0006-curator.md"
+    },
+    {
+      "id": "RFC-DRAFT-0007",
+      "path": "rfcs/RFC-DRAFT-0007-adoption.md"
+    },
+    {
+      "id": "RFC-DRAFT-0008",
+      "path": "rfcs/RFC-DRAFT-0008-external-trackers.md"
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRAFT-0001",
+      "path": "issues/DRAFT-0001-single-issue.md",
+      "rfcs": [
+        "RFC-DRAFT-0001"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0001-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0002",
+      "path": "issues/DRAFT-0002-spec-entry.md",
+      "rfcs": [
+        "RFC-DRAFT-0001"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0001-AC02",
+        "RFC-DRAFT-0001-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0003",
+      "path": "issues/DRAFT-0003-amend.md",
+      "rfcs": [
+        "RFC-DRAFT-0001"
+      ],
+      "depends_on": [
+        "DRAFT-0001",
+        "DRAFT-0002"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0001-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0004",
+      "path": "issues/DRAFT-0004-close-issue-first.md",
+      "rfcs": [
+        "RFC-DRAFT-0001"
+      ],
+      "depends_on": [
+        "DRAFT-0001",
+        "DRAFT-0002",
+        "DRAFT-0003"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0001"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0001-AC01",
+        "RFC-DRAFT-0001-AC02",
+        "RFC-DRAFT-0001-AC03",
+        "RFC-DRAFT-0001-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0005",
+      "path": "issues/DRAFT-0005-allocate.md",
+      "rfcs": [
+        "RFC-DRAFT-0002"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0002-AC01",
+        "RFC-DRAFT-0002-AC02"
+      ]
+    },
+    {
+      "id": "DRAFT-0006",
+      "path": "issues/DRAFT-0006-claim.md",
+      "rfcs": [
+        "RFC-DRAFT-0002"
+      ],
+      "depends_on": [
+        "DRAFT-0005"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0002-AC03",
+        "RFC-DRAFT-0002-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0007",
+      "path": "issues/DRAFT-0007-edges.md",
+      "rfcs": [
+        "RFC-DRAFT-0002"
+      ],
+      "depends_on": [
+        "DRAFT-0006",
+        "DRAFT-0011"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0002-AC05"
+      ]
+    },
+    {
+      "id": "DRAFT-0008",
+      "path": "issues/DRAFT-0008-switch.md",
+      "rfcs": [
+        "RFC-DRAFT-0002"
+      ],
+      "depends_on": [
+        "DRAFT-0005",
+        "DRAFT-0006",
+        "DRAFT-0007"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0002-AC06"
+      ]
+    },
+    {
+      "id": "DRAFT-0009",
+      "path": "issues/DRAFT-0009-close-shared-state.md",
+      "rfcs": [
+        "RFC-DRAFT-0002"
+      ],
+      "depends_on": [
+        "DRAFT-0005",
+        "DRAFT-0006",
+        "DRAFT-0007",
+        "DRAFT-0008"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0002"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0002-AC01",
+        "RFC-DRAFT-0002-AC02",
+        "RFC-DRAFT-0002-AC03",
+        "RFC-DRAFT-0002-AC04",
+        "RFC-DRAFT-0002-AC05",
+        "RFC-DRAFT-0002-AC06"
+      ]
+    },
+    {
+      "id": "DRAFT-0010",
+      "path": "issues/DRAFT-0010-review.md",
+      "rfcs": [
+        "RFC-DRAFT-0003"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0003-AC01",
+        "RFC-DRAFT-0003-AC02"
+      ]
+    },
+    {
+      "id": "DRAFT-0011",
+      "path": "issues/DRAFT-0011-handback.md",
+      "rfcs": [
+        "RFC-DRAFT-0003"
+      ],
+      "depends_on": [
+        "DRAFT-0010"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0003-AC03",
+        "RFC-DRAFT-0003-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0012",
+      "path": "issues/DRAFT-0012-close-attended-review.md",
+      "rfcs": [
+        "RFC-DRAFT-0003"
+      ],
+      "depends_on": [
+        "DRAFT-0010",
+        "DRAFT-0011"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0003"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0003-AC01",
+        "RFC-DRAFT-0003-AC02",
+        "RFC-DRAFT-0003-AC03",
+        "RFC-DRAFT-0003-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0013",
+      "path": "issues/DRAFT-0013-install-docs.md",
+      "rfcs": [
+        "RFC-DRAFT-0004"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0004-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0014",
+      "path": "issues/DRAFT-0014-discover.md",
+      "rfcs": [
+        "RFC-DRAFT-0004"
+      ],
+      "depends_on": [
+        "DRAFT-0013"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0004-AC02",
+        "RFC-DRAFT-0004-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0015",
+      "path": "issues/DRAFT-0015-current-spec.md",
+      "rfcs": [
+        "RFC-DRAFT-0004"
+      ],
+      "depends_on": [
+        "DRAFT-0014"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0004-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0016",
+      "path": "issues/DRAFT-0016-close-agentdocs.md",
+      "rfcs": [
+        "RFC-DRAFT-0004"
+      ],
+      "depends_on": [
+        "DRAFT-0013",
+        "DRAFT-0014",
+        "DRAFT-0015"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0004"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0004-AC01",
+        "RFC-DRAFT-0004-AC02",
+        "RFC-DRAFT-0004-AC03",
+        "RFC-DRAFT-0004-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0017",
+      "path": "issues/DRAFT-0017-discover-goal.md",
+      "rfcs": [
+        "RFC-DRAFT-0005"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0005-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0018",
+      "path": "issues/DRAFT-0018-optimize.md",
+      "rfcs": [
+        "RFC-DRAFT-0005"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0005-AC02"
+      ]
+    },
+    {
+      "id": "DRAFT-0019",
+      "path": "issues/DRAFT-0019-results.md",
+      "rfcs": [
+        "RFC-DRAFT-0005"
+      ],
+      "depends_on": [
+        "DRAFT-0018"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0005-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0020",
+      "path": "issues/DRAFT-0020-close-improvement.md",
+      "rfcs": [
+        "RFC-DRAFT-0005"
+      ],
+      "depends_on": [
+        "DRAFT-0017",
+        "DRAFT-0018",
+        "DRAFT-0019"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0005"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0005-AC01",
+        "RFC-DRAFT-0005-AC02",
+        "RFC-DRAFT-0005-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0021",
+      "path": "issues/DRAFT-0021-curator-module.md",
+      "rfcs": [
+        "RFC-DRAFT-0006"
+      ],
+      "depends_on": [
+        "DRAFT-0013"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0006-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0022",
+      "path": "issues/DRAFT-0022-supersession.md",
+      "rfcs": [
+        "RFC-DRAFT-0006"
+      ],
+      "depends_on": [
+        "DRAFT-0021",
+        "DRAFT-0014"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0006-AC02"
+      ]
+    },
+    {
+      "id": "DRAFT-0023",
+      "path": "issues/DRAFT-0023-volumes.md",
+      "rfcs": [
+        "RFC-DRAFT-0006"
+      ],
+      "depends_on": [
+        "DRAFT-0021"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0006-AC03",
+        "RFC-DRAFT-0006-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0024",
+      "path": "issues/DRAFT-0024-restore.md",
+      "rfcs": [
+        "RFC-DRAFT-0006"
+      ],
+      "depends_on": [
+        "DRAFT-0022",
+        "DRAFT-0023"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0006-AC05"
+      ]
+    },
+    {
+      "id": "DRAFT-0025",
+      "path": "issues/DRAFT-0025-close-curator.md",
+      "rfcs": [
+        "RFC-DRAFT-0006"
+      ],
+      "depends_on": [
+        "DRAFT-0021",
+        "DRAFT-0022",
+        "DRAFT-0023",
+        "DRAFT-0024"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0006"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0006-AC01",
+        "RFC-DRAFT-0006-AC02",
+        "RFC-DRAFT-0006-AC03",
+        "RFC-DRAFT-0006-AC04",
+        "RFC-DRAFT-0006-AC05"
+      ]
+    },
+    {
+      "id": "DRAFT-0026",
+      "path": "issues/DRAFT-0026-pilot.md",
+      "rfcs": [
+        "RFC-DRAFT-0007"
+      ],
+      "depends_on": [
+        "DRAFT-0001",
+        "DRAFT-0005",
+        "DRAFT-0006",
+        "DRAFT-0007",
+        "DRAFT-0010",
+        "DRAFT-0011"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0007-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0027",
+      "path": "issues/DRAFT-0027-preset.md",
+      "rfcs": [
+        "RFC-DRAFT-0007"
+      ],
+      "depends_on": [
+        "DRAFT-0004",
+        "DRAFT-0009",
+        "DRAFT-0012",
+        "DRAFT-0016",
+        "DRAFT-0020",
+        "DRAFT-0025",
+        "DRAFT-0026",
+        "DRAFT-0033"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0007-AC02"
+      ]
+    },
+    {
+      "id": "DRAFT-0028",
+      "path": "issues/DRAFT-0028-placement.md",
+      "rfcs": [
+        "RFC-DRAFT-0007"
+      ],
+      "depends_on": [
+        "DRAFT-0008",
+        "DRAFT-0026",
+        "DRAFT-0027"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0007-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0029",
+      "path": "issues/DRAFT-0029-close-adoption.md",
+      "rfcs": [
+        "RFC-DRAFT-0007"
+      ],
+      "depends_on": [
+        "DRAFT-0026",
+        "DRAFT-0027",
+        "DRAFT-0028"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0007"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0007-AC01",
+        "RFC-DRAFT-0007-AC02",
+        "RFC-DRAFT-0007-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0030",
+      "path": "issues/DRAFT-0030-tracker-selection.md",
+      "rfcs": [
+        "RFC-DRAFT-0008"
+      ],
+      "depends_on": [],
+      "criterion_coverage": [
+        "RFC-DRAFT-0008-AC01"
+      ]
+    },
+    {
+      "id": "DRAFT-0031",
+      "path": "issues/DRAFT-0031-tracker-roundtrip.md",
+      "rfcs": [
+        "RFC-DRAFT-0008"
+      ],
+      "depends_on": [
+        "DRAFT-0030"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0008-AC02",
+        "RFC-DRAFT-0008-AC03"
+      ]
+    },
+    {
+      "id": "DRAFT-0032",
+      "path": "issues/DRAFT-0032-tracker-capabilities.md",
+      "rfcs": [
+        "RFC-DRAFT-0008"
+      ],
+      "depends_on": [
+        "DRAFT-0030"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0008-AC04"
+      ]
+    },
+    {
+      "id": "DRAFT-0033",
+      "path": "issues/DRAFT-0033-close-external-trackers.md",
+      "rfcs": [
+        "RFC-DRAFT-0008"
+      ],
+      "depends_on": [
+        "DRAFT-0030",
+        "DRAFT-0031",
+        "DRAFT-0032"
+      ],
+      "closeout_for": [
+        "RFC-DRAFT-0008"
+      ],
+      "criterion_coverage": [
+        "RFC-DRAFT-0008-AC01",
+        "RFC-DRAFT-0008-AC02",
+        "RFC-DRAFT-0008-AC03",
+        "RFC-DRAFT-0008-AC04"
+      ]
+    }
+  ]
+}

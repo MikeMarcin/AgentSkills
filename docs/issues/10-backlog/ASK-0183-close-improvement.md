@@ -1,0 +1,30 @@
+---
+schema: "implement-rfc.card.v1"
+id: "ASK-0183"
+title: "Close RFC-ASK-0031 against the reviewed evidence"
+status: "Backlog"
+rfcs: ["RFC-ASK-0031"]
+depends_on: ["ASK-0180","ASK-0181","ASK-0182"]
+closeout_for: ["RFC-ASK-0031"]
+metadata: {"criterion_coverage":["RFC-ASK-0031-AC01","RFC-ASK-0031-AC02","RFC-ASK-0031-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+---
+
+# Close RFC-ASK-0031 against the reviewed evidence
+
+[Find improvements and preserve useful experiments](../../rfcs/RFC-ASK-0031-improvement.md#acceptance) · [learning](../../rfcs/plans/spec-driven-development-toolkit/MILESTONES.md#learning) · [Canonical plan](../../rfcs/plans/spec-driven-development-toolkit/milestone-plan.json)
+
+## Scope and acceptance
+
+Compare the discovery summary and focused stop record with the original brief. Review the claims a reader can infer from each result without chat.
+
+RFC_BASE_SHA: 533cae4ff958eea6b6a6938b467a239c661e303c
+
+The authorized execution owner records the real pre-implementation baseline before changes. The dependencies above are the planned implementation cards. Check each requirement against its exact revision and retain unresolved human, native or external obligations. A draft check cannot satisfy these rows.
+
+| Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
+|---|---|---|---|---|
+| RFC-ASK-0031-AC01 | ASK-0180 | A bounded discovery exercise finds a duplicate and a new improvement. Only the independent outcome becomes a new issue, with its source and disposition. The original scope and stop condition hold. | Not run | — |
+| RFC-ASK-0031-AC02 | ASK-0181 | Run the declared comparison against an unchanged baseline. Reject a faster result that breaks a guardrail and stop at the specified limit even when the target remains unmet. | Not run | — |
+| RFC-ASK-0031-AC03 | ASK-0182 | Retrieve a useful failure and a material uncommitted result by workload alone. Show source identities, conditions and retest triggers. A new landing receipt changes only the corresponding lifecycle fact. | Not run | — |
+
+Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.

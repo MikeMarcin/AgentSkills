@@ -1,0 +1,307 @@
+{
+  "scope": "Offline portable draft checks in cloud scratch. No live adoption, execution, implementation evidence or human verdict.",
+  "date_utc": "2026-12-19",
+  "plan": {
+    "file_sha256": "d217be6cc6f21755bec71ef2b6256c6cd243c0eac7ccf34e10c6f7bb1f7a1184",
+    "fingerprint": "sha256:7493b80ae92bf02378df9673f42ce591a3fa45c1590e3defe97ca3d1fc794e0a",
+    "validator_sha256": "93969ebc75398c6af93aab2169ff18aa303e797bab93b7c1343979808921de52",
+    "command": "python3 -B SKILL/examples/milestone-plans/validate.py PACK/milestone-plan.json",
+    "exit": 0,
+    "stdout": "Structurally valid; references and semantic coverage unchecked.",
+    "render": "Same command with --render, exact stdout byte match in both skill snapshots",
+    "generated_view_sha256": "d91737945df1dd985c3b5e20cda7ed4b1817dc97cf79d2ea1b566b7de0fecb19",
+    "prior_packet_validator_standalone_plan_only": {
+      "errors": [],
+      "limitations": "Structural only; repository reference/acceptance checks have not run.",
+      "ok": true
+    },
+    "schemas": "Both bundled Draft 2020-12 schemas identical to the two source copies and valid. Plan and all card instances validated."
+  },
+  "coverage": {
+    "rfcs": 8,
+    "backlog_cards": 33,
+    "implementation_cards": 25,
+    "closeouts": 8,
+    "criteria": 33,
+    "milestones": 8,
+    "card_edges": 62,
+    "result": "Unique labels, one primary per criterion, one complete closeout per RFC, exact typed work coverage, no cycles, dependency-compatible group order and matching packet index.",
+    "remap": "Official in-memory remap_plan, DRAFT to synthetic TEST and back, validates against each draft catalog and restores exact JSON. No reserved IDs.",
+    "trace": {
+      "RFC-DRAFT-0001": {
+        "closeout": "DRAFT-0004",
+        "primary": {
+          "RFC-DRAFT-0001-AC01": "DRAFT-0001",
+          "RFC-DRAFT-0001-AC02": "DRAFT-0002",
+          "RFC-DRAFT-0001-AC03": "DRAFT-0002",
+          "RFC-DRAFT-0001-AC04": "DRAFT-0003"
+        }
+      },
+      "RFC-DRAFT-0002": {
+        "closeout": "DRAFT-0009",
+        "primary": {
+          "RFC-DRAFT-0002-AC01": "DRAFT-0005",
+          "RFC-DRAFT-0002-AC02": "DRAFT-0005",
+          "RFC-DRAFT-0002-AC03": "DRAFT-0006",
+          "RFC-DRAFT-0002-AC04": "DRAFT-0006",
+          "RFC-DRAFT-0002-AC05": "DRAFT-0007",
+          "RFC-DRAFT-0002-AC06": "DRAFT-0008"
+        }
+      },
+      "RFC-DRAFT-0003": {
+        "closeout": "DRAFT-0012",
+        "primary": {
+          "RFC-DRAFT-0003-AC01": "DRAFT-0010",
+          "RFC-DRAFT-0003-AC02": "DRAFT-0010",
+          "RFC-DRAFT-0003-AC03": "DRAFT-0011",
+          "RFC-DRAFT-0003-AC04": "DRAFT-0011"
+        }
+      },
+      "RFC-DRAFT-0004": {
+        "closeout": "DRAFT-0016",
+        "primary": {
+          "RFC-DRAFT-0004-AC01": "DRAFT-0013",
+          "RFC-DRAFT-0004-AC02": "DRAFT-0014",
+          "RFC-DRAFT-0004-AC03": "DRAFT-0014",
+          "RFC-DRAFT-0004-AC04": "DRAFT-0015"
+        }
+      },
+      "RFC-DRAFT-0005": {
+        "closeout": "DRAFT-0020",
+        "primary": {
+          "RFC-DRAFT-0005-AC01": "DRAFT-0017",
+          "RFC-DRAFT-0005-AC02": "DRAFT-0018",
+          "RFC-DRAFT-0005-AC03": "DRAFT-0019"
+        }
+      },
+      "RFC-DRAFT-0006": {
+        "closeout": "DRAFT-0025",
+        "primary": {
+          "RFC-DRAFT-0006-AC01": "DRAFT-0021",
+          "RFC-DRAFT-0006-AC02": "DRAFT-0022",
+          "RFC-DRAFT-0006-AC03": "DRAFT-0023",
+          "RFC-DRAFT-0006-AC04": "DRAFT-0023",
+          "RFC-DRAFT-0006-AC05": "DRAFT-0024"
+        }
+      },
+      "RFC-DRAFT-0007": {
+        "closeout": "DRAFT-0029",
+        "primary": {
+          "RFC-DRAFT-0007-AC01": "DRAFT-0026",
+          "RFC-DRAFT-0007-AC02": "DRAFT-0027",
+          "RFC-DRAFT-0007-AC03": "DRAFT-0028"
+        }
+      },
+      "RFC-DRAFT-0008": {
+        "closeout": "DRAFT-0033",
+        "primary": {
+          "RFC-DRAFT-0008-AC01": "DRAFT-0030",
+          "RFC-DRAFT-0008-AC02": "DRAFT-0031",
+          "RFC-DRAFT-0008-AC03": "DRAFT-0031",
+          "RFC-DRAFT-0008-AC04": "DRAFT-0032"
+        }
+      }
+    }
+  },
+  "local_links_checked": 347,
+  "fixture": "A disposable Git root with the September AgentSkills project context, no remotes, no commits and a synthetic DRAFT-0034 counter. Byte-identical RFCs, cards and index were placed in validation folders. An independent empty Git root supplied the personal-mode source. No binding, installation, real allocation or import of this draft.",
+  "public_entrypoints": {
+    "project": {
+      "selected_mode": "project",
+      "workflow_root": "TRACKER",
+      "product_root": "TRACKER",
+      "coordinator_required": false,
+      "milestone_plan.py discover --source-root PACK --json": {
+        "state": "found",
+        "path": "PACK/milestone-plan.json",
+        "origin": "source-pointer",
+        "plan_id": "spec-driven-development-toolkit",
+        "structural": "valid",
+        "semantic_coverage": "unknown",
+        "milestone_ids": [
+          "two-workers",
+          "external-compatibility",
+          "compatible-intake",
+          "guidance",
+          "learning",
+          "curation",
+          "history",
+          "adoption-rehearsal"
+        ]
+      },
+      "milestone_plan.py check --source-root PACK --json": {
+        "state": "found",
+        "path": "PACK/milestone-plan.json",
+        "origin": "source-pointer",
+        "plan_id": "spec-driven-development-toolkit",
+        "structural": "valid",
+        "semantic_coverage": "unknown",
+        "milestone_ids": [
+          "two-workers",
+          "external-compatibility",
+          "compatible-intake",
+          "guidance",
+          "learning",
+          "curation",
+          "history",
+          "adoption-rehearsal"
+        ]
+      },
+      "milestone_plan.py render --source-root PACK --json": "Exact byte match",
+      "issue_board.py validate --all --json": {
+        "schema": "implement-rfc.validation.v1",
+        "valid": true,
+        "card_count": 33,
+        "errors": []
+      },
+      "issue_board.py queue --rfc ID --json (all Backlog, no next)": {
+        "RFC-DRAFT-0001": 4,
+        "RFC-DRAFT-0002": 5,
+        "RFC-DRAFT-0003": 3,
+        "RFC-DRAFT-0004": 4,
+        "RFC-DRAFT-0005": 4,
+        "RFC-DRAFT-0006": 5,
+        "RFC-DRAFT-0007": 4,
+        "RFC-DRAFT-0008": 4
+      },
+      "issue_board.py inspect ID --json": "First and final draft cards matched"
+    },
+    "personal": {
+      "selected_mode": "personal",
+      "workflow_root": "TRACKER",
+      "product_root": "SOURCE",
+      "coordinator_required": false,
+      "milestone_plan.py discover --source-root PACK --json": {
+        "state": "found",
+        "path": "PACK/milestone-plan.json",
+        "origin": "source-pointer",
+        "plan_id": "spec-driven-development-toolkit",
+        "structural": "valid",
+        "semantic_coverage": "unknown",
+        "milestone_ids": [
+          "two-workers",
+          "external-compatibility",
+          "compatible-intake",
+          "guidance",
+          "learning",
+          "curation",
+          "history",
+          "adoption-rehearsal"
+        ]
+      },
+      "milestone_plan.py check --source-root PACK --json": {
+        "state": "found",
+        "path": "PACK/milestone-plan.json",
+        "origin": "source-pointer",
+        "plan_id": "spec-driven-development-toolkit",
+        "structural": "valid",
+        "semantic_coverage": "unknown",
+        "milestone_ids": [
+          "two-workers",
+          "external-compatibility",
+          "compatible-intake",
+          "guidance",
+          "learning",
+          "curation",
+          "history",
+          "adoption-rehearsal"
+        ]
+      },
+      "milestone_plan.py render --source-root PACK --json": "Exact byte match",
+      "issue_board.py validate --all --json": {
+        "schema": "implement-rfc.validation.v1",
+        "valid": true,
+        "card_count": 33,
+        "errors": []
+      },
+      "issue_board.py queue --rfc ID --json (all Backlog, no next)": {
+        "RFC-DRAFT-0001": 4,
+        "RFC-DRAFT-0002": 5,
+        "RFC-DRAFT-0003": 3,
+        "RFC-DRAFT-0004": 4,
+        "RFC-DRAFT-0005": 4,
+        "RFC-DRAFT-0006": 5,
+        "RFC-DRAFT-0007": 4,
+        "RFC-DRAFT-0008": 4
+      },
+      "issue_board.py inspect ID --json": "First and final draft cards matched"
+    }
+  },
+  "september_entrypoints": {
+    "issue_board.py validate --all --json": {
+      "schema": "implement-rfc.validation.v1",
+      "valid": true,
+      "card_count": 33,
+      "errors": []
+    },
+    "verify_documentation.py --root TRACKER": "8 RFCs, 33 cards; 0 structural violations"
+  },
+  "negative_controls_on_detached_copies": {
+    "duplicate work": "overlapping work DRAFT-0001: two-workers / external-compatibility",
+    "cycle": "milestone dependency cycle",
+    "stale view": "generated MILESTONES.md has drifted"
+  },
+  "archived_tool_regressions": {
+    "scope": "Existing November skill tests, using their own synthetic disposable Git fixtures only. Any demo adoption, claim or commit in these tests belongs to the supplied sample data. The delivered proposal was never adopted.",
+    "command": "python3 -B -m unittest -v test_personal_binding test_personal_lifecycle_public test_issue_board.BoardTests.test_external_dependencies_are_validated_reported_and_preserved test_milestone_authoring.AuthoringTests.test_template_matches_published_schema test_milestone_authoring.AuthoringTests.test_offline_validation_render_and_refusal test_milestone_plan.PlanTests.test_bounds_links_mapping_and_eligible_order test_milestone_plan.PlanTests.test_raw_linked_consumers_adoption_resume_and_binding test_milestone_plan.PlanTests.test_generated_view_drift_and_invalid_metadata",
+    "cwd": "SKILL/tests",
+    "tests_passed": [
+      "test_personal_binding.PersonalBindingTests.test_board_allocation_uses_tracker_without_source_records",
+      "test_personal_binding.PersonalBindingTests.test_explicit_project_override_and_unsafe_paths",
+      "test_personal_binding.PersonalBindingTests.test_linked_local_state_external_git_dir_and_staged_content_refuse",
+      "test_personal_binding.PersonalBindingTests.test_malformed_binding_reports_json_error_without_fallback",
+      "test_personal_binding.PersonalBindingTests.test_managed_tracker_public_setup_status_and_exact_source_footprint",
+      "test_personal_binding.PersonalBindingTests.test_project_mode_under_personal_home_remains_usable",
+      "test_personal_binding.PersonalBindingTests.test_reused_checkout_path_requires_explicit_clone_association",
+      "test_personal_binding.PersonalBindingTests.test_supplied_empty_tracker_is_initialized_without_touching_source",
+      "test_personal_binding.PersonalBindingTests.test_worktrees_share_binding_and_other_clone_requires_explicit_tracker",
+      "test_personal_lifecycle_public.PersonalLifecyclePublicTests.test_paired_lane_board_refuses_switched_source_before_mutation",
+      "test_personal_lifecycle_public.PersonalLifecyclePublicTests.test_plan_claim_evidence_and_resume_keep_source_clean",
+      "test_personal_lifecycle_public.PersonalLifecyclePublicTests.test_public_plan_to_recovered_product_closeout",
+      "test_issue_board.BoardTests.test_external_dependencies_are_validated_reported_and_preserved",
+      "test_milestone_authoring.AuthoringTests.test_template_matches_published_schema",
+      "test_milestone_authoring.AuthoringTests.test_offline_validation_render_and_refusal",
+      "test_milestone_plan.PlanTests.test_bounds_links_mapping_and_eligible_order",
+      "test_milestone_plan.PlanTests.test_raw_linked_consumers_adoption_resume_and_binding",
+      "test_milestone_plan.PlanTests.test_generated_view_drift_and_invalid_metadata"
+    ],
+    "exit": 0
+  },
+  "historical_samples": {
+    "source": "Recomputed from archived receiver CPU samples only. No rerun or landing claim.",
+    "name": "state/receive_sparse/subjects:2048/change_percent:1",
+    "conditions": {
+      "subjects": 2048.0,
+      "dense_rows": 0.0,
+      "sparse_updates": 20.0,
+      "payload_bytes": 80.0,
+      "retained_publications": 16.0
+    },
+    "source_fingerprints": {
+      "receiver_before": "b9d46209873c06f390ee64387bab6db8bad57e9d7fa03132e6d4d961170cd886",
+      "receiver_after": "83077e3dfc5e28147d6dd38501d833422b08a8b73cbe07826b450de773c5bbf0",
+      "benchmark_final": "68e2752cf75a99ade4f581abc1560a429dd52454fca29e3c977f548c75302732",
+      "before_executable": "870d7e76616a19fa2ec35023cd0a1418ba3b4c4e597408f68c83da62f84aed91",
+      "after_executable": "755fd0d17f2c935a7535470e3bc07597009a5e37e6dee90536ab70492d38b52a"
+    },
+    "medians": {
+      "abba_confirmation": {
+        "cpu_ms_before": 20.9185,
+        "cpu_ms_after": 1.301298,
+        "samples_each_side": 6,
+        "speedup": 16.0751
+      },
+      "suite": {
+        "cpu_ms_before": 20.495273,
+        "cpu_ms_after": 1.230486,
+        "samples_each_side": 7,
+        "speedup": 16.6562
+      }
+    }
+  },
+  "limits": [
+    "No live checkout, provider inventory, production secrets or deployed Hub checked.",
+    "No general pack-import dry run in the saved public commands. No live allocation, target binding, acceptance, external publication or migration.",
+    "Fixture and schema results cannot establish semantic coverage, current provider parity, new SQLite behavior, human handback, archive durability, deployment or measured operational cost."
+  ]
+}

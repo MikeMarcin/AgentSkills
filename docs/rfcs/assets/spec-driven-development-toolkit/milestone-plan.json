@@ -1,0 +1,264 @@
+{
+  "schema": "implement-rfc.milestone-plan.v1",
+  "id": "spec-driven-development-toolkit",
+  "scope": {
+    "rfcs": [
+      "RFC-DRAFT-0001",
+      "RFC-DRAFT-0002",
+      "RFC-DRAFT-0003",
+      "RFC-DRAFT-0004",
+      "RFC-DRAFT-0005",
+      "RFC-DRAFT-0006",
+      "RFC-DRAFT-0007",
+      "RFC-DRAFT-0008"
+    ],
+    "issues": [
+      "DRAFT-0001",
+      "DRAFT-0002",
+      "DRAFT-0003",
+      "DRAFT-0004",
+      "DRAFT-0005",
+      "DRAFT-0006",
+      "DRAFT-0007",
+      "DRAFT-0008",
+      "DRAFT-0009",
+      "DRAFT-0010",
+      "DRAFT-0011",
+      "DRAFT-0012",
+      "DRAFT-0013",
+      "DRAFT-0014",
+      "DRAFT-0015",
+      "DRAFT-0016",
+      "DRAFT-0017",
+      "DRAFT-0018",
+      "DRAFT-0019",
+      "DRAFT-0020",
+      "DRAFT-0021",
+      "DRAFT-0022",
+      "DRAFT-0023",
+      "DRAFT-0024",
+      "DRAFT-0025",
+      "DRAFT-0026",
+      "DRAFT-0027",
+      "DRAFT-0028",
+      "DRAFT-0029",
+      "DRAFT-0030",
+      "DRAFT-0031",
+      "DRAFT-0032",
+      "DRAFT-0033"
+    ]
+  },
+  "milestones": [
+    {
+      "id": "two-workers",
+      "outcome": "Two workers can take a single issue from a portable draft through an exact review handback and find the evidence again.",
+      "work": [
+        {
+          "issue": "DRAFT-0001"
+        },
+        {
+          "issue": "DRAFT-0005"
+        },
+        {
+          "issue": "DRAFT-0006"
+        },
+        {
+          "issue": "DRAFT-0010"
+        },
+        {
+          "issue": "DRAFT-0011"
+        },
+        {
+          "issue": "DRAFT-0007"
+        },
+        {
+          "issue": "DRAFT-0012"
+        },
+        {
+          "issue": "DRAFT-0026"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Two independent worktrees share one isolated SQLite service. Replay a lost pack response after an ad hoc filing and recover the original IDs and authored milestone identity. Both workers resolve the unmerged card.",
+        "Race two sessions of one account. Exactly one wins. Lose a reply, reassign explicitly and reject the old writer even after replay. Offline reads identify their age and no new shared claim succeeds.",
+        "Push a bounded decision to a human. Recover the same handback after a dropped acknowledgement. A fresh session finds the reviewed bytes without chat. A review-dependent edge opens and a landing-dependent edge stays shut."
+      ],
+      "boundary": "One project with synthetic inputs and a local private endpoint. A second authorized machine may replace the second worktree. No production cutover, automatic merge or hosted service."
+    },
+    {
+      "id": "external-compatibility",
+      "outcome": "An existing project or personal external tracker continues to work with the shared backend absent.",
+      "work": [
+        {
+          "issue": "DRAFT-0030"
+        },
+        {
+          "issue": "DRAFT-0031"
+        },
+        {
+          "issue": "DRAFT-0032"
+        },
+        {
+          "issue": "DRAFT-0033"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Run the unchanged project and personal paths with no service. Keep remembered bindings, source and tracker isolation, workflow operations and authoritative ownership, including recovery from a changed branch or interrupted handoff.",
+        "Exercise supported pack and individual-issue round trips. Preserve IDs, provider links, private provenance and outstanding work. Refuse an unsupported or lossy operation without allocating a second issue.",
+        "Compare reported capabilities with observed behavior and permissions. An advisory, read-only or unverified backend never promises exclusive claims. Unknown outcomes cannot trigger dual writes."
+      ],
+      "boundary": "Independent compatibility requirement. Inventory installed providers and preserve their actual capabilities. No new provider, service enrollment or forced migration."
+    },
+    {
+      "id": "compatible-intake",
+      "outcome": "Existing and proposed skill names reach the same authored work, and operators can rehearse an authority change without double allocation.",
+      "work": [
+        {
+          "issue": "DRAFT-0002"
+        },
+        {
+          "issue": "DRAFT-0003"
+        },
+        {
+          "issue": "DRAFT-0004"
+        },
+        {
+          "issue": "DRAFT-0008"
+        },
+        {
+          "issue": "DRAFT-0009"
+        }
+      ],
+      "depends_on": [
+        "two-workers"
+      ],
+      "exit_criteria": [
+        "Old invocations preserve scope and permissions. A new invocation resumes the same group after a remap and restart. Malformed or competing plans remain unresolved.",
+        "A discovery is filed independently. A justified amendment retains prior evidence and rebinds only affected work. An unapproved scope change stays out.",
+        "On a disposable legacy board, reconcile counters, burned IDs and active writers, reject a second allocator and rehearse a verified reverse export with no reused ID."
+      ],
+      "boundary": "Compatibility and recovery rehearsal only. Leave other projects and all live boards untouched."
+    },
+    {
+      "id": "guidance",
+      "outcome": "A maintainer can install AgentDocs alone and review a standing contract change beside code.",
+      "work": [
+        {
+          "issue": "DRAFT-0013"
+        },
+        {
+          "issue": "DRAFT-0014"
+        },
+        {
+          "issue": "DRAFT-0015"
+        },
+        {
+          "issue": "DRAFT-0016"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "In two unlike repositories, a second scaffold is empty. The same path and task select the same current sources with reasons. Missing links, conflicting instructions and lost source anchors are visible.",
+        "Review a Markdown contract diff and a separate rationale. Switch branches and rebuild without a service, private templates, Curator, LFS or an index committed to Git."
+      ],
+      "boundary": "Independent local tool. The optional repository adapter keeps existing checks available."
+    },
+    {
+      "id": "learning",
+      "outcome": "An investigator can end a discovery pass or a focused experiment with a reusable, appropriately qualified result.",
+      "work": [
+        {
+          "issue": "DRAFT-0017"
+        },
+        {
+          "issue": "DRAFT-0018"
+        },
+        {
+          "issue": "DRAFT-0019"
+        },
+        {
+          "issue": "DRAFT-0020"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "A goal produces a short issue trail with dispositions and a stop decision. Trials alone leave no backlog.",
+        "An optimization honors a predeclared stop rule, records a material result and a bounded failure, distinguishes measurement from landing and retrieves both by workload alone."
+      ],
+      "boundary": "Plain record files and optional filing. No automatic scope expansion or performance promise."
+    },
+    {
+      "id": "curation",
+      "outcome": "A maintainer can review why a conclusion should change without losing the evidence behind it.",
+      "work": [
+        {
+          "issue": "DRAFT-0021"
+        },
+        {
+          "issue": "DRAFT-0022"
+        }
+      ],
+      "depends_on": [
+        "guidance"
+      ],
+      "exit_criteria": [
+        "Enable Curator with plain paths only, then with a read-only review export. Both produce reviewable proposals with source identities. The same input twice has no extra effect.",
+        "A backend added after a negative report appears in current guidance. The old claim stays historical with its conditions. Conflicting evidence is surfaced and age alone promotes or discards nothing."
+      ],
+      "boundary": "Optional AgentDocs module. No archive removal or live adapter required."
+    },
+    {
+      "id": "history",
+      "outcome": "Historical evidence remains resolvable by stable ID after it leaves everyday search.",
+      "work": [
+        {
+          "issue": "DRAFT-0023"
+        },
+        {
+          "issue": "DRAFT-0024"
+        },
+        {
+          "issue": "DRAFT-0025"
+        }
+      ],
+      "depends_on": [
+        "curation"
+      ],
+      "exit_criteria": [
+        "In a separate fixture, measure the loose corpus, seal a bounded volume and verify it from a second checkout. Keep sources until a reviewed grace period expires.",
+        "With payload download skipped, ordinary search misses a historical sentinel. Explicit history search finds the record without a card. A stable link recovers the exact bytes and source path after repacking.",
+        "Corruption, an unavailable payload or an unresolved reference stops retirement. Restore the original files without overwriting subsequent edits and compare hashes."
+      ],
+      "boundary": "Private disposable LFS fixture only. No history rewrite, production retention change or cold tier."
+    },
+    {
+      "id": "adoption-rehearsal",
+      "outcome": "A team can select a subset or a complete preset and judge whether a real pilot is warranted.",
+      "work": [
+        {
+          "issue": "DRAFT-0027"
+        },
+        {
+          "issue": "DRAFT-0028"
+        },
+        {
+          "issue": "DRAFT-0029"
+        }
+      ],
+      "depends_on": [
+        "compatible-intake",
+        "learning",
+        "history",
+        "external-compatibility"
+      ],
+      "exit_criteria": [
+        "Compare clean installs with and without each optional integration. Removing the preset preserves user configuration, history, and working standalone commands. Existing tracker selection remains intact.",
+        "Report measured footprint, failures, private access tests, restore results and coordination overhead. Record a placement recommendation or a no-go and demonstrate a single-writer rollback."
+      ],
+      "boundary": "End with a decision packet. Choosing a shared host, enrolling real users, and changing a live repository remain separate decisions."
+    }
+  ],
+  "coverage": "complete"
+}

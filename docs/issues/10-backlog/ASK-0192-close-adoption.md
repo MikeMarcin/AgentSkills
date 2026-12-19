@@ -1,0 +1,30 @@
+---
+schema: "implement-rfc.card.v1"
+id: "ASK-0192"
+title: "Close RFC-ASK-0033 against the reviewed evidence"
+status: "Backlog"
+rfcs: ["RFC-ASK-0033"]
+depends_on: ["ASK-0189","ASK-0190","ASK-0191"]
+closeout_for: ["RFC-ASK-0033"]
+metadata: {"criterion_coverage":["RFC-ASK-0033-AC01","RFC-ASK-0033-AC02","RFC-ASK-0033-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+---
+
+# Close RFC-ASK-0033 against the reviewed evidence
+
+[Qualify the toolkit in stages and preserve a way back](../../rfcs/RFC-ASK-0033-adoption.md#acceptance) · [adoption-rehearsal](../../rfcs/plans/spec-driven-development-toolkit/MILESTONES.md#adoption-rehearsal) · [Canonical plan](../../rfcs/plans/spec-driven-development-toolkit/milestone-plan.json)
+
+## Scope and acceptance
+
+Read the pilot trace and archive demonstration as separate evidence. Verify standalone operation, reversible removal, the placement decision and the explicit limits on real rollout.
+
+RFC_BASE_SHA: 533cae4ff958eea6b6a6938b467a239c661e303c
+
+The authorized execution owner records the real pre-implementation baseline before changes. The dependencies above are the planned implementation cards. Check each requirement against its exact revision and retain unresolved human, native or external obligations. A draft check cannot satisfy these rows.
+
+| Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
+|---|---|---|---|---|
+| RFC-ASK-0033-AC01 | ASK-0189 | Run the two-worker exercise end to end and reconstruct its accepted and pending facts from fresh clients. No main-branch bookkeeping commit, stale finish or missing handback is tolerated. | Not run | — |
+| RFC-ASK-0033-AC02 | ASK-0190 | Install each core alone, then compose and remove the preset. An unavailable optional adapter does not break unrelated operations. An incompatible required record blocks only its action. | Not run | — |
+| RFC-ASK-0033-AC03 | ASK-0191 | Rehearse a restore and reverse export. Record measured costs and a reasoned placement or no-go decision with outstanding owner choices. Real access, endpoints and live writer selection remain unchanged. | Not run | — |
+
+Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.

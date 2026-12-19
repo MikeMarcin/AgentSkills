@@ -1,0 +1,309 @@
+{
+  "pack": "spec-driven-development-toolkit",
+  "draft_version": 1,
+  "entrypoint": "IMPLEMENTATION_PROMPT.md",
+  "index": "INDEX.md",
+  "milestone_plan": "milestone-plan.json",
+  "files": [
+    {
+      "path": "ADR.md",
+      "bytes": 1605,
+      "sha256": "777e3aa6292c6f5cab28778ca8ac866a0eb69da6af271fa775411ac26724da5e"
+    },
+    {
+      "path": "BRIEFS.md",
+      "bytes": 3570,
+      "sha256": "a2f5a6cfe86f4dc94084656ab7994ecf4decc9c7ae03ca3dd25be567323c830e"
+    },
+    {
+      "path": "DECISIONS.md",
+      "bytes": 8228,
+      "sha256": "66c8c7f617bf8982d3690b71e3df60d83c46be6cfa0d68a618d56f53a6513561"
+    },
+    {
+      "path": "DRAFT-CHECKS.json",
+      "bytes": 13329,
+      "sha256": "37d0c3877b7d1930eb7ddadb37fdc6dd39ce5a8ca9bc64bff783137d24faa24c"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "bytes": 1966,
+      "sha256": "73c46fab42011f8314fd9c01481cd175774985df469a5d19b9d5eb071e1521ad"
+    },
+    {
+      "path": "IMPLEMENTATION_PROMPT.md",
+      "bytes": 4133,
+      "sha256": "bf56a0d509e8576018be00c9b492ba55b0e45fac19332d708c8251914b1b607a"
+    },
+    {
+      "path": "INDEX.md",
+      "bytes": 10176,
+      "sha256": "360076a4aa5b0af7df4fa21b2036e6de10837d6f0faad6d8f1e7a818da03b443"
+    },
+    {
+      "path": "MILESTONES.md",
+      "bytes": 6940,
+      "sha256": "d91737945df1dd985c3b5e20cda7ed4b1817dc97cf79d2ea1b566b7de0fecb19"
+    },
+    {
+      "path": "PILOT.md",
+      "bytes": 8036,
+      "sha256": "488b7c0223a7908084c138dbb1d8c6faf106d5712e6e618b707cdb45754b13e7"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3745,
+      "sha256": "c79128909089cb4d021c80ddef6ecd7b70ce181f69dce830bce906eb72c8f5a1"
+    },
+    {
+      "path": "ROLLOUT.md",
+      "bytes": 6748,
+      "sha256": "59cd9394204a849fa296776fb4f65441d9165a63bef4beb5cbf1b01c0f8ae77f"
+    },
+    {
+      "path": "SOURCE_MAP.md",
+      "bytes": 7779,
+      "sha256": "f521e6eecea05227881451fa945e84782b3e341fd4cf21c7d374c226b2272441"
+    },
+    {
+      "path": "TRACKERS.md",
+      "bytes": 7011,
+      "sha256": "4572f2a05aaa135686ce9ad7d7a3833eb8e01b0b8ab4599d927e174b26efe16a"
+    },
+    {
+      "path": "evidence/REFERENCE-CASES.md",
+      "bytes": 3481,
+      "sha256": "81156f75a5d7c156de10525b664def64c98a70cb8fbc1c8c618723a79e748f07"
+    },
+    {
+      "path": "evidence/SOURCE-HASHES.json",
+      "bytes": 10304,
+      "sha256": "ae334455f5b359b3e09ab5aa81ad5beec232a15ee4a62cf03b1707de0e11d8bc"
+    },
+    {
+      "path": "issue-card.schema.json",
+      "bytes": 3738,
+      "sha256": "65f42d73b0ec9e030610a2bce99164e0aa9199e1a6dc022502679425a60cf76c"
+    },
+    {
+      "path": "issues/DRAFT-0001-single-issue.md",
+      "bytes": 1025,
+      "sha256": "7ae093ea6e254f1686294cfb2aff3a60bc3ca37d3de5f1532771f74712166f6a"
+    },
+    {
+      "path": "issues/DRAFT-0002-spec-entry.md",
+      "bytes": 1118,
+      "sha256": "0e9dced4a1921b7f14dbbabf8bf257624ae7390b91ffcabb10bb9f78b07339b4"
+    },
+    {
+      "path": "issues/DRAFT-0003-amend.md",
+      "bytes": 1080,
+      "sha256": "66c54f48afacfc0ad4bf6594c8b4c3ade42f946c23a33fa7f07ae754a0c22f6c"
+    },
+    {
+      "path": "issues/DRAFT-0004-close-issue-first.md",
+      "bytes": 2364,
+      "sha256": "56d6c56ed0b62b0fd92987e5b01217c28f71015b952f5a5dcfefd936d45ace38"
+    },
+    {
+      "path": "issues/DRAFT-0005-allocate.md",
+      "bytes": 1214,
+      "sha256": "bc2a5a3fc66df939cb58dc4768bd929122d195081962d129968cb218dba6faa5"
+    },
+    {
+      "path": "issues/DRAFT-0006-claim.md",
+      "bytes": 1127,
+      "sha256": "19291e402ce82d1173877377da2db102f5a0af7973ecb7ff84217c01093f6ed7"
+    },
+    {
+      "path": "issues/DRAFT-0007-edges.md",
+      "bytes": 1138,
+      "sha256": "e87e19226ee9cec66bc718a8e33e6ea4c4a3fb14031f1e6e116915accba61b4f"
+    },
+    {
+      "path": "issues/DRAFT-0008-switch.md",
+      "bytes": 1144,
+      "sha256": "307777d1b0fdcdb358710e14594c82019d94ba966311d9bb606d39b221f837c9"
+    },
+    {
+      "path": "issues/DRAFT-0009-close-shared-state.md",
+      "bytes": 2967,
+      "sha256": "3af692ef9235b272fffb2c390d5990a4cddbbb54c0854c14681dda12af709b64"
+    },
+    {
+      "path": "issues/DRAFT-0010-review.md",
+      "bytes": 1188,
+      "sha256": "1abdce4655407256a2d1af155f2c98017e85f6da886e5be0007e9dfb7ba0c45c"
+    },
+    {
+      "path": "issues/DRAFT-0011-handback.md",
+      "bytes": 1201,
+      "sha256": "0be9342b15bdfc5c7b358d1607384e65a005f948b239afc60703b60fcc0fb15b"
+    },
+    {
+      "path": "issues/DRAFT-0012-close-attended-review.md",
+      "bytes": 2434,
+      "sha256": "935975f90fdaff2646e1364481c0246a6de97bb6ef94b11fe95ee750e1555309"
+    },
+    {
+      "path": "issues/DRAFT-0013-install-docs.md",
+      "bytes": 1042,
+      "sha256": "3174ec8d106964f6a348a3d39e479b0e6cc18384aeb549eff34802cbe6f34a7e"
+    },
+    {
+      "path": "issues/DRAFT-0014-discover.md",
+      "bytes": 1080,
+      "sha256": "e514666dcc5f04c370ea07f26b51f1730caa79d60e67a57a3dd0d3f2a1678c15"
+    },
+    {
+      "path": "issues/DRAFT-0015-current-spec.md",
+      "bytes": 973,
+      "sha256": "5c0537bf60512230af82eea894d7069ce507b66ac1c584330d693a79b15369da"
+    },
+    {
+      "path": "issues/DRAFT-0016-close-agentdocs.md",
+      "bytes": 2392,
+      "sha256": "d4773f87dd3077816993a4e3f2597d4d81b4929276dd33c058afda815815ea94"
+    },
+    {
+      "path": "issues/DRAFT-0017-discover-goal.md",
+      "bytes": 1003,
+      "sha256": "ac83dfcd72f507bd75c7ed0a5830903579b349cdbcc7834d230c27b090cdf756"
+    },
+    {
+      "path": "issues/DRAFT-0018-optimize.md",
+      "bytes": 1012,
+      "sha256": "0424856c24655749ab6daeb333f5b818a7ec2986ec647d9a4500aba6e58c17ec"
+    },
+    {
+      "path": "issues/DRAFT-0019-results.md",
+      "bytes": 1104,
+      "sha256": "61e36e40cc6a6da47b005f9d5bce20411c69831df7a7eb1a5b4578a8c6b4169a"
+    },
+    {
+      "path": "issues/DRAFT-0020-close-improvement.md",
+      "bytes": 2103,
+      "sha256": "97a67e2eeea855bced13e237af00246ac882aca62482605244cd0c2e73206d89"
+    },
+    {
+      "path": "issues/DRAFT-0021-curator-module.md",
+      "bytes": 1054,
+      "sha256": "1fa90a17634272d3ba7adb0aa97f0fba09895ba0e497e4a2352aba6de653440b"
+    },
+    {
+      "path": "issues/DRAFT-0022-supersession.md",
+      "bytes": 1096,
+      "sha256": "56a9ea75dc422bee158379a678d3b9e883a5b3b8b00262942dadb80de38b7e22"
+    },
+    {
+      "path": "issues/DRAFT-0023-volumes.md",
+      "bytes": 1234,
+      "sha256": "de398c41a80b9cd4769eddef35d4a289698d74f24bfa253cd765cf0ad5db101e"
+    },
+    {
+      "path": "issues/DRAFT-0024-restore.md",
+      "bytes": 1152,
+      "sha256": "ae3f4e6808e5aa9e0850cbe132df67fdff5321b58df71255842f3772fea7d2e0"
+    },
+    {
+      "path": "issues/DRAFT-0025-close-curator.md",
+      "bytes": 2721,
+      "sha256": "a461f405f664f3b70769a9faaa192264586d88bc1e5104480e5ea7a2e7724be1"
+    },
+    {
+      "path": "issues/DRAFT-0026-pilot.md",
+      "bytes": 1167,
+      "sha256": "8c0bbfe60ed449369b20bdc324f34b298cadb29115006fda051185a1e478a90e"
+    },
+    {
+      "path": "issues/DRAFT-0027-preset.md",
+      "bytes": 1151,
+      "sha256": "85db992fe630d5dfe9380a23763b073ba7211c52cf5352e12db332dbaf03e0bd"
+    },
+    {
+      "path": "issues/DRAFT-0028-placement.md",
+      "bytes": 1109,
+      "sha256": "790596a5bb62c741756c484ff3189a1256b11c547b8097a93c128c7864c04281"
+    },
+    {
+      "path": "issues/DRAFT-0029-close-adoption.md",
+      "bytes": 2161,
+      "sha256": "9f67e040da1ef328d40c4d870e080e6827f6bcf3c3c9e7a0e36836ce048bacd0"
+    },
+    {
+      "path": "issues/DRAFT-0030-tracker-selection.md",
+      "bytes": 1170,
+      "sha256": "561562a2b3c1ca9f5d7be21b289d280ef335eea2ec0e2609c2c67b01408c4f9c"
+    },
+    {
+      "path": "issues/DRAFT-0031-tracker-roundtrip.md",
+      "bytes": 1238,
+      "sha256": "62fbee876351a4e25dca20aec02efe8aa6def56b2ef5d946614e01c567b18c40"
+    },
+    {
+      "path": "issues/DRAFT-0032-tracker-capabilities.md",
+      "bytes": 1121,
+      "sha256": "cd182e582936405d754f949e004f54095ff2b00caf587e63321dcd57b8e875b5"
+    },
+    {
+      "path": "issues/DRAFT-0033-close-external-trackers.md",
+      "bytes": 2540,
+      "sha256": "e6ee6998a6dc73c26eb7ab5bbd3c674b5ba6486822ea35ebf15c4e3195706d0e"
+    },
+    {
+      "path": "milestone-plan.json",
+      "bytes": 9959,
+      "sha256": "d217be6cc6f21755bec71ef2b6256c6cd243c0eac7ccf34e10c6f7bb1f7a1184"
+    },
+    {
+      "path": "milestone-plan.schema.json",
+      "bytes": 4474,
+      "sha256": "b146094d7dbd335f45b8c2ec8fc7cc0b3c059ad6e92621e2f79f120d7792146d"
+    },
+    {
+      "path": "packet-index.json",
+      "bytes": 11559,
+      "sha256": "e65c12a01648a514319b5545a11c79b3bfde0b14437a6ed923045c185fc6ae5a"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0001-issue-first.md",
+      "bytes": 6099,
+      "sha256": "0261eaf90f4c7942531b8f9616bd2728be51933723c1308b0ce9c5f023f69810"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0002-shared-state.md",
+      "bytes": 11649,
+      "sha256": "d0892ecfcd31e0dbf2ac5e8e741833ac72a10e6380902cf1550caafc32172f5e"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0003-attended-review.md",
+      "bytes": 6583,
+      "sha256": "4282fef904e5dab98e5054359625a1a375b442e42833a2612d14be4d205d0562"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0004-agentdocs.md",
+      "bytes": 5496,
+      "sha256": "8f1968243ff018fb552d9045d1bc82dfaf872f45469f5e5d274ef280ec200a56"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0005-improvement.md",
+      "bytes": 4794,
+      "sha256": "cf53ac42751c23bc8607edbf969c18b5454858b1b867509d6e97bc16eb5a6ce1"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0006-curator.md",
+      "bytes": 9077,
+      "sha256": "06d399f9bcec1bc31c7a00ad2c11b37a5092127cbd8a5a8fdacd194cb867c513"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0007-adoption.md",
+      "bytes": 5419,
+      "sha256": "8eaea8faa16cc8b97562b63c602409868412de97a50663c8d102092996a5ff4e"
+    },
+    {
+      "path": "rfcs/RFC-DRAFT-0008-external-trackers.md",
+      "bytes": 8254,
+      "sha256": "96456b9233966d8a8ab44cc905d86190e4e3fa9a955603a950f2a2b9349e9603"
+    }
+  ]
+}

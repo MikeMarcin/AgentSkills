@@ -1,0 +1,265 @@
+{
+  "schema": "implement-rfc.milestone-plan.v1",
+  "id": "spec-driven-development-toolkit",
+  "scope": {
+    "rfcs": [
+      "RFC-ASK-0027",
+      "RFC-ASK-0028",
+      "RFC-ASK-0029",
+      "RFC-ASK-0030",
+      "RFC-ASK-0031",
+      "RFC-ASK-0032",
+      "RFC-ASK-0033",
+      "RFC-ASK-0034"
+    ],
+    "issues": [
+      "ASK-0164",
+      "ASK-0165",
+      "ASK-0166",
+      "ASK-0167",
+      "ASK-0168",
+      "ASK-0169",
+      "ASK-0170",
+      "ASK-0171",
+      "ASK-0172",
+      "ASK-0173",
+      "ASK-0174",
+      "ASK-0175",
+      "ASK-0176",
+      "ASK-0177",
+      "ASK-0178",
+      "ASK-0179",
+      "ASK-0180",
+      "ASK-0181",
+      "ASK-0182",
+      "ASK-0183",
+      "ASK-0184",
+      "ASK-0185",
+      "ASK-0186",
+      "ASK-0187",
+      "ASK-0188",
+      "ASK-0189",
+      "ASK-0190",
+      "ASK-0191",
+      "ASK-0192",
+      "ASK-0193",
+      "ASK-0194",
+      "ASK-0195",
+      "ASK-0196"
+    ]
+  },
+  "milestones": [
+    {
+      "id": "two-workers",
+      "outcome": "Two workers can take a single issue from a portable draft through an exact review handback and find the evidence again.",
+      "work": [
+        {
+          "issue": "ASK-0164"
+        },
+        {
+          "issue": "ASK-0168"
+        },
+        {
+          "issue": "ASK-0169"
+        },
+        {
+          "issue": "ASK-0173"
+        },
+        {
+          "issue": "ASK-0174"
+        },
+        {
+          "issue": "ASK-0170"
+        },
+        {
+          "issue": "ASK-0175"
+        },
+        {
+          "issue": "ASK-0189"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Two independent worktrees share one isolated SQLite service. Replay a lost pack response after an ad hoc filing and recover the original IDs and authored milestone identity. Both workers resolve the unmerged card.",
+        "Race two sessions of one account. Exactly one wins. Lose a reply, reassign explicitly and reject the old writer even after replay. Offline reads identify their age and no new shared claim succeeds.",
+        "Push a bounded decision to a human. Recover the same handback after a dropped acknowledgement. A fresh session finds the reviewed bytes without chat. A review-dependent edge opens and a landing-dependent edge stays shut."
+      ],
+      "boundary": "One project with synthetic inputs and a local private endpoint. A second authorized machine may replace the second worktree. No production cutover, automatic merge or hosted service."
+    },
+    {
+      "id": "external-compatibility",
+      "outcome": "An existing project or personal external tracker continues to work with the shared backend absent.",
+      "work": [
+        {
+          "issue": "ASK-0193"
+        },
+        {
+          "issue": "ASK-0194"
+        },
+        {
+          "issue": "ASK-0195"
+        },
+        {
+          "issue": "ASK-0196"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Run the unchanged project and personal paths with no service. Keep remembered bindings, source and tracker isolation, workflow operations and authoritative ownership, including recovery from a changed branch or interrupted handoff.",
+        "Exercise supported pack and individual-issue round trips. Preserve IDs, provider links, private provenance and outstanding work. Refuse an unsupported or lossy operation without allocating a second issue.",
+        "Compare reported capabilities with observed behavior and permissions. An advisory, read-only or unverified backend never promises exclusive claims. Unknown outcomes cannot trigger dual writes."
+      ],
+      "boundary": "Independent compatibility requirement. Inventory installed providers and preserve their actual capabilities. No new provider, service enrollment or forced migration."
+    },
+    {
+      "id": "compatible-intake",
+      "outcome": "Existing and proposed skill names reach the same authored work, and operators can rehearse an authority change without double allocation.",
+      "work": [
+        {
+          "issue": "ASK-0165"
+        },
+        {
+          "issue": "ASK-0166"
+        },
+        {
+          "issue": "ASK-0167"
+        },
+        {
+          "issue": "ASK-0171"
+        },
+        {
+          "issue": "ASK-0172"
+        }
+      ],
+      "depends_on": [
+        "two-workers"
+      ],
+      "exit_criteria": [
+        "Old invocations preserve scope and permissions. A new invocation resumes the same group after a remap and restart. Malformed or competing plans remain unresolved.",
+        "A discovery is filed independently. A justified amendment retains prior evidence and rebinds only affected work. An unapproved scope change stays out.",
+        "On a disposable legacy board, reconcile counters, burned IDs and active writers, reject a second allocator and rehearse a verified reverse export with no reused ID."
+      ],
+      "boundary": "Compatibility and recovery rehearsal only. Leave other projects and all live boards untouched."
+    },
+    {
+      "id": "guidance",
+      "outcome": "A maintainer can install AgentDocs alone and review a standing contract change beside code.",
+      "work": [
+        {
+          "issue": "ASK-0176"
+        },
+        {
+          "issue": "ASK-0177"
+        },
+        {
+          "issue": "ASK-0178"
+        },
+        {
+          "issue": "ASK-0179"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "In two unlike repositories, a second scaffold is empty. The same path and task select the same current sources with reasons. Missing links, conflicting instructions and lost source anchors are visible.",
+        "Review a Markdown contract diff and a separate rationale. Switch branches and rebuild without a service, private templates, Curator, LFS or an index committed to Git."
+      ],
+      "boundary": "Independent local tool. The optional repository adapter keeps existing checks available."
+    },
+    {
+      "id": "learning",
+      "outcome": "An investigator can end a discovery pass or a focused experiment with a reusable, appropriately qualified result.",
+      "work": [
+        {
+          "issue": "ASK-0180"
+        },
+        {
+          "issue": "ASK-0181"
+        },
+        {
+          "issue": "ASK-0182"
+        },
+        {
+          "issue": "ASK-0183"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "A goal produces a short issue trail with dispositions and a stop decision. Trials alone leave no backlog.",
+        "An optimization honors a predeclared stop rule, records a material result and a bounded failure, distinguishes measurement from landing and retrieves both by workload alone."
+      ],
+      "boundary": "Plain record files and optional filing. No automatic scope expansion or performance promise."
+    },
+    {
+      "id": "curation",
+      "outcome": "A maintainer can review why a conclusion should change without losing the evidence behind it.",
+      "work": [
+        {
+          "issue": "ASK-0184"
+        },
+        {
+          "issue": "ASK-0185"
+        }
+      ],
+      "depends_on": [
+        "guidance"
+      ],
+      "exit_criteria": [
+        "Enable Curator with plain paths only, then with a read-only review export. Both produce reviewable proposals with source identities. The same input twice has no extra effect.",
+        "A backend added after a negative report appears in current guidance. The old claim stays historical with its conditions. Conflicting evidence is surfaced and age alone promotes or discards nothing."
+      ],
+      "boundary": "Optional AgentDocs module. No archive removal or live adapter required."
+    },
+    {
+      "id": "history",
+      "outcome": "Historical evidence remains resolvable by stable ID after it leaves everyday search.",
+      "work": [
+        {
+          "issue": "ASK-0186"
+        },
+        {
+          "issue": "ASK-0187"
+        },
+        {
+          "issue": "ASK-0188"
+        }
+      ],
+      "depends_on": [
+        "curation"
+      ],
+      "exit_criteria": [
+        "In a separate fixture, measure the loose corpus, seal a bounded volume and verify it from a second checkout. Keep sources until a reviewed grace period expires.",
+        "With payload download skipped, ordinary search misses a historical sentinel. Explicit history search finds the record without a card. A stable link recovers the exact bytes and source path after repacking.",
+        "Corruption, an unavailable payload or an unresolved reference stops retirement. Restore the original files without overwriting subsequent edits and compare hashes."
+      ],
+      "boundary": "Private disposable LFS fixture only. No history rewrite, production retention change or cold tier."
+    },
+    {
+      "id": "adoption-rehearsal",
+      "outcome": "A team can select a subset or a complete preset and judge whether a real pilot is warranted.",
+      "work": [
+        {
+          "issue": "ASK-0190"
+        },
+        {
+          "issue": "ASK-0191"
+        },
+        {
+          "issue": "ASK-0192"
+        }
+      ],
+      "depends_on": [
+        "compatible-intake",
+        "learning",
+        "history",
+        "external-compatibility"
+      ],
+      "exit_criteria": [
+        "Compare clean installs with and without each optional integration. Removing the preset preserves user configuration, history, and working standalone commands. Existing tracker selection remains intact.",
+        "Report measured footprint, failures, private access tests, restore results and coordination overhead. Record a placement recommendation or a no-go and demonstrate a single-writer rollback."
+      ],
+      "boundary": "End with a decision packet. Choosing a shared host, enrolling real users, and changing a live repository remain separate decisions."
+    }
+  ],
+  "coverage": "complete",
+  "unplanned_work": []
+}
