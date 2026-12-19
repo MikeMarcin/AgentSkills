@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0173"
 title: "Put an exact candidate in a human decision inbox"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0029"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0029-AC01","RFC-ASK-0029-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
