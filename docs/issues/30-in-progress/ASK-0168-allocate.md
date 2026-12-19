@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0168"
 title: "Resolve both intake paths to one stable Git locator"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0028"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC01","RFC-ASK-0028-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
