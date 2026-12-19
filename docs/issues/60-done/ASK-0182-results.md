@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0182"
 title: "Recover a useful negative result or an unlanded win"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0031"]
 depends_on: ["ASK-0181"]
 metadata: {"criterion_coverage":["RFC-ASK-0031-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0031-AC03","outcome":"pass","revision":"19dc27f067b4f7b532c6e34e672679369ab6827f","evidence":{"kind":"observation","detail":"test_retrieval returned a rejected and uncommitted qualified result by workload and attached only the intended landing. A local projection of the supplied historical case was found by receiver sparse changes 2048 with unknown landing."}}]
 ---
 
 # Recover a useful negative result or an unlanded win
