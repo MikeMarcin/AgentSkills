@@ -23,9 +23,13 @@ The authorized execution owner records the real pre-implementation baseline befo
 
 | Criterion | Primary card | Required observation | Outcome | Evidence and implementation revision |
 |---|---|---|---|---|
-| RFC-ASK-0030-AC01 | ASK-0176 | Install on a small non-AITO repository and a multi-project fixture. Preview twice, apply once, rerun and verify no overwritten instructions, unrelated files, required service or archive dependencies. | Not run | — |
-| RFC-ASK-0030-AC02 | ASK-0177 | For one path and two tasks, show the exact applicable sources in a fresh worktree and after an uncommitted edit. A conflicting rule exposes both authorities and an old cache cannot override the files. | Not run | — |
-| RFC-ASK-0030-AC03 | ASK-0177 | Introduce a broken local target and a changed source anchor. Focused validation identifies each location and executes no document command. A legitimate branch update clears the finding after review. | Not run | — |
-| RFC-ASK-0030-AC04 | ASK-0178 | Review a contract change as one ordinary Markdown diff with its code. A checkout of the previous revision still describes the previous behavior, and a linked ADR explains the choice. | Not run | — |
+| RFC-ASK-0030-AC01 | ASK-0176 | Install on a small non-AITO repository and a multi-project fixture. Preview twice, apply once, rerun and verify no overwritten instructions, unrelated files, required service or archive dependencies. | Passed | test_guidance.test_clean_install, two offline environments, two previews, guarded apply and no-op replay (4c396f206c894634a67167b0998ceb400e480eb7) |
+| RFC-ASK-0030-AC02 | ASK-0177 | For one path and two tasks, show the exact applicable sources in a fresh worktree and after an uncommitted edit. A conflicting rule exposes both authorities and an old cache cannot override the files. | Passed | test_current, two tasks and worktrees, conflicting working edit and revision read (fee6b6cbae61cc39be3f6ca5d6de703ab6a3b955) |
+| RFC-ASK-0030-AC03 | ASK-0177 | Introduce a broken local target and a changed source anchor. Focused validation identifies each location and executes no document command. A legitimate branch update clears the finding after review. | Passed | test_current, invalid links and source anchor diagnosed without executing text (fee6b6cbae61cc39be3f6ca5d6de703ab6a3b955) |
+| RFC-ASK-0030-AC04 | ASK-0178 | Review a contract change as one ordinary Markdown diff with its code. A checkout of the previous revision still describes the previous behavior, and a linked ADR explains the choice. | Passed | test_contract_diff, two working contracts and separate ADR in ordinary branch diff (5d91e6f66513f789f3b79fed44be0da22ff1df65) |
 
 Keep the RFC open if any required observation is missing. Record integration identity and any remaining follow-ups in the live closeout only.
+
+## Execution record
+
+Closeout review runtime: direct primary self-review. No independent reviewer or host loading claim.
