@@ -47,7 +47,7 @@ Reuse Attended Review's existing preparation and handback paths. Start with a pr
 ## Work and implementation handoff
 
 - [ASK-0173](../issues/60-done/ASK-0173-review.md) · Put an exact candidate in a human decision inbox
-- [ASK-0174](../issues/30-in-progress/ASK-0174-handback.md) · Recover and search a handback from a fresh session
+- [ASK-0174](../issues/60-done/ASK-0174-handback.md) · Recover and search a handback from a fresh session
 - [ASK-0175](../issues/10-backlog/ASK-0175-close-attended-review.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.

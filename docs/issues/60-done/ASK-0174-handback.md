@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0174"
 title: "Recover and search a handback from a fresh session"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0029"]
 depends_on: ["ASK-0173"]
 metadata: {"criterion_coverage":["RFC-ASK-0029-AC03","RFC-ASK-0029-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0029-AC03","outcome":"pass","revision":"d1b191dfb53c2e41a7800b5200f17f8ce26089a8","evidence":{"kind":"observation","detail":"test_review_inbox.Inbox.test_handback used the producer JSON reader, dropped acknowledgement, verified one archive on retry, preserved a withdrawal and prior evidence, rejected a conflicting destination and filtered by bound project and recipient. The real human pilot is separate."}},{"criterion":"RFC-ASK-0029-AC04","outcome":"pass","revision":"d1b191dfb53c2e41a7800b5200f17f8ce26089a8","evidence":{"kind":"observation","detail":"test_review_inbox.Inbox.test_handback used the producer JSON reader, dropped acknowledgement, verified one archive on retry, preserved a withdrawal and prior evidence, rejected a conflicting destination and filtered by bound project and recipient. The real human pilot is separate."}}]
 ---
 
 # Recover and search a handback from a fresh session
