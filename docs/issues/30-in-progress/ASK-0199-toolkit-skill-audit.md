@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0199"
 title: "Improve skill selection, handoffs and evaluation across the specification toolkit"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"origin":"Specification toolkit skill audit","criterion_coverage":["AC01","AC02","AC03"]}
