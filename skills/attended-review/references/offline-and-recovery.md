@@ -70,3 +70,7 @@ Lock and preparation recovery (crash steps only, not routine checkpoints):
   command tree through the native process adapter, then record
   `resume-development --candidate ID --preparation-stopped` (never use it as a
   shortcut while a live controller is running).
+
+For a protected standalone decision packet, use the optional
+[private local inbox](private-inbox.md) to deduplicate requests and retain
+searchable immutable Hand Back snapshots alongside the producer archive.

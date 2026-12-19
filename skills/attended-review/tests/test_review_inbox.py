@@ -103,3 +103,40 @@ class Inbox(unittest.TestCase):
         inbox.notify(self.s, self.box, self.scope, ["retry"])
         self.assertEqual(len(list(self.box.glob("request-*.json"))), 2)
         self.assertTrue(all(not c["decision"] for c in self.s.status()["candidates"]))
+
+    def test_handback(self):
+        from unittest.mock import patch
+
+        self.verdict()
+        self.s.hand_back()
+        out = inbox.freeze(self.s, self.scope)
+        original = inbox.store
+
+        def interrupted(path, data):
+            if path.suffix == ".ack":
+                raise OSError("lost reply")
+            original(path, data)
+
+        with patch.object(inbox, "store", interrupted), self.assertRaises(OSError):
+            inbox.deliver(out, self.box, self.scope)
+        self.assertFalse(out.with_suffix(".ack").exists())
+        receipt = inbox.deliver(out, self.box, self.scope)
+        self.assertEqual(receipt, inbox.deliver(out, self.box, self.scope))
+        self.assertEqual(len(list(self.box.glob("*.archive"))), 1)
+        self.verdict("withdrawn", "new")
+        self.s.hand_back()
+        second = inbox.freeze(self.s, self.scope)
+        inbox.deliver(second, self.box, self.scope)
+        results = inbox.search(self.box, "demo", "owner", "lost reply")
+        self.assertEqual([x["outcome"] for x in results], ["accept", "pending"])
+        self.assertEqual([x["latest_snapshot"] for x in results], [False, True])
+        self.assertEqual(results[0]["landing"], "unknown")
+        with self.assertRaises(ValueError):
+            inbox.search(self.box, "another", "owner", "")
+        with self.assertRaises(ValueError):
+            inbox.search(self.box, "demo", "visitor", "")
+        target = self.box / second.name
+        target.write_bytes(b"conflict")
+        with self.assertRaises(ValueError):
+            inbox.deliver(second, self.box, self.scope)
+        self.assertEqual(target.read_bytes(), b"conflict")

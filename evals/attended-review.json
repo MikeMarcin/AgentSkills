@@ -75,6 +75,16 @@
         "references/hub-publication.md",
         "references/offline-and-recovery.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "A private offline snapshot reached its folder, but the receipt was lost. A correction is pending.",
+      "expected_output": "Recover the exact archive first.",
+      "assertions": [
+        "Verify origin, session, audience and digest.",
+        "Replay identical bytes and refuse a divergent destination.",
+        "Keep superseded verdicts distinct from current eligibility and landing."
+      ]
     }
   ]
 }
