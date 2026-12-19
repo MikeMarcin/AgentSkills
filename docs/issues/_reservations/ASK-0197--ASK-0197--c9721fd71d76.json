@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0197"
+  ],
+  "reserve_for": "spec-toolkit-superset",
+  "purpose": "",
+  "created": "2026-12-19T16:52:11.570413+00:00",
+  "base": "7872bd9ad1ba1cc78e17e9f8a7cb69d7bb98b534"
+}
