@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0200"
 title: "Use SDD names for the shared engineering roles"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"origin":"SDD role naming follow-up","criterion_coverage":["AC01","AC02","AC03"]}
