@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0030"
 title: "Install AgentDocs in an unfamiliar repository"
-status: Implementing
+status: Auto-Verified
 metadata: {"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0034"
 title: "Keep the existing external tracker and report its real capabilities"
-status: Implementing
+status: Auto-Verified
 metadata: {"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
 ---
 
