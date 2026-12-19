@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0174"
 title: "Recover and search a handback from a fresh session"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0029"]
 depends_on: ["ASK-0173"]
 metadata: {"criterion_coverage":["RFC-ASK-0029-AC03","RFC-ASK-0029-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
