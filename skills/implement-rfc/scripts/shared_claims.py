@@ -86,7 +86,11 @@ def transition(state, actor, role, r, config):
         state["epoch"] = uuid.uuid4().hex
         for item in state["items"].values():
             if item["owner"]:
+                # A restore fences the old worker. It cannot resolve a pending review.
+                paused = item["status"] == "paused"
                 relinquish(item)
+                if paused:
+                    item["status"] = "paused"
                 item["version"] += 1
         return dict(epoch=state["epoch"], reason=r["reason"])
     cid = r["id"]

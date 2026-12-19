@@ -58,3 +58,25 @@ current ownership. An offline snapshot has an age and grants no authority.
    pass the integration ref, resulting commit, `--path`, evidence and reason.
    Stop affected writes when evidence cannot be refreshed. This local adapter
    does not poll the origin, merge, or prove the content of check reports.
+
+## Rehearse the writer switch
+
+From a source checkout with the companion draft tool, run
+`python3 -m unittest test_legacy_rehearsal` in the tests directory.
+The course accepts no project argument. It creates an isolated single-prefix
+Git board, its own temporary service and separate staging repository. It
+requires complete history, reconciled owners and a clean single worktree.
+Keep production enrollment and remote publication out of this exercise.
+
+The course holds the legacy board lock across the switch. Only the selected
+store can serve its verified seed while that lock contains the reviewed
+configuration digest. Read the reverse projection before enabling writes.
+Compare the full journal, high water, locators, original paths, pending
+candidates and reservations before restoring. Advance the epoch before
+resuming workers. Preserve unrepresentable edges as explicit blockers.
+Stop the service and compare the projected board before releasing the
+legacy lock. A mismatch leaves the fixture frozen until disposal.
+
+This cooperative test cannot fence arbitrary Git writes, other clones,
+old adapters or a hostile local user. Multiple prefixes, distributed clients,
+external tracker migrations and real writer selection remain unqualified.

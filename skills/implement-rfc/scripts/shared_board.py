@@ -144,6 +144,7 @@ def transaction(db, config, actor, request):
                 "wrong authority",
             )
             require(role in ("worker", "coordinator"), "read only")
+            check_writer(config)
             if action in shared_claims.ACTIONS:
                 effect = shared_claims.transition(state, actor, role, request, config)
             else:
@@ -178,6 +179,52 @@ def receive(conn):
     return json.loads(data)
 
 
+def check_writer(cfg):
+    # Only the disposable cutover course enrolls a legacy board. A missing
+    # or frozen lock never re-enables this writer, even after a restart.
+    if "rehearsal" in cfg:
+        lock = Path(cfg["rehearsal"]["lock"])
+        require(
+            lock.is_file()
+            and not lock.is_symlink()
+            and lock.read_text() == digest(encode(cfg)),
+            "shared writer fenced",
+        )
+
+
+def initialize(db, cfg, seed=None):
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS realm(data BLOB)")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS operations(actor,key,fingerprint,receipt,PRIMARY KEY(actor,key))"
+        )
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT data FROM realm").fetchone()
+        if row:
+            require(
+                seed is None
+                and json.loads(row[0])["configuration"] == digest(encode(cfg)),
+                "changed authority configuration",
+            )
+            return
+        if "rehearsal" in cfg:
+            require(
+                seed and digest(encode(seed)) == cfg["rehearsal"]["snapshot"],
+                "verified legacy snapshot required",
+            )
+        state = dict(
+            configuration=digest(encode(cfg)),
+            realm=cfg["realm"],
+            project=cfg["project"],
+            prefix=cfg["prefix"],
+            epoch=uuid.uuid4().hex,
+            next=cfg["next"],
+            items=seed or {},
+            sources={},
+        )
+        db.execute("INSERT INTO realm VALUES(?)", (encode(state),))
+
+
 def serve(directory):
     # One socket per assigned session. Local OS account and private directory
     # are the trust boundary. The client cannot set actor or role in the payload.
@@ -188,6 +235,12 @@ def serve(directory):
     )
     cfg = json.loads((directory / "config.json").read_text())
     require(re.fullmatch("[A-Z]{2,8}", cfg["prefix"]), "invalid prefix")
+    if "rehearsal" in cfg:
+        require(
+            str(directory.resolve()) == cfg["rehearsal"]["directory"],
+            "unselected store",
+        )
+        check_writer(cfg)
     with ExitStack() as stack:
         selector = stack.enter_context(selectors.DefaultSelector())
         for actor in cfg["sessions"]:
@@ -200,35 +253,7 @@ def serve(directory):
             selector.register(sock, selectors.EVENT_READ, actor)
         db = sqlite3.connect(directory / "board.sqlite")
         stack.callback(db.close)
-        with db:
-            db.execute("CREATE TABLE IF NOT EXISTS realm(data BLOB)")
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS operations(actor,key,fingerprint,receipt,PRIMARY KEY(actor,key))"
-            )
-            row = db.execute("SELECT data FROM realm").fetchone()
-            if row:
-                require(
-                    json.loads(row[0])["configuration"] == digest(encode(cfg)),
-                    "changed authority configuration",
-                )
-            else:
-                db.execute(
-                    "INSERT INTO realm VALUES(?)",
-                    (
-                        encode(
-                            dict(
-                                configuration=digest(encode(cfg)),
-                                realm=cfg["realm"],
-                                project=cfg["project"],
-                                prefix=cfg["prefix"],
-                                epoch=uuid.uuid4().hex,
-                                next=cfg["next"],
-                                items={},
-                                sources={},
-                            )
-                        ),
-                    ),
-                )
+        initialize(db, cfg)
         print("ready", flush=True)
         while True:
             for key, _ in selector.select():
