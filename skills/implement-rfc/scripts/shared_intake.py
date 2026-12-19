@@ -167,6 +167,7 @@ def publication(root, source, reservation, ref, commit):
         docs[fields["id"]] = dict(
             locator=locator,
             depends_on=fields.get("depends_on", []),
+            edges=fields.get("metadata", {}).get("edges", []),
             external=fields.get("external_depends_on", []),
         )
     return dict(namespace=info["namespace"], documents=docs)

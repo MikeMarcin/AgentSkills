@@ -103,3 +103,6 @@ provider exporter. Refuse restricted or lossy transfer. Use
 Unknown permission requires the existing operation's guard. After an interrupted
 batch compare each reservation, mapped path and live plan before resuming
 missing steps. Never substitute a new issue for an uncertain response.
+
+For explicitly isolated two-worktree exercises only, see the
+[local coordination pilot](local-coordination.md). It never replaces a Git writer on failure.

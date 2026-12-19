@@ -21,6 +21,9 @@ class Shared(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
+        self.initialize()
+
+    def initialize(self):
         self.db = self.base / "service"
         self.db.mkdir(mode=0o700)
         self.a = self.base / "a"
@@ -33,6 +36,7 @@ class Shared(unittest.TestCase):
         self.initial = git(self.a, "rev-parse", "HEAD")
         git(self.a, "worktree", "add", "-b", "topic", str(self.b))
         self.config = dict(
+            **self.extra_config(),
             realm="fixture",
             project="demo",
             prefix="APP",
@@ -96,6 +100,9 @@ Inspect the result.
             check=True,
             capture_output=True,
         )
+
+    def extra_config(self):
+        return {}
 
     def start(self):
         self.server = subprocess.Popen(
@@ -210,6 +217,9 @@ Inspect the result.
         self.call("a", "reserve", "ad-hoc", source=self.draft)
         self.publish(self.draft)
         cid = "APP-0001"
+        return self.contest(cid)
+
+    def contest(self, cid):
         before = self.base / "ready"
         self.call("b", "read", snapshot=before)
         jobs = {
@@ -305,3 +315,39 @@ Inspect the result.
             fail=True,
         )
         self.assertEqual((self.b / "local").read_text(), "unpublished")
+
+    def test_done_and_cycle(self):
+        self.call("a", "reserve", "two", source=self.pack)
+        self.publish(self.pack)
+
+        def step(action, key, cid, actor="a", **kw):
+            path = self.base / (key + "-read")
+            self.call(actor, "read", snapshot=path)
+            return self.call(
+                actor, action, key, id="APP-000" + cid, snapshot=path, root=self.a, **kw
+            )
+
+        step("claim", "early", "2", fail=True)
+        target = self.b / "issues/APP-0001.md"
+        original = target.read_text()
+        for key, links in (
+            ("cycle", 'depends_on: ["APP-0002"]'),
+            ("external", 'depends_on: []\nexternal_depends_on: ["other/EXT-0001"]'),
+            ("restore-body", "depends_on: []"),
+        ):
+            target.write_text(original.replace("depends_on: []", links))
+            git(self.b, "commit", "-am", key)
+            step(
+                "revise",
+                key,
+                "1",
+                "audit",
+                ref="refs/heads/topic",
+                commit=git(self.b, "rev-parse", "HEAD"),
+                reason="Inspect dependency change",
+            )
+            if key != "restore-body":
+                step("claim", key + "-blocked", "1", fail=True)
+        step("claim", "ready1", "1")
+        step("finish", "done1", "1", evidence="Check recorded")
+        step("claim", "ready2", "2")

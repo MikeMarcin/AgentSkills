@@ -139,9 +139,7 @@ def transaction(db, config, actor, request):
             )
             require(role in ("worker", "coordinator"), "read only")
             if action in shared_claims.ACTIONS:
-                effect = shared_claims.transition(
-                    state, actor, role, request, config["sessions"]
-                )
+                effect = shared_claims.transition(state, actor, role, request, config)
             else:
                 effect = apply(state, actor, role, request)
             result = dict(
@@ -276,7 +274,18 @@ def main():
     parser.add_argument("endpoint", type=Path)
     for flag in ("source", "root", "journal", "output", "snapshot"):
         parser.add_argument("--" + flag, type=Path)
-    for flag in ("namespace", "to", "evidence", "ref", "commit", "id", "reason", "key"):
+    for flag in (
+        "candidate",
+        "path",
+        "namespace",
+        "to",
+        "evidence",
+        "ref",
+        "commit",
+        "id",
+        "reason",
+        "key",
+    ):
         parser.add_argument("--" + flag)
     a = parser.parse_args()
     if a.action == "serve":

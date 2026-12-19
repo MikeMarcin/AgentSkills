@@ -4,6 +4,7 @@ import uuid
 from pathlib import Path
 
 import board_model
+import shared_evidence as evidence
 from shared_intake import locate, require
 
 ACTIONS = {
@@ -15,6 +16,8 @@ ACTIONS = {
     "finish",
     "reassign",
     "revise",
+    "review",
+    "landing",
     "restore",
 }
 
@@ -22,8 +25,19 @@ ACTIONS = {
 def binding(state, cid):
     row = state["items"][cid]
     return {
-        k: row.get(k)
-        for k in ("id", "version", "owner", "claim", "generation", "locator", "status")
+        "conditions": evidence.conditions(state, cid),
+        **{
+            k: row.get(k)
+            for k in (
+                "id",
+                "version",
+                "owner",
+                "claim",
+                "generation",
+                "locator",
+                "status",
+            )
+        },
     }
 
 
@@ -43,11 +57,16 @@ def prepare(a, snapshot):
         data.update(
             locator=new,
             depends_on=fields["depends_on"],
+            edges=fields.get("metadata", {}).get("edges", []),
             external=fields.get("external_depends_on", []),
         )
     else:
         checked, _ = locate(a.root, loc["ref"], loc["commit"], loc["path"])
         require(checked == loc, "unavailable pinned content")
+    if a.action == "review":
+        data["proof"] = evidence.review(a.evidence, state["project"], a.candidate)
+    if a.action == "landing":
+        data["proof"] = evidence.landing(a.root, a.ref, a.commit, a.path, a.evidence)
     return dict(data, id=a.id, expected=expected, to=a.to, evidence=a.evidence)
 
 
@@ -55,10 +74,10 @@ def relinquish(row):
     row.update(owner=None, claim=None, status="ready", generation=row["generation"] + 1)
 
 
-def transition(state, actor, role, r, sessions):
+def transition(state, actor, role, r, config):
     action = r["action"]
     require(r["expected_epoch"] == state["epoch"], "stale epoch")
-    if action in ("restore", "reassign", "revise"):
+    if action in ("restore", "reassign", "revise", "review", "landing"):
         require(
             role == "coordinator" and r.get("reason") and r["reason"].strip(),
             "coordinator reconciliation required",
@@ -77,24 +96,27 @@ def transition(state, actor, role, r, sessions):
         and row["status"] not in ("done", "reserved", "retired", "published"),
         "stale or immutable binding",
     )
-    if action == "revise":
+    if action in ("review", "landing"):
+        require(r["proof"]["kind"] == action, "wrong receipt type")
+        evidence.ingest(row, r["proof"], config)
+    elif action == "revise":
         require(r["locator"]["path"] == row["locator"]["path"], "unstable path")
         row.setdefault("history", []).append(binding(state, cid))
         relinquish(row)
         row.update(
-            locator=r["locator"], depends_on=r["depends_on"], external=r["external"]
+            review=None,
+            landing=None,
+            edges=r["edges"],
+            locator=r["locator"],
+            depends_on=r["depends_on"],
+            external=r["external"],
         )
     elif action == "release":
         require(row["owner"] == actor, "not owner")
         relinquish(row)
     else:
-        require(
-            not row["external"]
-            and all(
-                state["items"][dep]["status"] == "done" for dep in row["depends_on"]
-            ),
-            "prerequisites unresolved",
-        )
+        conditions = evidence.conditions(state, cid)
+        require(conditions is not None, "prerequisites unresolved")
         if action in ("claim", "reassign"):
             if action == "claim":
                 require(
@@ -104,10 +126,11 @@ def transition(state, actor, role, r, sessions):
             else:
                 owner = r["to"]
                 require(
-                    row["owner"] and sessions.get(owner) == "worker",
+                    row["owner"] and config["sessions"].get(owner) == "worker",
                     "invalid reassignment",
                 )
             row.update(
+                prerequisites=conditions,
                 status="in-progress",
                 owner=owner,
                 generation=row["generation"] + 1,
@@ -115,7 +138,9 @@ def transition(state, actor, role, r, sessions):
             )
         else:
             require(
-                row["owner"] == actor and row["status"] == "in-progress",
+                row["owner"] == actor
+                and row["status"] == "in-progress"
+                and row["prerequisites"] == conditions,
                 "not active owner",
             )
             require(
