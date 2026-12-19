@@ -144,12 +144,24 @@ class AdaptiveTests(unittest.TestCase):
                 '--reason', 'Refine review remainder', '--source-basis', 'Existing AC02')
         result = self.cli(self.roots[0], 'check-amendment', *args)
         self.assertEqual(result['affected_milestones'], ['review'])
+        self.assertFalse(result['publication_authorized'])
+        self.assertEqual(result['changes']['review']['after']['depends_on'], ['usable'])
+        self.assertIn(['OLD-0001', 'AC02'], result['carried_obligations'])
         self.cli(self.roots[0], 'check-amendment', *args[:-4], code=2)
         proposed['milestones'][1]['work'][0]['criteria'] = ['AC03']
         self.write(self.source / 'proposal.json', json.dumps(proposed))
         self.cli(self.roots[0], 'check-amendment', *args, code=2)
         proposed['milestones'][1]['work'][0]['criteria'] = ['AC02']
         proposed['milestones'][0]['exit_criteria'] = ['Weaker substitute']
+        self.write(self.source / 'proposal.json', json.dumps(proposed))
+        original = (self.source / 'milestone-plan.json').read_bytes()
+        conflict = self.cli(self.roots[0], 'check-amendment', *args, '--pending-candidate',
+                            'original-review@123', code=2)
+        self.assertEqual(conflict['pending_original_candidates'], ['original-review@123'])
+        self.assertEqual(conflict['changes']['usable']['before']['exit_criteria'], ['Public path works'])
+        self.assertFalse(conflict['publication_authorized'])
+        self.assertEqual(original, (self.source / 'milestone-plan.json').read_bytes())
+        proposed['milestones'][0]['exit_criteria'].append('Public path works')
         self.write(self.source / 'proposal.json', json.dumps(proposed))
         self.cli(self.roots[0], 'check-amendment', *args, code=2)
 

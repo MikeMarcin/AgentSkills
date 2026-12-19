@@ -267,27 +267,47 @@ def planning_observations(root, config, plan, work, *, docs=None):
             'acceptance': 'unknown'}
 
 
-def check_amendment(before, after, reason, source_basis):
+def compare_amendment(before, after, reason, source_basis, pending=()):
+    """Describe even incompatible proposals without granting any publication rights."""
     if not reason or not reason.strip() or not source_basis or not source_basis.strip():
         raise PlanError('amendment requires a reason and source basis')
-    if before['id'] != after['id'] or before['scope'] != after['scope']:
-        raise PlanError('amendment cannot change plan identity or authorized scope')
+    if any(not ref.strip() for ref in pending):
+        raise PlanError('pending candidate references cannot be blank')
+
     def atoms(plan):
         return {(r.get('issue', r.get('rfc')), c)
                 for refs in [m['work'] for m in plan['milestones']] + [plan.get('unplanned_work', [])]
                 for r in refs for c in r.get('criteria', ['*'])}
-    if atoms(before) != atoms(after):
-        raise PlanError('amendment must preserve every obligation; reconcile changed requirements separately')
-    old_exits = {e for m in before['milestones'] for e in m['exit_criteria']}
-    new_exits = {e for m in after['milestones'] for e in m['exit_criteria']}
-    if not old_exits <= new_exits:
-        raise PlanError('amendment must preserve all exit criteria, including pending decisions')
+
     old = {m['id']: m for m in before['milestones']}
     new = {m['id']: m for m in after['milestones']}
-    return {'state': 'amendment-checked', 'reason': reason, 'source_basis': source_basis,
+    changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+    previous, proposed = atoms(before), atoms(after)
+    conflicts = []
+    if before['id'] != after['id'] or before['scope'] != after['scope']:
+        conflicts.append('amendment cannot change plan identity or authorized scope')
+    if previous != proposed:
+        conflicts.append('amendment must preserve every obligation')
+    if any(k not in new or old[k]['exit_criteria'] != new[k]['exit_criteria'] for k in old):
+        conflicts.append('amendment must preserve all exit criteria, including pending decisions')
+    return {'state': 'reconciliation-required' if conflicts else 'amendment-checked',
+            'reason': reason, 'source_basis': source_basis,
             'before_fingerprint': fingerprint(before), 'after_fingerprint': fingerprint(after),
-            'affected_milestones': sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k)),
-            'semantic_coverage': 'unknown', 'next': 'reconcile affected assignments before publication'}
+            'affected_milestones': changed,
+            'changes': {k: {'before': old.get(k), 'after': new.get(k)} for k in changed},
+            'carried_obligations': sorted(previous & proposed),
+            'removed_obligations': sorted(previous - proposed),
+            'added_obligations': sorted(proposed - previous),
+            'pending_original_candidates': list(pending), 'conflicts': conflicts,
+            'publication_authorized': False, 'semantic_coverage': 'unknown',
+            'next': 'reconcile affected assignments before publication'}
+
+
+def check_amendment(before, after, reason, source_basis):
+    report = compare_amendment(before, after, reason, source_basis)
+    if report['conflicts']:
+        raise PlanError('; '.join(report['conflicts']))
+    return report
 
 
 def resolve_binding(repo_root, plan_path, milestone_id, projection=None, *,
@@ -439,6 +459,8 @@ def main(argv=None):
     parser.add_argument('--proposal', help='source-relative engineer-authored plan JSON')
     parser.add_argument('--reason')
     parser.add_argument('--source-basis')
+    parser.add_argument('--pending-candidate', action='append', default=[],
+                        help='original immutable pending candidate reference to carry forward')
     parser.add_argument('--accepted-milestone', action='append', default=[],
                         help='previously accepted milestone ID (requires caller evidence)')
     parser.add_argument('--id-map', help='relative JSON ID map in source root')
@@ -462,7 +484,14 @@ def main(argv=None):
                 rejected = [e for e in validate_plan(proposal, plan_catalog(documents(root, ctx.config))) if 'Rejected' in e]
                 if rejected:
                     raise PlanError('; '.join(rejected))
-                result = check_amendment(load_plan(Path(result['path'])), proposal, args.reason, args.source_basis)
+                current = Path(result['path'])
+                result = compare_amendment(load_plan(current), proposal, args.reason,
+                                           args.source_basis, args.pending_candidate)
+                result.update(before_path=str(current), after_path=str(safe_path(source, args.proposal)))
+                if result['conflicts']:
+                    result['diagnostic'] = '; '.join(result['conflicts'])
+                    print(json.dumps(result) if args.json else result['diagnostic'])
+                    return 2
             elif args.operation == 'check-amendment':
                 raise PlanError('amendment requires an existing structured plan')
             else:

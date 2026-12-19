@@ -79,3 +79,26 @@ milestone while another is blocked or human-pending. Preserve its handoff.
 
 Required human and native evidence remains open until supplied. Keep historical
 records intact. Never hot-upgrade active work or infer host loading from rendering.
+
+## Findings during execution
+
+Record the originating issue, observed behavior, evidence and disposition.
+Keep a finding with the observation if no new work is warranted. For independent
+work use `author-issue` with `--origin` naming the original item and evidence.
+File separately on the selected writer. Leave the adopted group, current
+mandate, pending candidates and completed work untouched.
+
+For proposed regrouping keep the original plan and a separate proposal (put
+each generated view beside its own source). Run the amendment check above
+with `--json` and one `--pending-candidate` per exact original review reference.
+Keep the result alongside the evidence named by `--source-basis`. Check the
+before and after paths, fingerprints, criteria, dependencies, exits, unplanned
+work and omissions against the live board. The report records caller-provided
+references and cannot establish that the list is complete. A conflict returns
+exit 2. Even a compatible check grants no publication or scope change.
+
+For a change within authority, quiesce affected writers, compare the original
+binding again, record approval and commit the reviewed plan, links and view
+together. Preserve unaffected results. Rebind affected work to the new
+revision and run the normal checkpoint comparison. Retain stale results only
+against their original obligations. Leave unapproved changes in the proposal.

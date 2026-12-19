@@ -118,7 +118,7 @@
     },
     {
       "path": "references/milestone-plans.md",
-      "sha256": "3175131ef7d0b2127bb10a044fe8e3ee46163d2ac3d27090450913ec13439182"
+      "sha256": "e9c2cba22c0db8315e2ae43b7d089639421372729609d15395038e99ca3b5993"
     },
     {
       "path": "references/model-routing.md",
@@ -306,7 +306,7 @@
     },
     {
       "path": "scripts/milestone_plan.py",
-      "sha256": "3c2ef3a11587f7007b9b24a4bd13990cfe24b200c8165b5926a602e97299cbcc"
+      "sha256": "d4d90164a22058b775de3b610fc189acb1e9b17801c72fee97fcb00b433a6543"
     },
     {
       "path": "scripts/milestone_plan_contract.py",
@@ -501,6 +501,10 @@
       "sha256": "777567f23ee1781fc7638d4bd74fb74952434e469daac45d72fe093cb53220d5"
     },
     {
+      "path": "tests/test_followup.py",
+      "sha256": "a9b4267f117e6638fb32c2a94ab430e3a47150235e71347ed3da2fdc5196047e"
+    },
+    {
       "path": "tests/test_instruction_paths.py",
       "sha256": "31c7f5bc11360d7abb04ac6c8ab3143309dde3c8079198c18c73e797a40ce4cf"
     },
@@ -518,7 +522,7 @@
     },
     {
       "path": "tests/test_milestone_adaptive.py",
-      "sha256": "6ddc6b9c950a4c9580535a2d4e42eff020c450c46f84f96d2e97659337948a9e"
+      "sha256": "d8e588f29f1b143f414e221f2a6894ab8a9fc544937999b8b65ad0c6d455e527"
     },
     {
       "path": "tests/test_milestone_adaptive_public.py",
@@ -689,6 +693,6 @@
       "sha256": "0682e5868fffb6ca4d0f3ea8e0cc5a351a90b46d9f98489b975e9b13163c7096"
     }
   ],
-  "portable_digest": "c23f140eacdb4dfe",
+  "portable_digest": "1fdf2cefbd70ca12",
   "schema": "implement-rfc.portable-manifest.v1"
 }
