@@ -1,0 +1,105 @@
+"""Offline producer integration, synthetic responses only."""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from attended_review import ReviewError, open_session
+import review_inbox as inbox
+
+
+def candidate(name, document, base="1" * 40):
+    return dict(
+        kind="decision",
+        id=name,
+        title="Keep the explicit retry?",
+        revision=hashlib.sha256(document.encode()).hexdigest(),
+        why="Until decided, the guide cannot recommend a recovery step.",
+        criteria=["The reader can identify who owns the work."],
+        paths=[name + ".md"],
+        note="Recommend checking the current owner. The alternative is to wait for the coordinator.",
+        document=document,
+        metadata=dict(
+            state="working",
+            base=base,
+            material_sha256=hashlib.sha256(document.encode()).hexdigest(),
+        ),
+    )
+
+
+class Inbox(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.state = self.root / "state"
+        self.box = self.root / "inbox"
+        self.source = self.root / "source"
+        self.registry = self.root / "registry"
+        for path in (self.box, self.state, self.source, self.registry):
+            path.mkdir(mode=0o700)
+        self.s = open_session(self.source, self.registry, self.state, initialize=True)
+        self.s.initialize(
+            dict(
+                schema_version=3,
+                candidates=[
+                    candidate("retry", "Check current ownership after a lost reply."),
+                    candidate("other", "Keep notes?"),
+                ],
+            )
+        )
+        self.s.prepare()
+        self.scope = dict(
+            project="demo",
+            review="guide",
+            recipient="owner",
+            origin="local",
+            session=self.s.status()["session"],
+        )
+        for path in (self.box, self.state):
+            (path / "route.json").write_text(json.dumps(self.scope))
+
+    def verdict(self, outcome="accept", key="decision", fp=None):
+        card = next(c for c in self.s.status()["candidates"] if c["id"] == "retry")
+        return self.s.intake(
+            dict(
+                schema_version=1,
+                session=self.scope["session"],
+                decisions=[
+                    dict(
+                        candidate="retry",
+                        fingerprint=fp or card["fingerprint"],
+                        decision_id=key,
+                        outcome=outcome,
+                    )
+                ],
+            )
+        )
+
+    def test_notifications(self):
+        with self.assertRaises(ValueError):
+            inbox.notify(self.s, self.root / "missing", self.scope, ["retry"])
+        self.assertEqual(len(list(self.state.glob("request-*.json"))), 1)
+        for _ in range(2):
+            inbox.notify(self.s, self.box, self.scope, ["retry"])
+        self.assertEqual(len(list(self.box.glob("request-*.json"))), 1)
+        self.verdict()
+        self.verdict()
+        with self.assertRaises(ReviewError):
+            self.verdict("reject")
+        with self.assertRaises(ReviewError):
+            self.verdict(fp="wrong")
+        self.verdict("reject", "correction")
+        self.s.pause()
+        self.s.resume_development(selected=["retry"])
+        self.s.initialize(
+            dict(schema_version=3, candidates=[candidate("retry", "Use a new check.")])
+        )
+        self.s.prepare()
+        inbox.notify(self.s, self.box, self.scope, ["retry"])
+        self.assertEqual(len(list(self.box.glob("request-*.json"))), 2)
+        self.assertTrue(all(not c["decision"] for c in self.s.status()["candidates"]))
