@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0180"
 title: "Leave a small issue trail from a bounded exploration"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0031"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0031-AC01"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0031-AC01","outcome":"pass","revision":"8a279a90a929329444e49188c0d8616585986738","evidence":{"kind":"observation","detail":"Applied the supplied three-example quick-start brief in discovery.md. Linked the duplicate, kept the paragraph trial in notes and drafted only the installer target outcome with author-issue. No real issue or product edit."}}]
 ---
 
 # Leave a small issue trail from a bounded exploration
