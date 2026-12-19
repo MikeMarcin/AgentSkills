@@ -46,7 +46,7 @@ Reuse Attended Review's existing preparation and handback paths. Start with a pr
 
 ## Work and implementation handoff
 
-- [ASK-0173](../issues/10-backlog/ASK-0173-review.md) · Put an exact candidate in a human decision inbox
+- [ASK-0173](../issues/20-ready/ASK-0173-review.md) · Put an exact candidate in a human decision inbox
 - [ASK-0174](../issues/10-backlog/ASK-0174-handback.md) · Recover and search a handback from a fresh session
 - [ASK-0175](../issues/10-backlog/ASK-0175-close-attended-review.md) · Closeout
 
