@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0170"
 title: "Release only dependents whose evidence is satisfied"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0169","ASK-0174"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC05"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
