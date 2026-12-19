@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0169"
 title: "Prevent two sessions from finishing one claim"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0028"]
 depends_on: ["ASK-0168"]
 metadata: {"criterion_coverage":["RFC-ASK-0028-AC03","RFC-ASK-0028-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0028-AC03","outcome":"pass","revision":"f1f7b9b7f0fb76901a1d49ff8703137279482abb","evidence":{"kind":"observation","detail":"Two independent CLI processes raced one snapshot in test_shared_board.Shared.test_sessions. One won. Following reassignment the original receipt and new owner differed, stale mutations failed, and a disconnected edit survived revision and epoch changes."}},{"criterion":"RFC-ASK-0028-AC04","outcome":"pass","revision":"f1f7b9b7f0fb76901a1d49ff8703137279482abb","evidence":{"kind":"observation","detail":"Two independent CLI processes raced one snapshot in test_shared_board.Shared.test_sessions. One won. Following reassignment the original receipt and new owner differed, stale mutations failed, and a disconnected edit survived revision and epoch changes."}}]
 ---
 
 # Prevent two sessions from finishing one claim
