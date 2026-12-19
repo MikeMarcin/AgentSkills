@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0190"
 title: "Compose and remove the optional toolkit preset"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0033"]
 depends_on: ["ASK-0167","ASK-0172","ASK-0175","ASK-0179","ASK-0183","ASK-0188","ASK-0189","ASK-0196"]
 metadata: {"criterion_coverage":["RFC-ASK-0033-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0033-AC02","outcome":"pass","revision":"6c62cb7abbbc8faa7cd04734d9bf97fc880a8970","evidence":{"kind":"observation","detail":"verify_toolkit.py on 6c62cb7 through MASK 0.3.0, six standalone installs and eight-skill preset, reviewed offline changes in isolated roots, healthy after removal, independent selection and private policy preserved. test_toolkit checked scope and incompatible or unavailable readers. Four live declarations unchanged."}}]
 ---
 
 # Compose and remove the optional toolkit preset
