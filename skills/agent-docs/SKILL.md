@@ -78,3 +78,7 @@ references. Inspect the sources and check completeness of the reference list.
 Only apply a single reviewed proposal with `--apply-reviewed SAVED_JSON`.
 Review and commit the ordinary diff and retain the policy and evidence.
 Do not classify by age or infer that optional support is enabled.
+
+For explicitly requested synthetic history qualification only, follow the
+[Curator history rehearsal](history.md). Keep local evidence loose until
+independent verification, grace and a separate review.

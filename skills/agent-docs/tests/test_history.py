@@ -177,3 +177,102 @@ class History(unittest.TestCase):
         self.assertFalse((self.base / "escaped").exists())
         (self.root / "trial-0.txt").write_text("changed")
         self.cli(self.root, "seal", self.policy, code=1)
+
+    @unittest.skipUnless(shutil.which("rg"), "requires ripgrep")
+    def test_retirement(self):
+        import retirement
+        import time
+
+        def hits(root, term):
+            return subprocess.run(
+                ["rg", "-F", "--", term, "."], cwd=root, capture_output=True
+            ).returncode
+
+        self.assertEqual(hits(self.root, self.term), 0)
+        dest = self.base / "restored"
+        dest.mkdir()
+        plan = dict(
+            project="lab",
+            access="team",
+            budget=1000000,
+            records=[self.records[0]["id"]],
+            approved=True,
+            pending=False,
+            resolved=True,
+            grace_seconds=60,
+            reviewed_at=100,
+        )
+        receipt = retirement.prove(self.other, plan, self.cache, dest)
+        self.assertEqual((dest / "trial-0.txt").read_bytes(), self.raw)
+
+        def removal(now=161):
+            return retirement.patch(self.root, plan, self.cache, receipt, now)
+
+        with self.assertRaises(ValueError):
+            removal(159)
+        guidance = self.root / "AGENTS.md"
+        original = guidance.read_bytes()
+        guidance.write_text("[link](trial-0.txt)")
+        with self.assertRaisesRegex(ValueError, "inbound"):
+            removal()
+        guidance.write_bytes(original)
+        source = self.root / "trial-0.txt"
+        source.write_text("new")
+        with self.assertRaisesRegex(ValueError, "drift"):
+            removal()
+        source.write_bytes(self.raw)
+        patch = self.base / "retire.patch"
+        patch.write_bytes(removal())
+        self.assertEqual(source.read_bytes(), self.raw)
+        self.git("apply", "--check", patch)
+        self.git("apply", patch)
+        self.commit("Reviewed fixture retirement")
+        self.git("push", "origin", "main")
+        final = self.clone("after")
+        self.assertEqual(hits(final, self.term), 1)
+        self.assertEqual(hits(final, "Current control"), 0)
+        guidance = subprocess.run(
+            [
+                sys.executable,
+                SCRIPTS / "agent_docs.py",
+                "--root",
+                final,
+                "context",
+                "app",
+                "--task",
+                "test",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertNotIn(self.term, guidance.stdout)
+        cache = self.base / "independent"
+        cache.mkdir(mode=0o700)
+        self.cache = cache
+        result = self.search(final, "--query", "receiver sparse")
+        self.assertEqual(result["matches"][0]["text"].encode(), self.raw)
+        start = time.monotonic()
+        rows, _ = retirement.verified(final, plan, cache)
+        retirement.restore(rows, final)
+        restored = final / "trial-0.txt"
+        self.assertEqual(restored.read_bytes(), self.raw)
+        print(
+            "fixture metrics",
+            dict(
+                loose=sum(
+                    (self.other / item["path"]).stat().st_size for item in self.records
+                ),
+                pointers=sum(
+                    p.stat().st_size for p in (final / ".history/volumes").glob("*")
+                ),
+                **self.report,
+                fetched=result["estimated_bytes"],
+                search=result["seconds"],
+                restore=time.monotonic() - start,
+            ),
+        )
+        restored.write_text("later edit")
+        with self.assertRaises(ValueError):
+            retirement.restore(rows, final)
+        self.assertEqual(restored.read_text(), "later edit")
