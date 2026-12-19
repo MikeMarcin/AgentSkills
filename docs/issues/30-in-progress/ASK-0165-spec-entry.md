@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0165"
 title: "Resume the same authored work under both command names"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0027"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0027-AC02","RFC-ASK-0027-AC03"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
