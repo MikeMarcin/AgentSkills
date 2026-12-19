@@ -42,7 +42,7 @@ Keep the two entry paths lightweight and independent of a particular product or 
 ## Work and implementation handoff
 
 - [ASK-0180](../issues/60-done/ASK-0180-discover-goal.md) · Leave a small issue trail from a bounded exploration
-- [ASK-0181](../issues/20-ready/ASK-0181-optimize.md) · End an optimization when its declared rule fires
+- [ASK-0181](../issues/30-in-progress/ASK-0181-optimize.md) · End an optimization when its declared rule fires
 - [ASK-0182](../issues/10-backlog/ASK-0182-results.md) · Recover a useful negative result or an unlanded win
 - [ASK-0183](../issues/10-backlog/ASK-0183-close-improvement.md) · Closeout
 

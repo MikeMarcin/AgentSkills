@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0181"
 title: "End an optimization when its declared rule fires"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0031"]
 depends_on: []
 metadata: {"criterion_coverage":["RFC-ASK-0031-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
