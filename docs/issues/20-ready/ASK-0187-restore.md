@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0187"
 title: "Prove a record can leave the working tree and return intact"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0185","ASK-0186"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC05"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
