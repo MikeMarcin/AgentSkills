@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0178"
 title: "Review one standing contract in a normal change"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0030"]
 depends_on: ["ASK-0177"]
 metadata: {"criterion_coverage":["RFC-ASK-0030-AC04"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
