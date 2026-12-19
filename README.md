@@ -85,10 +85,11 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 
 ### Optional specification toolkit
 
-The [spec-toolkit preset](skills/implement-rfc/references/toolkit.md) adds
-authoring, implementation, review, guidance and improvement skills in one
-selection. It leaves tracker selection and service access with the consumer.
-The existing RFC bundle and individual selections remain available.
+`agentskills/spec-toolkit` includes all five skills in `agentskills/rfc`
+plus `author-issue`, `author-spec`, `implement-spec`, `agent-docs`,
+`attended-review` and `improvement`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
+keeps both grilling skills and `remote-station` available. Installing the
+toolkit leaves tracker selection unchanged and starts no services.
 
 ## Personal selections and project context
 

@@ -69,7 +69,7 @@
       ]
     },
     "spec-toolkit": {
-      "description": "Select issue and specification workflows, local guidance, review and improvement tools. Adapters require separate opt-in.",
+      "description": "Include every RFC bundle skill plus issue and specification workflows, local guidance, review and improvement tools. Adapters require separate opt-in.",
       "skills": [
         {
           "source": "agentskills",
@@ -78,6 +78,14 @@
         {
           "source": "agentskills",
           "id": "author-rfc"
+        },
+        {
+          "source": "agentskills",
+          "id": "grill-rfc"
+        },
+        {
+          "source": "agentskills",
+          "id": "grill-me"
         },
         {
           "source": "agentskills",
@@ -90,6 +98,10 @@
         {
           "source": "agentskills",
           "id": "implement-spec"
+        },
+        {
+          "source": "agentskills",
+          "id": "remote-station"
         },
         {
           "source": "agentskills",

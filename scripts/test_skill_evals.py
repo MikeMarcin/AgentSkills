@@ -26,6 +26,16 @@ class SkillEvals(unittest.TestCase):
         cls.cases = runner.catalog()
         cls.packages = set(json.loads((runner.ROOT / 'mask-source.json').read_text())['packages'])
 
+    def test_spec_toolkit_extends_every_rfc_binding(self):
+        bundles = json.loads((runner.ROOT / 'mask-source.json').read_text())['bundles']
+        rfc = bundles['rfc']['skills']
+        toolkit = bundles['spec-toolkit']['skills']
+        for binding in rfc:
+            self.assertIn(binding, toolkit)
+        coordinates = {(entry['source'], entry['id']) for entry in toolkit}
+        self.assertEqual(len(coordinates), len(toolkit))
+        self.assertGreater(len(toolkit), len(rfc))
+
     def test_whole_catalog_and_blind_export(self):
         all_skills = {p.parent.name for p in (runner.ROOT / 'skills').glob('*/SKILL.md')}
         self.assertEqual({req['skill'] for req, _ in self.cases.values()}, all_skills)

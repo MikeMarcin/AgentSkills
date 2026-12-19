@@ -12,6 +12,7 @@ from project_fixtures import git, init_repo
 
 SOURCE = Path(__file__).resolve().parents[3]
 BUNDLE = "agentskills/spec-toolkit"
+RFC = "agentskills/rfc"
 CORES = [
     "author-issue",
     "author-rfc",
@@ -22,10 +23,10 @@ CORES = [
 ]
 
 
-def exercise(base, mask, revision):
+def exercise(base, mask, revision, rfc_revision):
     upstream = base / "AgentSkills.git"
     git(base, "clone", "--bare", str(SOURCE), str(upstream))
-    git(upstream, "update-ref", "refs/heads/main", revision)
+    git(upstream, "update-ref", "refs/heads/main", rfc_revision)
     env = dict(
         os.environ,
         MASK_HOME=str(base / "home"),
@@ -52,10 +53,12 @@ def exercise(base, mask, revision):
         assert result["ok"], result
         return result["data"]
 
-    def apply(root, *args):
+    def apply(root, *args, keep_all=False):
         args = (*args, "--offline")
         preview = cli(root, *args, "--dry-run")
         assert preview["plan_hash"]
+        if keep_all:
+            assert preview["removed"] == [], preview
         for action in preview.get("setup", {}).get("actions", []):
             assert "implement-rfc" in json.dumps(action), action
         return cli(root, *args, "--approve-plan", preview["plan_hash"])
@@ -63,9 +66,68 @@ def exercise(base, mask, revision):
     cli(base, "capabilities")
     cli(base, "tap", "agentskills", str(upstream), "--ref", "refs/heads/main")
     cli(base, "tap", "fetch", "agentskills")
+
+    # Start with only the RFC bundle so manual selections cannot hide a lost skill.
+    root = base / "migration"
+    init_repo(root, token="migration")
+    links = root / ".agents/skills"
+    old = cli(root, "bundle", "show", RFC)["bundle"]
+    assert old["commit"] == rfc_revision
+    cli(root, "list")
+    apply(root, "bundle", "install", RFC)
+    assert cli(root, "status", "--check")["healthy"]
+    assert {p.name for p in links.iterdir()} == {b["id"] for b in old["bindings"]}
+    board = root / "docs/issues"
+    active = board / "30-in-progress/APP-0001-example.md"
+    active.parent.mkdir(parents=True)
+    active.write_text(
+        '---\nschema: "implement-rfc.card.v1"\nid: "APP-0001"\nstatus: "In Progress"\n'
+        'title: "Check links"\nrfcs: []\ndepends_on: []\n---\n\nCheck links.\n'
+    )
+    (board / "NEXT_ID").write_text("APP-0002\n")
+    config = root / ".mask/skill-config/implement-rfc"
+    saved = {
+        path: path.read_bytes()
+        for path in (
+            active,
+            board / "NEXT_ID",
+            config / "project.json",
+            config / "project.md",
+        )
+    }
+    if rfc_revision != revision:
+        git(upstream, "update-ref", "refs/heads/main", revision, rfc_revision)
+        cli(base, "tap", "fetch", "agentskills")
     bundle = cli(base, "bundle", "show", BUNDLE)["bundle"]
     assert bundle["commit"] == revision
-    expected = set(CORES + ["author-spec", "implement-spec"])
+    rfc = cli(base, "bundle", "show", RFC)["bundle"]
+    expected = {b["id"] for b in rfc["bindings"]} | set(
+        CORES + ["author-spec", "implement-spec"]
+    )
+    apply(root, "bundle", "install", BUNDLE, keep_all=True)
+    if rfc_revision != revision:
+        apply(root, "bundle", "upgrade", BUNDLE, keep_all=True)
+    apply(root, "bundle", "uninstall", RFC, keep_all=True)
+    assert cli(root, "status", "--check")["healthy"]
+    assert {p.name for p in links.iterdir()} == expected
+    assert all(
+        (links / name).is_symlink() and (links / name / "SKILL.md").is_file()
+        for name in expected
+    )
+    assert all(p.read_bytes() == data for p, data in saved.items())
+    assert not (root / ".remote-station.json").exists()
+    assert "## Requested artifact" in (links / "author-rfc/SKILL.md").read_text()
+    assert (links / "implement-rfc/scripts/toolkit.py").is_file()
+    invoke(
+        root,
+        links / "implement-rfc/scripts/issue_board.py",
+        "--repo-root",
+        root,
+        "validate",
+        "--json",
+    )
+    print("migrated RFC bundle without removals", sorted(expected), flush=True)
+
     for name in CORES:
         root = base / name
         init_repo(root, token="demo")
@@ -209,9 +271,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mask-program", required=True, type=Path)
     parser.add_argument("--source-revision", default="HEAD")
+    parser.add_argument(
+        "--rfc-revision", help="Start with the RFC bundle from an older source commit"
+    )
     args = parser.parse_args()
     commit = git(SOURCE, "rev-parse", "--verify", args.source_revision + "^{commit}")
+    previous = (
+        git(SOURCE, "rev-parse", "--verify", args.rfc_revision + "^{commit}")
+        if args.rfc_revision
+        else commit
+    )
     with tempfile.TemporaryDirectory(
         dir=os.environ.get("QUALIFICATION_TARGET_ROOT")
     ) as tmp:
-        exercise(Path(tmp).resolve(), args.mask_program.resolve() / "mask.py", commit)
+        exercise(
+            Path(tmp).resolve(),
+            args.mask_program.resolve() / "mask.py",
+            commit,
+            previous,
+        )

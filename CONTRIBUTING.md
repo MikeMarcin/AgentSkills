@@ -44,12 +44,15 @@ your existing repository access, then select that local checkout explicitly:
 .venv/bin/python -B scripts/run_tests.py --mask-program /absolute/path/to/ManageAgentSkills
 .venv/bin/python -B scripts/verify_mask_examples.py --mask-program /absolute/path/to/ManageAgentSkills
 .venv/bin/python -B scripts/verify_rfc_bundle.py --mask-program /absolute/path/to/ManageAgentSkills
+.venv/bin/python -B skills/implement-rfc/tests/verify_toolkit.py --mask-program /absolute/path/to/ManageAgentSkills
 .venv/bin/python -B scripts/verify_selected_skill_imports.py --mask-program /absolute/path/to/ManageAgentSkills
 ```
 
 The bundle/import checks bind a committed source revision, defaulting to HEAD;
 commit the candidate first or pass `--source-revision COMMIT`. They use local bare
 remotes and temporary consumers, leaving your real registry and personal links alone.
+Pass `--rfc-revision OLDER_COMMIT` to `verify_toolkit.py` to rehearse migration
+from a previous RFC installation and check the shared workflow upgrade.
 
 [CI](.github/workflows/checks.yml) always checks portable source, documentation and
 offline tests on Linux/Python 3.11. While AgentSkills is private, companion checks
