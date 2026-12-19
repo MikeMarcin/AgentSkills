@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0185"
 title: "Show a proposed correction with its evidence and scope"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0032"]
 depends_on: ["ASK-0184","ASK-0177"]
 metadata: {"criterion_coverage":["RFC-ASK-0032-AC02"],"milestone_plan":{"id":"spec-driven-development-toolkit","path":"docs/rfcs/plans/spec-driven-development-toolkit/milestone-plan.json"}}
