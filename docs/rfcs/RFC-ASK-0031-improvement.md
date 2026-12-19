@@ -44,6 +44,6 @@ Keep the two entry paths lightweight and independent of a particular product or 
 - [ASK-0180](../issues/60-done/ASK-0180-discover-goal.md) · Leave a small issue trail from a bounded exploration
 - [ASK-0181](../issues/60-done/ASK-0181-optimize.md) · End an optimization when its declared rule fires
 - [ASK-0182](../issues/60-done/ASK-0182-results.md) · Recover a useful negative result or an unlanded win
-- [ASK-0183](../issues/10-backlog/ASK-0183-close-improvement.md) · Closeout
+- [ASK-0183](../issues/20-ready/ASK-0183-close-improvement.md) · Closeout
 
 Use the [canonical milestone plan](plans/spec-driven-development-toolkit/milestone-plan.json) and [implementation entrypoint](assets/spec-driven-development-toolkit/IMPLEMENTATION_PROMPT.md). See [decisions and readiness](assets/spec-driven-development-toolkit/DECISIONS.md) before selecting work.
