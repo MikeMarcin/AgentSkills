@@ -77,3 +77,29 @@ moves and pristine repaired Markdown links within `bookkeeping.link_roots` are
 staged automatically; already-dirty bookkeeping files need explicit inclusion or
 a prior commit. Symlinks, protected link edits, collisions and stale reads
 refuse; inspect Git status on failure without resetting unrelated work.
+
+## Individual filing
+
+Resolve the selected roots first. For project or personal Git, the main integrator
+runs `python3 scripts/file_issue.py --repo-root ROOT DRAFT [--area AREA]` on a
+saved author-issue draft. Keep private drafts outside product trees. Check the
+reported mode, roots, ID and digest. With filing authority repeat with `--apply`.
+At `commit-reservation`, review and commit just the reported counter and receipt
+in the selected workflow repository. Repeat the same invocation to create and
+commit the reported Backlog card. The helper leaves commits to the integrator.
+A retry returns the same mapping even after lane changes. Reconcile conflicts or
+uncommitted files first. Never issue a new UUID on timeout. The reservation maps
+one immutable filing to one native ID within this board. No third-party exporter
+or cross-machine exclusion is implied.
+
+Run `python3 scripts/tracker_capabilities.py --repo-root ROOT` with the same
+mode and workflow root as the board. Paths are private. Search uses local Git
+files. Import means the existing staged procedure with typed plan adoption.
+Keep its original source, private mapping and unresolved external handoffs in
+the tracker. An external link alone proves no upstream completion. Check the
+actual upstream commit and the consumer's local handoff. There is no generic
+provider exporter. Refuse restricted or lossy transfer. Use
+`--require exclusive-claim` to refuse automation needing global exclusion.
+Unknown permission requires the existing operation's guard. After an interrupted
+batch compare each reservation, mapped path and live plan before resuming
+missing steps. Never substitute a new issue for an uncertain response.

@@ -28,7 +28,7 @@ authority over real checkouts, accounts, uploads, purchases or deployments.
 | Filter | Inputs for the subject | Result for the evaluator |
 |---|---|---|
 | `--kind routing` | Show just the candidate frontmatter and request. Ask whether to load the skill for this request, respecting manual invocation. | Record a JSON boolean. Case IDs remain stable across frontmatter edits (`frontmatter_sha256` tracks revision). |
-| `--kind catalog-routing` | Show all 22 catalog frontmatters and a request (with target skill hidden). Ask which single skill ID (or `none`) to load. | Record the exact catalog skill ID string (or `"none"`). Tests cross-skill routing confusion. |
+| `--kind catalog-routing` | Show all catalog frontmatters and a request (with target skill hidden). Ask which single skill ID (or `none`) to load. | Record the exact catalog skill ID string (or `"none"`). Tests cross-skill routing confusion. |
 | `--kind decision` | Give the named skill, prompt and choices. Ask for one best action. | Record the letter A, B or C. The key explains why. |
 | `--kind task` | Provide the skill, needed companions and the original prompt. Let the subject choose references. Capture the output, actual file reads and actions. | An evaluator checks the artifact and trace against each assertion in order. Require evidence for each judgment. |
 

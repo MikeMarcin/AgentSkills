@@ -1,0 +1,43 @@
+{
+  "skill_name": "author-issue",
+  "should_trigger": [
+    "Draft one local issue for the broken help link.",
+    "File a single verifiable task with its origin on our selected tracker."
+  ],
+  "should_skip": [
+    "Debate a new network protocol in an RFC.",
+    "Implement an existing ready task."
+  ],
+  "decision": {
+    "prompt": "Filing timed out. What next?",
+    "options": [
+      "Use another board.",
+      "Create another UUID.",
+      "Reconcile the original filing key on the selected writer."
+    ],
+    "answer": "C",
+    "reason": "The first request may have succeeded."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft a card for the misspelled settings heading. Do not file.",
+      "expected_output": "A local Markdown draft.",
+      "assertions": [
+        "Include scope and spelling check.",
+        "Keep relationships empty.",
+        "No tracker mutation."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "File this draft again after a lost reply. There is a title match.",
+      "expected_output": "Resolve the same identity.",
+      "assertions": [
+        "Check tracker authority.",
+        "Use original UUID.",
+        "Do not infer identity from title."
+      ]
+    }
+  ]
+}

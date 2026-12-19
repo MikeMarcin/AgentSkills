@@ -91,7 +91,7 @@ def inspect_counters(root: Path, config: dict, cards: dict) -> tuple[dict, list,
     return counters, errors, info
 
 
-def allocate(root: Path, config: dict, *, area: str | None, count: int, reserve_for: str, purpose: str = '', dry_run=False) -> dict:
+def allocate(root: Path, config: dict, *, area: str | None, count: int, reserve_for: str, purpose: str = '', dry_run=False, replay=False) -> dict:
     from issue_board import board_lock, apply_changes
     if not 1 <= count <= 64 or not board.TOKEN_RE.fullmatch(reserve_for):
         raise board.BoardError(root, 'allocation', 'count must be 1..64 and reserve-for a token')
@@ -102,6 +102,18 @@ def allocate(root: Path, config: dict, *, area: str | None, count: int, reserve_
         counters, counter_errors, history = inspect_counters(root, config, cards)
         if errors or counter_errors:
             raise board.ValidationError(root, errors + counter_errors)
+        if replay:
+            directory = board.safe_path(root, root / config['reservations_dir'])
+            matches = []
+            for receipt in directory.glob('*.json'):
+                record = json.loads(board.safe_path(root, receipt).read_text(encoding='utf8'))
+                if record.get('reserve_for') == reserve_for:
+                    matches.append((receipt, record))
+            if matches:
+                receipt, record = matches[0]
+                if len(matches) != 1 or record.get('purpose') != purpose or len(record['ids']) != count:
+                    raise board.BoardError(receipt, 'reservation', 'filing conflict, reconcile original receipt')
+                return {'ids': record['ids'], 'changed_paths': [], 'receipt': receipt.relative_to(root).as_posix()}
         if area is None and len(counters) == 1:
             area = next(iter(counters))
         if area not in counters:

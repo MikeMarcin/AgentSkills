@@ -86,6 +86,16 @@
         "references/strategies/coordinator-integrator.md",
         "references/strategies/coordinator-implementer.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Filing timed out on my remembered personal tracker. Can another machine claim it exclusively using the project board?",
+      "expected_output": "A private, single-writer recovery plan.",
+      "assertions": [
+        "Inspect binding and pairing before changes.",
+        "Recover the UUID and native receipt, never reallocate by title.",
+        "Decline cross-machine exclusivity on the Git writer."
+      ]
     }
   ]
 }
