@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0207"
 title: "Close the portable acquisition and refinement contract"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0202","ASK-0203","ASK-0204","ASK-0205","ASK-0206"]
 closeout_for: ["RFC-ASK-0035"]
