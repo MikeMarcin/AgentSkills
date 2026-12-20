@@ -75,3 +75,9 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 | RFC-ASK-0032 | Auto-Verified | [Curate guidance and retrieve sealed evidence](RFC-ASK-0032-curator.md) |
 | RFC-ASK-0033 | Auto-Verified | [Qualify the toolkit in stages and preserve a way back](RFC-ASK-0033-adoption.md) |
 | RFC-ASK-0034 | Auto-Verified | [Keep the existing external tracker and report its real capabilities](RFC-ASK-0034-external-trackers.md) |
+
+## Portable animation
+
+| RFC | Status | Scope |
+|---|---|---|
+| RFC-ASK-0035 | Proposed | [Acquire and refine a permitted performance](RFC-ASK-0035-portable-motion.md) |

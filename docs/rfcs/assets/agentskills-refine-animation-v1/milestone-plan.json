@@ -1,0 +1,64 @@
+{
+  "schema": "implement-rfc.milestone-plan.v1",
+  "id": "agentskills-refine-animation-v1",
+  "scope": {
+    "rfcs": [
+      "RFC-DRAFT-0001"
+    ],
+    "issues": [
+      "DRAFT-0001",
+      "DRAFT-0002",
+      "DRAFT-0003",
+      "DRAFT-0004",
+      "DRAFT-0005",
+      "DRAFT-0006"
+    ]
+  },
+  "coverage": "complete",
+  "milestones": [
+    {
+      "id": "find-a-performance",
+      "outcome": "An editor can discover both skills and stage one permitted take from a bounded local source.",
+      "work": [
+        {
+          "issue": "DRAFT-0001"
+        },
+        {
+          "issue": "DRAFT-0002"
+        },
+        {
+          "issue": "DRAFT-0003"
+        }
+      ],
+      "depends_on": [],
+      "exit_criteria": [
+        "Both linked consumer roots resolve independently and return the expected shortlist.",
+        "Refusals leave no usable checkout. A successful checkout preserves identity and remains pending."
+      ],
+      "boundary": "Portable acquisition and a versioned interchange with no service or deployment."
+    },
+    {
+      "id": "review-an-edit",
+      "outcome": "Two disposable consumers can refine, reproduce and review the same synthetic action with different anatomy.",
+      "work": [
+        {
+          "issue": "DRAFT-0004"
+        },
+        {
+          "issue": "DRAFT-0005"
+        },
+        {
+          "issue": "DRAFT-0006"
+        }
+      ],
+      "depends_on": [
+        "find-a-performance"
+      ],
+      "exit_criteria": [
+        "A retarget and a hand-keyed interpretation replay against their own constraints.",
+        "Independent faults and stale review evidence are detected. Package identities, conformance and local closeout are recorded."
+      ],
+      "boundary": "A reusable AgentSkills handoff. No product integration or external publication."
+    }
+  ]
+}

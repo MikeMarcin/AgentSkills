@@ -1,0 +1,48 @@
+{
+  "scope": "Private authoring evidence only. No deployment or active consumer dependency.",
+  "sources": {
+    "att": {
+      "source": "agent_skills_project_source.md",
+      "sha256": "12136a98bc585e9f8dbd7f1065c92a7fc2eeaa0ea63d6d359a3b2fe1e740bbb9"
+    },
+    "aud": {
+      "source": "Athens-Audio-RFC-Pack.zip",
+      "sha256": "85a7700a5a4d3a0c2eee9477a88676af142dcc0654358993150b90231fb2bb4b",
+      "members": {
+        "Athens-Audio-RFC-Pack/proposed-skill/acquire-audio/SKILL.md": "76d86614d9f13b4a9983e40612be49a299af325c5c5d26e1a466b15133e73332"
+      }
+    },
+    "ath": {
+      "source": "Athens-Audio-Authoring-Inputs.zip",
+      "sha256": "69957f54cd384bc9d4cac6bb9f7a989980296d2094a20ad9c201ceceb3db785f",
+      "members": {
+        "author-rfc/SKILL.md": "e30aaed2b5a2719437ad66aa6465ab08d1028f89ae2e4ada9192d3bd1b335995",
+        "implement-rfc/scripts/milestone_plan_contract.py": "329ad8a47eba33e08af0df15bc2e9afdbc2cb6c1e2da3b9b104502363f682b8a",
+        "implement-rfc/examples/milestone-plans/validate.py": "93969ebc75398c6af93aab2169ff18aa303e797bab93b7c1343979808921de52",
+        "author-rfc/assets/rfc.template.md": "8c692f01ea74fc1b510078fa6c1b5afdd2eb703b78941311aab2e71684a7ff0a",
+        "author-rfc/assets/card.template.md": "0d3d63f31f833d2db9a18d7481a38ccacba59e7a72c90ef1f377767134b6ec44",
+        "author-rfc/assets/decisions.template.md": "160aa5782274d2d8248e56b3148c5085b23d5f4f4f287c884305a318989a459f",
+        "author-rfc/references/artifact-contract.md": "ff97fba56e1b41e1a5fa7899fb74bab3fa292a426aa8474aa58716de31daefeb",
+        "implement-rfc/examples/milestone-plans/README.md": "18b41598b577b89fbe9ba699771424c7a6487c9e2014f42bb284d6dde80cc979",
+        "implement-rfc/examples/milestone-plans/milestone-plan.json": "0e3d22c33f730254a78d6e8f036a351ffab01d7948357f273c0879fa717c3784",
+        "implement-rfc/examples/milestone-plans/IMPLEMENTATION_PROMPT.md": "5dce4bf092928bfa99fcf2c891522ee078bd0fbb38a60f0f82aeb61a50151065",
+        "implement-rfc/schemas/milestone-plan.schema.json": "b146094d7dbd335f45b8c2ec8fc7cc0b3c059ad6e92621e2f79f120d7792146d"
+      }
+    },
+    "companion": {
+      "source": "AgentSkills portable kit, 2026-10-29, private archive identified by digest",
+      "sha256": "5ba0030eee6a727345c7a516b25b0346924fa4c1b47494244c762d15ceb45627",
+      "members": {
+        "skills/implement-rfc/schemas/issue-card.schema.json": "65f42d73b0ec9e030610a2bce99164e0aa9199e1a6dc022502679425a60cf76c"
+      }
+    },
+    "board": {
+      "source": "AgentSkills companion scripts, November 2026 private export",
+      "members": {
+        "implement-rfc/scripts/milestone_plan.py": "ffba6286bae69116df1b4aeb3952c0bf978d222c093f513492801eb26563e2ce",
+        "implement-rfc/scripts/project_config.py": "bd064c2dff9930afa351e1f434102ef1dd2999fd240275231c6a47f24d60486c",
+        "implement-rfc/scripts/board_model.py": "b809e630545db62298303239e70a459bd8cd7379df96a95d067e3747d9394d0f"
+      }
+    }
+  }
+}

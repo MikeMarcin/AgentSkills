@@ -1,0 +1,98 @@
+{
+  "date_utc": "2026-12-20",
+  "scope": "Private draft checks only. No live mappings, product runs, package installation, source acquisition, admission, human verdict or execution eligibility.",
+  "python": "3.12.16",
+  "jsonschema": "4.26.0",
+  "offline": {
+    "command": "python3 -B <implement-rfc>/examples/milestone-plans/validate.py milestone-plan.json",
+    "view": "Same command with --render. Stdout is MILESTONES.md. Three archived copies agree byte for byte.",
+    "plan_sha256": "9e911cd5ff86c63e120201ff913c4d940ca2a45119a8ad02ac27ed303d492d96",
+    "fingerprint": "sha256:2264c874f35fda3c1c7fa8d40d7ac9a1c6b1cb0de1306845ba6b224723e70174",
+    "runs": [
+      {
+        "archived_kit": "2026-11-28",
+        "validator_sha256": "93969ebc75398c6af93aab2169ff18aa303e797bab93b7c1343979808921de52",
+        "contract_module_sha256": "329ad8a47eba33e08af0df15bc2e9afdbc2cb6c1e2da3b9b104502363f682b8a",
+        "exit": 0,
+        "stdout": "Structurally valid; references and semantic coverage unchecked.",
+        "render_exit": 0,
+        "render_sha256": "f9edbe91b5e47446333ead1fb564f9293b6844f978d33dd9504eac298754c0ad"
+      },
+      {
+        "archived_kit": "2026-11-11",
+        "validator_sha256": "93969ebc75398c6af93aab2169ff18aa303e797bab93b7c1343979808921de52",
+        "contract_module_sha256": "34f000169e748ea52abcfcb1ab897431d3ffae9581d29d3c409cd526ba242bff",
+        "exit": 0,
+        "stdout": "Structurally valid; references and semantic coverage unchecked.",
+        "render_exit": 0,
+        "render_sha256": "f9edbe91b5e47446333ead1fb564f9293b6844f978d33dd9504eac298754c0ad"
+      },
+      {
+        "archived_kit": "2026-10-29",
+        "validator_sha256": "93969ebc75398c6af93aab2169ff18aa303e797bab93b7c1343979808921de52",
+        "contract_module_sha256": "34f000169e748ea52abcfcb1ab897431d3ffae9581d29d3c409cd526ba242bff",
+        "exit": 0,
+        "stdout": "Structurally valid; references and semantic coverage unchecked.",
+        "render_exit": 0,
+        "render_sha256": "f9edbe91b5e47446333ead1fb564f9293b6844f978d33dd9504eac298754c0ad"
+      }
+    ]
+  },
+  "draft_coverage": {
+    "inventory": {
+      "RFC-DRAFT-0001": "rfcs/RFC-DRAFT-0001-portable-motion.md",
+      "DRAFT-0001": "issues/DRAFT-0001-packages.md",
+      "DRAFT-0002": "issues/DRAFT-0002-exchange.md",
+      "DRAFT-0003": "issues/DRAFT-0003-acquire.md",
+      "DRAFT-0004": "issues/DRAFT-0004-refine.md",
+      "DRAFT-0005": "issues/DRAFT-0005-course.md",
+      "DRAFT-0006": "issues/DRAFT-0006-close.md"
+    },
+    "rfcs": 1,
+    "cards": 6,
+    "closeouts": 1,
+    "criteria": 5,
+    "milestones": 2,
+    "dependency_edges": 12,
+    "trace": {
+      "RFC-DRAFT-0001": {
+        "closeout": "DRAFT-0006",
+        "primary": {
+          "AC01": "DRAFT-0001",
+          "AC02": "DRAFT-0002",
+          "AC03": "DRAFT-0003",
+          "AC04": "DRAFT-0004",
+          "AC05": "DRAFT-0005"
+        }
+      }
+    },
+    "checks": "Archived board parser and schema, Draft 2020-12 plan/card schemas, raw source-pointer discovery, draft catalog resolution, typed synthetic remap round trip, unique labels, one primary per criterion, all closeouts, exact issue coverage, acyclic local dependencies and compatible milestone ancestry. No live adoption or binder."
+  },
+  "interface": {
+    "version": "animation-exchange/1.0",
+    "contract_files": {
+      "INTERFACE.md": "f922120d27898f442d99fcc880c5f227be207c38a99de79dc39c426b53cc5065",
+      "examples.json": "382c00857f87f04e4bc604138dcb9ec99337b4aacf07ecbd1797b8af29989354",
+      "schema.json": "fbdd893767527070665871577b9ea25e6fbaee13bb045e59186e5780e4be92d8"
+    },
+    "examples_validated": 4,
+    "checks": "Draft 2020-12 with formats, matching illustrative selectors, stage, use set and IDs. Fictional data. No authorization or runtime test.",
+    "negative_controls": [
+      "rejected contract",
+      "rejected limit",
+      "rejected native_path",
+      "rejected invalid grant enum",
+      "rejected inconsistent coverage",
+      "rejected inconsistent state",
+      "rejected inconsistent decision",
+      "rejected cyclic plan",
+      "rejected overlapping work"
+    ]
+  },
+  "portability": "No consumer product identifiers, native machine paths or network storage mounts in the generic packet.",
+  "references": {
+    "local_links_checked_with_anchors": 84,
+    "external_references_listed": 8,
+    "limit": "Local targets and anchors checked. No claim about future web availability."
+  }
+}

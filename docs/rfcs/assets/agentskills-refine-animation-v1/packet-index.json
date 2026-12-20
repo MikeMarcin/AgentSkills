@@ -1,0 +1,20 @@
+{
+  "id": "agentskills-refine-animation-v1",
+  "version": 1,
+  "milestone_plan": "milestone-plan.json",
+  "overview": "README.md",
+  "entrypoint": "IMPLEMENTATION_PROMPT.md",
+  "decisions": "DECISIONS.md",
+  "rfcs": [
+    "rfcs/RFC-DRAFT-0001-portable-motion.md"
+  ],
+  "issues": [
+    "issues/DRAFT-0001-packages.md",
+    "issues/DRAFT-0002-exchange.md",
+    "issues/DRAFT-0003-acquire.md",
+    "issues/DRAFT-0004-refine.md",
+    "issues/DRAFT-0005-course.md",
+    "issues/DRAFT-0006-close.md"
+  ],
+  "exchange": "contract/INTERFACE.md"
+}

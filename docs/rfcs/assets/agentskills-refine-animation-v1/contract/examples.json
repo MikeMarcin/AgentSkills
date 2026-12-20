@@ -1,0 +1,201 @@
+[
+  {
+    "contract": "animation-exchange/1.0",
+    "request_id": "fixture-01",
+    "kind": "query",
+    "project": "demo",
+    "audience": "fixture-editor",
+    "uses": [
+      "list",
+      "read",
+      "derive"
+    ],
+    "terms": [
+      "reach"
+    ],
+    "strike": "none",
+    "support": "left",
+    "root": "in-place",
+    "rig": "hinge-biped/1",
+    "limit": 3
+  },
+  {
+    "contract": "animation-exchange/1.0",
+    "request_id": "fixture-01",
+    "kind": "results",
+    "coverage": "complete",
+    "snapshot": "fixture-g1",
+    "as_of": "2026-12-01T00:00:00Z",
+    "hits": [
+      {
+        "take": {
+          "take_id": "step-01",
+          "revision": "r1",
+          "source": {
+            "id": "practice",
+            "revision": "r1",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 2400
+          },
+          "track": "weight-shift",
+          "first": 0,
+          "end_exclusive": 25,
+          "timebase": {
+            "numerator": 1,
+            "denominator": 24
+          },
+          "rig": "hinge-biped/1",
+          "root": "in-place",
+          "strike": "none",
+          "support": "left",
+          "tags": [
+            "step",
+            "reach"
+          ],
+          "landmarks": [
+            {
+              "name": "plant",
+              "sample": 6,
+              "confidence": "authored"
+            },
+            {
+              "name": "reach",
+              "sample": 12,
+              "confidence": "authored"
+            },
+            {
+              "name": "recover",
+              "sample": 22,
+              "confidence": "authored"
+            }
+          ]
+        },
+        "basis": "authored reach, left support",
+        "availability": "cached"
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "contract": "animation-exchange/1.0",
+    "request_id": "fixture-01",
+    "kind": "checkout",
+    "snapshot": "fixture-g1",
+    "take": {
+      "take_id": "step-01",
+      "revision": "r1",
+      "source": {
+        "id": "practice",
+        "revision": "r1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 2400
+      },
+      "track": "weight-shift",
+      "first": 0,
+      "end_exclusive": 25,
+      "timebase": {
+        "numerator": 1,
+        "denominator": 24
+      },
+      "rig": "hinge-biped/1",
+      "root": "in-place",
+      "strike": "none",
+      "support": "left",
+      "tags": [
+        "step",
+        "reach"
+      ],
+      "landmarks": [
+        {
+          "name": "plant",
+          "sample": 6,
+          "confidence": "authored"
+        },
+        {
+          "name": "reach",
+          "sample": 12,
+          "confidence": "authored"
+        },
+        {
+          "name": "recover",
+          "sample": 22,
+          "confidence": "authored"
+        }
+      ]
+    },
+    "grants": [
+      {
+        "use": "list",
+        "decision": "allow",
+        "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evidence_ref": "synthetic-only",
+        "policy_revision": "fixture-r1",
+        "audience": "fixture-editor",
+        "project": "demo",
+        "valid_until": "2026-12-31T00:00:00Z"
+      },
+      {
+        "use": "read",
+        "decision": "allow",
+        "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evidence_ref": "synthetic-only",
+        "policy_revision": "fixture-r1",
+        "audience": "fixture-editor",
+        "project": "demo",
+        "valid_until": "2026-12-31T00:00:00Z"
+      },
+      {
+        "use": "derive",
+        "decision": "allow",
+        "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evidence_ref": "synthetic-only",
+        "policy_revision": "fixture-r1",
+        "audience": "fixture-editor",
+        "project": "demo",
+        "valid_until": "2026-12-31T00:00:00Z"
+      }
+    ],
+    "state": "pending",
+    "reason": "fictional example, no admission",
+    "staged": {
+      "id": "practice",
+      "revision": "r1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 2400
+    }
+  },
+  {
+    "contract": "animation-exchange/1.0",
+    "request_id": "fixture-01",
+    "kind": "review",
+    "candidate": {
+      "id": "edited",
+      "revision": "r1",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 500
+    },
+    "control": {
+      "id": "control",
+      "revision": "r1",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 500
+    },
+    "recipe": {
+      "id": "recipe",
+      "revision": "r1",
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "bytes": 500
+    },
+    "context_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "evidence": [
+      {
+        "id": "timing-report",
+        "revision": "r1",
+        "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "bytes": 500
+      }
+    ],
+    "tier": "synthetic",
+    "decision": "pending"
+  }
+]

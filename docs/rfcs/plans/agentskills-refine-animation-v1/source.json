@@ -1,0 +1,14 @@
+{
+  "mapping": {
+    "DRAFT-0001": "ASK-0202",
+    "DRAFT-0002": "ASK-0203",
+    "DRAFT-0003": "ASK-0204",
+    "DRAFT-0004": "ASK-0205",
+    "DRAFT-0005": "ASK-0206",
+    "DRAFT-0006": "ASK-0207",
+    "RFC-DRAFT-0001": "RFC-ASK-0035"
+  },
+  "plan_path": "docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json",
+  "schema": "implement-rfc.plan-source.v1",
+  "source_sha256": "9e911cd5ff86c63e120201ff913c4d940ca2a45119a8ad02ac27ed303d492d96"
+}
