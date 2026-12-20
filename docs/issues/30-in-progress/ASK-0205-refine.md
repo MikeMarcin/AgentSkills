@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0205"
 title: "Preserve the performance through an editable revision"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0204"]
 metadata: {"primary":["AC04"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
