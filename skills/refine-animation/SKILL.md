@@ -6,7 +6,7 @@ description: Retarget or hand-key an existing character performance, fix contact
 # Refine animation
 
 Use the [selected consumer profile](references/profile.md). Start from a
-supplied receipt or equivalent cleared evidence. Recheck the exact original,
+supplied receipt or equivalent cleared evidence. [Verify the original](references/edit.md),
 take, project, grants and consent before use. Acquisition can remain offline.
 Keep the control recoverable.
 
@@ -18,7 +18,7 @@ Keep the control recoverable.
 - Preserve the import, solve, artist controls and clean export separately.
   Rebuild and measure planted drift, marker distance, timing and recovery
   on evaluated poses.
-- Compare synchronized control and revision at speed and in slow motion.
+- [Compare control and revision](references/review.md) at speed and in slow motion.
   Ask which reads more clearly and where weight or silhouette breaks.
   Keep the decision pending until the reviewer answers for those exact
   artifacts, viewing context and proof tier. Leave admission to the owner.
