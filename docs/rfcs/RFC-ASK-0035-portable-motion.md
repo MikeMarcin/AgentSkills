@@ -45,7 +45,7 @@ Run the [synthetic course](assets/agentskills-refine-animation-v1/design/SYNTHET
 
 ## Proposed delivery
 
-[Plan](plans/agentskills-refine-animation-v1/milestone-plan.json) · [Decision record](assets/agentskills-refine-animation-v1/DECISIONS.md) · [Package isolation](../issues/60-done/ASK-0202-packages.md) · [Exchange](../issues/60-done/ASK-0203-exchange.md) · [Acquisition](../issues/60-done/ASK-0204-acquire.md) · [Refinement](../issues/60-done/ASK-0205-refine.md) · [Synthetic proof](../issues/10-backlog/ASK-0206-course.md) · [Closeout](../issues/10-backlog/ASK-0207-close.md)
+[Plan](plans/agentskills-refine-animation-v1/milestone-plan.json) · [Decision record](assets/agentskills-refine-animation-v1/DECISIONS.md) · [Package isolation](../issues/60-done/ASK-0202-packages.md) · [Exchange](../issues/60-done/ASK-0203-exchange.md) · [Acquisition](../issues/60-done/ASK-0204-acquire.md) · [Refinement](../issues/60-done/ASK-0205-refine.md) · [Synthetic proof](../issues/20-ready/ASK-0206-course.md) · [Closeout](../issues/10-backlog/ASK-0207-close.md)
 
 ## Execution
 
