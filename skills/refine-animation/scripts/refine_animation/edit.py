@@ -42,6 +42,7 @@ def solve(pose, rig):
 
 
 def evaluate(rig, curves, count):
+    require(type(count) is int and 0 < count <= 100_000, "sample-limit")
     names = rig["names"]
     require(rig["kind"] in ("hinge", "tripod"), "unsupported-rig")
     roles = BIPED if rig["kind"] == "hinge" else TRIPOD
@@ -49,7 +50,7 @@ def evaluate(rig, curves, count):
             and set(curves) == set(names.values()), "missing-control")
     for keys in curves.values():
         require(keys and all(len(k) == 4 and type(k[0]) is int and 0 <= k[0] < count
-                             and all(isfinite(v) for v in k[1:]) for k in keys)
+                             and all(type(v) in (float, int) and isfinite(v) for v in k[1:]) for k in keys)
                 and all(a[0] < b[0] for a, b in zip(keys, keys[1:])), "invalid-keys")
     return [solve({role: sample(curves[name], i) for role, name in names.items()}, rig)
             for i in range(count)]
@@ -57,6 +58,7 @@ def evaluate(rig, curves, count):
 
 def build(profile, receipt, key, resolve, target, plan, approved_plan_digest, read_staged=local_read):
     """Replay a reviewed map or manual beat sheet. No DCC or embedded code is loaded."""
+    require(digest(plan) == approved_plan_digest, "unreviewed-plan")
     raw = reopen(profile, receipt, key, resolve, read_staged)
     take = receipt["checkout"]["take"]
     source = decode(raw)
@@ -65,7 +67,6 @@ def build(profile, receipt, key, resolve, target, plan, approved_plan_digest, re
             (take["rig"], take["track"], take["timebase"]), "source-mismatch")
     require(take["first"] == 0 and take["end_exclusive"] == source["count"], "full-track-required")
     count = source["count"]
-    require(digest(plan) == approved_plan_digest, "unreviewed-plan")
     require((plan["source_rest"], plan["target_rest"]) == (digest(rig), digest(target)), "stale-map")
     require(plan["source_sha256"] == take["source"]["sha256"], "stale-source")
     imported = evaluate(rig, source["curves"], count)

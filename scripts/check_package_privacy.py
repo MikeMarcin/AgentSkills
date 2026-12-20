@@ -8,6 +8,8 @@ import sys
 # Packages whose consumers must stay out of the shared payload, with the consumer
 # repository names each one must not mention.
 CHECKED = {
+    "acquire-animation": ("aito", "athens"),
+    "refine-animation": ("aito", "athens"),
     "acquire-audio": ("aito", "athens"),
     "cpp-architecture-rules": ("betterpullreview", "bpr", "mikemarcin"),
 }

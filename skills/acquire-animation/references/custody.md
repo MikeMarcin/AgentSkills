@@ -37,6 +37,7 @@ immutable index. Any exported checkout stays pending.
 
 On `Refusal` return the fixed reason, never a resolver traceback. Before
 disclosure, report only a redacted diagnostic. For a visible take the curator
-may issue a blocked checkout with refusal evidence and no staged field.
+may call `stage.blocked(query, results, take, refusal_grant)` to issue a
+blocked checkout with refusal evidence and no staged field.
 For an unavailable listing request a bounded manifest from the operator.
 If cleared input exists elsewhere, start a new search for that source.

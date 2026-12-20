@@ -80,3 +80,29 @@ run locally because the job token cannot read another private repository. Public
 runs require the public MASK checkout and integration checks; a failed checkout
 fails the job. Native driver qualification and human decisions remain separate
 from fixture and CI results; see the [preview scope](docs/development/public-preview.md).
+
+## Animation exchange
+
+Keep the canonical schema, examples, profile and shared Python modules under
+`skills/acquire-animation/`. Regenerate standalone refinement files with
+`python3 -B scripts/sync_animation.py --write`. Run without `--write` to check
+parity. A contract change requires an agreed version, updated digest and
+conformance checks on both sides.
+
+With the development dependencies above, run the offline exercise from the
+repository root. Use a new output directory to retain the synthetic handoff.
+
+```sh
+python3 -B -m unittest discover -s skills/acquire-animation/tests -v
+python3 -B -m unittest discover -s skills/refine-animation/tests -v
+python3 -B scripts/animation_course.py --output artifacts/animation-course
+```
+
+Open each consumer’s `normal.png` and `quarter.png` in an animated PNG viewer.
+Each pair shows the same sampled poses at both speeds. Compare `measurements.json`
+with the deliberately isolated `slide.json` and `late.json` controls. The
+exercise checks each pending bundle after deleting both source roots. Its
+`conformance.json` records the source revision for clean tracked inputs,
+package manifest digests, schema identity and per-rig results. Receipt times
+vary. No simulated answer is a human decision. The disposable
+`verify_selected_skill_imports.py` check also runs this course through MASK.

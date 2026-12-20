@@ -1,5 +1,6 @@
 """Recheck an exact selection under the consumer's current policy, before reading."""
 from datetime import datetime, timezone
+import re
 
 from . import Refusal, digest, require
 from .exchange import GRANT, bind, check_bytes, timestamp
@@ -27,6 +28,7 @@ def permission(profile, query, take, resolve):
 def verify(profile, receipt, expected_digest, resolve, *, derive=False):
     """expected_digest comes from the consumer's separate immutable receipt index."""
     require(digest(receipt) == expected_digest, "receipt-mismatch")
+    timestamp(receipt.get("acquired_at"))
     query, results, checkout = (receipt[k] for k in ("query", "results", "checkout"))
     bind(query, results, checkout)
     require(checkout["state"] == "pending", "blocked-checkout")
@@ -35,7 +37,7 @@ def verify(profile, receipt, expected_digest, resolve, *, derive=False):
     if derive:
         require("derive" in query["uses"], "derive-required")
     grants = permission(profile, query, checkout["take"], resolve)
-    require(grants == checkout["grants"], "stale-grants")
+    require(grants == sorted(checkout["grants"], key=lambda g: g["use"]), "stale-grants")
     return checkout["take"]
 
 
@@ -47,6 +49,7 @@ def reopen(profile, receipt, expected_digest, resolve, read_staged):
 
 
 def local_read(profile, expected_digest):
+    require(re.fullmatch(r"[0-9a-f]{64}", expected_digest), "receipt-mismatch")
     path = profile.scratch / (expected_digest + ".source")
     try:
         require(path.resolve() == path and path.is_file(), "missing-original")

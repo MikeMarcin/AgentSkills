@@ -15,3 +15,18 @@ Save partial feedback separately. Preserve pending status on missing proof,
 abstention or an incomplete decision. A changed artifact, camera, audience,
 recipe or tier requires new evidence. An editor preference cannot satisfy a
 runtime requirement.
+
+## Bind media and feedback
+
+Use `refine_animation.review.comparison(request_id, context, files)`. Include
+project, audience, tier and presentation in the context, with the viewing
+settings above. Pass a mapping of logical names to bytes for `candidate`,
+`control`, `recipe` and the evidence. Verify the claimed tier and completeness
+of the proof with the consumer before issuing a question.
+
+Preserve the pending record. Bind the reviewer’s answer to its `digest`.
+Call `decide(pending, context, files, required_tier, verdict_ref, resolve)`
+with current bytes. Only the trusted review adapter may resolve the opaque
+reference to a verified answer containing `fingerprint`, `complete` and
+`decision`. The fingerprint covers the entire pending record. Retain partial
+answers privately. Rebuild changed evidence and ask again for that scope.

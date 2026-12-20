@@ -70,6 +70,11 @@ def main():
                                 cwd=root, env=environment)
         if result.returncode:
             return result.returncode
+    for check in ('sync_animation.py', 'animation_course.py'):
+        result = subprocess.run([sys.executable, '-B', str(root / 'scripts' / check)],
+                                cwd=root, env=environment)
+        if result.returncode:
+            return result.returncode
     print('Checking shared package privacy', flush=True)
     return subprocess.run([sys.executable, '-B', str(root / 'scripts' / 'check_package_privacy.py'),
                            '--root', str(root)], cwd=root, env=environment).returncode

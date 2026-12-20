@@ -53,7 +53,8 @@ def search(profile, query, providers, visible):
             score = len(set(query["terms"]).intersection(take["tags"]))
             hit = dict(take=take, availability=item["availability"],
                        basis=f"{score} matching tags and exact rig and limb roles")
-            if "preview" in item and visible(profile, take, item["preview"], "view") is True:
+            if ("view" in query["uses"] and "preview" in item
+                    and visible(profile, take, item["preview"], "view") is True):
                 hit["preview"] = item["preview"]
             ranked.append((-score, take["take_id"], take["revision"], hit))
         result["hits"] = [item[-1] for item in sorted(ranked)[:query["limit"]]]

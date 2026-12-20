@@ -49,7 +49,7 @@ polygon. Preserve the artist layer as an input to future bakes.
 
 For the supported world-space JSON rigs use the package’s
 [reference solver](../scripts/refine_animation/edit.py). It reads a complete
-track of uniformly spaced samples starting at zero. The source supplies
+track of up to 100,000 uniformly spaced samples starting at zero. The source supplies
 `rig`, `track`, `timebase`, `count` and `curves`. Each control uses ascending
 `[sample, x, y, z]` keys in metres, Y up and Z forward. The hinge rig solves
 the arm and knees in constant-X planes. The tripod accepts keyed telescoping

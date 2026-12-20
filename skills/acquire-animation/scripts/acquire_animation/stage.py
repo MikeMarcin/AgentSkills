@@ -51,3 +51,15 @@ def stage(profile, query, results, selection, take_id, revision, *,
     verify(profile, receipt, fingerprint, resolve)
     install(profile, fingerprint, raw)
     return receipt, fingerprint
+
+
+def blocked(query, results, take, refusal_grant):
+    """For a still-visible selection, carry the curator's denial without staged bytes."""
+    require(refusal_grant["decision"] in ("deny", "unknown")
+            and refusal_grant["use"] in set(query["uses"]) | {"read", "store", "list"},
+            "invalid-refusal")
+    record = dict(contract=VERSION, kind="checkout", request_id=query["request_id"],
+                  snapshot=results["snapshot"], take=take, grants=[refusal_grant],
+                  state="blocked", reason="not-authorized:" + refusal_grant["use"])
+    bind(query, results, record)
+    return record

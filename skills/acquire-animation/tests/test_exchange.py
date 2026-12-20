@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "skills/acquire-animation/scripts"))
 sys.path.insert(0, str(ROOT / "skills/refine-animation/scripts"))
 
-from acquire_animation import Profile, Refusal, decode, digest, encode
+from acquire_animation import Profile, Refusal, decode, encode
 from acquire_animation import exchange
 from acquire_animation.search import listing, search
 from refine_animation import exchange as other

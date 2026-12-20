@@ -111,7 +111,8 @@ def bind(query, results, checkout=None):
     validate(checkout, "checkout")
     require(checkout["request_id"] == query["request_id"], "request-mismatch")
     require(checkout["snapshot"] == results["snapshot"], "stale-snapshot")
-    require(any(h["take"] == checkout["take"] and h["availability"] in ("online", "cached")
+    require(any(h["take"] == checkout["take"]
+                and (checkout["state"] == "blocked" or h["availability"] in ("online", "cached"))
                 for h in results["hits"]), "selection-mismatch")
     require(all(g["project"] == query["project"] and g["audience"] == query["audience"]
                 for g in checkout["grants"]), "grant-scope")

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_exchange import Profile, Refusal, encode, exchange, fixture, search
-from acquire_animation.stage import stage
+from acquire_animation.stage import blocked, stage
 from refine_animation.receipt import local_read, reopen
 
 RAW = b"owned synthetic original"
@@ -105,6 +105,19 @@ class StageTest(unittest.TestCase):
             s.stage()
         self.assertEqual(s.reads, [])
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_blocked_record(self):
+        s = self.s
+        take = s.results["hits"][0]["take"]
+        self.assertNotIn("preview", s.results["hits"][0])
+        s.rules["read"] = {"decision": "deny"}
+        denial = s.resolve(s.profile, take, "read")
+        record = blocked(s.q, s.results, take, denial)
+        self.assertEqual(record["state"], "blocked")
+        self.assertNotIn("staged", record)
+        self.assertEqual(s.reads, [])
+        with self.assertRaisesRegex(Refusal, "selection-mismatch"):
+            blocked(s.q, s.results, dict(take, track="unlisted"), denial)
 
     def test_bad_bytes_preserve_previous(self):
         s = self.s
