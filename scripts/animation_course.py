@@ -294,7 +294,7 @@ def main():
     sys.addaudithook(block_network)
     with TemporaryDirectory() as tmp:
         output = args.output.resolve() if args.output else Path(tmp).resolve() / "course"
-        output.mkdir()
+        output.mkdir(parents=True)
         report = run(output, args.skills.resolve())
         report["package_sha256"] = {}
         for skill in SKILLS:
