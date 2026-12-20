@@ -24,3 +24,18 @@ The adapter ID selects consumer-supplied code through an explicit registry.
 Keep paths, credentials, names, live grants and resolvers local. Use opaque
 identifiers in shared records. The consumer sets retention, processing locations,
 allowed uses, expiry, proof tier, comparison tolerances and decision owner.
+
+## Exchange 1.0
+
+Install `jsonschema>=4.18,<5` and `rfc3339-validator>=0.1.4,<1` with the
+consumer’s Python environment. The module’s `exchange.validate(record)` checks
+one closed [record](schema.json). Use `decode(raw_bytes)` at the input boundary
+and `exchange.bind(query, results, checkout)` to join a selection. The
+[four examples](examples.json) exercise shape only. Their placeholders and
+dates confer no authority. Check the managed package revision and the exact
+schema digest above before adoption. Preserve the prior binding on mismatch.
+
+A take revision fixes the source artifact, track, rig, half-open sample range
+and rational seconds per sample. Sample zero starts at zero. At 24 Hz, sample
+24 is at one second. Retain irregular source timestamps with a versioned
+resampling rule. Store consumer extensions separately against the record hash.

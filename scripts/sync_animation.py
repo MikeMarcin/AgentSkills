@@ -5,7 +5,8 @@ from pathlib import Path
 skills = Path(__file__).resolve().parents[1] / "skills"
 source = skills / "acquire-animation"
 target = skills / "refine-animation"
-shared = ["references/profile.md", "scripts/acquire_animation/__init__.py"]
+shared = ["references/schema.json", "references/examples.json", "scripts/acquire_animation/exchange.py",
+          "references/profile.md", "scripts/acquire_animation/__init__.py"]
 
 
 def main():
