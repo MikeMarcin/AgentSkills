@@ -80,4 +80,4 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 | RFC | Status | Scope |
 |---|---|---|
-| RFC-ASK-0035 | Implementing | [Acquire and refine a permitted performance](RFC-ASK-0035-portable-motion.md) |
+| RFC-ASK-0035 | Auto-Verified | [Acquire and refine a permitted performance](RFC-ASK-0035-portable-motion.md) |
