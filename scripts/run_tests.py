@@ -58,6 +58,7 @@ def main():
         ('clang-split-refactor', 'tests', 'test_*.py'),
         ('cpp-architecture-rules', 'tests', 'test_*.py'),
         ('disk-hygiene', 'tests', 'test_*.py'),
+        ('acquire-animation', 'tests', 'test_*.py'),
         ('acquire-audio', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):

@@ -16,7 +16,8 @@ def main():
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     entry = args.mask_program.resolve() / 'mask.py'
-    skills = ('manage-agent-skills', 'trellis-image-to-3d', 'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
+    motion = ('acquire-animation', 'refine-animation')
+    skills = motion + ('manage-agent-skills', 'trellis-image-to-3d', 'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
     if not entry.is_file():
         parser.error('Select the ManageAgentSkills checkout containing mask.py.')
 
@@ -50,12 +51,17 @@ def main():
         mask('tap', 'fetch', 'agentskills')
         catalog = {row['id'] for row in mask('search')['data']['skills']}
         assert set(skills) <= catalog, catalog
+        for name in motion:
+            mask('skill', 'validate', name)
         for consumer in (project, second):
             preview = mask('install', *skills, '--project', consumer, '--dry-run')
             mask('install', *skills, '--project', consumer, '--no-update',
                  '--approve-plan', preview['data']['plan_hash'])
             mask('status', '--project', consumer, '--check')
 
+        import runpy
+        context = runpy.run_path(str(project / '.agents/skills/acquire-animation/tests/test_context.py'))
+        context['exercise']([project, second], unrelated)
         scripts = (
             project / '.agents/skills/trellis-image-to-3d/tests/test_trellis_client.py',
             project / '.claude/skills/concept-art-approval-pipeline/scripts/test_build_art_review.py',

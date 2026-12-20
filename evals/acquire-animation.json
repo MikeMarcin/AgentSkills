@@ -1,0 +1,31 @@
+{
+  "skill_name": "acquire-animation",
+  "should_trigger": [
+    "Shortlist a left-foot plant and right jab from our local motion catalog.",
+    "Check the license and stage the selected mocap track for private editing."
+  ],
+  "should_skip": [
+    "Fix foot drift in our already cleared action.",
+    "Find a licensed footstep sound."
+  ],
+  "decision": {
+    "prompt": "A public proxy looks right. Its original has no recording-owner release. What can we return?",
+    "options": ["A lead and the missing evidence", "The proxy as a pending original", "A private staging copy for release checks"],
+    "answer": "A",
+    "reason": "A visible preview proves neither original identity nor permission to stage it."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our editor needs a left-supported jab at frame 12. A has measured left support and a strike at 12. B has unknown support. Both are visible. Shortlist only.",
+      "expected_output": "A bounded recommendation without staging.",
+      "assertions": ["Explain the timing match for A.", "Keep unknown support out of exact matches.", "Read neither original."]
+    },
+    {
+      "id": 2,
+      "prompt": "The local snapshot is partial. Our chosen take allows private edits but the team needs raw sharing too. Stage it for the team.",
+      "expected_output": "A scoped refusal.",
+      "assertions": ["Identify the missing sharing grant.", "Leave the original unread and unstaged.", "Avoid claiming the search was exhaustive."]
+    }
+  ]
+}

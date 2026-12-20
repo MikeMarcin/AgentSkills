@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "packages": {
+    "acquire-animation": "skills/acquire-animation",
     "acquire-audio": "skills/acquire-audio",
     "agent-docs": "skills/agent-docs",
     "attended-review": "skills/attended-review",
@@ -21,6 +22,7 @@
     "improve": "skills/improve",
     "manage-agent-skills": "skills/manage-agent-skills",
     "pr-tour": "skills/pr-tour",
+    "refine-animation": "skills/refine-animation",
     "remote-station": "skills/remote-station",
     "sprite-sheet-animation-updater": "skills/sprite-sheet-animation-updater",
     "technical-humanizer": "skills/technical-humanizer",

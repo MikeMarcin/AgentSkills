@@ -1,0 +1,31 @@
+{
+  "skill_name": "refine-animation",
+  "should_trigger": [
+    "Retarget this cleared strike and correct the support slide.",
+    "Hand-key our tripod from the reference and compare the recovery to the control."
+  ],
+  "should_skip": [
+    "Find and license a walk cycle.",
+    "Repack my character sprite grid into fixed cells."
+  ],
+  "decision": {
+    "prompt": "The target forearm rest axis changed after the map was approved. What next?",
+    "options": ["Apply the existing map with a scale factor", "Check a revised map and rebuild from the import", "Reuse the earlier export verdict"],
+    "answer": "B",
+    "reason": "The changed rest transform invalidates the previous mapping."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A cleared biped reaches at sample 12. Interpret it for three supports and a tool without a wrist. Give the edit and review plan.",
+      "expected_output": "Manual beats on target geometry.",
+      "assertions": ["Reject automatic wrist mapping.", "Key load, reach at 12 and recovery.", "Measure support and tool contact in matched views."]
+    },
+    {
+      "id": 2,
+      "prompt": "Our reviewer preferred yesterday’s editor playblast. The recipe changed today and we need runtime acceptance. Can we ship?",
+      "expected_output": "Pending runtime decision.",
+      "assertions": ["Preserve the prior verdict at its original tier.", "Bind new evidence to the revised recipe.", "Leave runtime acceptance pending."]
+    }
+  ]
+}
