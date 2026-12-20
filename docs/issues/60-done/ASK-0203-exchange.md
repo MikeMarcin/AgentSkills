@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0203"
 title: "Validate the four exchange records"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0202"]
 metadata: {"primary":["AC02"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0035-AC02","outcome":"pass","revision":"e9ceed5c3afdd27f0c1a44d334d368b5a990029c","evidence":{"kind":"observation","detail":"Five focused unittest cases passed on the branch. Both package copies validate all four supplied records against schema fbdd893767527070665871577b9ea25e6fbaee13bb045e59186e5780e4be92d8. File and callback results agreed after reversal and limiting. Duplicate keys, malformed numbers, version, timebase, landmarks, scope, identity and cap failures were distinguished from partial, missing and empty catalogs."}}]
 ---
 
 # Validate the four exchange records
