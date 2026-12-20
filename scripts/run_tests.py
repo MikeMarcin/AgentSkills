@@ -58,6 +58,8 @@ def main():
         ('clang-split-refactor', 'tests', 'test_*.py'),
         ('cpp-architecture-rules', 'tests', 'test_*.py'),
         ('disk-hygiene', 'tests', 'test_*.py'),
+        ('refine-animation', 'tests', 'test_*.py'),
+        ('acquire-animation', 'tests', 'test_*.py'),
         ('acquire-audio', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
@@ -65,6 +67,11 @@ def main():
         python = modern if skill == 'cpp-architecture-rules' else sys.executable
         result = subprocess.run([python, '-B', '-m', 'unittest', 'discover',
                                  '-s', str(root / 'skills' / skill / directory), '-p', pattern, '-v'],
+                                cwd=root, env=environment)
+        if result.returncode:
+            return result.returncode
+    for check in ('sync_animation.py', 'animation_course.py'):
+        result = subprocess.run([sys.executable, '-B', str(root / 'scripts' / check)],
                                 cwd=root, env=environment)
         if result.returncode:
             return result.returncode

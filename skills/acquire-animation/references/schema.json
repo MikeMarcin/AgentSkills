@@ -1,0 +1,622 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:animation-exchange:1.0",
+  "title": "Proposed animation exchange 1.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/query"
+    },
+    {
+      "$ref": "#/$defs/results"
+    },
+    {
+      "$ref": "#/$defs/checkout"
+    },
+    {
+      "$ref": "#/$defs/review"
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "take": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "take_id",
+        "revision",
+        "source",
+        "track",
+        "first",
+        "end_exclusive",
+        "timebase",
+        "rig",
+        "root",
+        "strike",
+        "support",
+        "tags",
+        "landmarks"
+      ],
+      "properties": {
+        "take_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/artifact"
+        },
+        "track": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_exclusive": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timebase": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "rig": {
+          "type": "string",
+          "minLength": 1
+        },
+        "root": {
+          "enum": [
+            "in-place",
+            "travelling",
+            "unknown"
+          ]
+        },
+        "strike": {
+          "enum": [
+            "left",
+            "right",
+            "both",
+            "none",
+            "unknown"
+          ]
+        },
+        "support": {
+          "enum": [
+            "left",
+            "right",
+            "both",
+            "none",
+            "unknown"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "landmarks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sample",
+              "confidence"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sample": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "confidence": {
+                "enum": [
+                  "measured",
+                  "inferred",
+                  "authored",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use",
+        "decision",
+        "artifact_sha256",
+        "evidence_ref",
+        "policy_revision",
+        "audience",
+        "project",
+        "valid_until"
+      ],
+      "properties": {
+        "use": {
+          "enum": [
+            "list",
+            "view",
+            "read",
+            "derive",
+            "store",
+            "share-source",
+            "share-edit",
+            "transfer",
+            "version",
+            "embed",
+            "distribute-raw",
+            "train"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "allow",
+            "deny",
+            "unknown"
+          ]
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "request_id",
+        "project",
+        "audience",
+        "uses",
+        "terms",
+        "strike",
+        "support",
+        "root",
+        "rig",
+        "limit"
+      ],
+      "properties": {
+        "contract": {
+          "const": "animation-exchange/1.0"
+        },
+        "kind": {
+          "const": "query"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "list",
+              "view",
+              "read",
+              "derive",
+              "store",
+              "share-source",
+              "share-edit",
+              "transfer",
+              "version",
+              "embed",
+              "distribute-raw",
+              "train"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "strike": {
+          "enum": [
+            "left",
+            "right",
+            "both",
+            "none",
+            "unknown"
+          ]
+        },
+        "support": {
+          "enum": [
+            "left",
+            "right",
+            "both",
+            "none",
+            "unknown"
+          ]
+        },
+        "root": {
+          "enum": [
+            "in-place",
+            "travelling",
+            "any"
+          ]
+        },
+        "rig": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "request_id",
+        "coverage",
+        "snapshot",
+        "as_of",
+        "hits",
+        "diagnostics"
+      ],
+      "properties": {
+        "contract": {
+          "const": "animation-exchange/1.0"
+        },
+        "kind": {
+          "const": "results"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "hits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "take",
+              "basis",
+              "availability"
+            ],
+            "properties": {
+              "take": {
+                "$ref": "#/$defs/take"
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview": {
+                "$ref": "#/$defs/artifact"
+              },
+              "availability": {
+                "enum": [
+                  "online",
+                  "cached",
+                  "missing",
+                  "restricted"
+                ]
+              }
+            }
+          },
+          "minItems": 0
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hits": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "checkout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "request_id",
+        "snapshot",
+        "take",
+        "grants",
+        "state",
+        "reason"
+      ],
+      "properties": {
+        "contract": {
+          "const": "animation-exchange/1.0"
+        },
+        "kind": {
+          "const": "checkout"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "take": {
+          "$ref": "#/$defs/take"
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grant"
+          },
+          "minItems": 1
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "blocked"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staged": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "pending"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "staged"
+            ],
+            "properties": {
+              "grants": {
+                "items": {
+                  "properties": {
+                    "decision": {
+                      "const": "allow"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "staged"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "request_id",
+        "candidate",
+        "control",
+        "recipe",
+        "context_sha256",
+        "evidence",
+        "tier",
+        "decision"
+      ],
+      "properties": {
+        "contract": {
+          "const": "animation-exchange/1.0"
+        },
+        "kind": {
+          "const": "review"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate": {
+          "$ref": "#/$defs/artifact"
+        },
+        "control": {
+          "$ref": "#/$defs/artifact"
+        },
+        "recipe": {
+          "$ref": "#/$defs/artifact"
+        },
+        "context_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "minItems": 1
+        },
+        "tier": {
+          "enum": [
+            "synthetic",
+            "editor",
+            "runtime"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "pending",
+            "prefer-control",
+            "prefer-candidate",
+            "revise",
+            "reject"
+          ]
+        },
+        "verdict_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "pending"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "verdict_ref"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "verdict_ref"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

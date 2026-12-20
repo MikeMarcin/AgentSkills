@@ -1,0 +1,4 @@
+interface:
+  display_name: "Acquire Animation"
+  short_description: "Find and stage a permitted character performance"
+  default_prompt: "Use $acquire-animation to find a right-handed reach in our local library and check editing rights."
