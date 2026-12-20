@@ -35,6 +35,15 @@ assert p.project == root.name and p.scratch == root / 'work'
 config = root / '.mask' / 'skill-config' / package.name / 'project.json'
 raw = config.read_bytes()
 assert p.fingerprint == module.digest(module.decode(raw))
+if package.name == "acquire-animation":
+    from acquire_animation.search import listing, search
+    q, r, *_ = module.decode((package / 'references/examples.json').read_bytes())
+    q.update(project=p.project, audience=p.audience)
+    catalog = root / 'snapshot.json'
+    catalog.write_bytes(module.encode({k: r[k] for k in ('snapshot', 'as_of', 'coverage', 'hits')}))
+    hits, key = search(p, q, {'listing': listing(catalog)}, lambda *args: True)
+    assert [row['take']['take_id'] for row in hits['hits']] == ['step-01']
+    assert key['profile'] == p.fingerprint
 config.unlink()
 try:
     module.profile(root)
