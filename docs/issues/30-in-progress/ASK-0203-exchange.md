@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0203"
 title: "Validate the four exchange records"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0202"]
 metadata: {"primary":["AC02"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
