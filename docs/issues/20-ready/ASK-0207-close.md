@@ -2,12 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0207"
 title: "Close the portable acquisition and refinement contract"
-status: "Blocked"
+status: "Ready"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0202","ASK-0203","ASK-0204","ASK-0205","ASK-0206"]
 closeout_for: ["RFC-ASK-0035"]
 metadata: {"covers":["AC01","AC02","AC03","AC04","AC05"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
-blocked_by: "awaiting-main-integration"
 ---
 
 # Close the portable acquisition and refinement contract
