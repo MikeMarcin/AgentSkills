@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0204"
 title: "Stage one permitted take with provenance"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0203"]
 metadata: {"primary":["AC03"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
