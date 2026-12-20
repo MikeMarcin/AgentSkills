@@ -1,7 +1,7 @@
 ---
 id: "RFC-ASK-0035"
 title: "Find a permitted performance and refine it into a reviewable action"
-status: "Proposed"
+status: "Implementing"
 metadata: {"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
 ---
 
@@ -46,3 +46,7 @@ Run the [synthetic course](assets/agentskills-refine-animation-v1/design/SYNTHET
 ## Proposed delivery
 
 [Plan](plans/agentskills-refine-animation-v1/milestone-plan.json) · [Decision record](assets/agentskills-refine-animation-v1/DECISIONS.md) · [Package isolation](../issues/20-ready/ASK-0202-packages.md) · [Exchange](../issues/10-backlog/ASK-0203-exchange.md) · [Acquisition](../issues/10-backlog/ASK-0204-acquire.md) · [Refinement](../issues/10-backlog/ASK-0205-refine.md) · [Synthetic proof](../issues/10-backlog/ASK-0206-course.md) · [Closeout](../issues/10-backlog/ASK-0207-close.md)
+
+## Execution
+
+Accepted for direct implementation on the worktree branch by owner request. Keep the tracker on main and reserve terminal status for integrated verification.
