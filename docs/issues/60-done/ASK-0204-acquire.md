@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0204"
 title: "Stage one permitted take with provenance"
-status: "In Progress"
+status: "Done"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0203"]
 metadata: {"primary":["AC03"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
+acceptance: [{"criterion":"RFC-ASK-0035-AC03","outcome":"pass","revision":"09d402f1e3d664d020275480c134c855abe9483a","evidence":{"kind":"observation","detail":"Eight cases passed in acquire-animation/tests including both linked searches. A single step-01 read produced a pending original and a private digest-bound receipt. Missing consent, denied or expired sharing, changed scope, snapshot and selection refused without reads. Proxy and changed-byte controls preserved the preceding file. Standalone reopen refused altered evidence and revoked sharing. The direct checkpoint allowed continuation."}}]
 ---
 
 # Stage one permitted take with provenance
