@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0202"
 title: "Isolate the two portable skill packages"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0035"]
 depends_on: []
 metadata: {"primary":["AC01"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
