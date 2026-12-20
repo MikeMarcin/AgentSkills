@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0206"
 title: "Demonstrate the portable workflow in two consumers"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0035"]
 depends_on: ["ASK-0202","ASK-0203","ASK-0204","ASK-0205"]
 metadata: {"primary":["AC05"],"milestone_plan":{"id":"agentskills-refine-animation-v1","path":"docs/rfcs/plans/agentskills-refine-animation-v1/milestone-plan.json"}}
