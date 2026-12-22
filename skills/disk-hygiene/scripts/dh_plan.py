@@ -346,6 +346,25 @@ def annotate_plannability(
             item["plan_fix"] = f"Its glob has no wildcard; list {item['path'] + '/*'!r} to remove its children."
 
 
+def overlaps_registered_checkout(target: Path, checkouts: Iterable[Path], config: DiskHygieneConfig) -> bool:
+    """Return True if target is, holds or belongs to a checkout Git lists.
+
+    Worktree containers inside a checkout (`<repo>/.claude/worktrees`) hold separate directories,
+    so what lies below one does not belong to the checkout around it.
+    """
+    resolved = _safe_resolve(target)
+    roots = [_safe_resolve(root) for root in config.worktree_roots]
+    for checkout in checkouts:
+        if _is_same_or_descendant(checkout, resolved):
+            return True
+        if not _is_strict_descendant(resolved, checkout):
+            continue
+        containers = [*roots, *(checkout / sub for sub in NESTED_WORKTREE_CONTAINERS)]
+        if not any(_is_strict_descendant(resolved, c) and _is_strict_descendant(c, checkout) for c in containers):
+            return True
+    return False
+
+
 def empty_parent_candidates(target: Path, repo_root: Path | None, config: DiskHygieneConfig) -> list[Path]:
     """Return target's parents strictly inside its worktree root, innermost first."""
     roots = [_safe_resolve(root) for root in config.worktree_roots]

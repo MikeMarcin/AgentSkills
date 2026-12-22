@@ -14,12 +14,12 @@ import shutil
 import socket
 import stat
 import subprocess
-import sys
 import tarfile
 import tempfile
 from typing import Any, Callable
 
 from dh_config import ColdArchiveConfig, DiskHygieneConfig
+from dh_remove import remove_tree_no_follow
 from dh_snapshots import format_iso, utc_now
 
 ARCHIVE_MANIFEST_SCHEMA = "disk-hygiene.archive-manifest.v1"
@@ -743,25 +743,7 @@ def _remove_local_after_verify(target: Path, *, category: str, repo_root: Path |
     if stat.S_ISLNK(st.st_mode):
         raise ArchiveError("symlink_source_refused", f"Refusing to follow symlink at removal time: {target}")
     if stat.S_ISDIR(st.st_mode):
-        resolved_target = target.resolve()
-
-        def _handle_readonly(func: Any, path_str: str, _exc: Any) -> None:
-            p = Path(path_str)
-            try:
-                p.resolve().relative_to(resolved_target)
-            except ValueError:
-                raise
-            for candidate in (p.parent, p):
-                try:
-                    os.chmod(candidate, os.lstat(candidate).st_mode | stat.S_IWUSR | stat.S_IXUSR)
-                except OSError:
-                    pass
-            func(path_str)
-
-        if sys.version_info >= (3, 12):
-            shutil.rmtree(target, onexc=_handle_readonly)
-        else:
-            shutil.rmtree(target, onerror=_handle_readonly)
+        remove_tree_no_follow(target)
     else:
         target.unlink()
 
@@ -881,7 +863,13 @@ def execute_archive_and_remove(
         raise ArchiveError("unsupported_backend", f"Unsupported cold_archive backend: {cold_cfg.backend!r}")
 
     # Verification succeeded -> delete local copy
-    _remove_local_after_verify(target, category=category, repo_root=repo_root)
+    try:
+        _remove_local_after_verify(target, category=category, repo_root=repo_root)
+    except OSError as exc:
+        raise ArchiveError(
+            "local_removal_failed",
+            f"Archive verified at {archive_uri}, but the local copy was not fully removed: {exc}",
+        ) from exc
 
     ledger_record = {
         "schema": ARCHIVE_INDEX_SCHEMA,

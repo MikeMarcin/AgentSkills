@@ -72,7 +72,10 @@ worktree.
   bounded-cache exclusion, orphan evidence and Git/expiry preconditions, failing
   closed per target. An unanswered `git status` blocks rather than reads as
   clean. After removing a worktree or orphan, removes the approved
-  `remove_if_empty` parents that are empty, never the worktree root itself.
+  `remove_if_empty` parents that are empty, never the worktree root itself. An
+  orphan inside a registered checkout is removable only below a worktree
+  container (`<repo>/.claude/worktrees`, `<repo>/.codex/worktrees` or a
+  configured root).
 - **Salvage (`disk-hygiene.salvage-manifest.v1`)**: `salvage-and-remove-worktree`
   writes `commits.bundle`, `working-tree.patch`, non-ignored `untracked.tar.gz`
   and `manifest.json` (`expires_at = created_at + salvage_ttl_days`), verifying

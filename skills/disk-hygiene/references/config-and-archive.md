@@ -41,7 +41,8 @@ Backends:
 Payload lands under `<archive_root>/<machine>/<YYYY-MM-DD>/<category>/<slug>/`
 with `manifest.json`, recorded in `archive_index_path` for `archived --search`.
 Any preflight, transfer or checksum failure aborts without touching the local
-source.
+source. `local_removal_failed` means the verified archive exists at the URI in
+the message but the local copy may be partly deleted. It has no index entry.
 
 ## Periodic watch
 

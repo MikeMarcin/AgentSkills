@@ -6,10 +6,8 @@ import hmac
 import json
 import os
 from pathlib import Path
-import shutil
 import stat
 import subprocess
-import sys
 from typing import Any
 
 from dh_config import DiskHygieneConfig, matches_any_glob
@@ -23,7 +21,9 @@ from dh_plan import (
     empty_parent_candidates,
     is_bounded_cache_path,
     is_watched_repo,
+    overlaps_registered_checkout,
 )
+from dh_remove import remove_tree_no_follow
 from dh_salvage import SalvageError, create_salvage_bundle
 from dh_snapshots import format_iso, parse_iso, utc_now
 from dh_worktrees import (
@@ -212,22 +212,7 @@ def _remove_path_permanently(target: Path) -> None:
     if stat.S_ISLNK(st.st_mode):
         raise RuntimeError(f"Refusing to follow symlink at removal time: {target}")
     if stat.S_ISDIR(st.st_mode):
-        resolved_target = target.resolve()
-
-        def _handle_readonly(func: Any, path_str: str, _exc: Any) -> None:
-            p = Path(path_str)
-            p.resolve().relative_to(resolved_target)
-            for candidate in (p.parent, p):
-                try:
-                    os.chmod(candidate, os.lstat(candidate).st_mode | stat.S_IWUSR | stat.S_IXUSR)
-                except OSError:
-                    pass
-            func(path_str)
-
-        if sys.version_info >= (3, 12):
-            shutil.rmtree(target, onexc=_handle_readonly)
-        else:
-            shutil.rmtree(target, onerror=_handle_readonly)
+        remove_tree_no_follow(target)
     else:
         target.unlink()
 
@@ -391,8 +376,7 @@ def _reverify_action_preconditions(
                 blocking.append("salvage_manifest_invalid")
 
     elif act_type == "remove-dir" and pre.get("require_unregistered_orphan"):
-        res_target = _safe_resolve(target)
-        if any(_is_same_or_descendant(reg, res_target) or _is_same_or_descendant(res_target, reg) for reg in all_checkouts):
+        if overlaps_registered_checkout(target, all_checkouts, config):
             blocking.append("registered_worktree_detected")
         if inspect_unregistered_dir(target).evidence is None:
             blocking.append("orphan_evidence_missing")
