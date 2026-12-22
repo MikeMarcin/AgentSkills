@@ -1,12 +1,12 @@
 {
   "packages": [
     {
-      "commit": "88bd643fc431999c29df599100e3306124154e72",
+      "commit": "8dd9901fdef7031b07c0447c115629f347b18f0b",
       "git_object_format": "sha1",
       "id": "attended-review",
       "metadata_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
       "path": "skills/attended-review",
-      "payload_digest": "sha256:c683eedb6a5ad2c303af4a5f0c07007147bd5a46808b44b1c0dcc351d76b9176",
+      "payload_digest": "sha256:9bf5027a68aad7912161a62817736e7f053e1797d4af32ceeb21fc3a5fc2e964",
       "repository": "https://github.com/MikeMarcin/AgentSkills.git",
       "selector": {
         "ref": "refs/heads/main"
@@ -14,12 +14,12 @@
       "source": "agentskills"
     },
     {
-      "commit": "5f078e9b7feb5834537bb67aaf865b7abf9bd43e",
+      "commit": "8dd9901fdef7031b07c0447c115629f347b18f0b",
       "git_object_format": "sha1",
       "id": "implement-rfc",
       "metadata_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
       "path": "skills/implement-rfc",
-      "payload_digest": "sha256:ec1c1ddba2de3c41365f42d0f5194f0c93a44fbfd4ca289c9d23deba1405f535",
+      "payload_digest": "sha256:39ac75117a66cc9724e5ed957aef4751e8e64726d63fe980bb782c82c2ed170b",
       "repository": "https://github.com/MikeMarcin/AgentSkills.git",
       "selector": {
         "ref": "refs/heads/main"
@@ -40,12 +40,12 @@
       "source": "agentskills"
     },
     {
-      "commit": "88bd643fc431999c29df599100e3306124154e72",
+      "commit": "8dd9901fdef7031b07c0447c115629f347b18f0b",
       "git_object_format": "sha1",
       "id": "remote-station",
       "metadata_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
       "path": "skills/remote-station",
-      "payload_digest": "sha256:9c7c7f7b5c944a51fe361cbed8b481b25b26e2960a271275ff15f9789824edcd",
+      "payload_digest": "sha256:07d28d74b389b6c3690bf8ae4e7b5018f53f84fd7107882b96ed7ed115c06751",
       "repository": "https://github.com/MikeMarcin/AgentSkills.git",
       "selector": {
         "ref": "refs/heads/main"
