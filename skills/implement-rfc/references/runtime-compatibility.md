@@ -28,8 +28,8 @@ message for concurrency — see [nested child results](#nested-child-results-202
 - Parent permission modes can override a child's `permissionMode` — keep the
   parent narrow during read-only work and check `git status --short`.
   Unexpected repository-source writes from a test runner invalidate its result.
-- Declared Claude floors: 2.1.321 (Fable 5.2), 2.1.284 (Sonnet 5.5), 2.1.280
-  (Opus 5.5). Verify live serving separately; static worktree isolation stays
+- Declared Claude floors: 2.1.354 (Opus 5.6), 2.1.321 (Fable 5.2), 2.1.284
+  (Sonnet 5.5). Verify live serving separately; static worktree isolation stays
   off by default because a worktree subagent may branch from default branch
   rather than current `HEAD`. Bedrock uses `modelOverrides` per
   [Model routing](model-routing.md).

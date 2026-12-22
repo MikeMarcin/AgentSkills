@@ -85,14 +85,14 @@ class RenderRuntimeAdaptersTests(MaskPathsFixture, unittest.TestCase):
         # Approved role assignments are an independent expectation, not derived
         # from the routing file whose accidental edits this test should catch.
         expected = {
-            "sdd-integrator": ("gpt-6.2-sol", "high", "claude-opus-5-5", "high", "workspace-write", True),
+            "sdd-integrator": ("gpt-6.2-sol", "high", "claude-opus-5-6", "high", "workspace-write", True),
             "sdd-utility": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "read-only", False),
             "sdd-test-runner": ("gpt-6-luna", "xhigh", "claude-sonnet-5-5", "low", "build-write", False),
             "sdd-scout": ("gpt-6.2-sol", "medium", "claude-sonnet-5-5", "medium", "read-only", False),
-            "sdd-worker": ("gpt-6.2-sol", "high", "claude-opus-5-5", "medium", "workspace-write", False),
-            "sdd-implementer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "medium", "workspace-write", False),
+            "sdd-worker": ("gpt-6.2-sol", "high", "claude-opus-5-6", "medium", "workspace-write", False),
+            "sdd-implementer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-6", "medium", "workspace-write", False),
             "sdd-worker-deep": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "high", "workspace-write", False),
-            "sdd-reviewer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-5", "xhigh", "read-only", False),
+            "sdd-reviewer": ("gpt-6.2-sol", "xhigh", "claude-opus-5-6", "xhigh", "read-only", False),
             "sdd-reviewer-critical": ("gpt-6.3-astra", "xhigh", "claude-fable-5-2", "xhigh", "read-only", False),
         }
         self.assertEqual(set(ROUTING["assignments"]), set(expected))
@@ -452,7 +452,7 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unverified'):
             renderer.select_routes(ROUTING, roles, profiles, 'fable-quota-fallback',
                 explicit_routes={'claude': {'sdd-worker':
-                    {'model': 'claude-opus-5-5', 'effort': 'max'}}})
+                    {'model': 'claude-opus-5-6', 'effort': 'max'}}})
 
     def test_explicit_override_is_capability_checked(self):
         import render_runtime_adapters as renderer
@@ -505,7 +505,7 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
             linked = base / 'linked-skill'
             linked.symlink_to(SKILL_DIR, target_is_directory=True)
             caps = base / 'caps.json'
-            caps.write_text(json.dumps({'claude': {'claude-opus-5-5': ['max', 'xhigh']}}))
+            caps.write_text(json.dumps({'claude': {'claude-opus-5-6': ['max', 'xhigh']}}))
             fallback = {'sdd-worker-deep': 'max', 'sdd-reviewer-critical': 'xhigh'}
             for consumer in ('one', 'two'):
                 root = base / consumer
@@ -515,7 +515,7 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
                           for folder in ('.claude/agents', '.codex/agents')
                           for path in (root / folder).iterdir()}
                 unsupported = base / 'unsupported.json'
-                unsupported.write_text(json.dumps({'claude': {'claude-opus-5-5': ['high']}}))
+                unsupported.write_text(json.dumps({'claude': {'claude-opus-5-6': ['high']}}))
                 refused = runner.run_renderer(root, '--profile', 'fable-quota-fallback',
                                               '--capabilities', str(unsupported))
                 self.assertNotEqual(refused.returncode, 0)
@@ -531,9 +531,9 @@ class ProfileTests(MaskPathsFixture, unittest.TestCase):
                     role = relative.stem
                     if relative.parts[0] == '.claude' and role in fallback:
                         rendered = (root / relative).read_text()
-                        self.assertIn('model: "claude-opus-5-5"', rendered)
+                        self.assertIn('model: "claude-opus-5-6"', rendered)
                         self.assertIn(f'effort: {fallback[role]}', rendered)
-                        self.assertIn(f'Role: {role} | Model: claude-opus-5-5 | '
+                        self.assertIn(f'Role: {role} | Model: claude-opus-5-6 | '
                                       f'Effort: {fallback[role]}', rendered)
                         # Routing changes preserve the role's tools and permissions.
                         header = original.decode().split('---', 2)[1]

@@ -1,7 +1,7 @@
 # Fable quota fallback
 
 `config/routing-profiles.json` defines the owner-approved `fable-quota-fallback`
-profile (Opus 5.5 max for deep worker; Opus 5.5 xhigh for critical reviewer;
+profile (Opus 5.6 max for deep worker; Opus 5.6 xhigh for critical reviewer;
 Fable remains baseline) for when Fable's model-specific allowance is exhausted
 before Opus on the same subscription.
 

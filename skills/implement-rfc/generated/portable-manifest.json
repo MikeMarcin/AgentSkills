@@ -18,7 +18,7 @@
     },
     {
       "path": "config/claude-bedrock-model-overrides.example.json",
-      "sha256": "cd2db4047c1001fffbeb79985bda195b393a7f5ed86ea5f7dbe8479f475614b3"
+      "sha256": "ed546efebdaf01387c910d46ba374f735753001623d89758c291f886d626aff5"
     },
     {
       "path": "config/codex-config.fragment.toml",
@@ -30,11 +30,11 @@
     },
     {
       "path": "config/routing-profiles.json",
-      "sha256": "da30bf5a8134eba13da642ab35794d0631894c4a9e9307086b3cd5badc235b7d"
+      "sha256": "7cb5f4f5c3c6001dcae3b5cf0d55420c6166303f27502c67e1aef5a469e6bf2c"
     },
     {
       "path": "config/routing.json",
-      "sha256": "4e3d3774d22d75b451f214de8958f89f243109417c7cd58a6aa45e5cecb45e1a"
+      "sha256": "e650b0a2332dc1c1f9598124cf03ba17d35356fc0aff8110bc760dcfc30242f6"
     },
     {
       "path": "config/strategy-catalog.json",
@@ -90,7 +90,7 @@
     },
     {
       "path": "references/codex-lanes.md",
-      "sha256": "5457696c596858198c091ab72a515ee4d7ff829dcd1254c7ebabf70638826744"
+      "sha256": "40e356bf36ade7ffc4678240794945f994914e517de1aed6e968fa1e8d473638"
     },
     {
       "path": "references/coordination-handoff.md",
@@ -154,7 +154,7 @@
     },
     {
       "path": "references/quota-fallback.md",
-      "sha256": "4a7c453b8753657d19c0d6c76ee9d647d56d6511d8ff61d658d03cdfea2b56b5"
+      "sha256": "f516d8b8294dcb6fec1265bf93e13e7e1264afc69da80f94ccb87900df7c2faa"
     },
     {
       "path": "references/remote-routing.md",
@@ -170,7 +170,7 @@
     },
     {
       "path": "references/runtime-compatibility.md",
-      "sha256": "5afd81780a0aa93bfcb5888a7497c373f3f354b5b16e633046aed5649761214a"
+      "sha256": "9602785e9814320091b754a22c0ac891477d8f59ee04aadc92ff88d9f9cf9ab7"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
@@ -534,7 +534,7 @@
     },
     {
       "path": "tests/test_mask_workflow.py",
-      "sha256": "953499eca73219a14ac0220e91cfb677ba9065e76cdacb04734f50477509cc19"
+      "sha256": "f172610ea313c6c0c82084b9e8bae234620ba7e9f534267e26f6571257352ee7"
     },
     {
       "path": "tests/test_milestone_adaptive.py",
@@ -614,7 +614,7 @@
     },
     {
       "path": "tests/test_render_runtime_adapters.py",
-      "sha256": "2b2fdd54169193743fbfcf78bf7f837954042d6259dcf02a9b8fc4ea28ef03ce"
+      "sha256": "934694e9daa2ae62c496898883c60e7d7d02dfced4f84d70594dcee91167d979"
     },
     {
       "path": "tests/test_role_migration.py",
@@ -666,7 +666,7 @@
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "139e5bf6b815b6278973fb92b3cb8da3b06a9c2a30d53eff928540aeba53d8ad"
+      "sha256": "a26c23c1be94e75d6911acb26cd38d71e640d13223b36b6042ecb7a4185a8f4e"
     },
     {
       "path": "tests/test_strategy_study.py",
@@ -717,6 +717,6 @@
       "sha256": "81dceaa001a4692a5aba17717d418b171b8db06df5060d1cdba5c1f0e482312a"
     }
   ],
-  "portable_digest": "20f62ddec6e655ff",
+  "portable_digest": "979ec19cbb843a3e",
   "schema": "implement-rfc.portable-manifest.v1"
 }

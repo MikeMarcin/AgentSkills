@@ -130,7 +130,7 @@ class StagingEntrypointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         for role, effort in zip(roles, ('max', 'xhigh')):
             content = (self.stage / 'claude' / f"{role['name']}.md").read_text()
-            self.assertIn('model: "claude-opus-5-5"', content)
+            self.assertIn('model: "claude-opus-5-6"', content)
             self.assertIn(f'effort: {effort}', content)
         self.assertFalse((self.consumer / '.claude/agents').exists())
 

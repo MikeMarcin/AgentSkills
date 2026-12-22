@@ -1,3 +1,24 @@
+# Opus 5.6 routing, 2026-12-21
+
+The owner requested moving the shared Claude roles to Opus 5.6 on its release
+day. The standard worker, implementer, integrator, normal reviewer and both
+`fable-quota-fallback` routes change from Opus 5.5 to Opus 5.6 at their existing
+efforts. Fable, Sonnet, Codex and Gemini routes and the coordinator session
+route are unchanged. No local evaluation or live serving check was performed.
+
+- [Model overview](https://platform.claude.com/docs/en/models/overview): the ID
+  is `claude-opus-5-6`, at Opus 5.5's $4 input and $20 output per million tokens.
+- [Effort guidance](https://platform.claude.com/docs/en/build-with-claude/effort):
+  start at medium, the worker and implementer setting. A level does not produce
+  the same amount of thinking as on Opus 5.5, so retest the high integrator,
+  xhigh reviewer and max fallback choices on representative work.
+- [Claude Code model configuration](https://code.claude.com/docs/en/model-config)
+  requires 2.1.354 for Opus 5.6. The declared floor rises from 2.1.321. Do not
+  update installed clients automatically.
+- [Release changes](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6):
+  Opus 5.6 requires 30-day data retention unless the organization is eligible
+  for zero data retention. Check this before upgrading a consumer.
+
 # Astra 6.3 routing, 2026-12-11
 
 The Codex model catalog lists `gpt-6.3-astra` with xhigh and max.

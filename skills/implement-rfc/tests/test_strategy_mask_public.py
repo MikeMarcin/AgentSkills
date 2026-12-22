@@ -56,7 +56,7 @@ class StrategyMaskPublicTests(unittest.TestCase):
                         self.assertEqual(roles[('codex', 'sdd-implementer')]['route'],
                                          {'model': 'gpt-6.2-sol', 'model_reasoning_effort': 'xhigh'})
                         self.assertEqual(roles[('claude', 'sdd-implementer')]['route'],
-                                         {'model': 'claude-opus-5-5', 'effort': 'medium'})
+                                         {'model': 'claude-opus-5-6', 'effort': 'medium'})
                         self.assertEqual(roles[('gemini', 'sdd-implementer')]['route'],
                                          {'model': 'inherit'})
                     else:

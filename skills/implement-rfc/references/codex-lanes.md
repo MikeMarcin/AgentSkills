@@ -115,7 +115,7 @@ closeout card:
 ```text
 Closeout review runtime: codex (gpt-6.2-sol, xhigh)
 Closeout review runtime: claude (claude-fable-5-2, xhigh)
-Closeout review runtime: claude (claude-opus-5-5, xhigh) — waived: <reason cross-family was skipped>
+Closeout review runtime: claude (claude-opus-5-6, xhigh) — waived: <reason cross-family was skipped>
 ```
 
 These are alternative examples, not a required set of reviews. When a second
