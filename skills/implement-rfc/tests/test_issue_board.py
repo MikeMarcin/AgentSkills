@@ -248,9 +248,6 @@ class BoardTests(unittest.TestCase):
                                  else 'blocked_by: owner\n' if lane == 'blocked' else '')
                 self.assertIn('card for Rejected RFC-XYZ-0001 is non-terminal', self.errors())
                 path.unlink()
-        plain_done = self.card(1, lane='done')
-        self.assertIn('Done without metadata.resolution rejected', self.errors())
-        plain_done.unlink()
         no_quote = self.card(1, lane='done', extra='metadata: {"resolution": "rejected"}\n')
         self.assertEqual(self.errors(), '')  # owner_quote is optional; the body may carry the quote
         no_quote.unlink()
@@ -276,6 +273,18 @@ class BoardTests(unittest.TestCase):
         self.assertFalse(board.is_delivered(cards['XYZ-0001'], self.config))
         with self.assertRaises(board.BoardError):
             self.plan('backlog', 1)
+
+    def test_work_delivered_before_rejection_stays_delivered(self):
+        self.card(1, lane='done')
+        other = self.root / 'tracker/rfcs/RFC-XYZ-0002-other.md'
+        other.write_text('---\nid: RFC-XYZ-0002\nstatus: Proposed\n---\n')
+        dependent = self.card(2, lane='ready', deps=('XYZ-0001',))
+        dependent.write_text(dependent.read_text().replace('RFC-XYZ-0001', 'RFC-XYZ-0002'))
+        self.reject_rfc()
+        self.assertEqual(self.errors(), '')
+        cards, _ = board.validate_board(self.root, self.config)
+        self.assertTrue(board.is_delivered(cards['XYZ-0001'], self.config))
+        self.assertEqual(self.public('queue', '--all')['next'], 'XYZ-0002')
 
     def test_rejected_resolution_requires_rejected_rfc_and_done(self):
         self.card(1, lane='done', extra='metadata: {"resolution": "rejected", "owner_quote": "no"}\n')

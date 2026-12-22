@@ -180,8 +180,9 @@ def schema_errors(values: dict, path: Path, config: dict) -> list[Diagnostic]:
 CARD_SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
 
 # Rejected is a terminal RFC status distinct from Deferred: a Deferred RFC may
-# return, a Rejected RFC never does. Reconsideration needs a new RFC. Cards of a
-# rejected RFC close into Done with this resolution and are never delivered work.
+# return, a Rejected RFC never does. Reconsideration needs a new RFC. Cards the
+# rejection closes go to Done with this resolution and are never delivered work.
+# A Done card without it was delivered before the rejection and stays delivered.
 REJECTED_RFC_STATUS = 'Rejected'
 REJECTED_RESOLUTION = 'rejected'
 
@@ -333,7 +334,7 @@ def validate_cards(cards: dict[str, Card], config: dict, scope: set[str] | None 
 
 def rejection_errors(cards: dict[str, Card], config: dict, rfc_statuses: dict[str, str],
                      scope: set[str] | None = None) -> list[Diagnostic]:
-    """Enforce terminal rejection: rejected RFCs own only Done cards resolved as rejected."""
+    """Enforce terminal rejection: Rejected RFCs own no open cards, and only their cards resolve as rejected."""
     errors: list[Diagnostic] = []
     done = config['lanes']['done']
     for card in cards.values():
@@ -345,9 +346,8 @@ def rejection_errors(cards: dict[str, Card], config: dict, rfc_statuses: dict[st
                 errors.append(Diagnostic(str(card.path), 'metadata.resolution', f'resolution rejected requires {done}'))
             if not rejected_rfcs:
                 errors.append(Diagnostic(str(card.path), 'metadata.resolution', 'resolution rejected requires a linked Rejected RFC'))
-        elif rejected_rfcs:
-            where = 'is non-terminal' if card.lane != done else 'is Done without metadata.resolution rejected'
-            errors.append(Diagnostic(str(card.path), 'rfcs', f'card for Rejected {rejected_rfcs[0]} {where}'))
+        elif rejected_rfcs and card.lane != done:
+            errors.append(Diagnostic(str(card.path), 'rfcs', f'card for Rejected {rejected_rfcs[0]} is non-terminal'))
     return errors
 
 

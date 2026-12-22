@@ -76,7 +76,7 @@
         "resolution": {
           "type": "string",
           "minLength": 1,
-          "description": "\"rejected\" closes a Done card of a Rejected RFC as not delivered."
+          "description": "\"rejected\" closes a card into Done as not delivered because its RFC was Rejected."
         },
         "owner_quote": {
           "type": "string",

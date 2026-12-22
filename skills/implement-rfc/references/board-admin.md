@@ -12,15 +12,17 @@ decision. A Rejected RFC cannot be scheduled, scoped or imported into a
 milestone plan, named by a non-terminal card, or reactivated by amendment or
 status flip (reconsidering requires a new RFC from scratch).
 
-Each card of a Rejected RFC closes into `Done` with
+Each card still open when its RFC is rejected closes into `Done` with
 `metadata: {"resolution": "rejected"}` and the owner's quote (in body or
 `metadata.owner_quote`). `resolution: "rejected"` is valid only in `Done` on a
-card linked to a Rejected RFC, and every Done card of a Rejected RFC must carry
-it. Non-rejected cards may not depend on rejected cards; `queue` reports them
-as `rejected`; closeout, done-counting and delivered-scope accounting exclude
-them. `terminal_rfc_status` (normally `Auto-Verified`) remains the delivered
-terminal status. Enforced by `issue_board.py validate`, `audit_board.py` and
-`milestone_plan.py`.
+card linked to a Rejected RFC. Cards delivered before the rejection stay plain
+`Done`: their work landed, and other cards may depend on it. Validation cannot
+tell a forgotten marker from delivered work, so mark every card the rejection
+closes when recording it. Non-rejected cards may not depend on rejected cards;
+`queue` reports them as `rejected`; closeout, done-counting and delivered-scope
+accounting exclude them. `terminal_rfc_status` (normally `Auto-Verified`)
+remains the delivered terminal status. Enforced by `issue_board.py validate`,
+`audit_board.py` and `milestone_plan.py`.
 
 ## Counters, reservations and history
 
