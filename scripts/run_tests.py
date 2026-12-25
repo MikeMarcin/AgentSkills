@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run the shipped offline tests; optionally include real disposable MASK checks."""
+"""Run the shipped offline tests; optionally include real disposable MASK checks.
+
+Every suite runs even after one fails. The end of the output names each failure.
+"""
 import argparse
 import os
 import shutil
@@ -40,11 +43,16 @@ def main():
         print('cpp-architecture-rules needs Python 3.13 or newer: run this driver with one, '
               'or put python3.13 (or newer) on PATH.', file=sys.stderr)
         return 2
-    print('Checking skill evaluation coverage and scoring', flush=True)
-    result = subprocess.run([sys.executable, '-B', str(root / 'scripts' / 'test_skill_evals.py')],
-                            cwd=root, env=environment)
-    if result.returncode:
-        return result.returncode
+    failures = []
+
+    def run(name, *command):
+        print(name, flush=True)
+        returncode = subprocess.run(command, cwd=root, env=environment).returncode
+        if returncode:
+            failures.append(f'{name} (exit {returncode})')
+
+    run('Checking skill evaluation coverage and scoring',
+        sys.executable, '-B', str(root / 'scripts' / 'test_skill_evals.py'))
     for skill, directory, pattern in (
         ('implement-rfc', 'tests', 'test_*.py'),
         ('agent-docs', 'tests', 'test_*.py'),
@@ -63,21 +71,18 @@ def main():
         ('acquire-audio', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
-        print(f'Testing {skill}', flush=True)
         python = modern if skill == 'cpp-architecture-rules' else sys.executable
-        result = subprocess.run([python, '-B', '-m', 'unittest', 'discover',
-                                 '-s', str(root / 'skills' / skill / directory), '-p', pattern, '-v'],
-                                cwd=root, env=environment)
-        if result.returncode:
-            return result.returncode
+        run(f'Testing {skill}', python, '-B', '-m', 'unittest', 'discover',
+            '-s', str(root / 'skills' / skill / directory), '-p', pattern, '-v')
     for check in ('sync_animation.py', 'animation_course.py'):
-        result = subprocess.run([sys.executable, '-B', str(root / 'scripts' / check)],
-                                cwd=root, env=environment)
-        if result.returncode:
-            return result.returncode
-    print('Checking shared package privacy', flush=True)
-    return subprocess.run([sys.executable, '-B', str(root / 'scripts' / 'check_package_privacy.py'),
-                           '--root', str(root)], cwd=root, env=environment).returncode
+        run(f'Running {check}', sys.executable, '-B', str(root / 'scripts' / check))
+    run('Checking shared package privacy', sys.executable, '-B',
+        str(root / 'scripts' / 'check_package_privacy.py'), '--root', str(root))
+    if failures:
+        print('\nFailed:', *failures, sep='\n  ', file=sys.stderr)
+        return 1
+    print('\nEvery suite passed.')
+    return 0
 
 
 if __name__ == '__main__':
