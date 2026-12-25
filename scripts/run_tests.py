@@ -11,6 +11,16 @@ import subprocess
 import sys
 
 
+# `python -m unittest discover` succeeds with no tests before Python 3.12.
+DISCOVER = """
+import sys, unittest
+suite = unittest.defaultTestLoader.discover(sys.argv[1], sys.argv[2])
+if not suite.countTestCases():
+    sys.exit(f'No tests found: {sys.argv[1]}/{sys.argv[2]}')
+sys.exit(not unittest.TextTestRunner(verbosity=2, warnings='default').run(suite).wasSuccessful())
+"""
+
+
 def modern_python():
     """An interpreter for packages whose floor is Python 3.13: this one, or one on PATH."""
     if sys.version_info >= (3, 13):
@@ -72,8 +82,7 @@ def main():
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
         python = modern if skill == 'cpp-architecture-rules' else sys.executable
-        run(f'Testing {skill}', python, '-B', '-m', 'unittest', 'discover',
-            '-s', str(root / 'skills' / skill / directory), '-p', pattern, '-v')
+        run(f'Testing {skill}', python, '-B', '-c', DISCOVER, str(root / 'skills' / skill / directory), pattern)
     for check in ('sync_animation.py', 'animation_course.py'):
         run(f'Running {check}', sys.executable, '-B', str(root / 'scripts' / check))
     run('Checking shared package privacy', sys.executable, '-B',
