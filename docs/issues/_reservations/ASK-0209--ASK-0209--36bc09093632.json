@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0209"
+  ],
+  "reserve_for": "completereads",
+  "purpose": "",
+  "created": "2026-12-26T05:21:13.717861+00:00",
+  "base": "b4eba8722d395ebcf29d7e41da234c7909f7e45c"
+}
