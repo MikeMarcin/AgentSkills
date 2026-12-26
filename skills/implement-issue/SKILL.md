@@ -15,11 +15,12 @@ Use its project resolution, engineering contract, selected recipe, and
 verification and closeout procedure within the following issue boundary.
 Carry the original issue identity, arguments, mandate and stop condition into
 every assignment and continuation. These limits apply when the shared procedure
-describes a whole milestone or pack.
+describes a whole milestone or pack. Use the resolved absolute source root and
+the selected storage arguments for every shared helper.
 
 1. Resolve the source checkout, selected tracker and writer using the shared
    workflow and consumer rules. For a Git board use `issue_board.py --repo-root
-   ROOT inspect ID --body --json` with the selected storage arguments. On an
+   ROOT inspect ID --body --json`. On an
    external tracker retain its native key and use only the selected adapter's
    supported operations.
    Reconcile ownership, eligibility, dependencies and any prior claim, review
@@ -27,13 +28,13 @@ describes a whole milestone or pack.
 2. Read the linked requirements and run `milestone_plan.py discover
    --repo-root ROOT --target ID --json` for a Git board,
    checking applicable RFC or spec links for additional constraints.
-   A standalone issue with no plan uses its own checks and the board and
-   requires no parent.
-   Resolve invalid, competing, stale or incomplete bindings before changing
-   the board or source. For adopted work use a typed projection of the issue's
-   authorized selectors in its actual milestone. Save the shared
-   `milestone_plan.py inspect --milestone MILESTONE --projection FILE`
-   binding with the issue checkpoint and compare it on resume. Use that
+   With no applicable plan, use the selected tracker and the issue's approved
+   checks. A standalone issue requires no parent.
+   Hold writes while a binding is invalid, competing, stale or incomplete.
+   For adopted work use a typed projection of the issue's authorized
+   selectors in its actual milestone. Run `milestone_plan.py inspect
+   --repo-root ROOT --target ID --milestone MILESTONE --projection FILE --json`.
+   Save the binding with the issue checkpoint and compare it on resume. Use that
    checkpoint for issue work in place of the recipe's whole-milestone
    checkpoint. Preserve prerequisites, original exits and any narrower
    projection. Leave pack intake and plan changes outside this invocation.
