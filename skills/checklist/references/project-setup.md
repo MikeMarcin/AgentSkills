@@ -25,6 +25,9 @@ no answer. For a multiplayer game:
    nobody.
 4. Keep the list short enough to read in a minute. If some questions fit only
    one kind of work, group them under a heading such as "Games".
+   Use the same questions for specs and features. Put the few that fit only one
+   of them under "Specs only" or "Features only", such as "Did we try its
+   riskiest requirement against the real code?"
 5. If a command can answer a question, add it to the project's usual tests and
    leave the question out.
 
@@ -33,7 +36,7 @@ no answer. For a multiplayer game:
 Add one line to the project's `AGENTS.md`, near its rules for finishing work:
 
 ```markdown
-- Before merging a feature, run the `checklist` skill.
+- Run the `checklist` skill before accepting a spec and before merging a feature.
 ```
 
 Keep the questions out of `AGENTS.md`, so they have one home. Install the skill

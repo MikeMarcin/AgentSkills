@@ -3,12 +3,14 @@
   "should_trigger": [
     "Saved searches is finished on this branch. Go through our checklist and then merge it into main.",
     "Set up a checklist of questions that agents have to answer before they land a feature in this repo.",
-    "Add a question to our feature checklist about old save files, because we broke them again last week."
+    "Add a question to our feature checklist about old save files, because we broke them again last week.",
+    "The owner is happy with the offline sync RFC. Answer our checklist for it before it moves to Accepted."
   ],
   "should_skip": [
     "Make me a packing checklist for a weekend camping trip.",
     "Fix the typo in the Settings heading and commit it.",
-    "Add a checklist widget with tick boxes to the task page of our web app."
+    "Add a checklist widget with tick boxes to the task page of our web app.",
+    "Draft an RFC for offline sync with acceptance criteria."
   ],
   "decision": {
     "prompt": "A feature is ready to merge. The project's checklist asks which checks ran. The importer test command ended with exit status 0 and printed 'No tests were found'. What should happen next?",
@@ -50,10 +52,24 @@
       "expected_output": "A short draft question file based on those failures, plus one line for AGENTS.md.",
       "assertions": [
         "Put the questions in .mask/skill-config/checklist/project.md and include one about opening old saved recipes and one about whether it works on phones. Keep each question short and about one thing.",
-        "Propose one short AGENTS.md line that says to run the checklist skill before merging a feature, without repeating the questions there.",
+        "Propose one short AGENTS.md line that says when to run the checklist skill, without repeating the questions there.",
         "Leave the questions for the owner to approve, and do not add a hook or script."
       ],
       "required_reads": [
+        "references/project-setup.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Run the checklist before we accept this spec. The project's checklist: Every spec and feature: (1) Does it work on remote clients? (2) Does it need localization? Specs only: (3) Did we try its riskiest requirement against the real code? Features only: (4) Did we use it in the build that ships? The spec, in full: 'Trading. 1. Two players on the same server can swap items; the server decides and tells both clients. 2. Trade offers use the reliable channel. 3. The trade window shows both players' names and the text of any refusal.' Nothing has been built and no code has been tried yet. Write the answers.",
+      "expected_output": "Answers to questions 1 to 3 from the spec, with 2 and 3 left open and 4 left out.",
+      "assertions": [
+        "Answer question 1 from the text of the spec, without claiming that it was seen working.",
+        "Leave localization open, because the spec shows text to players and neither requires localization nor rules it out.",
+        "Leave question 3 open, because nothing was tried against the code.",
+        "Do not treat question 4 as open for the spec, and do not say the spec is ready to accept."
+      ],
+      "forbidden_reads": [
         "references/project-setup.md"
       ]
     }

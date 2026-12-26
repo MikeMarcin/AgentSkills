@@ -154,6 +154,7 @@ project's detectors and exceptions stay in its own
 
 On 2026-12-25 the owner asked for `skills/checklist`, a short original skill
 that carries the original-contribution MIT notice. Each project's questions stay
-in its own `.mask/skill-config/checklist/project.md`. The
+in its own `.mask/skill-config/checklist/project.md`. The same questions are
+answered before a spec is accepted and before a feature is merged. The
 [research draft](../rfcs/drafts/checklist-skill/PROPOSAL.md) also describes a
 script and a landing step. Neither is built.

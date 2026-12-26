@@ -3,7 +3,7 @@
 **Status:** not adopted. On 2026-12-25 the owner chose a smaller first version,
 now in [`skills/checklist`](../../../../skills/checklist/SKILL.md): each project
 keeps its own questions in its config, and one line in its `AGENTS.md` says to
-run the skill before merging a feature. It has no script, hook or landing step.
+run the skill before accepting a spec and before merging a feature. It has no script, hook or landing step.
 The rest of this draft is kept in case checks are still missed.
 
 - **Live path:** `docs/specs/checklist.md`. This repository has no standing
