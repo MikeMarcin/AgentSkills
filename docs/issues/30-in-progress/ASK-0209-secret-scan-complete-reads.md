@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0209"
 title: "Prove secret-scan read every byte"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
