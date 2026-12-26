@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0210"
+  ],
+  "reserve_for": "implement-issue",
+  "purpose": "",
+  "created": "2026-12-26T07:29:45.116749+00:00",
+  "base": "fa4b423805eae634509bff9eb176333733632732"
+}
