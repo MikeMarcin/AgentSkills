@@ -23,7 +23,7 @@ CORES = [
 ]
 
 
-def exercise(base, mask, revision, rfc_revision):
+def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
     upstream = base / "AgentSkills.git"
     git(base, "clone", "--bare", str(SOURCE), str(upstream))
     git(upstream, "update-ref", "refs/heads/main", rfc_revision)
@@ -79,6 +79,23 @@ def exercise(base, mask, revision, rfc_revision):
         assert opened["text"] == contract.read_text() and root.name in opened["text"]
         assert before == (registry.read_bytes(), contract.read_bytes())
 
+    def check_issue(root, skill, active):
+        check_installed(skill)
+        companion, = [
+            line.split(": ", 1)[1] for line in (skill / "SKILL.md").read_text().splitlines()
+            if line.startswith("  forwards-to: ")
+        ]
+        assert companion == "implement-rfc"
+        scripts = skill.parent / companion / "scripts"
+        snapshot = active.read_bytes()
+        args = ("--repo-root", root)
+        selected = json.loads(invoke(root, scripts / "issue_board.py", *args, "inspect", "APP-0001", "--json"))
+        assert root / selected["path"] == active
+        assert selected["fields"]["id"] == "APP-0001" and selected["fields"]["status"] == "In Progress"
+        discovered = invoke(root, scripts / "milestone_plan.py", *args, "discover", "--target", "APP-0001", "--json")
+        assert json.loads(discovered)["state"] == "absent"
+        assert active.read_bytes() == snapshot
+
     def apply(root, *args, keep_all=False):
         args = (*args, "--offline")
         preview = cli(root, *args, "--dry-run")
@@ -94,6 +111,18 @@ def exercise(base, mask, revision, rfc_revision):
     # Allow the local Git transfer to finish under load within the CLI deadline.
     cli(base, "config", "set", "--git-timeout", "90")
     cli(base, "tap", "fetch", "agentskills")
+
+    if upgrade_toolkit:
+        previous_toolkit = base / "previous-toolkit"
+        init_repo(previous_toolkit, token="previous")
+        previous_bindings = {b["id"] for b in cli(previous_toolkit, "bundle", "show", BUNDLE)["bundle"]["bindings"]}
+        assert "implement-issue" not in previous_bindings, previous_bindings
+        apply(previous_toolkit, "bundle", "install", BUNDLE)
+        previous_engine = base / "previous-engine"
+        init_repo(previous_engine, token="engine")
+        apply(previous_engine, "install", "agentskills/implement-rfc")
+        engine_links = previous_engine / ".agents/skills"
+        old_engine = (engine_links / "implement-rfc").resolve()
 
     # Start with only the RFC bundle so manual selections cannot hide a lost skill.
     root = base / "migration"
@@ -131,9 +160,32 @@ def exercise(base, mask, revision, rfc_revision):
     bundle = cli(base, "bundle", "show", BUNDLE)["bundle"]
     assert bundle["commit"] == revision
     rfc = cli(base, "bundle", "show", RFC)["bundle"]
-    expected = {b["id"] for b in rfc["bindings"]} | set(
-        CORES + ["author-spec", "implement-spec"]
-    )
+    rfc_bindings = {b["id"] for b in rfc["bindings"]}
+    assert rfc_bindings == {b["id"] for b in old["bindings"]} == {
+        "author-rfc", "grill-rfc", "grill-me", "implement-rfc", "remote-station"
+    }
+    expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue"])
+    assert {b["id"] for b in bundle["bindings"]} == expected and len(expected) == 12
+
+    if upgrade_toolkit:
+        assert expected - previous_bindings == {"implement-issue"}
+        apply(previous_toolkit, "bundle", "upgrade", BUNDLE, keep_all=True)
+        toolkit_links = previous_toolkit / ".agents/skills"
+        assert cli(previous_toolkit, "status", "--check")["healthy"]
+        assert {p.name for p in toolkit_links.iterdir()} == expected
+        check_installed(toolkit_links / "implement-issue")
+        print("upgraded previous toolkit", rfc_revision, "to", revision, flush=True)
+
+        # Add just the entry point alongside the older installed workflow.
+        old_card = previous_engine / active.relative_to(root)
+        old_card.parent.mkdir(parents=True)
+        old_card.write_bytes(active.read_bytes())
+        (old_card.parent.parent / "NEXT_ID").write_bytes((board / "NEXT_ID").read_bytes())
+        apply(previous_engine, "install", "agentskills/implement-issue", keep_all=True)
+        assert (engine_links / "implement-rfc").resolve() == old_engine
+        check_issue(previous_engine, engine_links / "implement-issue", old_card)
+        print("composed implement-issue with previous engine", rfc_revision, flush=True)
+
     apply(root, "bundle", "install", BUNDLE, keep_all=True)
     if rfc_revision != revision:
         apply(root, "bundle", "upgrade", BUNDLE, keep_all=True)
@@ -152,6 +204,7 @@ def exercise(base, mask, revision, rfc_revision):
         for name in ("sdd-worker", "sdd-worker-deep"):
             assert (agents / (name + suffix)).read_text().count("Retain the migration fixture constraint.") == 1
     check_browsing(root, links / "agent-docs")
+    check_issue(root, links / "implement-issue", active)
     assert not (root / ".remote-station.json").exists()
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(
@@ -163,6 +216,15 @@ def exercise(base, mask, revision, rfc_revision):
         "--json",
     )
     print("migrated RFC bundle without removals", sorted(expected), flush=True)
+
+    issue_root = base / "implement-issue"
+    init_repo(issue_root, token="issue")
+    apply(issue_root, "install", "agentskills/implement-issue")
+    issue_links = issue_root / ".agents/skills"
+    assert {p.name for p in issue_links.iterdir()} == {"implement-issue"}
+    assert (issue_links / "implement-issue").is_symlink()
+    check_installed(issue_links / "implement-issue")
+    print("standalone implement-issue", flush=True)
 
     for name in CORES:
         root = base / name
@@ -313,6 +375,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--rfc-revision", help="Start with the RFC bundle from an older source commit"
     )
+    parser.add_argument(
+        "--upgrade-toolkit", action="store_true",
+        help="Also upgrade the previous toolkit at --rfc-revision to add implement-issue",
+    )
     args = parser.parse_args()
     commit = git(SOURCE, "rev-parse", "--verify", args.source_revision + "^{commit}")
     previous = (
@@ -320,6 +386,8 @@ if __name__ == "__main__":
         if args.rfc_revision
         else commit
     )
+    if args.upgrade_toolkit and previous == commit:
+        parser.error("--upgrade-toolkit requires an earlier --rfc-revision")
     with tempfile.TemporaryDirectory(
         dir=os.environ.get("QUALIFICATION_TARGET_ROOT")
     ) as tmp:
@@ -328,4 +396,5 @@ if __name__ == "__main__":
             args.mask_program.resolve() / "mask.py",
             commit,
             previous,
+            args.upgrade_toolkit,
         )

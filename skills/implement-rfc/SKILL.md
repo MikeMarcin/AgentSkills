@@ -40,12 +40,25 @@ Stop at the requested operation. Skip implementation dispatch.
 
 ## Specification targets
 
-For `implement-spec`, bind the authorized spec path, revision, proposed diff
-and checks or the selected live card. Follow consumer rules and preserve
-open decisions. For a live issue or RFC, [discover its plan](references/milestone-plans.md#resolve-and-bind).
-A standalone card can run on the board when the plan is absent. Reconcile
-invalid, stale or competing plans before resuming affected work. Never
-invent a parent RFC or plan. Keep RFC semantics for RFC invocations.
+For `implement-spec`, bind the approved spec path, base revision, diff, checks
+and any authorized adopted group. Follow consumer rules and preserve open
+decisions. For `implement-issue` or an explicit legacy `implement-spec`
+invocation scoped to one issue, use the single-issue boundary below.
+RFC invocations retain RFC scope and semantics.
+
+### Single-issue boundary
+
+Inspect the exact live card on the selected tracker. Reconcile its owner,
+dependencies and previous work. [Discover the plan](references/milestone-plans.md#resolve-and-bind).
+A standalone card with no plan uses the board. For adopted work carry the
+issue's [projected binding](references/milestone-plans.md#bind-one-issue)
+into the selected recipe. Any dispatch or recovery handoff must include this
+issue boundary, the live ID, projection if applicable, and existing
+checkpoint. Apply the recipe's ownership, review and recovery rules within
+that assignment. Use the issue checkpoint for return and acceptance.
+Claim, verify and finish only the authorized issue. Stop after its result or
+blocker. Leave enclosing plan acceptance, RFC closeout and subsequent work
+to their own mandates.
 
 ## Import, execute, resume or close out
 

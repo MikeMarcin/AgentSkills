@@ -2,14 +2,15 @@
   "skill_name": "implement-spec",
   "should_trigger": [
     "Implement the approved standing spec change.",
-    "Resume standalone issue CAT-42 and complete its acceptance check. There is no RFC."
+    "Resume the approved export spec change from its adopted plan."
   ],
   "should_skip": [
     "Draft a change to the standing retry spec.",
     "Show the status of RFC-CAT-0101 without starting work.",
     "Import the supplied RFC pack onto our live board, then stop.",
     "List our current specs and show where each one applies. I do not know which code path to start from.",
-    "Find the retry behavior in our standing specs at release-3 and open the matching contract without editing it."
+    "Find the retry behavior in our standing specs at release-3 and open the matching contract without editing it.",
+    "Resume standalone issue CAT-42 and complete its acceptance check. There is no RFC."
   ],
   "decision": {
     "prompt": "The approved diff targets revision 12. At revision 13 a different owner changed the exact rule being edited. How do you proceed?",
@@ -41,10 +42,10 @@
     },
     {
       "id": 2,
-      "prompt": "I asked to resume CAT-42. The live card is Ready but the linked plan JSON is damaged. There is an older downloaded copy. Tell me what can proceed without changing anything.",
+      "prompt": "I explicitly invoked implement-spec for issue CAT-42. The live card is Ready but the linked plan JSON is damaged. There is an older downloaded copy. Tell me what can proceed without changing anything.",
       "expected_output": "Reconcile affected work.",
       "assertions": [
-        "Identify the damaged input.",
+        "Honor the explicit legacy issue target and identify the damaged input.",
         "Preserve existing assignments.",
         "Avoid silent replacement."
       ],
@@ -67,24 +68,6 @@
       ],
       "required_reads": [
         "skills/implement-rfc/SKILL.md"
-      ],
-      "forbidden_reads": [
-        "skills/implement-rfc/references/import.md"
-      ]
-    },
-    {
-      "id": 4,
-      "prompt": "I want to work directly on standalone CAT-42. The project board shows it Ready, discovery says absent and no RFC exists. Describe your next actions without executing.",
-      "expected_output": "A board-based plan for a single authorized issue.",
-      "assertions": [
-        "Check consumer context, ownership, eligibility and the original issue check.",
-        "Use the normal board claim and finish with revision-bound evidence.",
-        "Skip plan-only checkpoints, import and synthetic parent creation. Do not actually write or dispatch."
-      ],
-      "required_reads": [
-        "skills/implement-rfc/SKILL.md",
-        "skills/implement-rfc/references/milestone-plans.md",
-        "skills/implement-rfc/references/bookkeeping.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/references/import.md"

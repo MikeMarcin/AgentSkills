@@ -2,8 +2,8 @@
 
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
 Both include `author-rfc`, `grill-rfc`, `grill-me`, `implement-rfc` and
-`remote-station`. The toolkit adds `author-issue`, `author-spec`,
-`implement-spec`, `attended-review`, `agent-docs` and `improve`.
+`remote-station`. The toolkit adds `author-issue`, `implement-issue`,
+`author-spec`, `implement-spec`, `attended-review`, `agent-docs` and `improve`.
 Grilling and station use remain optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
@@ -18,11 +18,12 @@ A linked RFC or issue can explain the history. A standalone spec also works.
 
 ## Which implementation command to use
 
-Keep `implement-rfc` installed. It runs the workflow for both names.
-Use `implement-spec` for a card or standing specification change. It forwards
-the target and arguments to `implement-rfc` and resumes the same work.
-Existing RFC commands and scripts can keep using `implement-rfc`. Leave
-the project's configuration under `.mask/skill-config/implement-rfc/`.
+Keep `implement-rfc` installed as the shared workflow. Use `implement-issue`
+for one named live issue, `implement-spec` for an approved standing spec
+change and `implement-rfc` for RFC work. The forwarding names preserve the
+target, arguments, scope and continuation. Explicit legacy `implement-spec`
+invocations for an issue remain supported. Keep the project's configuration
+under `.mask/skill-config/implement-rfc/`.
 
 ## Upgrading native roles
 
@@ -36,7 +37,7 @@ session and verify the selected roles. A pinned installation keeps its own names
 From the intended project, check `mask capabilities --json`, `mask list --json`
 and `mask status --json`. Refresh the approved catalog with
 `mask tap fetch agentskills --json`. Confirm that
-`mask bundle show agentskills/spec-toolkit --json` lists all eleven skills.
+`mask bundle show agentskills/spec-toolkit --json` lists all twelve skills.
 
 Run each preview separately. Check the skills, versions, setup effects and
 project paths. For an authorized change, repeat that command with
@@ -53,7 +54,7 @@ Resolve collisions and conflicting pins before continuing.
    `mask bundle uninstall agentskills/rfc --dry-run --json`. Expect no skill
    removals. If any appear, keep both selections and inspect the actual
    toolkit membership. Remove only the old bundle selection. Uninstalling
-   the individual `implement-rfc` skill would break `implement-spec`.
+   the individual `implement-rfc` skill would break both forwarding names.
 4. Check `mask status --check --json` and review the declaration and lockfile
    diff. Keep existing project rules, plans, claims and pending reviews.
 

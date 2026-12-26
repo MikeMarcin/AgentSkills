@@ -10,7 +10,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "0da35948ea3c9e1fc05c73257e8806dd6fd0ad3a61c4646e00a8360e3d2aae4e"
+      "sha256": "3c970842f3479dd90d0b3dc5c4520db898d822ee3d2a157cfe6a21d3ecd6a128"
     },
     {
       "path": "agents/openai.yaml",
@@ -78,7 +78,7 @@
     },
     {
       "path": "references/board-admin.md",
-      "sha256": "6c22ac7589ce97fdab2b8ca24a41edf4169465ff0b96dbc7ac1d8f5fdfd74b6d"
+      "sha256": "bfefc94ea9631fcbeec91e86723ec935ec42b3925710b1c5d47967ad0447e266"
     },
     {
       "path": "references/bookkeeping.md",
@@ -118,7 +118,7 @@
     },
     {
       "path": "references/milestone-plans.md",
-      "sha256": "e9c2cba22c0db8315e2ae43b7d089639421372729609d15395038e99ca3b5993"
+      "sha256": "5a0765673f3e02aa7e46c21c4318c5aaaf382333d62b109fc530b5ff484fd60f"
     },
     {
       "path": "references/model-routing.md",
@@ -218,7 +218,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "b46a55b9eb0aea8203ecde31759795c83fb9aea66e71116fa90c6632d97b2603"
+      "sha256": "601e6f392715608142d4988a590d9ef610701a2f396b00699a69980eb7d46e9a"
     },
     {
       "path": "references/usage-accounting.md",
@@ -234,7 +234,7 @@
     },
     {
       "path": "schemas/issue-card.schema.json",
-      "sha256": "8fa5d25e987b9a8404cdbec45db4eb98bd7fdeed52cfc3a5130ec98ed20c7658"
+      "sha256": "911448b0dd16ec2adfd85db494b12902e132b551418e7daf89fb6250162909de"
     },
     {
       "path": "schemas/milestone-assignment.schema.json",
@@ -274,7 +274,7 @@
     },
     {
       "path": "scripts/board_model.py",
-      "sha256": "acdd954ecd2158fdbe390d511af855d7ebdd3c2001875b81427df3eda0c1cd75"
+      "sha256": "44870e012659df9de36ded82a3729d08d67a2432fbe14420aab4bc5034f0aaa6"
     },
     {
       "path": "scripts/codex_lane.py",
@@ -526,7 +526,7 @@
     },
     {
       "path": "tests/test_issue_board.py",
-      "sha256": "fe830f54f23578d6836b5fa629ca3a870792c9454f2c0d0ab4449ffb3eaf9884"
+      "sha256": "fd09e287a431b1a5db4d9731adf292441dd4dc68485029d30a5a069a15a8aaba"
     },
     {
       "path": "tests/test_legacy_rehearsal.py",
@@ -650,7 +650,7 @@
     },
     {
       "path": "tests/test_spec_names.py",
-      "sha256": "c5bd54210c787b6ba41566c72dc421b6f545858a836fea7d6484300a019502aa"
+      "sha256": "3d917eb114567d2a304f2446f25132d3897b6126a43039e18ba628e8ae096b97"
     },
     {
       "path": "tests/test_standard_worker_target.py",
@@ -714,9 +714,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "81dceaa001a4692a5aba17717d418b171b8db06df5060d1cdba5c1f0e482312a"
+      "sha256": "96b2a4f25ff6d4a13c00dfd611a7208ddbce9e09cff667c88afc71ed072218f1"
     }
   ],
-  "portable_digest": "979ec19cbb843a3e",
+  "portable_digest": "56ccdfb860e587fa",
   "schema": "implement-rfc.portable-manifest.v1"
 }

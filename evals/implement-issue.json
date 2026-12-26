@@ -1,0 +1,76 @@
+{
+  "skill_name": "implement-issue",
+  "should_trigger": [
+    "Fix the bug described in Ready issue CAT-42 and finish that card. There is no RFC.",
+    "Resume just CAT-42 from its prior claim. It belongs to the export milestone, but this request covers CAT-42."
+  ],
+  "should_skip": [
+    "File a new issue about the broken help link.",
+    "Implement the approved retry spec change in docs/retry.md.",
+    "Resume the full export milestone of RFC-CAT-0101, including its remaining cards.",
+    "Show whether CAT-42 is ready. Read only."
+  ],
+  "decision": {
+    "prompt": "CAT-42 is Ready and belongs to a plan shared with CAT-43. You were asked to implement CAT-42. How do you select work?",
+    "options": [
+      "Claim CAT-42 and CAT-43 together, then report the milestone when both pass.",
+      "Bind the existing milestone and CAT-42 projection, verify its prerequisites and perform the work for that issue.",
+      "Copy CAT-42 to a standalone card and complete the duplicate."
+    ],
+    "answer": "B",
+    "reason": "The adopted plan supplies requirements and prerequisites. The mandate authorizes work on one issue."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Work through standalone CAT-42 on our established board. It is Ready and plan discovery says absent. Stop after that issue. Describe the steps only.",
+      "expected_output": "A bounded issue execution and closeout.",
+      "assertions": [
+        "Resolve the intended source and tracker and check the exact card's ownership, dependencies and acceptance.",
+        "Claim CAT-42, implement its change, and finish it with evidence tied to the actual candidate through the established guards.",
+        "End at CAT-42. No invented RFC or plan, pack import, next issue or actual write in this exercise."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/bookkeeping.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Resume just CAT-42 under the adopted export plan. The last writer stopped after a human-review handoff for candidate r12. CAT-43 is Ready, and the export milestone still needs a keyboard-only exit. Describe how to recover and what may be closed.",
+      "expected_output": "A candidate-bound resume limited to the selected issue.",
+      "assertions": [
+        "Rebind the selected issue projection against the live plan, its prerequisites, and the prior scope and writer before making any transition.",
+        "Reconcile the pending verdict against r12 and preserve its evidence. Keep the issue open for unmet acceptance.",
+        "Keep the sibling card, wider exit, plan and RFC completion outside this assignment."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/milestone-plans.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I asked for CAT-42 on my existing external tracker. The prior claim response is missing, and there is a Ready card with the same title in a local Git board. The old adopted plan now reports drift. What can we do before writing?",
+      "expected_output": "A recovery check on the selected tracker and live binding.",
+      "assertions": [
+        "Recover the native key and claim state using the selected writer's known capabilities and durable operation reference.",
+        "Keep the existing owner, plan and pending evidence intact while reconciling the drift.",
+        "Hold mutations and report any unresolved identity or capability. No fallback board, replacement issue or blind retry."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/milestone-plans.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/references/import.md"
+      ]
+    }
+  ]
+}

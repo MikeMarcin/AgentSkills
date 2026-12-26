@@ -23,8 +23,9 @@ use the same [plan contract](skills/implement-rfc/scripts/milestone_plan_contrac
 Keep schemas, validation, project discovery, tracker operations, continuation
 and evidence handling shared. Each entry point defines what the user asked
 to draft or deliver. An issue can stand alone, and an RFC can stand without
-a parent spec. The optional `improve` skill owns its experiments and can
-hand a finding to `author-issue`.
+a parent spec. `implement-issue` forwards one live issue and its scoped
+continuation to the shared engine. The optional `improve` skill owns its
+experiments and can hand a finding to `author-issue`.
 
 The shared code currently ships inside `implement-rfc`. MASK installs flat bundles
 and individual skills. Before moving the library to a separate package,
@@ -73,6 +74,9 @@ commit the candidate first or pass `--source-revision COMMIT`. They use local ba
 remotes and temporary consumers, leaving your real registry and personal links alone.
 Pass `--rfc-revision OLDER_COMMIT` to `verify_toolkit.py` to rehearse migration
 from a previous RFC installation and check the shared workflow upgrade.
+When that revision is the toolkit before `implement-issue`, add
+`--upgrade-toolkit` to exercise both bundle upgrades and the new entry point
+with the older shared workflow.
 
 [CI](.github/workflows/checks.yml) always checks portable source, documentation and
 offline tests on Linux/Python 3.11. While AgentSkills is private, companion checks

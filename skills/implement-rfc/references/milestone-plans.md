@@ -62,6 +62,24 @@ bindings and retain exact pending candidates. Keep acceptance state outside
 the plan. Future-only refinements preserve unchanged current definitions
 with unchanged prerequisite and requirement fingerprints.
 
+### Bind one issue
+
+Use the actual plan membership, including any criterion selectors. Run
+`milestone_plan.py inspect --repo-root ROOT --target ISSUE --milestone MILESTONE
+--projection FILE --json` with the selected storage arguments. The projection
+is a JSON list such as `[{"issue":"APP-0001"}]` for a whole-card selector.
+Carry any approved criterion subset. Resolve unmet card and milestone
+prerequisites with existing evidence. Keep the plan and its exits intact.
+If the issue's membership or authorized selectors are unclear, reconcile
+them before claiming work.
+
+Save the projected binding and issue acceptance state in the existing
+continuation. On resume compare the live plan, requirement, prerequisite and
+definition fingerprints, owner, mandate, exact candidate and pending checks.
+Use the issue's checkpoint in place of a whole-milestone completion or
+advancement command. Finish the card only when all of its own requirements
+are satisfied. Pending or partial issue work stays open.
+
 ## Complete and continue
 
 Record the binding, acceptance for every obligation and exit, evidence

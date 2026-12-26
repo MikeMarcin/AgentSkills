@@ -27,7 +27,8 @@ how to handle a consequential decision and what a successful result looks like.
 | [agent-docs](skills/agent-docs/SKILL.md) | Browse standing specs, find instructions for a task and verify local references. |
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
-| [implement-spec](skills/implement-spec/SKILL.md) | Resume a card, specification change or adopted group through implement-rfc. |
+| [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue through the shared workflow. |
+| [implement-spec](skills/implement-spec/SKILL.md) | Implement an approved standing spec change or resume its adopted plan. |
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
@@ -90,10 +91,15 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 ### Optional specification toolkit
 
 `agentskills/spec-toolkit` includes all five skills in `agentskills/rfc`
-plus `author-issue`, `author-spec`, `implement-spec`, `agent-docs`,
-`attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
+plus `author-issue`, `implement-issue`, `author-spec`, `implement-spec`,
+`agent-docs`, `attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
 keeps both grilling skills and `remote-station` available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
+
+Use `implement-issue` for one existing issue, `implement-spec` for an approved
+standing spec change and `implement-rfc` for RFCs and packs. The issue and spec
+entry points use the installed `implement-rfc` workflow and the same consumer
+configuration.
 
 To [browse standing specifications](skills/agent-docs/SKILL.md#browse-standing-specs),
 ask `agent-docs` to list current specs or find a behavior. You can also run
