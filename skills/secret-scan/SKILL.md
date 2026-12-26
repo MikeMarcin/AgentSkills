@@ -27,17 +27,19 @@ release step, or change `.mask/skill-config/secret-scan/config.toml`.
 ## Read the result
 
 - **0**: complete and clean.
-- **1**: complete, with findings. Each line gives a file, line and rule, plus a
-  commit for history.
+- **1**: complete, with findings. Each line gives a file, line and rule, plus
+  `last_line` when the match spans lines and a commit for history.
 - **2**: incomplete or failed. This is never a pass, even with no findings. Fix
-  the named cause and scan again.
+  the named cause and scan again. It includes a scan of files that did not read
+  every byte.
 - **130**: interrupted.
 
-`[hidden]` in a path replaces a secret in the file name.
+`[hidden]` in a path replaces a secret the scanner recognized in the file name.
 
-A clean result does not prove that there are no secrets. Images and most other
-binary files are not read, and Git LFS objects, submodules and commit messages
-are not scanned. macOS blocks the scanner's network access. Other systems do not.
+A clean result does not prove that there are no secrets. Binary files are searched
+as raw bytes, so a secret inside a compressed one stays hidden. PDFs are not read,
+nor are programs, documents and databases inside archives. Neither are Git LFS
+objects, submodules and commit messages. macOS blocks the scanner's network access. Other systems do not.
 
 ## Handle a finding
 

@@ -159,6 +159,7 @@ class WithoutScanner(Fixture):
             "empty list": exact.replace(r"['''^docs/example\.md$''']", "[]"),
             "stop words": exact + 'stopwords = ["ghp"]\n',
             "replaced detector": '[[rules]]\nid = "github-pat"\nregex = "x"\n',
+            "filtered detector": '[[rules]]\nid = "github-pat"\nfilter = "true"\n',
             "every rule": exact.replace('[[rules]]\nid = "github-pat"\n[[rules.allowlists]]', "[[allowlists]]"),
             "not TOML": "rules = [" + TOKEN,
         }
@@ -175,12 +176,38 @@ class WithoutScanner(Fixture):
             self.assertEqual(data["rules"][0]["allowlists"][0]["paths"], [f'^{prefix}(?:a \\"é\\"\\\\b|c)$'])
         self.assertEqual(tomllib.loads(tool.policy(rules, [], None))["rules"][0]["allowlists"], [])
 
-    def test_warnings_become_unread_inputs(self):
-        lines = (b'5:01PM WRN leaks found: 3\n5:01PM WRN skipping error="bad" path=input/a.zip\n'
-                 b'5:01PM WRN skipping path="input/a \\u00e9.zip"\n5:01PM WRN something else\n')
-        self.assertEqual(tool.unread_inputs(lines), ["input/a.zip", "input/a é.zip", None])
-        with self.assertRaises(tool.ToolError):
-            tool.unread_inputs(b"5:01PM ERR " + TOKEN.encode())
+    def test_scanner_log_gives_unread_inputs_and_bytes(self):
+        done = b"5:01PM INF scanned ~1234 bytes (1.23 KB) in 9ms\n"
+        lines = (done + b'5:01PM WRN leaks found: 3\n5:01PM WRN skipping error="bad" path=input/a.zip\n'
+                 b'5:01PM WRN skipping path="input/a \\u00e9.zip"\n5:01PM WRN something else\n'
+                 b'5:01PM DBG using config\n5:01PM DBG skipping binary file mime_type=application/pdf path=input/b.md\n')
+        self.assertEqual(tool.read_log(lines), (["input/a.zip", "input/a é.zip", None], ["input/b.md"], 1234))
+        for log in (done + b"5:01PM ERR " + TOKEN.encode(), b"", b"5:01PM INF no leaks found\n", done + done):
+            with self.assertRaises(tool.ToolError):
+                tool.read_log(log)
+
+    def test_bytes_the_scanner_did_not_read_are_never_a_pass(self):
+        self.write("a.txt", "four")
+        self.write("é/b.bin", b"\0\x89PNG")
+        self.git("add", ".")
+        known = sum(path.stat().st_size for path in self.repo.rglob("*")
+                    if path.is_file() and not {".git", ".agents"} & set(path.relative_to(self.repo).parts))
+
+        def scan(size):
+            with mock.patch.object(tool, "scanner", return_value=Path("unused")), \
+                    mock.patch.object(tool, "inspect", side_effect=lambda *a: ([], [], [], size)), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                return tool.scan(self.repo, "tracked"), output.getvalue()
+
+        self.assertEqual(scan(known)[0], 0)
+        for size in (known - 1, known + 1, 0):
+            status, output = scan(size)
+            self.assertEqual(status, 2)
+            self.assertIn(f"INCOMPLETE, the scanner read {size} of {known} bytes", output)
+        # An archive counts as its contents, so it must not make up a shortfall.
+        self.write("c.zip", zipped())
+        self.git("add", ".")
+        self.assertEqual([scan(size)[0] for size in (known - 1, known)], [2, 0])
 
 
 @unittest.skipUnless(installed(), "Run secret_scan.py setup to exercise the pinned scanner.")
@@ -311,6 +338,61 @@ class WithScanner(Fixture):
         self.assertEqual({(r["file"], r["line"], r["rule"]) for r in self.rows("staged")}, expected)
         self.commit()
         self.assertEqual({(r["file"], r["line"], r["rule"]) for r in self.rows("history")}, expected)
+
+    def test_a_scanner_that_cannot_run_is_not_a_pass(self):
+        cache = {"XDG_CACHE_HOME": str(self.root / "cache")}
+        with mock.patch.dict(os.environ, cache):
+            copy = tool.pinned()[2]
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes(tool.scanner().read_bytes())
+        copy.chmod(0o600)
+        self.assertIn("setup", self.scan("tracked", status=2, env=cache))
+        copy.chmod(0o700)
+        self.scan("tracked", env=cache)
+
+    def test_a_file_that_starts_like_a_binary_format_is_read(self):
+        expected = set()
+        for number, start in enumerate((b"SQLite is in the public domain.\n", b"MZ\n", b"%PDF is a format.\n", b"%!PS-Adobe-3.0\n")):
+            self.write(f"notes/{number} é.txt", start + b"\n" * number + LINE.encode())
+            expected.add((f"notes/{number} é.txt", start.count(b"\n") + number + 1))
+        self.git("add", ".")
+        for mode in ("staged", "tracked"):
+            self.assertEqual({(row["file"], row["line"]) for row in self.rows(mode)}, expected)
+        self.write(tool.CONFIG, WIDER % (r"^notes/[0-3] é\.txt$", TOKEN))
+        self.scan("tracked")
+        # The first name checked must not turn off the check of the others.
+        self.write("MZ.txt", LINE)
+        self.write(f"MZ {TOKEN}.txt", LINE)
+        self.git("add", ".")
+        self.assertEqual({row["file"] for row in self.rows("staged")}, {"MZ.txt", "MZ [hidden].txt"})
+        package = io.BytesIO()
+        with zipfile.ZipFile(package, "w") as archive:
+            archive.writestr("data.db", "SQLite format 3\0" + LINE)
+        self.write("data.zip", package.getvalue())
+        self.write("real.pdf", b"%PDF-1.7\n%\x93\x8c\n" + LINE.encode())
+        self.git("add", ".")
+        output = self.scan("staged", status=1)
+        self.assertIn("1 program, document or database files inside archives not read", output)
+        self.assertIn("1 PDF files not read", output)
+        self.assertNotIn("real.pdf", output)
+        self.assertNotIn("INCOMPLETE", output)
+
+    def test_a_finding_over_several_lines_gives_its_last_line_and_can_be_filtered(self):
+        self.write(tool.CONFIG, """[[rules]]
+id = "local-door-code"
+regex = '''door[ ]=\\s*([a-z]+-[0-9]{6})'''
+secretGroup = 1
+keywords = ["door"]
+filter = '''matchesAny(attributes["path"], [`\\.lua$`])'''
+""")
+        for name in ("door.txt", "door.lua"):
+            self.write(name, "\ndoor =\n" + "front-" + "482913\n")
+        self.git("add", ".")
+        row = {"file": "door.txt", "line": 2, "rule": "local-door-code", "last_line": 3}
+        self.assertEqual(self.rows("staged"), [row])
+        self.commit()
+        rows = self.rows("history")
+        self.assertEqual([{key: r[key] for key in row} for r in rows], [row])
 
     def test_folder_is_scanned_with_project_rules(self):
         package = self.root / "package"
