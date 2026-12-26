@@ -18,10 +18,10 @@ index 0000000..4077336
 +}
 diff --git a/docs/specs/checklist.md b/docs/specs/checklist.md
 new file mode 100644
-index 0000000..d60cbbf
+index 0000000..9f82c58
 --- /dev/null
 +++ b/docs/specs/checklist.md
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,321 @@
 +# Checklist
 +
 +A few questions for the person or agent building a feature, and a script that
@@ -109,8 +109,9 @@ index 0000000..d60cbbf
 +
 +The checklist does not run for it. The script cannot tell what a feature is, so
 +the author marks one with a line such as `Feature: saved searches` in the message
-+of its last commit. The mark travels with the work, so every kind of landing step
-+can read it. **Landing** means joining the shared branch. Pushing an unfinished
++of its last commit. The mark is a line that starts with `Feature:` and a name,
++with or without spaces before it. It travels with the work, so every kind of
++landing step can read it. Squashing makes a new commit, which needs the line too. **Landing** means joining the shared branch. Pushing an unfinished
 +feature branch, for backup or review, is not landing and needs no run.
 +
 +The landing step looks for the mark in each commit that is new to the shared

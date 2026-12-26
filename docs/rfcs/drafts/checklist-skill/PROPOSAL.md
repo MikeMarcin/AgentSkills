@@ -106,9 +106,11 @@ Each one can fail. Use temporary repositories unless a line says otherwise.
 8. **A dead gate is visible.** `status` must say "not installed" for: no hook,
    a hook that only scans for secrets, a hook in a folder Git does not use
    from a linked worktree, a custom hook folder without it, and a file that
-   cannot be run. The working hook must stop a push of commit `9028112`, marked
-   as a feature, to the shared branch, also when another commit is checked out.
-   Pushing the same commit to its own feature branch, deleting a branch and
+   cannot be run. The working hook must stop a push to the shared branch
+   of a marked copy of commit `9028112` (the same files and parent, with the
+   feature line added), also when another commit is checked out.
+   It must also stop one that was squashed with Git's own message. Pushing the
+   same commit to its own feature branch, deleting a branch and
    pushing a tag must still work.
 9. **Final judges what lands.** Commit a bad change, then repair it only in
    uncommitted files. `--final` must still end with 1 and list those files. The

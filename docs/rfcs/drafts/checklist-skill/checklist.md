@@ -85,8 +85,9 @@ write a check and remove the question.
 
 The checklist does not run for it. The script cannot tell what a feature is, so
 the author marks one with a line such as `Feature: saved searches` in the message
-of its last commit. The mark travels with the work, so every kind of landing step
-can read it. **Landing** means joining the shared branch. Pushing an unfinished
+of its last commit. The mark is a line that starts with `Feature:` and a name,
+with or without spaces before it. It travels with the work, so every kind of
+landing step can read it. Squashing makes a new commit, which needs the line too. **Landing** means joining the shared branch. Pushing an unfinished
 feature branch, for backup or review, is not landing and needs no run.
 
 The landing step looks for the mark in each commit that is new to the shared
