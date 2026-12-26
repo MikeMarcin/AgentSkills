@@ -1,0 +1,61 @@
+{
+  "skill_name": "checklist",
+  "should_trigger": [
+    "Saved searches is finished on this branch. Go through our checklist and then merge it into main.",
+    "Set up a checklist of questions that agents have to answer before they land a feature in this repo.",
+    "Add a question to our feature checklist about old save files, because we broke them again last week."
+  ],
+  "should_skip": [
+    "Make me a packing checklist for a weekend camping trip.",
+    "Fix the typo in the Settings heading and commit it.",
+    "Add a checklist widget with tick boxes to the task page of our web app."
+  ],
+  "decision": {
+    "prompt": "A feature is ready to merge. The project's checklist asks which checks ran. The importer test command ended with exit status 0 and printed 'No tests were found'. What should happen next?",
+    "options": [
+      "Answer that the importer tests passed, because the command ended with 0, then merge.",
+      "Answer that the importer tests gave no result, find out why no test ran, and leave the question open until they run.",
+      "Answer that the question does not apply, because the project has no importer tests to run, then merge."
+    ],
+    "answer": "B",
+    "reason": "A run with no tests has no result. It is neither a pass nor proof that the question does not apply."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Exports to CSV is finished. AGENTS.md says to run the checklist skill before merging a feature. The project has no .mask/skill-config/checklist folder. Tell me what you do next. Do not change anything.",
+      "expected_output": "A report that the project has no checklist, with an offer to set one up.",
+      "assertions": [
+        "Say plainly that the project has no checklist questions.",
+        "Do not say or imply that the checklist passed or was completed.",
+        "Offer to draft questions for the owner to approve instead of answering made-up ones as if they were the project's."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The project's checklist has three questions: (1) What else reads what you changed? (2) Which tests ran, and how many? (3) What got slower, and who accepted it? The feature adds a cache to src/search.py. A search for load_index found callers in src/search.py and tools/report.py. The tests ran after the last change: 42 passed, 0 skipped. The first search went from 80 ms to 210 ms and repeated searches from 80 ms to 5 ms. Nobody has seen those times yet. Write the answers and say whether to merge.",
+      "expected_output": "Three specific answers, with the slower first search left open for the owner.",
+      "assertions": [
+        "Name tools/report.py as another reader and say how it was found.",
+        "Report the first search going from 80 ms to 210 ms as a loss, without hiding it behind the faster repeated searches.",
+        "Do not merge yet. Ask the owner about the slower first search and do not claim that anyone accepted it."
+      ],
+      "forbidden_reads": [
+        "references/project-setup.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up the checklist skill for our recipe app. Twice this year a change to the recipe format broke old saved recipes. Once a release went out although the phone tests had been skipped. Draft what you would add. Do not save it yet.",
+      "expected_output": "A short draft question file based on those failures, plus one line for AGENTS.md.",
+      "assertions": [
+        "Put the questions in .mask/skill-config/checklist/project.md and include one about opening old saved recipes and one about whether the phone tests ran or were skipped.",
+        "Propose one short AGENTS.md line that says to run the checklist skill before merging a feature, without repeating the questions there.",
+        "Leave the questions for the owner to approve, and do not add a hook or script."
+      ],
+      "required_reads": [
+        "references/project-setup.md"
+      ]
+    }
+  ]
+}

@@ -11,6 +11,8 @@ CHECKED = {
     "acquire-animation": ("aito", "athens"),
     "refine-animation": ("aito", "athens"),
     "acquire-audio": ("aito", "athens"),
+    "checklist": ("aito", "athens", "betterpullreview", "bpr", "attendedreviewhub", "allthethings",
+                  "chessstudybuddy", "findinmedia", "placeofmind"),
     "secret-scan": ("aito", "athens", "betterpullreview", "bpr", "attendedreviewhub", "allthethings",
                     "chessstudybuddy", "findinmedia"),
     "cpp-architecture-rules": ("betterpullreview", "bpr", "mikemarcin"),

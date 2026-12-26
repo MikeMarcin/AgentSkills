@@ -149,3 +149,11 @@ original-contribution MIT notice. BetterLeaks is not included: `setup` downloads
 the official release and checks the digests in `assets/release.json`. Each
 project's detectors and exceptions stay in its own
 `.mask/skill-config/secret-scan/config.toml`.
+
+## Checklist
+
+On 2026-12-25 the owner asked for `skills/checklist`, a short original skill
+that carries the original-contribution MIT notice. Each project's questions stay
+in its own `.mask/skill-config/checklist/project.md`. The
+[research draft](../rfcs/drafts/checklist-skill/PROPOSAL.md) also describes a
+script and a landing step. Neither is built.

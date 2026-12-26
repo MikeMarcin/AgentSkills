@@ -9,6 +9,7 @@
     "author-rfc": "skills/author-rfc",
     "author-spec": "skills/author-spec",
     "bpr-cycle": "skills/bpr-cycle",
+    "checklist": "skills/checklist",
     "clang-split-refactor": "skills/clang-split-refactor",
     "coauthoring": "skills/coauthoring",
     "code-simplifier": "skills/code-simplifier",
