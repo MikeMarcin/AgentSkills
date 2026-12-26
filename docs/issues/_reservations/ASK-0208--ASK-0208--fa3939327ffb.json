@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0208"
+  ],
+  "reserve_for": "secret-scan-skill",
+  "purpose": "",
+  "created": "2026-12-26T01:39:27.311864+00:00",
+  "base": "20be402bdd7220ff0a16b6f967d92909215f3e4b"
+}

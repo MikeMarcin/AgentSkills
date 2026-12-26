@@ -131,6 +131,28 @@
         "references/roblox.md",
         "references/roblox-studio-plugins.md"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Our game has a Dear ImGui performance overlay that stays on during play, plus a profiler window listing 40 systems with name, average ms, peak ms and call count. Testers say the overlay is unreadable over snow and hides the ammo counter, system names are cut off when the window is narrow, and the (?) help markers do nothing on a gamepad. Describe the changes with short C++ snippets, and how you would produce before and after pictures on a build machine with no display.",
+      "expected_output": "Targeted ImGui fixes for overlay legibility, table sizing and focusable help, with an offscreen capture plan.",
+      "assertions": [
+        "Keep overlay text fully opaque over an opaque or nearly opaque backing, and move the overlay clear of the game's own HUD.",
+        "Keep system names readable at narrow widths by explaining how columns resize, wrap or hide. Right-align comparable numbers and their headings, with consistent units and precision within each column.",
+        "Put help on an item that can take gamepad focus and show it on focus as well as on hover.",
+        "Render ImGui draw data offscreen without a window after letting the layout settle, and say that legibility over the real game still needs a check there."
+      ],
+      "required_reads": [
+        "references/immediate-mode.md",
+        "references/editors-and-tools.md"
+      ],
+      "forbidden_reads": [
+        "references/web.md",
+        "references/mobile.md",
+        "references/qt.md",
+        "references/roblox.md",
+        "references/roblox-studio-plugins.md"
+      ]
     }
   ]
 }

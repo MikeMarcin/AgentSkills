@@ -140,3 +140,12 @@ original-contribution MIT notice; no third-party material is included. Each
 consumer's libraries, tooling, rights records and precedents moved to its own
 `.mask/skill-config/acquire-audio/project.md`; `scripts/check_package_privacy.py`
 keeps consumer names and native paths out of the package.
+
+## Secret scan
+
+On 2026-12-25, ASK-0208 added `skills/secret-scan`, which merges the owner's
+separate project wrappers around BetterLeaks. The package carries the
+original-contribution MIT notice. BetterLeaks is not included: `setup` downloads
+the official release and checks the digests in `assets/release.json`. Each
+project's detectors and exceptions stay in its own
+`.mask/skill-config/secret-scan/config.toml`.

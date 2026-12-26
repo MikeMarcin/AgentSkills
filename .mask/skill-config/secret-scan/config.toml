@@ -1,0 +1,13 @@
+# Project rules for the secret-scan skill. Exact values in named files only.
+[[allowlists]]
+description = "Fake password that proves the usage sanitizer drops it."
+condition = "AND"
+regexTarget = "secret"
+targetRules = ["generic-password"]
+paths = [
+    '''^skills/implement-rfc/tests/test_usage_quota\.py$''',
+    '''^docs/rfcs/assets/agent-skills-execution-usage-rfc-pack/payload/skills/implement-rfc/tests/test_usage_parser_seed\.py$''',
+    # Copies that were committed for a while and remain in history.
+    '''^\.mask/antigravity/v1/[0-9a-f]{64}/payload/implement-rfc/tests/test_usage_quota\.py$''',
+]
+regexes = ['''^NEVER_EXPORT$''']
