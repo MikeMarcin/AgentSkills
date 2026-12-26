@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0208"
 title: "Share one secret scanner as a skill"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
