@@ -84,11 +84,12 @@ write a check and remove the question.
 ## Work that is not a feature
 
 The checklist does not run for it. The script cannot tell what a feature is, so
-the author marks one with a line such as `Feature: saved searches` in the message
-of its last commit. The mark is a line that starts with `Feature:` and a name,
-with or without spaces before it. It travels with the work, so every kind of
-landing step can read it. Squashing makes a new commit, which needs the line too. **Landing** means joining the shared branch. Pushing an unfinished
-feature branch, for backup or review, is not landing and needs no run.
+the author marks one in the message of its last commit. The mark is a line that
+starts with `Feature:` and a name, such as `Feature: saved searches`. Spaces before
+it do not matter. Squashing makes a new commit, which needs the line too.
+
+**Landing** means joining the shared branch. Pushing an unfinished feature branch,
+for backup or review, is not landing and needs no run.
 
 The landing step looks for the mark in each commit that is new to the shared
 branch:
@@ -96,8 +97,7 @@ branch:
 - **Marked:** it runs the checklist once, on the finished work, before it lands.
   Keep a feature on its own branch until then, so that it lands once.
 - **Not marked:** it prints "No checklist: not marked as a feature" and goes on. It
-  never says that anything passed. The project's ordinary checks run as they
-  always do, because they do not depend on this skill.
+  never says that anything passed. The project's ordinary checks run as always.
 
 Work that adds something new but has no mark is a mistake for the reviewer to
 catch. A tool cannot.
