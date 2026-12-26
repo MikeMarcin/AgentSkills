@@ -29,7 +29,7 @@ far had no detectable effect on results.
 
 | First idea | Proposed | Why |
 |---|---|---|
-| A checklist for every change | The questions once per new feature, before it lands | The owner's decision of 2026-12-25. Ordinary checks still run on other work. |
+| A checklist for every change | The questions and the script once per new feature, before it lands | The owner's decision of 2026-12-25. Other work keeps the project's ordinary checks and nothing more. |
 | Nine questions | Five general questions, plus a few for speed, stored data, releases and new checks | About a quarter of the 81 past failures were about cost, memory or waiting. |
 | The script handles every item | The script runs checks. The questions are plain text. | A script cannot judge an answer. A tick is not proof. |
 | "Did not run" | "No result" | It also covers a timeout, no cases and unexpected skips. |
@@ -72,14 +72,19 @@ Each one can fail. Use temporary repositories unless a line says otherwise.
    start, a timeout, `ctest` with no tests and exit 0, too few cases, a skip
    that is not allowed, one allowed skip and nothing run, a missing count, an
    unreadable count, a listed "no result" code, and an unrelated tracked file
-   edited during the run. Each must end with 2 and give its reason. A build
-   step that fails must end with 1 and never reach the tests. So must a case
-   file that reports a failure although the tool ended with 0.
+   edited during the run. Also two checks that both name `{out}/tests.xml`, where
+   the first runs one case and the second finds none and writes nothing. Each
+   must end with 2 and give its reason. A build step that fails must end with 1
+   and never reach the tests. So must a case file that reports a failure although
+   the tool ended with 0.
 3. **A cost beyond its limit waits.** A project command gets setup 29.55 to
    4.39 ms and walks 106 to 250 µs, with a 5% limit. It must print both and
    about 175 walks. The script must end with 3, never 0.
-4. **Harmless change.** Change only an unwatched file. The script prints one
-   line, starts no project command and ends with 0 in under a second.
+4. **Not a feature, or harmless.** Land an unmarked change to a watched file. The
+   step must say "not marked as a feature", never "passed", and must not start
+   the script. Then mark a feature that changes only an unwatched file. The
+   script prints one line, starts no project command and ends with 0 in under a
+   second.
 5. **Rules cannot loosen quietly.** Try each of these in one commit, then
    split over two unpushed commits: remove a check, narrow its files, allow a
    skip, set its cases to "none", list a failing code as "no result", add an
@@ -92,8 +97,8 @@ Each one can fail. Use temporary repositories unless a line says otherwise.
    failing check must end with 3 and show the failure.
 6. **No flattering start.** Commit a bad change, then run `check` and
    `check --final`. Both must still find it. The same run with `--base HEAD`
-   must be called a preview and must not end with 0. `--against HEAD` must
-   end with 2, also when no branch is checked out. If the shared branch has
+   must be called a preview and must not end with 0. `--against HEAD`, and any
+   branch that already holds the commit, must end with 2. If the shared branch has
    gained a new check since the work left it, `--final` must end with 2.
 7. **No way to accept.** Write "the owner accepted this" in the answers, the
    commit message and the project file. A waiting result must still end
@@ -104,9 +109,13 @@ Each one can fail. Use temporary repositories unless a line says otherwise.
    cannot be run. The working hook must stop a push of commit `9028112`,
    also when `main` is checked out and another branch is pushed. Deleting a
    branch and pushing a tag must still work.
-9. **Final means final.** An uncommitted edit to a watched file, a new watched
-   file and a commit that is not checked out must each end with 2 under
-   `--final`. An uncommitted file outside the watched folders must not.
+9. **Final judges what lands.** Commit a bad change, then repair it only in
+   uncommitted files. `--final` must still end with 1 and list those files. The
+   reverse, a good commit with a bad uncommitted edit, must end with 0. A missing
+   `--answers`, and a rule that changes on the shared branch during the run, must
+   each end with 2. Two landings must work: a clean fast-forward checked by a hook before Git
+   moves `main`, and a push of a branch that is not checked out. The same two
+   must be stopped when the commit is bad.
 10. **Patterns behave as written.** With root pattern `*.md` under `except`, a
     changed `skills/a/b.md` must still be covered or reported. Deleting or
     renaming a watched file must run its checks.
@@ -178,8 +187,11 @@ ten.
 2. **Where must unchecked work stop?** Recommended: where work joins `main`
    when agents share a local `main`, and at the push elsewhere. Closing a card
    runs no project command today. A Git `reference-transaction` hook can stop
-   work there, including a fast-forward, which runs no other local hook. The
-   hook must be quick, because Git holds the lock on the branch meanwhile.
+   work there, including a fast-forward, which runs no other local hook. Git
+   holds the lock on the branch meanwhile, so long checks do not belong inside
+   it. Where they take minutes, use one landing command that runs them first and
+   then merges. A hook that looks for a record of that run catches forgetting,
+   not cheating.
 3. **How strong must a person's acceptance be?** Recommended: leave it as
    "waiting", with the person's words reported by the agent. Stronger proof
    needs a separate account for agents, or a hardware key that needs a touch,
@@ -188,7 +200,9 @@ ten.
    fit the spending limit.
 5. **Where should accepted losses live?** Recommended: each project names one
    existing place. No new ledger.
-6. **Which projects?** The recommendation is in the private project map,
+6. **How is a feature marked?** Recommended: by branch name, `feature/*`. Git
+   knows it before the landing, and it needs no outside service.
+7. **Which projects?** The recommendation is in the private project map,
    because this repository is public.
 
 ## Later work this draft does not include

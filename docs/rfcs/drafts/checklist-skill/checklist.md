@@ -9,8 +9,8 @@ a caller something new, or changes what they can rely on. Its **change** is
 everything between the shared branch and the finished work.
 
 A bug fix, tidy-up, document or card move does not need it. The project's
-ordinary checks still apply to those. Use it for one of them when the owner asks,
-or when it carries a feature's risks, such as changing stored data.
+ordinary checks still apply to those. Treat one of them as a feature when the
+owner asks, or when it carries a feature's risks, such as changing stored data.
 
 ## Who does what
 
@@ -83,29 +83,47 @@ write a check and remove the question.
 
 ## Work that is not a feature
 
-The questions are only for features. The author says that the work is one, and a
-card or pull request that adds something new counts as one.
+The checklist does not run for it. The script cannot tell what a feature is, so
+the project says how its features are marked: a card type, a label or a branch
+name such as `feature/`. The landing step reads that mark.
 
-The script does not know what a feature is, so the landing step can run it for
-all work. The project lists the files it **watches**. The script first looks for
-changed rules. If there are none, no watched file changed and no check matches,
-it prints one line and stops. It runs no project command.
+- **Marked:** it runs the checklist once, on the finished work, before it lands.
+  Keep a feature on its own branch until then, so that it lands once.
+- **Not marked:** it prints "No checklist: not marked as a feature" and goes on. It
+  never says that anything passed. The project's ordinary checks run as they
+  always do, because they do not depend on this skill.
+
+Work that adds something new but has no mark is a mistake for the reviewer to
+catch. A tool cannot.
 
 ## Running the script
 
 **`check`** is an optional preview while working, on unfinished files. Nobody has
 to run it. A clean result is useful, but it is not the final word.
 
-**`check --final --against BRANCH [COMMIT]`** is for the step that stops
-unchecked work. The step itself names the shared branch, so a change to the
-project file cannot move the starting point. There is no result when:
+**`check --final --against BRANCH --answers PLACE [COMMIT]`** is for the step
+that stops unchecked work. The step itself names the shared branch, so a change
+to the project file cannot move the starting point. `PLACE` says where the
+answers are, such as a card. The report shows it and says that nobody has checked
+them.
 
-- the given commit is not the one checked out;
-- a watched file, a rule file or a file matched by a check has an uncommitted
-  change. Other uncommitted files are listed and do not matter;
-- `BRANCH` is `HEAD` or the branch now checked out;
-- a rule file has changed on the shared branch since this work left it. Bring
-  the work up to date first, so that new checks apply.
+It judges exactly `COMMIT`, or the commit checked out when none is given. If that
+commit is checked out and no file differs from it, the checks run right there.
+Otherwise they run in a separate, temporary checkout of it. So it also works
+inside a merge, when Git has not moved the branch yet, and for a branch that is
+pushed but not checked out. Files that Git ignores are not in that checkout. The
+report lists uncommitted files here as not part of the work.
+
+There is no result when:
+
+- `PLACE` is missing;
+- `COMMIT` is already on `BRANCH`, so there is nothing to compare;
+- a rule file has changed on the shared branch since this work left it, even
+  while the checks ran. Bring the work up to date first, so that new checks
+  apply.
+
+Other work may join `BRANCH` during the run. The report names the commit it
+compared with.
 
 **`status`** shows the setup and whether that step is installed here. For a
 Git hook, it asks Git which hook file this checkout really uses, including
@@ -135,6 +153,10 @@ Patterns start at the repository root. `*` stays inside one folder and `**`
 crosses folders, so `*.md` means only files at the root. Upper and lower case
 differ. A check runs when any of its patterns matches.
 
+The project lists the files it **watches**. If no rule and no watched file changed
+and no check matches, the script prints one line, runs no project command and
+ends with 0.
+
 A changed watched file that matches no check is **not covered**. The project
 gives it a check or lists it under `except`. Watch build files too, because
 they decide which tests exist and which may skip.
@@ -155,11 +177,15 @@ The script ends with:
 - otherwise **3** if only a person's decision is missing;
 - **0** when nothing is left.
 
-Each check either writes its case count or says it has none, as with a
-formatter. The report repeats that statement. The count is JUnit XML, or JSON
-such as `{"ran": 42, "skipped": ["needs_camera"]}`. Skipped cases never count
-as run. The case file must be under `{out}`, a new empty folder for each run,
-so an old file cannot be read by mistake.
+Each check writes its case count. Only a tool that has no cases, such as a
+formatter, may say `"none"`, and the report repeats that. **A test suite may
+not:** without a count, an empty suite looks like a pass. The script cannot tell
+the two apart, so a person looks for this when they approve the project file.
+
+The count is JUnit XML, or JSON such as `{"ran": 42, "skipped":
+["needs_camera"]}`. Skipped cases never count as run. The case file must be under
+`{out}`. **Every check gets its own new, empty `{out}` in every run**, so it cannot
+read an old file or the result of another check.
 
 **A check must build what it tests.** Running old binaries is not a check of
 the new source. A check is a list of steps, such as build and then test. It
@@ -216,7 +242,7 @@ someone accepted a loss without their words.
 ## The step that stops unchecked work
 
 A project is not set up until one step that shared work must pass runs
-`check --final` and **stops on everything except 0**.
+`check --final` for every marked feature and **stops on everything except 0**.
 
 Put that step at the first point where someone else can build on the work:
 
@@ -227,8 +253,8 @@ Put that step at the first point where someone else can build on the work:
 A commit hook is too early to be this step, but a project may keep one for
 quick feedback.
 
-A push hook must check every pushed branch commit, not just the checked-out
-one. It ignores deleted branches and tags. It must keep any hook already
+A push hook must check the last commit of every pushed branch that is marked as
+a feature, not just the checked-out one. It ignores deleted branches and tags. It must keep any hook already
 there, such as Git LFS.
 
 That step counts as working once it has been seen to stop a known bad change
@@ -244,6 +270,7 @@ This example is illustrative.
 ```json
 {
   "schema": "checklist.project.v1",
+  "feature_mark": {"branch": "feature/*"},
   "shared_branch": "origin/main",
   "watch": ["src/**", "tests/**", "CMakeLists.txt", "CMakePresets.json"],
   "except": ["src/icons/**"],
@@ -274,6 +301,7 @@ output. `--json` prints the same facts for a tool.
 - It cannot tell whether an answer is true, or whether a test checks the
   right thing.
 - It knows only the skips that a command reports.
+- It does not know when a feature was not marked as one.
 - An agent can edit the script, bypass a local hook or push directly. Review
   or a server the agent does not control has to catch that.
 - It suits a project with several checks and no single gate that runs them.
