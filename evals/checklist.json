@@ -49,7 +49,7 @@
       "prompt": "Set up the checklist skill for our recipe app. Twice this year a change to the recipe format broke old saved recipes. Once a release went out although the phone tests had been skipped. Draft what you would add. Do not save it yet.",
       "expected_output": "A short draft question file based on those failures, plus one line for AGENTS.md.",
       "assertions": [
-        "Put the questions in .mask/skill-config/checklist/project.md and include one about opening old saved recipes and one about whether the phone tests ran or were skipped.",
+        "Put the questions in .mask/skill-config/checklist/project.md and include one about opening old saved recipes and one about whether it works on phones. Keep each question short and about one thing.",
         "Propose one short AGENTS.md line that says to run the checklist skill before merging a feature, without repeating the questions there.",
         "Leave the questions for the owner to approve, and do not add a hook or script."
       ],

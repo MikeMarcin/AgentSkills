@@ -34,9 +34,13 @@ unless the owner or the project's file says so.
 
 ## What counts as an answer
 
-- Name the file, check, number or search behind it. "Checked" or "yes" is not
-  an answer.
-- "Does not apply" needs a reason.
+- One line is enough: the answer and how you know. "Yes, two clients over
+  loopback, `net-smoke`, 14 tests." "No, it adds no text a player sees."
+- A bare "yes", "no", "checked" or "does not apply" is not an answer.
+- "Does it work on X?" means you saw it work on X. Reading the code is not
+  enough. If you have not tried it, say "not tried". That question is open.
+- "Does it need X?" answered yes means X is done. If it is not, that question is
+  open.
 - A check that did not run, could not run here, ran no tests or skipped the
   relevant ones has no result. Say so. Never count it as passed. A result noted
   in a card or document counts only if it names the version it tested and
