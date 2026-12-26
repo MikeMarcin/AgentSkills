@@ -50,6 +50,9 @@ Combine with the applicable toolkit reference: [Qt](qt.md) or
 - Virtualize long lists/trees with incremental filtering, stable sorting and
   preserved selection/scroll across refreshes; show last-updated time and
   in-progress status for live/polled data.
+- In tables, right-align numbers and their headings with consistent units and
+  precision. Decide which columns shrink, wrap or hide as the panel narrows, and
+  keep the column that identifies the row readable.
 
 ## Viewports and code views
 
