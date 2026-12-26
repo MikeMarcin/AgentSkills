@@ -49,6 +49,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [clang-split-refactor](skills/clang-split-refactor/SKILL.md) | Split oversized C++ files into responsibility-named files with libclang, keeping behavior, includes and guards correct. |
 | [cpp-architecture-rules](skills/cpp-architecture-rules/SKILL.md) | Check a C++/CMake project's architecture rules with a fail-closed Python engine over a declared rule table. Needs Python 3.13+. |
 | [disk-hygiene](skills/disk-hygiene/SKILL.md) | Audit disk growth and worktrees, preview pruning or archiving, and apply only an explicitly approved plan. Manual invocation. |
+| [secret-scan](skills/secret-scan/SKILL.md) | Scan a checkout, its history or a release folder for secrets with a pinned scanner, and add the scan to commits and releases. |
 | [acquire-animation](skills/acquire-animation/SKILL.md) | Find and stage one permitted take from a scoped motion library. |
 | [refine-animation](skills/refine-animation/SKILL.md) | Retarget or hand-key a cleared performance and compare contacts, timing and recovery. |
 | [acquire-audio](skills/acquire-audio/SKILL.md) | Fill a game or product cue list library-first with rights-qualified, frozen and auditioned recordings, optionally retained in Git LFS or bound as Roblox assets. Library locations and holdings stay in consumer context. |
