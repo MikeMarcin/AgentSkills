@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0210"
 title: "Implement one live issue through a dedicated skill"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"criterion_coverage":["AC01","AC02","AC03"]}
@@ -11,7 +11,7 @@ metadata: {"criterion_coverage":["AC01","AC02","AC03"]}
 # Implement one live issue through a dedicated skill
 
 Follow up on [RFC-ASK-0027](../../rfcs/RFC-ASK-0027-issue-first.md),
-[ASK-0165](ASK-0165-spec-entry.md) and [ASK-0198](ASK-0198-toolkit-names.md).
+[ASK-0165](../20-ready/ASK-0165-spec-entry.md) and [ASK-0198](../20-ready/ASK-0198-toolkit-names.md).
 User mandate v2 authorizes building the agreed issue entry point and shipping it.
 The implementer owns local changes and verification on main. The coordinator
 owns the push and fleet deployment.
