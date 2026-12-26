@@ -42,7 +42,7 @@ LFS_POINTER = re.compile(rb"version https://git-lfs\.github\.com/spec/v1\n"
                          rb"oid sha256:[0-9a-f]{64}\nsize [0-9]{1,20}\n")
 # Never serialize the match, line, secret, commit message or author.
 REPORT = ('{{range .}}{{dict "file" .File "rule" .RuleID "line" .StartLine "commit" .Commit '
-          '"start" .StartColumn "end" .EndColumn | toJSON}}{{"\\n"}}{{end}}')
+          '"last" .EndLine "start" .StartColumn "end" .EndColumn | toJSON}}{{"\\n"}}{{end}}')
 SANDBOX = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"]
 
 
@@ -133,7 +133,7 @@ def scanner():
         digest = hashlib.sha256(binary.read_bytes()).hexdigest()
     except OSError:
         raise ToolError(f"BetterLeaks {version} is not installed. {setup_hint()}") from None
-    if digest != entry["binary_sha256"]:
+    if digest != entry["binary_sha256"] or not os.access(binary, os.X_OK):
         raise ToolError(f"The installed BetterLeaks is not the pinned {version} program. {setup_hint()}")
     return binary
 
@@ -226,7 +226,8 @@ def project_rules(repo):
         check(isinstance(rule.get("id"), str), "every rule needs an id.")
         exceptions(rule.get("allowlists", []), "rule")
         if set(rule) != {"id", "allowlists"}:
-            check(set(rule) <= {"id", "description", "regex", "keywords", "secretGroup", "entropy", "allowlists"}
+            check(set(rule) <= {"id", "description", "regex", "keywords", "secretGroup", "entropy", "filter",
+                                "allowlists"}
                   and isinstance(rule.get("regex"), str) and rule["id"].startswith("local-"),
                   'a new detector needs a regex and an id starting with "local-". '
                   "A default detector can only gain allowlists.")
@@ -260,25 +261,33 @@ def policy(rules, allowlists, prefix):
 
 # Scanner runs
 
-def unread_inputs(stderr):
-    """Return inputs the scanner skipped; None marks one it did not name.
+def read_log(stderr):
+    """Return unreadable inputs, inputs skipped as binary and the bytes read.
 
-    It exits 0 after skipping an unreadable file or damaged archive. Its
-    warnings are the only sign, apart from the findings summary.
+    The scanner exits 0 after skipping an input. A warning marks an unreadable
+    file or damaged archive, and only a debug message marks a file that starts
+    like a program, document or database. None is an input it did not name.
     """
-    unread = []
+    unread, binary, totals = [], [], []
     for line in stderr.splitlines():
-        if re.fullmatch(rb"\S+ WRN leaks found: \d+", line):
+        total = re.match(rb"\S+ INF scanned ~(\d+) bytes \(", line)
+        if total:
+            totals.append(int(total[1]))
+        skipped = binary if re.match(rb"\S+ DBG skipping binary file ", line) else unread
+        if skipped is unread and (re.match(rb"\S+ (?:INF|DBG) ", line)
+                                  or re.fullmatch(rb"\S+ WRN leaks found: \d+", line)):
             continue
-        if not re.match(rb"\S+ WRN ", line):
+        if skipped is unread and not re.match(rb"\S+ WRN ", line):
             raise ToolError("BetterLeaks reported an error. Its output is withheld in case it holds a secret.")
         match = re.search(rb' path=("(?:[^"\\]|\\.)*"|[^\s"]+)$', line)
         try:
             path = match[1].decode() if match else None
-            unread.append(json.loads(path) if path and path.startswith('"') else path)
+            skipped.append(json.loads(path) if path and path.startswith('"') else path)
         except ValueError:
-            unread.append(None)
-    return unread
+            skipped.append(None)
+    if len(totals) != 1:
+        raise ToolError("BetterLeaks did not report that it finished, so this is not a pass.")
+    return unread, binary, totals[0]
 
 
 def inspect(binary, scratch, command, rules):
@@ -290,18 +299,57 @@ def inspect(binary, scratch, command, rules):
                   "--ignore-gitleaks-allow", "--validation=false", "--redact=100", "--max-decode-depth=5",
                   "--max-archive-depth=8", "--max-target-megabytes=0", "--report-format=template",
                   "--report-template", "report.tmpl", "--report-path=-", f"--exit-code={LEAK_EXIT}",
-                  "--no-banner", "--no-color", "--log-level=warn"],
+                  "--no-banner", "--no-color", "--log-level=debug"],
                  cwd=scratch, env=environment(scratch), allowed=(0, 1, 71, LEAK_EXIT))
     if sandbox and result.returncode == 71:
         raise ToolError("macOS refused to block the scanner's network access, so nothing was scanned. This happens "
                         "inside another sandbox that allows the network. Run the scan outside it.")
     if result.returncode not in (0, LEAK_EXIT):
         raise ToolError("BetterLeaks could not finish. Its output is withheld in case it holds a secret.")
-    unread = unread_inputs(result.stderr)
+    unread, skipped, size = read_log(result.stderr)
     findings = [json.loads(line) for line in result.stdout.splitlines()]
     if bool(findings) != (result.returncode == LEAK_EXIT):
         raise ToolError("BetterLeaks gave an inconsistent report.")
-    return findings, unread
+    return findings, unread, skipped, size
+
+
+def is_real_pdf(path):
+    """Tell a PDF from text that starts like one. Its compressed data only gives false findings."""
+    data = path.read_bytes()
+    if not data.startswith(b"%PDF"):
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return b"\0" in data
+
+
+def inspect_folder(binary, scratch, top, rules, prefix):
+    """Scan a folder, then scan again the files skipped for how they start.
+
+    A blank first line stops a file from looking like a program or database.
+    Returns the PDFs left out as well.
+    """
+    findings, unread, skipped, size = inspect(binary, scratch, ["dir", top], rules(prefix))
+    whole = [path for path in skipped if path and (scratch / path).is_file()]
+    pdfs = [path for path in whole if is_real_pdf(scratch / path)]
+    again = sorted(set(whole) - set(pdfs))
+    if again:
+        for path in again:
+            target = scratch / "again" / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with (scratch / path).open("rb") as source, target.open("xb") as output:
+                output.write(b"\n")
+                shutil.copyfileobj(source, output)
+        found, failed, still, added = inspect(binary, scratch, ["dir", "again"], rules("again/" + prefix))
+        for item in found:
+            item.update(file=item["file"][len("again/"):], line=max(item["line"] - 1, 1), last=max(item["last"] - 1, 1))
+        findings += found
+        unread += [path and path[len("again/"):] for path in failed + still]
+        size += added - len(again)
+        shutil.rmtree(scratch / "again")
+    return findings, unread, pdfs, len(skipped) - len(whole), size
 
 
 def printable_names(binary, scratch, names, rules):
@@ -313,10 +361,11 @@ def printable_names(binary, scratch, names, rules):
     for _ in range(4):
         if not remaining:
             break
-        # The blank line lets the scanner split its input only between names.
-        (folder / "names").write_bytes(b"\n\n".join(re.sub(rb"[\r\n]", b" ", texts[n]) for n in remaining) + b"\n")
-        found, unread = inspect(binary, scratch, ["dir", "names"], rules)
-        if unread:
+        # A blank line before each name lets the scanner split its input only
+        # between names, and stops the first one from looking like a binary file.
+        (folder / "names").write_bytes(b"".join(b"\n" + re.sub(rb"[\r\n]", b" ", texts[n]) + b"\n" for n in remaining))
+        found, unread, skipped, _ = inspect(binary, scratch, ["dir", "names"], rules)
+        if unread or skipped:
             raise ToolError("File names could not be checked for secrets, so the report is withheld.")
         spans = {}
         for item in found:
@@ -487,6 +536,10 @@ def history_archives(view, destination):
     return list(commits.values())
 
 
+def folder_size(root):
+    return sum((Path(parent) / name).lstat().st_size for parent, _, names in os.walk(root) for name in names)
+
+
 def is_lfs_pointer(path):
     try:
         with path.open("rb") as stream:
@@ -527,20 +580,34 @@ def scan(repo, mode, folder=None):
             if submodules:
                 notes.append(f"{submodules} submodules not scanned; scan each one separately")
             entries = [entry for entry in entries if entry[0] != b"160000"]
-            files = scratch / "input/files"
-            files.mkdir(parents=True)
-            if mode == "staged":
-                copy_objects(repo, entries, files)
-            else:
-                missing = copy_files(folder or repo, entries, files)
-                if missing:
-                    incomplete.append(f"{missing} tracked files are missing from disk")
-            passes.append((["dir", "input"], "input/files/"))
+            # The scanner counts an archive as its contents, so keep archives apart:
+            # then it must report every byte of the other files.
+            groups = {"input": [], "packed": []}
+            for entry in entries:
+                groups["packed" if ARCHIVE_NAME.search(entry[2]) else "input"].append(entry)
+            missing = 0
+            for top, group in groups.items():
+                if group or top == "input":
+                    files = scratch / top / "files"
+                    files.mkdir(parents=True)
+                    if mode == "staged":
+                        copy_objects(repo, group, files)
+                    else:
+                        missing += copy_files(folder or repo, group, files)
+                    passes.append((["dir", top], top + "/files/"))
+            if missing:
+                incomplete.append(f"{missing} tracked files are missing from disk")
             summary = f"{len(entries)} {mode} files"
 
-        findings, unread, pointers = [], [], 0
+        findings, unread, pointers, pdfs, closed = [], [], 0, 0, 0
         for command, prefix in passes:
-            found, skipped = inspect(binary, scratch, command, policy(rules, allowlists, prefix))
+            if command[0] == "dir":
+                found, skipped, left, inner, size = inspect_folder(
+                    binary, scratch, command[1], lambda place: policy(rules, allowlists, place), prefix)
+                pdfs += len(left)
+                closed += inner
+            else:
+                found, skipped, _, size = inspect(binary, scratch, command, policy(rules, allowlists, prefix))
             # An LFS pointer named like an archive holds nothing but its digest.
             exempt = {path for path in skipped if path and is_lfs_pointer(scratch / path)}
             pointers += len(exempt)
@@ -558,9 +625,19 @@ def scan(repo, mode, folder=None):
                 row = {"file": path, "line": item["line"], "rule": item["rule"]}
                 if mode == "history":
                     row["commit"] = commit or item["commit"]
+                if item["last"] > item["line"]:
+                    row["last_line"] = item["last"]
                 if commit is None or row not in findings:
                     findings.append(row)
             unread += [path and original(path)[0] for path in skipped if path not in exempt]
+            if command == ["dir", "input"] and not skipped:
+                expected = folder_size(scratch / "input") - sum((scratch / path).stat().st_size for path in left)
+                if size != expected:
+                    incomplete.append(f"the scanner read {size} of {expected} bytes")
+        if pdfs:
+            notes.append(f"{pdfs} PDF files not read")
+        if closed:
+            notes.append(f"{closed} program, document or database files inside archives not read")
         if pointers:
             notes.append(f"{pointers} Git LFS pointers not followed")
 

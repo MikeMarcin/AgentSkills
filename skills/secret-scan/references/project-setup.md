@@ -37,7 +37,8 @@ keywords = ["#token="]
 ```
 
 Match the whole credential, not only its token, so placeholder filters do not
-drop it. Anything broader, including replacing a default detector, is refused.
+drop it. A new detector can also have a `secretGroup`, `entropy` or `filter`.
+Anything broader, including replacing or filtering a default detector, is refused.
 
 ## Commit hook
 
@@ -52,13 +53,16 @@ checkout that does not select the skill.
 ## Release step
 
 Run `all` and stop on any nonzero status. For a packaged artifact, unpack it and
-run `folder PATH` on the exact files that will ship.
+run `folder PATH` on the exact files that will ship. The scan is incomplete if the
+scanner did not read every byte of the files other than PDFs. Unpack archives inside
+PATH too, because the scanner skips programs, documents and databases in them.
 
 The scanner refuses to run in hosted CI, where logs would show where a secret is.
 
 ## Change the pinned scanner
 
 Update `version` and every digest in `assets/release.json` from the official
-release, then run this skill's tests after `setup`. Compare findings on real
+release, then run this skill's tests after `setup`. They also check the log
+messages that show what the scanner skipped. Compare findings on real
 projects before and after. Keep version 1: version 2 can send a finding to its
 provider to check it.
