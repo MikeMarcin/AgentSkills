@@ -84,8 +84,13 @@ write a check and remove the question.
 ## Work that is not a feature
 
 The checklist does not run for it. The script cannot tell what a feature is, so
-the project says how its features are marked: a card type, a label or a branch
-name such as `feature/`. The landing step reads that mark.
+the author marks one with a line such as `Feature: saved searches` in the message
+of its last commit. The mark travels with the work, so every kind of landing step
+can read it. **Landing** means joining the shared branch. Pushing an unfinished
+feature branch, for backup or review, is not landing and needs no run.
+
+The landing step looks for the mark in each commit that is new to the shared
+branch:
 
 - **Marked:** it runs the checklist once, on the finished work, before it lands.
   Keep a feature on its own branch until then, so that it lands once.
@@ -128,8 +133,8 @@ compared with.
 **`status`** shows the setup and whether that step is installed here. For a
 Git hook, it asks Git which hook file this checkout really uses, including
 in a linked worktree or with a custom hook folder. The file must be runnable
-and must call `check --final`. Some other hook there does not count. For CI or
-another tool, `status` says that it cannot confirm it from here.
+and must call `check --final`. Some other hook there does not count. For CI, a
+landing command or another tool, `status` says that it cannot confirm it from here.
 
 ### Where a change begins
 
@@ -246,16 +251,22 @@ A project is not set up until one step that shared work must pass runs
 
 Put that step at the first point where someone else can build on the work:
 
-- **Agents share a local `main`:** where work joins that `main`. A push hook is
-  too late, because others have already started from it.
+- **Agents share a local `main`:** where work joins that `main`, in a hook or in
+  one landing command. A push hook is too late, because others have already
+  started from it.
 - **Otherwise:** a push hook, or a merge check or CI on the server.
 
 A commit hook is too early to be this step, but a project may keep one for
 quick feedback.
 
-A push hook must check the last commit of every pushed branch that is marked as
-a feature, not just the checked-out one. It ignores deleted branches and tags. It must keep any hook already
-there, such as Git LFS.
+A landing command prepares the exact commit that will land, including any merge,
+checks that commit, and then moves the shared branch to it and to nothing else. If
+the branch has moved meanwhile, it starts again. A result for the feature's own
+last commit says nothing about the merge.
+
+A push hook acts when the shared branch is pushed. It checks the commit being
+pushed, whichever commit is checked out. It ignores other branches, deleted
+branches and tags. It must keep any hook already there, such as Git LFS.
 
 That step counts as working once it has been seen to stop a known bad change
 in that project. The skill gives examples and installs none.
@@ -270,7 +281,7 @@ This example is illustrative.
 ```json
 {
   "schema": "checklist.project.v1",
-  "feature_mark": {"branch": "feature/*"},
+  "feature_mark": "Feature:",
   "shared_branch": "origin/main",
   "watch": ["src/**", "tests/**", "CMakeLists.txt", "CMakePresets.json"],
   "except": ["src/icons/**"],

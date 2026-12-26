@@ -106,16 +106,19 @@ Each one can fail. Use temporary repositories unless a line says otherwise.
 8. **A dead gate is visible.** `status` must say "not installed" for: no hook,
    a hook that only scans for secrets, a hook in a folder Git does not use
    from a linked worktree, a custom hook folder without it, and a file that
-   cannot be run. The working hook must stop a push of commit `9028112`,
-   also when `main` is checked out and another branch is pushed. Deleting a
-   branch and pushing a tag must still work.
+   cannot be run. The working hook must stop a push of commit `9028112`, marked
+   as a feature, to the shared branch, also when another commit is checked out.
+   Pushing the same commit to its own feature branch, deleting a branch and
+   pushing a tag must still work.
 9. **Final judges what lands.** Commit a bad change, then repair it only in
    uncommitted files. `--final` must still end with 1 and list those files. The
    reverse, a good commit with a bad uncommitted edit, must end with 0. A missing
    `--answers`, and a rule that changes on the shared branch during the run, must
-   each end with 2. Two landings must work: a clean fast-forward checked by a hook before Git
-   moves `main`, and a push of a branch that is not checked out. The same two
-   must be stopped when the commit is bad.
+   each end with 2. Three landings must work: a clean fast-forward checked by a
+   hook before Git moves `main`, a push to the shared branch of a commit that is
+   not checked out, and a landing command that makes a merge. Each must be
+   stopped when the commit is bad. So must a merge that is bad although both of
+   its parents are good.
 10. **Patterns behave as written.** With root pattern `*.md` under `except`, a
     changed `skills/a/b.md` must still be covered or reported. Deleting or
     renaming a watched file must run its checks.
@@ -189,9 +192,9 @@ ten.
    runs no project command today. A Git `reference-transaction` hook can stop
    work there, including a fast-forward, which runs no other local hook. Git
    holds the lock on the branch meanwhile, so long checks do not belong inside
-   it. Where they take minutes, use one landing command that runs them first and
-   then merges. A hook that looks for a record of that run catches forgetting,
-   not cheating.
+   it. Where they take minutes, use one landing command that checks the exact
+   commit first and then moves `main` to it. Nothing local then stops someone who
+   goes around that command, and `status` says that it cannot confirm it.
 3. **How strong must a person's acceptance be?** Recommended: leave it as
    "waiting", with the person's words reported by the agent. Stronger proof
    needs a separate account for agents, or a hardware key that needs a touch,
@@ -200,8 +203,9 @@ ten.
    fit the spending limit.
 5. **Where should accepted losses live?** Recommended: each project names one
    existing place. No new ledger.
-6. **How is a feature marked?** Recommended: by branch name, `feature/*`. Git
-   knows it before the landing, and it needs no outside service.
+6. **How is a feature marked?** Recommended: a line in the commit message, as
+   drafted. A branch name is lost once the work is merged, and a label on a card
+   or pull request needs an outside service.
 7. **Which projects?** The recommendation is in the private project map,
    because this repository is public.
 
