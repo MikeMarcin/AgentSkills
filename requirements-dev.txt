@@ -3,3 +3,5 @@ jsonschema>=4.18,<5
 rfc3339-validator>=0.1.4,<1
 # Sprite fixtures and synthetic motion comparisons use Pillow.
 Pillow>=10.1,<13
+# Match the portable SVG renderer in icon-design.
+resvg-py==0.6.0

@@ -41,6 +41,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [checklist](skills/checklist/SKILL.md) | Answer a project's own short list of questions before accepting a spec or merging a feature, or set that list up. The questions live in each project. |
 | [code-simplifier](skills/code-simplifier/SKILL.md) | Review or simplify a recent diff on request while preserving behavior. |
 | [ux-design](skills/ux-design/SKILL.md) | Design, build and critique UX and visual design for web, mobile, desktop and Qt apps, game UI in Roblox or custom engines, and editors and developer tools, loading only the platform guidance a surface needs. |
+| [icon-design](skills/icon-design/SKILL.md) | Design editable SVG app icons, export platform assets and check small macOS renderings. |
 | [technical-humanizer](skills/technical-humanizer/SKILL.md) | Line-edit or review existing technical prose for precision, evidence and stance. |
 | [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write and review skills, AGENTS.md files and other instructions agents consume. |
 | [trellis-image-to-3d](skills/trellis-image-to-3d/SKILL.md) | Prepare views, run hosted TRELLIS generation or audit GLBs offline for material and mesh requirements. |

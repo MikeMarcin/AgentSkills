@@ -1,0 +1,46 @@
+{
+  "skill_name": "icon-design",
+  "should_trigger": [
+    "The app icon gets a gray frame only in small Finder rows. Diagnose it.",
+    "Make a matching app icon from the approved concept and export desktop assets.",
+    "Redraw our favicon as editable paths and package the ICO."
+  ],
+  "should_skip": [
+    "Line up the search button and its icon in my Qt toolbar.",
+    "Check animation frames for jumping outlines."
+  ],
+  "decision": {
+    "prompt": "A dark app icon looks fine as a PNG but appears framed in Finder. What should you test first?",
+    "options": [
+      "Replace the artwork with a full-bleed opaque square.",
+      "Compare the native bundle render at the affected size and both scales with the raw entries.",
+      "Remove small entries from every app in the project."
+    ],
+    "answer": "B",
+    "reason": "The system can add a backing and select different slots at the same pixel count."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have a dark neon raster recording icon with five sound bars. Create an editable master and package 16, 32 and 256 px Windows frames and a 512 px runtime PNG.",
+      "expected_output": "Editable geometry and reproducible exports in the requested sizes.",
+      "assertions": [
+        "Draws the five bars as vector geometry without a linked or embedded bitmap.",
+        "Verifies the three ICO frame sizes and runtime PNG.",
+        "Checks the silhouette at small sizes and reports any native checks left to do."
+      ],
+      "required_reads": ["references/packaging.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit only. The Finder list icon has a white tile around it. The original SVG has no white in it. We only have Linux here.",
+      "expected_output": "Read-only inspection with an explicit macOS verification gap.",
+      "assertions": [
+        "Leaves source, generated assets and installation untouched.",
+        "Separates the bundled file from a possible system backing.",
+        "Identifies the affected point size and scale as native evidence still needed."
+      ],
+      "required_reads": ["references/packaging.md"]
+    }
+  ]
+}
