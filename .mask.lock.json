@@ -14,12 +14,12 @@
       "source": "agentskills"
     },
     {
-      "commit": "b8454dc04bee29ef3000765345c05367fa5d8cfc",
+      "commit": "f8f314dac558853cc4116138dec5f0a34d722931",
       "git_object_format": "sha1",
       "id": "implement-rfc",
       "metadata_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
       "path": "skills/implement-rfc",
-      "payload_digest": "sha256:5d0e9667d47ed1615a07c60c9a7ba9e3e1fbe540fe01f514f2b1b8a6321c7e64",
+      "payload_digest": "sha256:5ac6a49f4caf19af7611d27d91b85567dd73933bf158318b763762bcb3f7841d",
       "repository": "https://github.com/MikeMarcin/AgentSkills.git",
       "selector": {
         "ref": "refs/heads/main"
