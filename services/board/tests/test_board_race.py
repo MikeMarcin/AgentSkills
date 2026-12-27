@@ -50,6 +50,21 @@ class Exposure(unittest.TestCase):
         self.assertEqual([i for i in images if "@sha256:" not in i], ["shadow-board:local"])
 
     @unittest.skipUnless(os.name == "posix", "runs on the NAS")
+    def test_a_race_copy_is_not_a_daily_backup(self):
+        self.assertIsNone(nas.newest(["drill.sqlite"]))
+        self.assertEqual(nas.newest(["board-2027-01-30.sqlite", "drill.sqlite", "board-2027-01-31.sqlite"]), "board-2027-01-31.sqlite")
+
+    @unittest.skipIf(os.name == "nt", "the drill runs on the NAS")
+    def test_an_ordinary_user_can_read_the_answer(self):
+        previous = os.umask(0o077)  # as nas.py runs
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "answer.done"
+                nas.answer(path, dict(ok=True))
+                self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+        finally:
+            os.umask(previous)
+
     def test_a_drill_request_cannot_redirect_the_answer(self):
         with tempfile.TemporaryDirectory() as temp:
             victim, link = Path(temp) / "victim", Path(temp) / "link.done"

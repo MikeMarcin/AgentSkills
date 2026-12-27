@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV = ROOT / ".env"
 RACE, OTHER = "board-race", "board-race-other"
 DRILL_BACKUP = "/backups/drill.sqlite"
+DAILY = re.compile(r"board-\d{4}-\d{2}-\d{2}\.sqlite")
 REQUEST = re.compile(r"[a-f0-9]{32}\.json")
 
 
@@ -157,6 +158,11 @@ def setup(args):
     status(args)
 
 
+def newest(names):
+    """The latest daily backup. A race's own copy does not count as one."""
+    return max(filter(DAILY.fullmatch, names), default=None)
+
+
 def status(args):
     problems = []
     for service in ("tailscale", "board"):
@@ -183,11 +189,11 @@ def status(args):
     targets = [h.get("Proxy") for site in served.get("Web", {}).values() for h in site["Handlers"].values()]
     if targets != ["http://127.0.0.1:8080"] or list(served.get("TCP", {})) != ["443"]:
         problems.append("Serve is not exactly HTTPS to the service")
-    copies = compose("exec", "-T", "board", "ls", "/backups", required=False).stdout.split()
-    if not copies:
+    latest = newest(compose("exec", "-T", "board", "ls", "/backups", required=False).stdout.split())
+    if not latest:
         problems.append("there is no backup yet")
     name = node().get("Self", {}).get("DNSName", "").rstrip(".")
-    print(json.dumps(dict(address="https://" + name if name else None, latest_backup=max(copies, default=None),
+    print(json.dumps(dict(address="https://" + name if name else None, latest_backup=latest,
                           problems=problems)))
     if problems:
         raise Stop("The service needs attention.")
@@ -209,7 +215,7 @@ def go_back(backup):
 
 
 def restore_backup(args):
-    if not re.fullmatch(r"board-\d{4}-\d{2}-\d{2}\.sqlite", args.name):
+    if not DAILY.fullmatch(args.name):
         raise Stop("Name one of the daily backups, such as board-2027-01-31.sqlite.")
     confirm("This goes back to {} and closes every project until its machines have sent their receipts.".format(args.name))
     print(go_back("/backups/" + args.name).strip())
@@ -241,7 +247,9 @@ def perform(action):
         return json.loads(board("finish-restore", RACE).stdout)
     elif action == "revoke":
         board("revoke", "race-revoked")
-    elif action != "stop":
+    elif action == "stop":
+        compose("exec", "-T", "board", "rm", "-f", DRILL_BACKUP)
+    else:
         raise Stop("unknown action")
     if action != "stop":
         wait("the service", healthy)
@@ -252,6 +260,9 @@ def answer(path, value):
     """The request folder belongs to an ordinary user, so never follow or replace what is there."""
     handle = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o644)
     with os.fdopen(handle, "w") as stream:
+        # The race reads this as that ordinary user, and this program's umask would forbid it.
+        if hasattr(os, "fchmod"):
+            os.fchmod(stream.fileno(), 0o644)
         json.dump(value, stream)
 
 

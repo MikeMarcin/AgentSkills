@@ -10,15 +10,21 @@ folder. Use your own.
 
 ## 1. Allow the node (owner, in the Tailscale admin console)
 
-Under Access controls, add a tag for the node and let your own devices reach it on one port:
+Under Access controls, add a tag for the node:
 
 ```json
-"tagOwners": {"tag:shadow-board": ["autogroup:admin"]},
-"grants": [{"src": ["autogroup:member"], "dst": ["tag:shadow-board"], "ip": ["tcp:443"]}]
+"tagOwners": {"tag:shadow-board": ["autogroup:owner"]}
 ```
 
-Merge these into the existing sections. If a broader rule already covers every device, the
-grant adds nothing and the node is still private to the tailnet. Do not give the node the
+If an existing rule already lets your own devices reach everything, add nothing else.
+Otherwise allow them this one port:
+
+```json
+"grants": [{"src": ["autogroup:owner"], "dst": ["tag:shadow-board"], "ip": ["tcp:443"]}]
+```
+
+Merge these into the existing sections. Do not use `autogroup:member` here: it includes every
+person in the tailnet. A machine that has a tag of its own needs its own rule. Do not give the node the
 `funnel` attribute. MagicDNS and HTTPS certificates must be on.
 
 Then create an auth key under Settings, Keys: **not** reusable, **not** ephemeral, tagged
