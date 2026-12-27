@@ -244,17 +244,18 @@ retired. MASK fleet management and provisioning are independent.
    If it finds station hooks, review `.codex/hooks.json`. For authorized
    removal, repeat without `--dry-run` and reload the hooks. Preserve
    unrelated hooks.
-2. Inspect `mask list --json` and the project declaration. For an individual
-   selection, preview `mask uninstall agentskills/remote-station --dry-run --json`.
-   Use `--user` for a personal selection. Review each plan and apply it by
-   replacing `--dry-run` with `--approve-plan HASH` using its `data.plan_hash`.
-   A bundle can still supply the skill.
-3. After the new catalog is available, run `mask tap fetch agentskills --json`.
-   Preview `mask bundle upgrade agentskills/rfc --dry-run --json` or
-   `mask bundle upgrade agentskills/spec-toolkit --dry-run --json` for each
-   installed bundle. Review and apply each authorized plan separately as
-   above. Expect removal only after the
-   last selection goes away. Check holds, local edits and overlapping selections.
+2. Inspect `mask list --json` and the project declaration. After the
+   updated catalog is available, run `mask tap fetch agentskills --json`.
+   For each installed bundle, preview
+   `mask bundle upgrade agentskills/rfc --dry-run --json` or
+   `mask bundle upgrade agentskills/spec-toolkit --dry-run --json`.
+   Check versions, holds, local edits and setup. Review and apply one
+   authorized plan at a time, replacing `--dry-run` with
+   `--approve-plan HASH` using the returned `data.plan_hash`.
+3. Bundle upgrades preserve manual selections. If the old skill remains
+   individually selected, preview
+   `mask uninstall agentskills/remote-station --dry-run --json` and apply
+   the reviewed plan as above. Use `--user` for personal selections.
 4. Verify `mask status --check --json`, the declaration and lockfile. Retire
    project wrappers and unused `.mask/skill-config/remote-station/station.json`
    separately. Preserve session data and any local edits. MASK does not own
