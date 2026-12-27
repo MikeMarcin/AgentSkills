@@ -86,7 +86,7 @@ def main():
         run(f'Testing {skill}', python, '-B', '-c', DISCOVER, str(root / 'skills' / skill / directory), pattern)
     run('Testing the board service', sys.executable, '-B', '-c', DISCOVER,
         str(root / 'services' / 'board' / 'tests'), 'test_*.py')
-    for check in ('sync_animation.py', 'animation_course.py'):
+    for check in ('sync_toolkit_core.py', 'test_toolkit_core.py', 'sync_animation.py', 'animation_course.py'):
         run(f'Running {check}', sys.executable, '-B', str(root / 'scripts' / check))
     run('Checking shared package privacy', sys.executable, '-B',
         str(root / 'scripts' / 'check_package_privacy.py'), '--root', str(root))

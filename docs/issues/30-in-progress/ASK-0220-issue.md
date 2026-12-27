@@ -26,17 +26,27 @@ restarts when they have the new version. The owner chose this while the window w
 - Decide how the library reaches a machine. MASK installs flat bundles and individual
   skills, so an individual skill may arrive without its library. If this needs a MASK
   change, record it as separate work there.
-- Move the shared code once. Keep no second copy.
+- Move the shared code once, and keep one place to edit it.
 - The library has no user command. `.mask/skill-config/implement-rfc/`, the existing schema
   IDs and the private board settings stay where they are.
 
 The machines and projects already in the shadow window are upgraded as part of ASK-0217.
 Other projects need their own approval.
 
+## Decision, 2026-12-27
+
+MASK installs each skill from its own store folder and has no dependencies between skills,
+so a machine with only `implement-rfc` could not find a separate library. As the animation
+skills already do, the source lives in `spec-toolkit-core/` and `implement-rfc` carries a
+generated copy that a check compares. This changes AC01, which first asked for no copy.
+The installed files stay byte for byte the same, so nothing needs an upgrade and the shadow
+window does not restart. A package of its own needs dependencies in MASK first.
+
 ## Acceptance
 
 - AC01. The shared code lives in `spec-toolkit-core`, and the authoring and implementation
-  skills use it from there. No copy is left in `implement-rfc`.
+  skills use it from there. The copy in `implement-rfc` is generated, and a check fails if
+  it differs.
 - AC02. A standalone `implement-rfc` install on a clean machine can still run its scripts,
   on macOS, Linux and Windows.
 - AC03. An existing project upgrades and resumes with its original settings, claims and
