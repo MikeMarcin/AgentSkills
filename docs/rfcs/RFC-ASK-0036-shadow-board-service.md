@@ -299,7 +299,7 @@ is reachable.
 
 ## Work
 
-- [ASK-0213](../issues/30-in-progress/ASK-0213-board-service.md) · Serve one fleet-wide board state to several machines
+- [ASK-0213](../issues/60-done/ASK-0213-board-service.md) · Serve one fleet-wide board state to several machines
 - [ASK-0214](../issues/10-backlog/ASK-0214-board-git-record.md) · Keep the board recoverable from Git alone
 - [ASK-0215](../issues/10-backlog/ASK-0215-board-hooks.md) · Compare every board command with the service
 - [ASK-0216](../issues/10-backlog/ASK-0216-board-deploy.md) · Run the service on the NAS and race real machines
