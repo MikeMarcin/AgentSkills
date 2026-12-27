@@ -1,0 +1,19 @@
+{
+ "at": 1798403491155,
+ "baseline": "5807512a6525838c018707e9c318e020082bacc523ec37048f640ad7ca9a4e37",
+ "chain": "87bee5512e108826dc164f1f88806e2bced5ab65041d3681774effbe8967e777",
+ "deferring": [
+  "Inbox",
+  "Backlog",
+  "Blocked"
+ ],
+ "epoch": "461fb66bbb714c21a647248cf272f4cc",
+ "log": "log/00000001.jsonl",
+ "next": {
+  "ASK": 219
+ },
+ "project": "agent-skills",
+ "reconciled": "784c2021aa053a022efd07ecf60c01b6b1e9bc7c",
+ "schema": "board-state.v1",
+ "seq": 1
+}
