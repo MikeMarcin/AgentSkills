@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0212"
+  ],
+  "reserve_for": "retire-station-reconciliation",
+  "purpose": "",
+  "created": "2026-12-27T07:13:28.266415+00:00",
+  "base": "2d8bcfc2bbf53a2eb58e9d223cfa3897d54f095f"
+}
