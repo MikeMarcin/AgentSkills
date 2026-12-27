@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0219"
 title: "Show the shadow board's status on a tailnet page"
-status: "Backlog"
+status: "Ready"
 rfcs: []
 depends_on: []
 metadata: {"filing_id":"ef478eb5-60b7-41b3-ac5b-b73c3bc0e028","origin":"Owner request, 2026-12-27","draft_sha256":"688d29e84f23474e1fef4757ec4803d54d9e57c5e72ebd20198f9b891ee09de1"}
