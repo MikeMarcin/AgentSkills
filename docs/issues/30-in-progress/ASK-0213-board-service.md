@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0213"
 title: "Serve one fleet-wide board state to several machines"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0036"]
 depends_on: []
 metadata: {"covers":["RFC-ASK-0036-AC03", "RFC-ASK-0036-AC04", "RFC-ASK-0036-AC06"]}
