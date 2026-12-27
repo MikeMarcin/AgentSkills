@@ -24,7 +24,7 @@ class BoardTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.config = copy.deepcopy(CONFIG)
-        self.config.update(project='fixture', display_name='Fixture', session_prefix='fx',
+        self.config.update(project='fixture', display_name='Fixture',
                            origin_repo_name='Fixture', issue_root='tracker/cards',
                            rfc_root='tracker/rfcs',
                            next_id={'mode': 'single-file', 'path': 'tracker/cards/NEXT_ID'})

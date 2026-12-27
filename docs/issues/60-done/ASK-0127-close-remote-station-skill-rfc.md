@@ -2,15 +2,17 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0127"
 title: "Close the remote-station skill RFC"
-status: "Backlog"
+status: "Done"
 rfcs: ["RFC-ASK-0017"]
 depends_on: ["ASK-0124", "ASK-0125", "ASK-0126", "ASK-0128"]
 closeout_for: ["RFC-ASK-0017"]
 priority: "P1"
-metadata: {"milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans/remote-station-skill/milestone-plan.json"}}
+metadata: {"resolution":"superseded","superseded_by":"ASK-0211","milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans/remote-station-skill/milestone-plan.json"}}
 ---
 
 # Close the remote-station skill RFC
+
+Superseded by ASK-0211. AC06 remained unobserved when the owner retired the skill. The RFC is Superseded. The following evidence is historical.
 
 RFC_BASE_SHA: 3ad85990719baec8f38544006a110c7a91bf6ab2
 
@@ -60,27 +62,7 @@ Windows fixes `67c77e4` and `e5295e0` found while adopting the plan, import
 `e89ca41`, claim `625600a`, binding `011cc25`. M4 `compact-station-messaging`
 accepted at `ee12b1e`; ASK-0128 Done. M3 `bpr-migration` accepted at
 BetterPullReview `e1c8661ac`; ASK-0126 Done. M2 `aito-migration` engineering
-landed at AITO `7c915c183e`; ASK-0125 Parked on `human-review` for AC06's live
-native resume. Continuation, commands and pending obligations:
-[continuation](../../rfcs/plans/remote-station-skill/continuation.md).
-
-This card stays in Backlog: it depends on ASK-0125, which is not Done.
-RFC-ASK-0017 stays Implementing.
-
-Pending:
-
-- AC06: the owner runs `py -3 tools/launch_remote_station.py --require-claude-resume`
-  in PowerShell at `C:/code/git/aito` and confirms the same `station_id`
-  (`stn-39ef5ffb`), Codex thread, Claude session and the printed return-path
-  warning. Then finish ASK-0125 with the observation and close this card.
-- Owner decisions: no `mask-workflow.json` (MASK refuses an input-only
-  descriptor); the removal date for v1 envelopes and the implement-rfc
-  forwarders after the compatibility release; BetterPullReview's `mac`
-  workstream, whose `mac-lane` branch is absent on origin; AITO's
-  `station_registry_doc`, which `station.json` sets to `docs/remote-stations.md`
-  while its unchanged implement-rfc `project.json` still names
-  `tools/docs/agents/remote-stations.md`.
-- Unobserved: a live v2 admission on a real Codex station.
-- Distribution: consumers pin AgentSkills `e0b729c`, which lacks M4. Consumers
-  get M4 only after a push of AgentSkills `main` and a `mask upgrade`, neither
-  of which is authorized.
+landed at AITO `7c915c183e`; The original
+[continuation](../../rfcs/plans/remote-station-skill/continuation.md) records
+the pending Windows check at the end of that effort. No further migration
+or acceptance is scheduled.

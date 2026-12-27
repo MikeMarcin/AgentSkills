@@ -1,8 +1,7 @@
 # Runtime Compatibility
 
 Adapter facts for current runtimes (refreshed 2026-12-12); not permanent skill
-semantics. Remote-station transport facts live in `remote-station`'s
-`references/runtime-compatibility.md`.
+semantics.
 
 ## Codex
 

@@ -33,10 +33,8 @@ REQUIRED_KEYS = (
     "structure_gate", "attended_review_skill", "workstreams",
     "role_addenda",
 )
-# Station identity moved to the remote-station skill's station.json. These keys
-# remain accepted and validated so existing project.json files stay valid.
-LEGACY_STATION_KEYS = ("session_prefix", "station_registry_doc")
-OPTIONAL_KEYS = ("bookkeeping", "sequencing", "allocation", *LEGACY_STATION_KEYS)
+# Accept and validate legacy fields so existing v2 project files still load.
+OPTIONAL_KEYS = ("bookkeeping", "sequencing", "allocation", "session_prefix", "station_registry_doc")
 LANE_KEYS = ("inbox", "backlog", "ready", "in_progress", "parked", "blocked", "done")
 
 

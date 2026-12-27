@@ -1,10 +1,8 @@
 # Pack Lifecycle
 
 How an RFC pack moves through the repository: imported on `main`, worked in a
-lane, integrated at milestones, and cleaned up. These are the local rules every
-session follows; a remote station is a lane whose transport happens to be
-another machine, and it obeys this file plus
-[remote-routing.md](remote-routing.md). Paths and commands named in angle
+lane, integrated at milestones, and cleaned up. Every session follows these rules.
+Paths and commands named in angle
 brackets are the values the selected consumer's `project.json` holds under that key.
 
 Roles:

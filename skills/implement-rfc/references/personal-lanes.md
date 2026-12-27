@@ -37,9 +37,8 @@ arguments, `sync` reports local-only and performs no remote operation. It never
 creates remotes or starts background synchronization.
 The local synchronization receipt carries both checkout roots, repository IDs,
 branches and exact revisions plus selected remote names. It records each
-completed side before the next push. This is a paired Git handoff record, not a
-remote agent execution permit; the legacy station adapters have their own
-compatibility guard in [Remote routing](remote-routing.md#personal-mode-compatibility).
+completed side before the next push. The receipt records the paired Git handoff.
+It grants no permission to run remote agents.
 
 After a rebase, cherry-pick or amended commit replaces recorded source or tracker history,
 `reconcile` and `rebind` scan current committed tracker files for references to

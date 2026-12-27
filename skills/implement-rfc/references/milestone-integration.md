@@ -88,8 +88,7 @@ change through the coordinator for the user's decision; routine in-scope repairs
 remain automatic.
 
 For **prescribed command batches**, read installed `references/bounded-execution.md`
-before selecting the existing runner. For an actual **remote envelope or station**,
-read `references/remote-routing.md`; an explicitly selected **Codex companion lane**
+before selecting the existing runner. An explicitly selected **Codex companion lane**
 uses `references/codex-lanes.md`. These optional paths retain their current authority
 and are not substitutes for the native interactive coordinator.
 

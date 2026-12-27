@@ -74,9 +74,9 @@ commit the candidate first or pass `--source-revision COMMIT`. They use local ba
 remotes and temporary consumers, leaving your real registry and personal links alone.
 Pass `--rfc-revision OLDER_COMMIT` to `verify_toolkit.py` to rehearse migration
 from a previous RFC installation and check the shared workflow upgrade.
-When that revision is the toolkit before `implement-issue`, add
-`--upgrade-toolkit` to exercise both bundle upgrades and the new entry point
-with the older shared workflow.
+Add `--upgrade-toolkit` to exercise both bundle upgrades, check that only
+retired packages leave the selection and try the issue entry point with the
+older shared workflow.
 
 [CI](.github/workflows/checks.yml) always checks portable source, documentation and
 offline tests on Linux/Python 3.11. While AgentSkills is private, companion checks

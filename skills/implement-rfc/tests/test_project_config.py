@@ -41,10 +41,8 @@ class ProjectConfigTests(unittest.TestCase):
         self.assertEqual(module.active_lanes(self.config), lanes[:-1])
         self.assertEqual(set(self.config["lane_statuses"]), set(lanes))
 
-    def test_station_keys_are_optional_but_still_validated(self) -> None:
-        config = copy.deepcopy(self.config)
-        for key in module.LEGACY_STATION_KEYS:
-            config.pop(key, None)
+    def test_legacy_v2_fields_are_optional_but_still_validated(self) -> None:
+        config = dict(self.config, session_prefix="fx", station_registry_doc="docs/legacy.md")
         self.assertEqual(module.validate(config)["project"], self.config["project"])
         for key, bad in (("session_prefix", "Not A Token"), ("station_registry_doc", "docs/")):
             broken = dict(config, **{key: bad})

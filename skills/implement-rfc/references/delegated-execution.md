@@ -108,8 +108,7 @@ a new card alone is not a reset.
 
 Before commissioning review, read [Verification and closeout](verification-and-closeout.md).
 Native same-driver delegation is the ordinary path. Read installed
-`references/codex-lanes.md` or `references/remote-routing.md` only for an explicitly
-selected existing companion/station surface. This coordinator design does not
+`references/codex-lanes.md` only for an explicitly selected Codex companion lane. This coordinator design does not
 require or authorize external agent invocation. Use existing bounded command
 helpers only for already-selected supported mechanics; they do not decide acceptance.
 

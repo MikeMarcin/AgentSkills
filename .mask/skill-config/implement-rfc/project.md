@@ -14,7 +14,7 @@ SamplePlanner, sample_studio, AgentSkills and ManageAgentSkills. Preserve concur
 work and commit only owned paths. No publication, push, credential or access
 changes are implied. Use temporary fixture roots for tooling verification.
 
-No daemon, fleet synchronization, marketplace or remote agent orchestration is part of MASK v1. Existing optional workflow helpers are retained without enabling them. The station registry is deliberately empty; unavailable optional models are limitations, not blockers.
+No daemon, fleet synchronization, marketplace or remote agent orchestration is part of MASK v1. Existing optional workflow helpers are retained without enabling them. Unavailable optional models are limitations, not blockers.
 
 ## Direct surfaces and acceptance
 

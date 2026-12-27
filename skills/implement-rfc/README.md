@@ -3,9 +3,7 @@
 This directory is shared RFC workflow source. Project mode keeps facts and
 rules in the source repository; personal mode keeps them in its paired external
 tracker. A single local agent can use
-`SKILL.md`; native role adapters are optional. Remote stations are the separate
-`remote-station` skill; [remote routing](references/remote-routing.md) keeps only
-the rules for dispatching RFC work to one.
+`SKILL.md`; native role adapters are optional.
 
 ## Policy
 
@@ -82,9 +80,8 @@ tracker:
 
 - `.mask/skill-config/implement-rfc/project.json` — machine-read facts: project tokens, tracker paths,
   lane names and their status words, single/per-area counters, sequencing, the structure-gate commands, the attended-review skill (or
-  `null`), workstream branches, and per-role instruction addenda. The former
-  `session_prefix` and `station_registry_doc` keys are optional legacy station
-  keys; station identity lives in remote-station's `station.json`. `schemas/project.schema.json` documents the contract;
+  `null`), workstream branches, and per-role instruction addenda.
+  `schemas/project.schema.json` documents the contract;
   `scripts/project_config.py` enforces it.
 - `.mask/skill-config/implement-rfc/project.md` — the project's own rules in prose: what to read
   first, the side-effect boundary, what counts as a direct surface, the
@@ -117,7 +114,6 @@ These observations do not measure subscription savings.
   assignment rationale, and per-lane runtime selection.
 - `references/codex-lanes.md`: launching delegated lanes on the Codex
   runtime from a Claude driver.
-- `references/remote-routing.md`: dispatching RFC work to a remote station.
 - `references/runtime-compatibility.md`: adapter and runtime-specific facts.
 - `scripts/project_config.py`: invocation context resolver and project schema validator.
 - `scripts/render_runtime_adapters.py`: deterministic native adapter renderer
@@ -130,8 +126,6 @@ These observations do not measure subscription savings.
   informational.
 - `scripts/codex_lane.py`: routed Codex lane launcher over the openai-codex
   plugin's companion runtime.
-- `scripts/launch_remote_station.py`, `scripts/station_control.py`: temporary
-  forwarders to the remote-station skill, kept for one release.
 
 The designated milestone integrator owns authorized tracker, commit, integration
 and RFC-status decisions within its assigned main/lane scope. The native
@@ -226,11 +220,3 @@ Keep generated Claude agent files unchanged. If Claude Code's
 map the stable model IDs to inference-profile ARNs outside the portable skill
 using `config/claude-bedrock-model-overrides.example.json`. Confirm each
 agent's startup banner before relying on the mapping.
-
-## Remote stations
-
-Station launch, status, takeover and hooks moved to the `remote-station` skill,
-configured by its own `station.json`. For one release,
-`scripts/launch_remote_station.py` and `scripts/station_control.py` here forward to
-that skill when it is installed beside implement-rfc; otherwise they name
-`mask install remote-station`.

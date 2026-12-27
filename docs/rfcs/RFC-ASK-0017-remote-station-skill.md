@@ -1,13 +1,20 @@
 ---
 id: "RFC-ASK-0017"
 title: "Standalone remote-station skill and a version-agnostic launch command"
-status: "Implementing"
+status: "Superseded"
 metadata: {"milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans/remote-station-skill/milestone-plan.json"}}
 ---
 
 # Standalone remote-station skill and a version-agnostic launch command
 
-## Problem and grounded current behavior
+## Superseded by ASK-0211
+
+The owner retired the skill in favor of desktop-managed remote sessions.
+The original design below is historical. Its launch commands, dispatch
+protocol and migration plan no longer apply. The Windows resume check
+(AC06) was never observed. See the [retirement guide](../../README.md#retiring-the-old-launcher).
+
+## Original problem and behavior
 
 The owner asked, on 2026-10-24, to extract remote stations from implement-rfc into
 their own skill, add it to the RFC bundle, fold the AITO and BetterPullReview
@@ -22,11 +29,9 @@ No other implement-rfc script imports them. All of them read consumer identity t
 `project_config`. Only station code reads `workstreams` (other than allocation's
 `main` branch check), `session_prefix` and `station_registry_doc`. `project`,
 `display_name` and `origin_repo_name` are shared with lanes, allocation and
-adapter rendering. The guidance lives in
-[remote-routing](../../skills/implement-rfc/references/remote-routing.md) and
-`station-control.md` (since moved to
-[remote-station](../../skills/remote-station/references/station-control.md)),
-which mix general station rules with RFC dispatch rules.
+adapter rendering. At the time, the
+`remote-routing.md` and `station-control.md` references mixed general station
+rules with RFC dispatch rules.
 
 Consumers diverge:
 
@@ -250,8 +255,7 @@ acknowledgement with a receipt ID.
 
 ## Verification and execution record
 
-See the [closeout](../issues/10-backlog/ASK-0127-close-remote-station-skill-rfc.md)
+See the [closeout](../issues/60-done/ASK-0127-close-remote-station-skill-rfc.md)
 and [verification record](plans/remote-station-skill/verification.md).
-AC01–AC05 and AC07–AC11 pass. AC06 waits on the owner's live native resume of
-`aito-main-win`; ASK-0125 is Parked on `human-review` until it is observed, and
-this RFC stays Implementing until then.
+AC01–AC05 and AC07–AC11 passed during development. AC06 was retired with
+the feature. The RFC never reached Auto-Verified.

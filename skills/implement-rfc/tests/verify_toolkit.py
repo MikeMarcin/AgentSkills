@@ -96,12 +96,12 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         assert json.loads(discovered)["state"] == "absent"
         assert active.read_bytes() == snapshot
 
-    def apply(root, *args, keep_all=False):
+    def apply(root, *args, removed=None):
         args = (*args, "--offline")
         preview = cli(root, *args, "--dry-run")
         assert preview["plan_hash"]
-        if keep_all:
-            assert preview["removed"] == [], preview
+        if removed is not None:
+            assert set(preview["removed"]) == {"agentskills/" + name for name in removed}, preview
         for action in preview.get("setup", {}).get("actions", []):
             assert "implement-rfc" in json.dumps(action), action
         return cli(root, *args, "--approve-plan", preview["plan_hash"])
@@ -116,7 +116,6 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         previous_toolkit = base / "previous-toolkit"
         init_repo(previous_toolkit, token="previous")
         previous_bindings = {b["id"] for b in cli(previous_toolkit, "bundle", "show", BUNDLE)["bundle"]["bindings"]}
-        assert "implement-issue" not in previous_bindings, previous_bindings
         apply(previous_toolkit, "bundle", "install", BUNDLE)
         previous_engine = base / "previous-engine"
         init_repo(previous_engine, token="engine")
@@ -161,15 +160,22 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
     assert bundle["commit"] == revision
     rfc = cli(base, "bundle", "show", RFC)["bundle"]
     rfc_bindings = {b["id"] for b in rfc["bindings"]}
-    assert rfc_bindings == {b["id"] for b in old["bindings"]} == {
-        "author-rfc", "grill-rfc", "grill-me", "implement-rfc", "remote-station"
-    }
+    assert rfc_bindings == {"author-rfc", "grill-rfc", "grill-me", "implement-rfc"}
+    old_bindings = {b["id"] for b in old["bindings"]}
+    catalog = json.loads(git(upstream, "show", revision + ":mask-source.json"))["packages"]
+    retired = old_bindings - catalog.keys()
+    assert old_bindings == rfc_bindings | retired
+    if rfc_revision != revision:
+        apply(root, "bundle", "upgrade", RFC, removed=retired)
+        assert {p.name for p in links.iterdir()} == rfc_bindings
+        assert cli(root, "status", "--check")["healthy"]
     expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue"])
-    assert {b["id"] for b in bundle["bindings"]} == expected and len(expected) == 12
+    assert {b["id"] for b in bundle["bindings"]} == expected and len(expected) == 11
 
     if upgrade_toolkit:
-        assert expected - previous_bindings == {"implement-issue"}
-        apply(previous_toolkit, "bundle", "upgrade", BUNDLE, keep_all=True)
+        assert expected - previous_bindings <= {"implement-issue"}
+        assert previous_bindings - expected == retired
+        apply(previous_toolkit, "bundle", "upgrade", BUNDLE, removed=retired)
         toolkit_links = previous_toolkit / ".agents/skills"
         assert cli(previous_toolkit, "status", "--check")["healthy"]
         assert {p.name for p in toolkit_links.iterdir()} == expected
@@ -181,15 +187,15 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         old_card.parent.mkdir(parents=True)
         old_card.write_bytes(active.read_bytes())
         (old_card.parent.parent / "NEXT_ID").write_bytes((board / "NEXT_ID").read_bytes())
-        apply(previous_engine, "install", "agentskills/implement-issue", keep_all=True)
+        apply(previous_engine, "install", "agentskills/implement-issue", removed=())
         assert (engine_links / "implement-rfc").resolve() == old_engine
         check_issue(previous_engine, engine_links / "implement-issue", old_card)
         print("composed implement-issue with previous engine", rfc_revision, flush=True)
 
-    apply(root, "bundle", "install", BUNDLE, keep_all=True)
+    apply(root, "bundle", "install", BUNDLE, removed=())
     if rfc_revision != revision:
-        apply(root, "bundle", "upgrade", BUNDLE, keep_all=True)
-    apply(root, "bundle", "uninstall", RFC, keep_all=True)
+        apply(root, "bundle", "upgrade", BUNDLE, removed=())
+    apply(root, "bundle", "uninstall", RFC, removed=())
     assert cli(root, "status", "--check")["healthy"]
     assert {p.name for p in links.iterdir()} == expected
     for name in expected:
@@ -205,7 +211,6 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
             assert (agents / (name + suffix)).read_text().count("Retain the migration fixture constraint.") == 1
     check_browsing(root, links / "agent-docs")
     check_issue(root, links / "implement-issue", active)
-    assert not (root / ".remote-station.json").exists()
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(
         root,
@@ -215,7 +220,7 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         "validate",
         "--json",
     )
-    print("migrated RFC bundle without removals", sorted(expected), flush=True)
+    print("migrated RFC bundle", sorted(expected), "retired", sorted(retired), flush=True)
 
     issue_root = base / "implement-issue"
     init_repo(issue_root, token="issue")
@@ -377,7 +382,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--upgrade-toolkit", action="store_true",
-        help="Also upgrade the previous toolkit at --rfc-revision to add implement-issue",
+        help="Also verify migration from the previous toolkit at --rfc-revision",
     )
     args = parser.parse_args()
     commit = git(SOURCE, "rev-parse", "--verify", args.source_revision + "^{commit}")

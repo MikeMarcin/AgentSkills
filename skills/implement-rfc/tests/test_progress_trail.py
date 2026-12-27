@@ -15,7 +15,7 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import progress_trail  # noqa: E402
 
 ALT = copy.deepcopy(CONFIG)
-ALT.update(project="beta", display_name="Beta", session_prefix="beta", origin_repo_name="beta", issue_root="work/board",
+ALT.update(project="beta", display_name="Beta", origin_repo_name="beta", issue_root="work/board",
            lanes={"inbox": "in", "backlog": "later", "ready": "ready", "in_progress": "doing",
                   "parked": "parked", "blocked": "blocked", "done": "shipped"},
            lane_statuses={"in": "Inbox", "later": "Backlog", "ready": "Ready", "doing": "In Progress",

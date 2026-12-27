@@ -214,24 +214,24 @@ class SkillEvals(unittest.TestCase):
         # Cross-skill colliding path must NOT falsely trigger another skill's forbidden_reads
         synth_cases = {
             'c1': (
-                {'id': 'c1', 'kind': 'task', 'skill': 'implement-rfc', 'prompt': 'p'},
+                {'id': 'c1', 'kind': 'task', 'skill': 'pr-tour', 'prompt': 'p'},
                 {'id': 'c1', 'assertions': ['a'], 'expected_output': 'o',
-                 'forbidden_reads': ['references/runtime-compatibility.md'],
-                 'required_reads': ['references/milestone-plans.md']},
+                 'forbidden_reads': ['references/setup.md'],
+                 'required_reads': ['references/commands.md']},
             )
         }
         good_row = {
             'id': 'c1', 'answer': 'ok',
             'checks': [{'passed': True, 'evidence': 'ok'}],
-            'reads': ['SKILL.md', 'references/milestone-plans.md',
-                      'skills/remote-station/references/runtime-compatibility.md'],
+            'reads': ['SKILL.md', 'references/commands.md',
+                      'skills/agent-docs/references/setup.md'],
         }
         self.assertFalse(runner.score(synth_cases, [good_row], known_skills=all_skills)['failures'])
         # Missing required read must fail with reason
         missing_req = dict(good_row, reads=['SKILL.md'])
         failures = runner.score(synth_cases, [missing_req], known_skills=all_skills)['failures']
         self.assertEqual(failures[0]['id'], 'c1')
-        self.assertIn('missing required read: references/milestone-plans.md', failures[0]['reasons'])
+        self.assertIn('missing required read: references/commands.md', failures[0]['reasons'])
 
     def test_catalog_routing_export_is_blind_and_scores(self):
         cr = runner.catalog_routing_cases()

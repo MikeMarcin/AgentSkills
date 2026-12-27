@@ -46,7 +46,8 @@
     },
     "session_prefix": {
       "$ref": "#/$defs/token",
-      "description": "Optional legacy station key; station identity now lives in the remote-station skill's station.json."
+      "deprecated": true,
+      "description": "Accepted for compatibility with existing v2 projects. Omit in new configurations."
     },
     "origin_repo_name": {
       "type": "string",
@@ -147,7 +148,8 @@
     },
     "station_registry_doc": {
       "$ref": "#/$defs/relativePath",
-      "description": "Optional legacy station key; station identity now lives in the remote-station skill's station.json."
+      "deprecated": true,
+      "description": "Accepted for compatibility with existing v2 projects. Omit in new configurations."
     },
     "workstreams": {
       "type": "object",

@@ -1,10 +1,10 @@
 # Optional specification toolkit
 
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
-Both include `author-rfc`, `grill-rfc`, `grill-me`, `implement-rfc` and
-`remote-station`. The toolkit adds `author-issue`, `implement-issue`,
+Both include `author-rfc`, `grill-rfc`, `grill-me` and `implement-rfc`.
+The toolkit adds `author-issue`, `implement-issue`,
 `author-spec`, `implement-spec`, `attended-review`, `agent-docs` and `improve`.
-Grilling and station use remain optional. Installing the bundle starts no
+Grilling remains optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
 matching RFC workflow for each forwarding name.
@@ -37,12 +37,16 @@ session and verify the selected roles. A pinned installation keeps its own names
 From the intended project, check `mask capabilities --json`, `mask list --json`
 and `mask status --json`. Refresh the approved catalog with
 `mask tap fetch agentskills --json`. Confirm that
-`mask bundle show agentskills/spec-toolkit --json` lists all twelve skills.
+`mask bundle show agentskills/spec-toolkit --json` lists all eleven skills.
 
 Run each preview separately. Check the skills, versions, setup effects and
 project paths. For an authorized change, repeat that command with
 `--approve-plan HASH` in place of `--dry-run`, using its own `data.plan_hash`.
 Resolve collisions and conflicting pins before continuing.
+
+If the project uses an older RFC bundle, first review and apply
+`mask bundle upgrade agentskills/rfc --dry-run --json` as above. Address
+any retired packages and their project integrations before switching.
 
 1. Preview `mask bundle install agentskills/spec-toolkit --dry-run --json`.
    Skip this step if the project already uses an earlier toolkit.

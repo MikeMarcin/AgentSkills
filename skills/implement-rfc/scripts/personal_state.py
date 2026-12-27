@@ -165,7 +165,7 @@ def _tracker_config(name: str) -> dict:
                                    "40-parked", "50-blocked", "60-done")))
     return {
         "schema": PROJECT_SCHEMA, "project": "personal", "display_name": "Personal RFC tracker",
-        "session_prefix": "personal", "origin_repo_name": name,
+        "origin_repo_name": name,
         "rfc_root": "docs/rfcs", "issue_root": "docs/issues",
         "next_id": {"mode": "single-file", "path": "docs/issues/NEXT_ID"},
         "reservations_dir": "docs/issues/_reservations",
@@ -175,7 +175,6 @@ def _tracker_config(name: str) -> dict:
                                                   "Parked", "Blocked", "Done"))),
         "terminal_rfc_status": "Auto-Verified", "structure_gate": [],
         "attended_review_skill": "attended-review",
-        "station_registry_doc": "docs/development/remote-stations.md",
         "workstreams": {"main": {"branch": "main"}}, "role_addenda": {},
         "bookkeeping": {
             "deferring_lanes": ["00-inbox", "10-backlog", "50-blocked"],

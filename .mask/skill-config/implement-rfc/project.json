@@ -2,7 +2,6 @@
   "schema": "implement-rfc.project.v2",
   "project": "agent-skills",
   "display_name": "AgentSkills",
-  "session_prefix": "agent-skills",
   "origin_repo_name": "AgentSkills",
   "rfc_root": "docs/rfcs",
   "issue_root": "docs/issues",
@@ -35,7 +34,6 @@
     "python scripts/verify_documentation.py --root ."
   ],
   "attended_review_skill": "attended-review",
-  "station_registry_doc": "docs/development/remote-stations.md",
   "workstreams": {
     "main": {
       "branch": "main"

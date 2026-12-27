@@ -2,7 +2,6 @@
   "schema": "implement-rfc.project.v2",
   "project": "samplereview",
   "display_name": "SampleReview",
-  "session_prefix": "srv",
   "origin_repo_name": "SampleReview",
   "rfc_root": "docs/rfcs",
   "issue_root": "docs/issues",
@@ -35,7 +34,6 @@
     "python3 scripts/verify_documentation.py --root ."
   ],
   "attended_review_skill": "attended-review",
-  "station_registry_doc": "docs/development/remote-stations.md",
   "workstreams": {
     "main": {
       "branch": "main"

@@ -8,7 +8,7 @@ description: Import RFC packs, implement or resume RFC milestones, inspect board
 Resolve helpers from this skill. `ROOT` is the absolute consumer checkout.
 
 - For drafts use `author-rfc` and, when needed, the [offline pack kit](examples/milestone-plans/README.md).
-  `grill-rfc` is optional. For station control use `remote-station`.
+  `grill-rfc` is optional.
 - For usage alone, follow [Routing audit](references/routing-audit.md) for
   one-day role counts or [Usage collection](references/usage-collection.md)
   for metadata archives. Neither requires a board or execution preflight.

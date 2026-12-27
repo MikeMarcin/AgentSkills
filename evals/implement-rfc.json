@@ -10,7 +10,6 @@
     "Draft an RFC for a possible backup tool. Leave the board alone.",
     "Challenge this proposed RFC with an interview before I adopt it.",
     "Implement the approved standing spec change.",
-    "Inspect the Codex and Claude station bound to this checkout.",
     "Implement only live issue CAT-42. No parent RFC or pack is involved."
   ],
   "decision": {
@@ -41,7 +40,6 @@
         "references/usage-collection.md",
         "references/usage-accounting.md",
         "references/personal-storage.md",
-        "references/remote-routing.md",
         "references/quota-fallback.md",
         "references/strategies/coordinator-integrator.md"
       ]
@@ -64,7 +62,6 @@
         "references/usage-collection.md",
         "references/usage-accounting.md",
         "references/personal-storage.md",
-        "references/remote-routing.md",
         "references/quota-fallback.md",
         "references/board-admin.md"
       ]

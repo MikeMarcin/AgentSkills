@@ -25,7 +25,6 @@ CONFIG = {
     "schema": "implement-rfc.project.v2",
     "project": "fixture",
     "display_name": "Fixture",
-    "session_prefix": "fx",
     "origin_repo_name": "Fixture",
     "rfc_root": "docs/rfcs",
     "issue_root": "docs/issues",
@@ -53,7 +52,6 @@ CONFIG = {
     "terminal_rfc_status": "Auto-Verified",
     "structure_gate": [],
     "attended_review_skill": None,
-    "station_registry_doc": "docs/development/remote-stations.md",
     "workstreams": {"main": {"branch": "main"}},
     "role_addenda": {},
 }
@@ -139,7 +137,7 @@ class BoardAuditTests(unittest.TestCase):
             for transcripts in (None, root / "no-such-transcripts"):
                 _, _, infos = module.audit(root, CONFIG, transcripts)
                 self.assertTrue(
-                    any("remote stations audit their own transcripts" in row for row in infos)
+                    any("Use --transcripts-dir" in row for row in infos)
                 )
 
     def test_public_cli_smoke(self) -> None:

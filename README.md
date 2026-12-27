@@ -10,8 +10,8 @@ The companion [ManageAgentSkills (MASK) repository](https://github.com/MikeMarci
 
 This is a source preview of portable instructions and local helpers. The offline
 checks and disposable MASK installation paths are intended for contributors;
-host-specific loading, optional remote stations and live model experiments have
-separate qualification requirements. RFC-ASK-0012 native-driver acceptance and
+host-specific loading and live model experiments have separate qualification
+requirements. RFC-ASK-0012 native-driver acceptance and
 RFC-ASK-0014's real-code experiment remain open. The
 [preview record](docs/development/public-preview.md) names those limits, licensing
 and security-reporting preparation.
@@ -33,7 +33,6 @@ how to handle a consequential decision and what a successful result looks like.
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
 | [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
-| [remote-station](skills/remote-station/SKILL.md) | Launch, resume, inspect or take over a checkout's persistent Claude and Codex remote station from its own `station.json`, and install the version-free `launch_remote_station` command. |
 | [attended-review](skills/attended-review/SKILL.md) | Collect human acceptance verdicts and microphone sound examples for protected candidates through hosted, private Tailscale or offline review. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
 | [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage project, personal or fleet skill installations, upgrades, pins, readiness and recovery through MASK's JSON CLI. |
@@ -90,10 +89,10 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 
 ### Optional specification toolkit
 
-`agentskills/spec-toolkit` includes all five skills in `agentskills/rfc`
+`agentskills/spec-toolkit` includes all four skills in `agentskills/rfc`
 plus `author-issue`, `implement-issue`, `author-spec`, `implement-spec`,
 `agent-docs`, `attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
-keeps both grilling skills and `remote-station` available. Installing the
+keeps both grilling skills available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
 
 Use `implement-issue` for one existing issue, `implement-spec` for an approved
@@ -126,10 +125,10 @@ optional per task; drafting confirmation adds no implementation gate. Authoring
 defaults to one compact grounded RFC. Requested, supplied or repository-required
 portable packs use implement-rfc's existing offline kit. RFC grilling requires
 author-rfc and grill-me; resolve companions by skill name in the current host.
-The flat `agentskills/rfc` bundle selects five companions: author-rfc, grill-rfc,
-grill-me, implement-rfc and remote-station. remote-station reads only its own
-`.mask/skill-config/remote-station/station.json`; a consumer that runs no stations
-needs none.
+The flat `agentskills/rfc` bundle selects `author-rfc`, `grill-rfc`,
+`grill-me` and `implement-rfc`. For earlier installations, see
+[retiring the old launcher](#retiring-the-old-launcher).
+
 After approving the tap and configuring the consumer context below, fetch its catalog
 and review this installation:
 
@@ -232,6 +231,35 @@ Add `--user` for personal skills or `--all` for every registered checkout plus
 personal skills. Version holds survive upgrade; required setup still reconciles.
 
 Do not edit MASK's internal registry or delete a real skill directory to bypass a collision. `unregister PATH` removes only unchanged owned links and leaves the declaration and source intact. For interrupted operations, inspect `recover --inspect` before choosing a recovery action.
+
+### Retiring the old launcher
+
+Desktop clients such as T3 Code can manage remote sessions directly. The
+`remote-station` package and its temporary `implement-rfc` forwarders have
+retired. MASK fleet management and provisioning are independent.
+
+1. Finish active work and confirm no station is writing to the checkout.
+   Before removing the old skill, inspect any opt-in Codex hooks with
+   `python3 .agents/skills/remote-station/scripts/station_hooks.py off --dry-run --json`.
+   If it finds station hooks, review `.codex/hooks.json`. For authorized
+   removal, repeat without `--dry-run` and reload the hooks. Preserve
+   unrelated hooks.
+2. Inspect `mask list --json` and the project declaration. For an individual
+   selection, preview `mask uninstall agentskills/remote-station --dry-run --json`.
+   Use `--user` for a personal selection. Review each plan and apply it by
+   replacing `--dry-run` with `--approve-plan HASH` using its `data.plan_hash`.
+   A bundle can still supply the skill.
+3. After the new catalog is available, run `mask tap fetch agentskills --json`.
+   Preview `mask bundle upgrade agentskills/rfc --dry-run --json` or
+   `mask bundle upgrade agentskills/spec-toolkit --dry-run --json` for each
+   installed bundle. Review and apply each authorized plan separately as
+   above. Expect removal only after the
+   last selection goes away. Check holds, local edits and overlapping selections.
+4. Verify `mask status --check --json`, the declaration and lockfile. Retire
+   project wrappers and unused `.mask/skill-config/remote-station/station.json`
+   separately. Preserve session data and any local edits. MASK does not own
+   `launch_remote_station` or `launch_remote_station.cmd` on PATH. Remove only
+   verified, unchanged copies once no checkout uses them.
 
 ## Provenance and current deployment
 

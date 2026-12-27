@@ -83,9 +83,8 @@ def audit(
 
     if not transcripts_dir or not transcripts_dir.is_dir():
         infos.append(
-            "transcripts: none found for this checkout on this machine; sessions "
-            "on remote stations audit their own transcripts (--transcripts-dir "
-            "overrides the checkout-derived location)"
+            "transcripts: none found for this checkout on this machine. "
+            "Use --transcripts-dir to audit a different location."
         )
     else:
         transcript_count = sum(1 for _ in transcripts_dir.glob("*.jsonl"))

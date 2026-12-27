@@ -8,7 +8,6 @@ CONFIG = {
     "schema": "implement-rfc.project.v2",
     "project": "fixture",
     "display_name": "Fixture",
-    "session_prefix": "fx",
     "origin_repo_name": "Fixture",
     "rfc_root": "docs/rfcs",
     "issue_root": "docs/issues",
@@ -36,7 +35,6 @@ CONFIG = {
     "terminal_rfc_status": "Auto-Verified",
     "structure_gate": [],
     "attended_review_skill": None,
-    "station_registry_doc": "docs/development/remote-stations.md",
     "workstreams": {"main": {"branch": "main"}},
     "role_addenda": {},
 }
@@ -44,7 +42,7 @@ CONFIG = {
 def write_context(root: Path, *, token: str = "fixture", config: dict | None = None) -> dict:
     facts = copy.deepcopy(config if config is not None else CONFIG)
     if config is None:
-        facts.update(project=token, display_name=token.title(), session_prefix=token, origin_repo_name=token)
+        facts.update(project=token, display_name=token.title(), origin_repo_name=token)
     directory = root / ".mask/skill-config/implement-rfc"
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "project.json").write_text(json.dumps(facts), encoding="utf-8")

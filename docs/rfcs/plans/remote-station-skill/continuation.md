@@ -1,5 +1,8 @@
 # Remote-station skill continuation
 
+> Archived by ASK-0211. RFC-ASK-0017 is Superseded. The following records
+> the original handoff. Do not resume the migration or schedule its pending checks.
+
 Status: M1 `agentskills-skill` (ASK-0124), M3 `bpr-migration` (ASK-0126) and
 M4 `compact-station-messaging` (ASK-0128) are complete and accepted. M2
 `aito-migration` (ASK-0125) landed its engineering, but the card is Parked on

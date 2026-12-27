@@ -6,11 +6,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "ae8b58557769b16771c51f09da66dc45bd34f35a13524b1b793d5b25640f7f92"
+      "sha256": "cf31c6fe672c2737b592dcd30a17e87d1ff5f94738b692b5c8c8b46e045ea31d"
     },
     {
       "path": "SKILL.md",
-      "sha256": "3c970842f3479dd90d0b3dc5c4520db898d822ee3d2a157cfe6a21d3ecd6a128"
+      "sha256": "3ba5689cd0a73725dc705ba87153d9a186d7fd4d4977699ce679ed2e24534320"
     },
     {
       "path": "agents/openai.yaml",
@@ -62,7 +62,7 @@
     },
     {
       "path": "examples/projects/sample-review/project.json",
-      "sha256": "48823eb10befea1a900a0b90ad7eea874b6515a36fbfe15550f273da59212e8f"
+      "sha256": "2cb7998bcc24eda382f1bd72a18e73ca2226b78107ecbd8e1e0dc04416d8197c"
     },
     {
       "path": "examples/projects/sample-review/project.md",
@@ -86,7 +86,7 @@
     },
     {
       "path": "references/bounded-execution.md",
-      "sha256": "2d88168b4860c409f815f58d1bc88026948ae70a4a22efdb6569165496e35772"
+      "sha256": "9ace27b7e9b625c9524310a789a68840cefa494ce71f41f9cb2474bdf61f31d4"
     },
     {
       "path": "references/codex-lanes.md",
@@ -98,7 +98,7 @@
     },
     {
       "path": "references/delegated-execution.md",
-      "sha256": "e66f4e16b3bd32932c4e6108bd4dff56d4280841ccbf19877544ea275b11bc4e"
+      "sha256": "e6cbe4a60fc1f82998b75ae1e706422d4183bdb33dd94978b9eae54b4d41fbca"
     },
     {
       "path": "references/engineering-contract.md",
@@ -114,7 +114,7 @@
     },
     {
       "path": "references/milestone-integration.md",
-      "sha256": "0f9a31c67258a2a639125e89bd72ebfb84858e8a6ac7259cf5bbb190d7b2e0a0"
+      "sha256": "75e029e41d71f956dbe6196d6de90af4f12364714e4910cae9e09471743456c9"
     },
     {
       "path": "references/milestone-plans.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "references/pack-lifecycle.md",
-      "sha256": "844bb3029ce0c96d9ba805ab8674321e506201d564c7f329ce8e1224d95847eb"
+      "sha256": "6cad19f1d966dbbea665d8cebcf204b8af8725ffcbf7df8863c7b48d5eba25d7"
     },
     {
       "path": "references/personal-commit.md",
@@ -138,7 +138,7 @@
     },
     {
       "path": "references/personal-lanes.md",
-      "sha256": "075426ca1e44deeb050b8e880aed9bc6a51d53808fb72f0b083b88e617703e01"
+      "sha256": "2be8c17a6753e3d24f2b731d93301ca62b3413b1694f23450da5c7ae16b4870b"
     },
     {
       "path": "references/personal-storage.md",
@@ -157,10 +157,6 @@
       "sha256": "f516d8b8294dcb6fec1265bf93e13e7e1264afc69da80f94ccb87900df7c2faa"
     },
     {
-      "path": "references/remote-routing.md",
-      "sha256": "517826c6b2d76d8892c0d973099fd1e0654501a359a553f4d668d70878f9443f"
-    },
-    {
       "path": "references/role-adoption.md",
       "sha256": "2f8552d3f838411cafb70ce33902e2c5fb828cc4a5c38b8bc3f5c1e2a75bf956"
     },
@@ -170,7 +166,7 @@
     },
     {
       "path": "references/runtime-compatibility.md",
-      "sha256": "9602785e9814320091b754a22c0ac891477d8f59ee04aadc92ff88d9f9cf9ab7"
+      "sha256": "422e45bd4bb448e2496f49ecded3dac7599c685c4f4518eff7582a3752bb41e6"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
@@ -218,7 +214,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "601e6f392715608142d4988a590d9ef610701a2f396b00699a69980eb7d46e9a"
+      "sha256": "9388a34f3cddf6f688380152c93d3ef56477568f94d73796da36cb1711318875"
     },
     {
       "path": "references/usage-accounting.md",
@@ -254,7 +250,7 @@
     },
     {
       "path": "schemas/project.schema.json",
-      "sha256": "545c3d3d9d8422dad39c7128bf06bafa1dc4febfd836e19974b1ab75fbd30e80"
+      "sha256": "16cbd3ede42ae22ab049e4ae9922a064903e33315b5f3f406d7dd1672f67fcf1"
     },
     {
       "path": "schemas/roles.schema.json",
@@ -270,7 +266,7 @@
     },
     {
       "path": "scripts/audit_board.py",
-      "sha256": "64e3419265e173ef552d5f90af5f77e7a869d2d9845c92c79ad6fec4f83cc703"
+      "sha256": "869a86fa80e81b1512cb32e593d0db23a9e72215a8189827df6abd221bda03b5"
     },
     {
       "path": "scripts/board_model.py",
@@ -295,10 +291,6 @@
     {
       "path": "scripts/issue_board.py",
       "sha256": "ebaf1eed5f0a625362d3c8c77799fbc9bd91a664714050f9265bb4e72ea871bc"
-    },
-    {
-      "path": "scripts/launch_remote_station.py",
-      "sha256": "fa0182bd003547be9ddc18fe4a2c4face299064f1f57306cd5191a115a0de874"
     },
     {
       "path": "scripts/milestone_checkpoint.py",
@@ -334,7 +326,7 @@
     },
     {
       "path": "scripts/personal_state.py",
-      "sha256": "2573d17f2e5dd006d1ee734f2370020d7a34e74ccd7f3f8a2692721d5f3eb0a5"
+      "sha256": "c246d7e34f165ed530bdcfaac097b7953245e115f44f7a20f5a06b08d984088b"
     },
     {
       "path": "scripts/personal_tracker.py",
@@ -354,7 +346,7 @@
     },
     {
       "path": "scripts/project_config.py",
-      "sha256": "76e5fcb0e77f2ee83ec3e6169f870ae99b7e0fe6043de5e20098d41556096664"
+      "sha256": "43fbe448e047b54be318d15db6571adf2201bc53b242737621959448eb316ac7"
     },
     {
       "path": "scripts/qualification_guard.py",
@@ -411,10 +403,6 @@
     {
       "path": "scripts/slice_runtime.py",
       "sha256": "1b4cd4248c2bf4549d8a9d42edd00b89fab482621d38905f0949bf2c1459c66d"
-    },
-    {
-      "path": "scripts/station_control.py",
-      "sha256": "a70d54a71cd4f15fcdcf273a5d56a0dc96ba7ae21ae2c880714931cca196e117"
     },
     {
       "path": "scripts/strategy_host.py",
@@ -482,11 +470,11 @@
     },
     {
       "path": "tests/project_fixtures.py",
-      "sha256": "7af10cd326600db6946babd1f702b9aa3a8deb6de3b56da98dcaff93bca2e04e"
+      "sha256": "6725f6d0f46de687ff200909989d08c56fed0ec8d29654160fb80d948e9f2c8f"
     },
     {
       "path": "tests/test_audit_board.py",
-      "sha256": "a38d1fa0da627c682bf3df61a106af0875520b55e59ef10a3fd0a7b5ca833a90"
+      "sha256": "f82715fdd0a9ccf031196aa2ff2e5a47c227f5bd903c31a3757c159a7b143e25"
     },
     {
       "path": "tests/test_codex_lane.py",
@@ -526,7 +514,7 @@
     },
     {
       "path": "tests/test_issue_board.py",
-      "sha256": "fd09e287a431b1a5db4d9731adf292441dd4dc68485029d30a5a069a15a8aaba"
+      "sha256": "a0528dfd71ed80b428968599fd6f114e70847caedc19fe2ccc6c9f57786d4138"
     },
     {
       "path": "tests/test_legacy_rehearsal.py",
@@ -602,11 +590,11 @@
     },
     {
       "path": "tests/test_progress_trail.py",
-      "sha256": "69d7bbb3c3ddf0d7f3666ddb2aced8716cebcef935c596101643e378823e12f4"
+      "sha256": "edede597d079bb66e5d81adcbc8867625b4f0a6007ec5d60884df7db57740a85"
     },
     {
       "path": "tests/test_project_config.py",
-      "sha256": "35cea3606f33a0ab723489d9bef33599b5be883c0102c5b6d57710bdd5c67fec"
+      "sha256": "3d3b539c14dd05748ccdc809abd972d0a4283030330a990d13751c47ca3dae23"
     },
     {
       "path": "tests/test_qualification_guard.py",
@@ -655,10 +643,6 @@
     {
       "path": "tests/test_standard_worker_target.py",
       "sha256": "a1801e90aa16152221e47623460999fbb28055ffccd578c0ee2c4e82296fd71d"
-    },
-    {
-      "path": "tests/test_station_forwarders.py",
-      "sha256": "61952adef366ad120252cbd97f718e91798021420324b94f421158a67d811965"
     },
     {
       "path": "tests/test_strategy_host.py",
@@ -714,9 +698,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "96b2a4f25ff6d4a13c00dfd611a7208ddbce9e09cff667c88afc71ed072218f1"
+      "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "56ccdfb860e587fa",
+  "portable_digest": "b8f5324ce99806c6",
   "schema": "implement-rfc.portable-manifest.v1"
 }

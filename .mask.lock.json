@@ -40,19 +40,6 @@
       "source": "agentskills"
     },
     {
-      "commit": "8dd9901fdef7031b07c0447c115629f347b18f0b",
-      "git_object_format": "sha1",
-      "id": "remote-station",
-      "metadata_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "path": "skills/remote-station",
-      "payload_digest": "sha256:07d28d74b389b6c3690bf8ae4e7b5018f53f84fd7107882b96ed7ed115c06751",
-      "repository": "https://github.com/MikeMarcin/AgentSkills.git",
-      "selector": {
-        "ref": "refs/heads/main"
-      },
-      "source": "agentskills"
-    },
-    {
       "commit": "88bd643fc431999c29df599100e3306124154e72",
       "git_object_format": "sha1",
       "id": "wizard",
@@ -68,5 +55,5 @@
   ],
   "resolver": "mask-lock-v1",
   "schema_version": 1,
-  "selection_digest": "sha256:4971b6d0431b839e3abfe4148374fb7e1c9099fab45917ce6f7dff53770ed8a7"
+  "selection_digest": "sha256:686b69f4fc10cd1c87a1536dd76df6da16628093df3ff156e8e77b162b401444"
 }
