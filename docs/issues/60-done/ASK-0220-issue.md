@@ -2,10 +2,11 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0220"
 title: "Move the shared tooling out of implement-rfc into spec-toolkit-core"
-status: "In Progress"
+status: "Done"
 rfcs: []
 depends_on: []
 metadata: {"filing_id":"90b84443-9f4d-4e53-89f9-7334d47053a5","origin":"Owner request, 2026-12-27","draft_sha256":"28c5944ed4f4b39a27d0148aadea8919c9b4d917e41cb74734457c5f02c8f5d7"}
+acceptance: [{"criterion":"AC01","outcome":"pass","revision":"c1e600590b2f9ce5db1acad5835ff4747528b0eb","evidence":{"kind":"observation","detail":"25 modules and 3 schemas live in spec-toolkit-core. They load with nothing else present. The check, now part of the test driver, finds an edited copy and any import of implement-rfc's own modules."}},{"criterion":"AC02","outcome":"pass","revision":"c1e600590b2f9ce5db1acad5835ff4747528b0eb","evidence":{"kind":"observation","detail":"The packaged skills/implement-rfc tree is 8b385c10, the same Git tree as 784c2021, which was installed and verified on macOS, Linux and Windows. All 57 of its test modules pass, and the RFC bundle and standalone import checks pass with MASK in temporary folders."}},{"criterion":"AC03","outcome":"pass","revision":"c1e600590b2f9ce5db1acad5835ff4747528b0eb","evidence":{"kind":"observation","detail":"Nothing an existing project has installed changes, so there is no upgrade to resume from. The bundle check's combined upgrade passes."}},{"criterion":"AC04","outcome":"pass","revision":"c1e600590b2f9ce5db1acad5835ff4747528b0eb","evidence":{"kind":"observation","detail":"All 90 board tests pass against the library, including the comparisons of command output with and without the service. This card's own claim and finish ran on an enrolled project."}},{"criterion":"AC05","outcome":"pass","revision":"c1e600590b2f9ce5db1acad5835ff4747528b0eb","evidence":{"kind":"observation","detail":"CONTRIBUTING.md, AGENTS.md, the board service README and a new library README say where to edit the code and why a copy is packaged. The installed skill documents describe the installed paths, which did not change."}}]
 ---
 
 # Move the shared tooling out of implement-rfc into spec-toolkit-core
