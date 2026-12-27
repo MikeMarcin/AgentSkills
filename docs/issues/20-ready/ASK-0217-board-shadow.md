@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0217"
 title: "Shadow the fleet and report against the gate"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0036"]
 depends_on: ["ASK-0216"]
 metadata: {"covers":["RFC-ASK-0036-AC10"]}

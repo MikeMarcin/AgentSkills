@@ -4,8 +4,8 @@ Records what one fleet-wide board would decide, beside the Git boards that still
 every decision. Its answers grant nothing. The design, limits and proof required
 before any switch are in [RFC-ASK-0036](../../docs/rfcs/RFC-ASK-0036-shadow-board-service.md).
 
-**Current state:** the board commands call it for enrolled projects. No real project is
-enrolled. [Running it on a NAS](deploy/README.md) covers the container, the owner's steps
+**Current state:** it runs on the owner's NAS and shadows this repository. The board
+commands call it for enrolled projects. [Running it on a NAS](deploy/README.md) covers the container, the owner's steps
 and the races between real machines.
 
 | Part | Role |

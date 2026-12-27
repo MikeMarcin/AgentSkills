@@ -247,8 +247,8 @@ shadow beside the Git boards, and prove it before switching.
 - The machines doing board actions write that state to Git. The NAS holds no
   repository keys. This replaced a proposed Git writer on the NAS and closed D4.
 - **D3, what proves it works:** the gate below, on a shorter schedule than the 14 days
-  first proposed. The owner asked for a more aggressive schedule without naming a number.
-  Three days is the implementer's reading, and the owner can change it.
+  first proposed.
+  The owner confirmed these numbers.
 
 No decision is open.
 
@@ -310,7 +310,7 @@ operation count will probably decide the length.
 - [ASK-0214](../issues/60-done/ASK-0214-board-git-record.md) · Keep the board recoverable from Git alone
 - [ASK-0215](../issues/60-done/ASK-0215-board-hooks.md) · Compare every board command with the service
 - [ASK-0216](../issues/60-done/ASK-0216-board-deploy.md) · Run the service on the NAS and race real machines
-- [ASK-0217](../issues/10-backlog/ASK-0217-board-shadow.md) · Shadow the fleet and report against the gate
+- [ASK-0217](../issues/20-ready/ASK-0217-board-shadow.md) · Shadow the fleet and report against the gate
 - [ASK-0218](../issues/10-backlog/ASK-0218-close-shadow-board.md) · Close the shadow board service
 
 Adopted from [the draft](drafts/RFC-DRAFT-0006-shadow-board-service.md).
