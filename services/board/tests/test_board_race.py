@@ -42,12 +42,13 @@ class Exposure(unittest.TestCase):
     def test_only_serve_reaches_the_service(self):
         compose = (BOARD / "compose.yaml").read_text()
         self.assertNotRegex(compose, r"(?m)^\s*(ports|expose|privileged):|network_mode: host|0\.0\.0\.0")
-        self.assertIn("network_mode: service:tailscale", compose)
         self.assertIn('TS_USERSPACE: "false"', compose)
         serve = json.loads((BOARD / "deploy/serve.json").read_text())
         self.assertEqual((list(serve["TCP"]), list(serve["AllowFunnel"].values())), (["443"], [False]))
-        images = re.findall(r"(?m)^(?:FROM|\s+image:) (\S+)", compose + (BOARD / "Dockerfile").read_text())
-        self.assertEqual([i for i in images if "@sha256:" not in i], ["shadow-board:local"])
+        self.assertEqual(compose.count("network_mode: service:tailscale"), 2)
+        built = "".join((BOARD / name).read_text() for name in ("Dockerfile", "Dockerfile.dashboard"))
+        images = re.findall(r"(?m)^(?:FROM|\s+image:) (\S+)", compose + built)
+        self.assertEqual([i for i in images if "@sha256:" not in i], ["shadow-board:local", "shadow-board-dashboard:local"])
 
     @unittest.skipUnless(os.name == "posix", "runs on the NAS")
     def test_a_race_copy_is_not_a_daily_backup(self):

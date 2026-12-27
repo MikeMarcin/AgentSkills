@@ -1,2 +1,4 @@
 *
 !board_service/*.py
+!board_dashboard/*.py
+!board_dashboard/page.html

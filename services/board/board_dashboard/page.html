@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23257de0' d='M2 3h3v10H2zM6.5 3h3v7h-3zM11 3h3v4h-3z'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --axis: #c2c2c2;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --track: #cce3fd;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --axis: #474747;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --track: #0e3d7e;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; display: grid; gap: 32px; }
+main > * { min-width: 0; }
+h1 { font-size: 15px; font-weight: 600; margin: 0; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+p { margin: 0; }
+.quiet { color: var(--ink-2); }
+.top { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
+#problem { background: var(--surface); border-left: 4px solid var(--critical); padding: 12px 16px; }
+#verdict { font-size: 28px; line-height: 1.25; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+.checks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.check { background: var(--surface); padding: 14px 16px; grid-column: span 3; }
+.check.wide { grid-column: span 4; padding-bottom: 18px; }
+.check .value { font-size: 24px; font-weight: 600; line-height: 1.3; }
+.check.wide .value { font-size: 32px; }
+.check .value small { font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.meter { height: 8px; border-radius: 4px; background: var(--track); margin: 8px 0 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--series-1); border-radius: 4px; }
+.state { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+.state svg { flex: none; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+th { text-align: left; font-weight: 400; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+th, td { padding: 7px 16px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.w { white-space: nowrap; }
+td .state { font-size: inherit; color: inherit; }
+.n + :not(.n) { padding-left: 16px; }
+.more { margin-top: 8px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: auto; }
+#chart text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+#chart g[tabindex]:focus { outline: none; }
+#chart g[tabindex]:focus .hit, #chart g[tabindex]:hover .hit { fill: var(--ink); fill-opacity: .06; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+#tip b { font-size: 15px; margin-right: 6px; }
+#tip i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 6px; }
+code { font: 13px ui-monospace, Menlo, Consolas, monospace; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.stale { opacity: .6; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .check, .check.wide { grid-column: span 6; }
+  .check.wide:first-child { grid-column: span 12; }
+  .check:last-child { grid-column: span 6; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  #verdict { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Shadow board</h1><p class="quiet" id="updated" role="status">Loading</p></div>
+  <p id="problem" role="alert" hidden></p>
+  <section id="body" hidden><p id="verdict"></p><p class="quiet" id="lead"></p></section>
+  <section id="gate" hidden><div class="checks" id="checks"></div></section>
+  <section id="attention" hidden><h2>Needs a decision</h2><p class="quiet">Settle each one with <code>board_shadow.py settle NUMBER RESULT --reason WORDS</code>, run inside that project.</p><div class="scroll" id="attention-table"></div></section>
+  <section id="over-time" hidden><h2>Operations over time</h2><div class="legend" id="legend"></div><div id="chart"></div><details><summary>Show as a table</summary><div class="scroll" id="chart-table"></div></details></section>
+  <section id="work" hidden><h2>In progress now</h2><div class="scroll" id="working"></div></section>
+  <section id="projects-section" hidden><h2>Projects</h2><div class="scroll" id="projects"></div></section>
+  <div class="pair" id="pair" hidden>
+    <section><h2>Machines</h2><div class="scroll" id="machines"></div></section>
+    <section><h2>Other proof</h2><div class="scroll" id="other"></div></section>
+  </div>
+  <section id="recent-section" hidden><h2>Latest operations</h2><div class="scroll" id="recent"></div></section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const base = location.pathname.replace(/\/?$/, "/");
+const SVG = "http://www.w3.org/2000/svg";
+const RESULTS = {
+  "agree": ["good", "Agrees with Git"], "conflict": ["warning", "Duplicate that Git accepted"], "wrong-grant": ["critical", "Wrong grant"],
+  "wrong-refusal": ["critical", "Wrong refusal"], "unseen": ["critical", "Unseen change"], "late": ["warning", "No answer in time"],
+  "imported": ["none", "Imported"], "void": ["none", "Command did not go through"], "waiting": ["none", "Waiting for the report"],
+  "unreported": ["warning", "Never reported"]
+};
+const ACTIONS = { reserve: "Reserve", claim: "Claim", finish: "Finish", move: "Move", file: "File", found: "Found on main" };
+
+// Everything from the service is added as text, never as markup.
+function make(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(options)) k === "class" ? node.className = v : k in node ? node[k] = v : node.setAttribute(k, v);
+  node.append(...children.filter(c => c !== null && c !== undefined));
+  return node;
+}
+function draw(tag, attributes, ...children) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attributes)) node.setAttribute(k, v);
+  node.append(...children);
+  return node;
+}
+function icon(kind) {
+  const color = { good: "var(--good)", warning: "var(--warning)", critical: "var(--critical)" }[kind] || "var(--axis)";
+  const svg = draw("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" });
+  const line = { fill: "none", stroke: kind === "warning" ? "#0b0b0b" : "#ffffff", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  if (kind === "good") svg.append(draw("circle", { cx: 7, cy: 7, r: 7, fill: color }), draw("path", { d: "M4 7.3l2.1 2.1L10 5.2", ...line }));
+  else if (kind === "critical") svg.append(draw("circle", { cx: 7, cy: 7, r: 7, fill: color }), draw("path", { d: "M4.7 4.7l4.6 4.6M9.3 4.7L4.7 9.3", ...line }));
+  else if (kind === "warning") svg.append(draw("path", { d: "M7 .5L13.8 13H.2z", fill: color }), draw("path", { d: "M7 5v3.4M7 10.7v.1", ...line }));
+  else svg.append(draw("circle", { cx: 7, cy: 7, r: 5.5, fill: "none", stroke: color, "stroke-width": 2 }));
+  return svg;
+}
+const state = (kind, text) => make("span", { class: "state" }, icon(kind), text);
+const time = at => at ? new Date(at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Not yet";
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+function ago(at, now) {
+  if (!at) return "Not yet";
+  const minutes = Math.max(0, Math.round((now - at) / 60000));
+  return minutes < 1 ? "Just now" : minutes < 60 ? `${minutes} min ago` : minutes < 2880 ? `${Math.round(minutes / 60)} h ago` : `${Math.round(minutes / 1440)} days ago`;
+}
+function table(target, columns, rows, empty) {
+  if (!rows.length) return $(target).replaceChildren(make("p", { class: "quiet" }, empty));
+  const cell = (tag, c, content) => make(tag, { class: c.number ? "n" : c.keep ? "w" : "" }, content);
+  $(target).replaceChildren(make("table", {},
+    make("thead", {}, make("tr", {}, ...columns.map(c => cell("th", c, c.name)))),
+    make("tbody", {}, ...rows.map(row => make("tr", {}, ...columns.map(c => cell("td", c, c.show(row) ?? "")))))));
+}
+const outcome = row => { const [kind, text] = RESULTS[row.result] || ["none", row.result]; return state(kind, text); };
+const cardName = row => row.count > 1 ? `${row.card} and ${row.count - 1} more` : row.card;
+const action = row => (ACTIONS[row.action] || row.action) + (row.to && ["move", "found"].includes(row.action) ? `, ${row.to}` : "");
+
+function verdict(d) {
+  const by = Object.fromEntries(d.checks.map(c => [c.name, c]));
+  if (d.state === "failed") return "This window has failed. A mistake was confirmed, so the proof has to start again.";
+  if (d.attention.length) return `${plural(d.attention.length, "item")} ${d.attention.length === 1 ? "needs" : "need"} your decision.` + (d.state === "review" ? " A confirmed mistake fails the window." : "");
+  if (d.state === "met") return "Every measured target is met.";
+  if (by["Answered in time"].value !== null && by["Answered in time"].state !== "met") return "Too many answers have come late.";
+  const left = [];
+  if (by.Operations.state !== "met") left.push(plural(by.Operations.target - by.Operations.value, "operation"));
+  if (by.Days.state !== "met") left.push(plural(Math.max(1, Math.ceil((d.earliest_end - d.now) / 3600000)), "hour"));
+  if (by.Machines.state !== "met") left.push(plural(by.Machines.target - by.Machines.value, "more machine"));
+  return "On track. Still to go: " + left.join(", ").replace(/, ([^,]*)$/, " and $1") + ".";
+}
+
+function checks(d) {
+  const label = c => c.state === "failed" ? state("critical", "Confirmed") : c.state === "review" ? state("critical", "Needs a decision") : c.name === "Answered in time" && c.value !== null && c.state !== "met" ? state("warning", `Below ${c.target}%`)
+    : c.value === null ? state("none", "Nothing to measure yet") : c.state === "met" ? state("good", c.progress === null && c.target === 0 ? "None allowed" : "Target met") : state("none", "Under way");
+  $("checks").replaceChildren(...d.checks.map(c => {
+    const wide = c.progress !== null, value = c.value === null ? "–" : c.value.toLocaleString() + (c.name === "Answered in time" ? "%" : "");
+    const box = make("div", { class: wide ? "check wide" : "check" }, make("div", { class: "quiet" }, c.name),
+      make("div", { class: "value" }, value, wide ? make("small", {}, ` of ${c.target}`) : null));
+    if (wide) {
+      const fill = make("i"); fill.style.width = `${100 * c.progress}%`;
+      box.append(make("div", { class: "meter", role: "meter", "aria-label": c.name, "aria-valuenow": c.value, "aria-valuemin": 0, "aria-valuemax": c.target }, fill));
+    }
+    box.append(label(c));
+    return box;
+  }));
+}
+
+function chart(d) {
+  const { steps, projects, step } = d.chart, colors = projects.map((_, i) => `var(--series-${i + 1})`);
+  const totals = steps.map(s => projects.reduce((sum, p) => sum + s.counts[p], 0));
+  $("legend").replaceChildren(...projects.map((p, i) => { const key = make("i"); key.style.background = colors[i]; return make("span", {}, key, p); }));
+  const narrow = $("chart").clientWidth < 600, W = narrow ? 420 : 1040, H = 220, left = 34, bottom = 26, top = 10, plot = H - top - bottom, slot = (W - left) / steps.length;
+  const peak = Math.max(4, ...totals), unit = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 5000].find(u => peak / u <= 4) || peak, ceiling = Math.ceil(peak / unit) * unit;
+  const y = v => top + plot - plot * v / ceiling, svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Operations over time, by project" });
+  for (let v = 0; v <= ceiling; v += unit) {
+    svg.append(draw("line", { x1: left, x2: W, y1: y(v), y2: y(v), stroke: v ? "var(--line)" : "var(--axis)" }), draw("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, v.toLocaleString()));
+  }
+  const day = at => new Date(at).toLocaleDateString([], { weekday: "short", day: "numeric" }), tip = make("div", { id: "tip", hidden: true });
+  const range = s => `${new Date(s.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })} to ${new Date(s.at + step).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+  let lastLabel = -Infinity;
+  steps.forEach((s, i) => {
+    const x = left + i * slot, width = Math.min(24, slot - 2), bar = x + (slot - width) / 2;
+    const group = draw("g", { tabindex: 0, role: "img", "aria-label": `${range(s)}: ` + projects.map(p => `${p} ${s.counts[p]}`).join(", ") },
+      draw("rect", { class: "hit", x, y: top, width: slot, height: plot, fill: "transparent" }));
+    let below = 0;
+    const last = projects.reduce((found, p, n) => s.counts[p] ? n : found, -1);
+    projects.forEach((p, n) => {
+      const count = s.counts[p];
+      if (!count) return;
+      const from = y(below) - (below ? 2 : 0), to = y(below + count), r = n === last ? Math.min(4, (from - to) / 2, width / 2) : 0;
+      group.append(draw("path", { fill: colors[n], d: `M${bar} ${from}V${to + r}Q${bar} ${to} ${bar + r} ${to}H${bar + width - r}Q${bar + width} ${to} ${bar + width} ${to + r}V${from}Z` }));
+      below += count;
+    });
+    const show = () => {
+      tip.replaceChildren(make("div", { class: "quiet" }, range(s)), ...projects.map((p, n) => { const key = make("i"); key.style.background = colors[n]; return make("div", {}, key, make("b", {}, s.counts[p].toLocaleString()), p); }));
+      tip.hidden = false;
+      const scale = svg.clientWidth / W, at = (x + slot / 2) * scale;
+      tip.style.left = `${Math.max(0, Math.min($("chart").clientWidth - tip.offsetWidth, at - tip.offsetWidth / 2))}px`;
+      tip.style.top = `${Math.max(0, y(totals[i]) * scale - tip.offsetHeight - 8)}px`;
+    };
+    group.addEventListener("pointerenter", show); group.addEventListener("focus", show);
+    group.addEventListener("pointerleave", () => tip.hidden = true); group.addEventListener("blur", () => tip.hidden = true);
+    svg.append(group);
+    if ((i === 0 || day(s.at) !== day(steps[i - 1].at)) && x - lastLabel > 60 && x < W - 50) { svg.append(draw("text", { x: x + 2, y: H - 8 }, day(s.at))); lastLabel = x; }
+  });
+  $("chart").replaceChildren(svg, tip);
+  table("chart-table", [{ name: "From", keep: true, show: s => time(s.at) }, ...projects.map(p => ({ name: p, number: true, show: s => s.counts[p].toLocaleString() }))], steps.filter((s, i) => totals[i]), "No operations yet.");
+}
+
+function show(d) {
+  $("problem").hidden = !d.problem;
+  if (d.problem) $("problem").textContent = d.problem + (d.now ? ` These numbers are from ${time(d.now)}.` : "");
+  $("updated").textContent = d.now ? `Updated ${new Date(d.now).toLocaleTimeString()}` : "No data yet";
+  document.querySelectorAll("main > :not(.top):not(#problem)").forEach(n => n.classList.toggle("stale", !!d.problem));
+  if (!d.now) return;
+  for (const id of ["body", "gate", "over-time", "work", "projects-section", "pair", "recent-section"]) $(id).hidden = false;
+  $("verdict").textContent = verdict(d);
+  $("lead").textContent = `The window opened ${time(d.start)} and can close ${time(d.earliest_end)} at the earliest. Git still makes every decision.`
+    + (d.conflicts ? ` The service caught ${plural(d.conflicts, "duplicate")} that Git accepted.` : "");
+  checks(d);
+  $("attention").hidden = !d.attention.length;
+  table("attention-table", [{ name: "Number", show: r => r.number }, { name: "Project", keep: true, show: r => r.project }, { name: "Card", keep: true, show: cardName }, { name: "What happened", keep: true, show: outcome },
+    { name: "Detail", show: r => (r.detail || "").replaceAll("-", " ") }, { name: "Machine", keep: true, show: r => r.machine || "Unknown" }, { name: "When", keep: true, show: r => time(r.at) }], d.attention, "");
+  // Rebuilding the chart would drop the reader's place in it.
+  if (!$("chart").contains(document.activeElement) && $("tip")?.hidden !== false) chart(d);
+  table("working", [{ name: "Card", keep: true, show: w => w.card }, { name: "Project", keep: true, show: w => w.project }, { name: "Machine", keep: true, show: w => w.machine || "Not known" },
+    { name: "Since", keep: true, show: w => w.since ? ago(w.since, d.now) : "Before the service started" }], d.working.slice(0, 15), "No card is in progress.");
+  if (d.working.length > 15) $("working").append(make("p", { class: "quiet more" }, `And ${plural(d.working.length - 15, "more card")}.`));
+  table("projects", [{ name: "Project", keep: true, show: p => p.project }, { name: "Operations", number: true, show: p => p.operations.toLocaleString() },
+    ...["In Progress", "Ready", "Backlog", "Blocked", "Parked", "Done"].map(l => ({ name: l, number: true, show: p => p.lanes[l].toLocaleString() })),
+    { name: "Saved to Git", keep: true, show: p => p.unsaved.warning ? state("warning", `Waiting ${Math.round(p.unsaved.seconds / 60)} min`) : p.unsaved.seconds ? state("none", "Saving") : state("good", "Up to date") },
+    { name: "Last operation", keep: true, show: p => ago(p.last, d.now) }], d.projects, "No projects.");
+  table("machines", [{ name: "Machine", keep: true, show: m => m.machine }, { name: "Operations", number: true, show: m => m.operations.toLocaleString() }, { name: "Last operation", keep: true, show: m => ago(m.last, d.now) }], d.machines, "No machines.");
+  table("other", [{ name: "Check", show: o => o.name }, { name: "State", keep: true, show: o => o.done ? state("good", o.note || "Passed") : state("none", o.note || "To do") }], d.other, "Nothing listed.");
+  table("recent", [{ name: "When", keep: true, show: r => time(r.at) }, { name: "Project", keep: true, show: r => r.project }, { name: "Card", keep: true, show: cardName }, { name: "Action", keep: true, show: action },
+    { name: "Machine", keep: true, show: r => r.machine || "" }, { name: "Result", keep: true, show: outcome }], d.recent, "No operations yet.");
+}
+
+let latest = null;
+async function refresh() {
+  try {
+    const reply = await fetch(base + "data.json", { cache: "no-store" });
+    if (!reply.ok) throw new Error();
+    latest = await reply.json();
+  } catch { latest = Object.assign({}, latest, { problem: "This page cannot reach its server." }); }
+  show(latest);
+}
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+let resize; addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => latest?.now && chart(latest), 150); });
+</script>
+</body>
+</html>

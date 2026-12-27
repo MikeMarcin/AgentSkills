@@ -6,10 +6,12 @@ Prints no key, token, login address or container log.
 """
 import argparse
 import getpass
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import stat
 import subprocess
@@ -21,6 +23,8 @@ ENV = ROOT / ".env"
 RACE, OTHER = "board-race", "board-race-other"
 DRILL_BACKUP = "/backups/drill.sqlite"
 DAILY = re.compile(r"board-\d{4}-\d{2}-\d{2}\.sqlite")
+HANDLERS = {"/": "http://127.0.0.1:8080", "/status": "http://127.0.0.1:8081"}
+PAGE_USER = 10002  # as in Dockerfile.dashboard
 REQUEST = re.compile(r"[a-f0-9]{32}\.json")
 
 
@@ -56,23 +60,28 @@ def confirm(question):
         raise Stop("Stopped. Nothing further was changed.")
 
 
+def read_env():
+    return dict(line.split("=", 1) for line in ENV.read_text().splitlines() if "=" in line) if ENV.exists() else {}
+
+
 def write_env(**values):
     """Replace the private settings file. Its owner stays the same, so the owner can read it back."""
-    current = {}
-    if ENV.exists():
-        current = dict(line.split("=", 1) for line in ENV.read_text().splitlines() if "=" in line)
-    current.update(values)
-    partial = ENV.with_name(".env.partial")
+    owner = ROOT.stat()
+    lines = ["{}={}\n".format(k, v) for k, v in sorted(dict(read_env(), **values).items())]
+    write_private(ENV, "".join(lines), owner.st_uid, owner.st_gid)
+
+
+def write_private(path, text, uid, gid):
+    partial = path.with_name(path.name + ".partial")
     if partial.exists():
         partial.unlink()
     with os.fdopen(os.open(str(partial), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
-        stream.write("".join("{}={}\n".format(k, v) for k, v in sorted(current.items())))
+        stream.write(text)
     if os.geteuid() == 0:
-        owner = ROOT.stat()
-        os.chown(str(partial), owner.st_uid, owner.st_gid)
+        os.chown(str(partial), uid, gid)
     # Some NAS systems add inherited access lists to new files. An explicit mode removes them.
     os.chmod(str(partial), 0o600)
-    os.replace(str(partial), str(ENV))
+    os.replace(str(partial), str(path))
 
 
 def node():
@@ -93,12 +102,32 @@ def wait(what, check, seconds=120):
 
 
 def healthy():
-    return board_get("/healthz").returncode == 0
+    return answers("board", 8080, "/healthz")
 
 
-def board_get(path):
-    code = "import sys, urllib.request; sys.stdout.write(urllib.request.urlopen('http://127.0.0.1:8080{}', timeout=5).read().decode())".format(path)
-    return compose("exec", "-T", "board", "python", "-c", code, required=False)
+def page_healthy():
+    """The page itself says whether it can read the service."""
+    return answers("dashboard", 8081, "/data.json", "import json; assert json.loads(body)['problem'] is None")
+
+
+def answers(service, port, path, check="pass"):
+    code = "import urllib.request; body = urllib.request.urlopen('http://127.0.0.1:{}{}', timeout=20).read(); {}".format(port, path, check)
+    return compose("exec", "-T", service, "python", "-c", code, required=False).returncode == 0
+
+
+def served():
+    try:
+        return json.loads(compose("exec", "-T", "tailscale", "tailscale", "serve", "status", "--json", required=False).stdout)
+    except ValueError:
+        return {}
+
+
+def handlers(found):
+    return {path: h.get("Proxy") for site in found.get("Web", {}).values() for path, h in site["Handlers"].items()}
+
+
+def has_page():
+    return read_env().get("COMPOSE_PROFILES") == "dashboard"
 
 
 def running():
@@ -163,9 +192,36 @@ def newest(names):
     return max(filter(DAILY.fullmatch, names), default=None)
 
 
+def dashboard(args):
+    """Add or update the status page. The service and its Tailscale node keep running untouched."""
+    settings = json.loads(args.settings.read_text())
+    folder = ROOT / "dashboard"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    token = folder / "token"
+    if not token.exists():
+        write_private(token, secrets.token_urlsafe(32), PAGE_USER, PAGE_USER)
+    me = dict(name="dashboard", token_sha256=hashlib.sha256(token.read_text().encode()).hexdigest(), projects=settings["projects"])
+    registered = json.loads(board("register", data=json.dumps(dict(projects=[], machines=[me]))).stdout)["machines"]
+    shown = [name for name, facts in registered.items() if name != "dashboard" and set(facts["projects"]) & set(settings["projects"])]
+    aliases = json.loads(board("aliases").stdout)
+    settings.update(service=HANDLERS["/"], machines={alias: name for alias, name in aliases.items() if name in shown})
+    write_private(folder / "settings.json", json.dumps(settings), PAGE_USER, PAGE_USER)
+    if os.geteuid() == 0:
+        os.chown(str(folder), PAGE_USER, PAGE_USER)
+    os.chmod(str(folder), 0o700)
+    print("Building the page here. This can take a few minutes.", flush=True)
+    write_env(COMPOSE_PROFILES="dashboard")
+    compose("up", "-d", "--no-deps", "--build", "--force-recreate", "dashboard")
+    wait("the page", page_healthy)
+    if handlers(served()) != HANDLERS:
+        # serve.json says the same, but the node reads that only when it starts.
+        compose("exec", "-T", "tailscale", "tailscale", "serve", "--bg", "--https=443", "--set-path=/status", HANDLERS["/status"])
+    status(args)
+
+
 def status(args):
     problems = []
-    for service in ("tailscale", "board"):
+    for service in ("tailscale", "board") + (("dashboard",) if has_page() else ()):
         container = compose("ps", "-q", service).stdout.strip()
         facts = json.loads(run(docker(), "inspect", container).stdout)[0] if container else None
         if not facts or not facts["State"]["Running"]:
@@ -179,16 +235,13 @@ def status(args):
         problems.append("Tailscale is not connected")
     if not healthy():
         problems.append("the service does not answer")
-    serve = compose("exec", "-T", "tailscale", "tailscale", "serve", "status", "--json", required=False).stdout
-    try:
-        served = json.loads(serve)
-    except ValueError:
-        served = {}
-    if any(served.get("AllowFunnel", {}).values()):
+    if has_page() and not page_healthy():
+        problems.append("the status page cannot read the service")
+    found = served()
+    if any(found.get("AllowFunnel", {}).values()):
         problems.append("Funnel is on")
-    targets = [h.get("Proxy") for site in served.get("Web", {}).values() for h in site["Handlers"].values()]
-    if targets != ["http://127.0.0.1:8080"] or list(served.get("TCP", {})) != ["443"]:
-        problems.append("Serve is not exactly HTTPS to the service")
+    if handlers(found) != HANDLERS or list(found.get("TCP", {})) != ["443"]:
+        problems.append("Serve is not exactly HTTPS to the service and its status page")
     latest = newest(compose("exec", "-T", "board", "ls", "/backups", required=False).stdout.split())
     if not latest:
         problems.append("there is no backup yet")
@@ -292,6 +345,8 @@ def main():
     first = commands.add_parser("setup", help="build, log in once, start, and register machines. Safe to repeat")
     first.add_argument("machines", type=Path)
     first.add_argument("--tag", default="tag:shadow-board", help="the auth key's tag; empty for an untagged key")
+    page = commands.add_parser("dashboard", help="add or update the status page, without restarting the service")
+    page.add_argument("settings", type=Path)
     commands.add_parser("status", help="check that nothing is exposed and a backup exists")
     back = commands.add_parser("restore-backup", help="go back to one daily backup")
     back.add_argument("name")
@@ -303,7 +358,7 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        {"setup": setup, "status": status, "drill": drill, "admin": admin, "restore-backup": restore_backup}[args.command](args)
+        {"setup": setup, "status": status, "dashboard": dashboard, "drill": drill, "admin": admin, "restore-backup": restore_backup}[args.command](args)
     except (Stop, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print("board setup: {}".format(error), file=sys.stderr)
         return 1

@@ -14,6 +14,7 @@ and the races between real machines.
 | `board_service/store.py` | SQLite tables, one transaction per request |
 | `board_service/server.py` | HTTP on loopback only |
 | `board_service/backups.py` | One verified copy a day, and the way back to one |
+| `board_dashboard/` | Read-only status page, in a container of its own |
 | [deploy](deploy/README.md) | Container, Tailscale node and the script the owner runs on the NAS |
 | `race/` | Races between real machines, and the rebuilds that follow |
 | [board_client.py](../../skills/implement-rfc/scripts/board_client.py) | Client shipped with `implement-rfc` |

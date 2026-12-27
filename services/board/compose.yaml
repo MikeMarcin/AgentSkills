@@ -45,6 +45,26 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
+  # The status page. deploy/nas.py dashboard writes its settings and turns this profile on.
+  dashboard:
+    profiles:
+      - dashboard
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: shadow-board-dashboard:local
+    pull_policy: build
+    init: true
+    network_mode: service:tailscale
+    volumes:
+      - ./dashboard:/config:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
 volumes:
   tailscale-state:
   data:

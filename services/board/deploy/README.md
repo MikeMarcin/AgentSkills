@@ -57,6 +57,31 @@ never replaces a token.
 `nas.py status` repeats the checks. If the TUN device is missing after a NAS restart, `setup`
 offers to load it.
 
+### The status page
+
+`https://shadow-board.example.ts.net/status` shows progress towards the proof, open items, who
+is working on what and the latest operations. It has the same access rule as the service, and
+it only reads. Its settings file is private, because it names projects:
+
+```json
+{"window": {"start": "2027-01-01T18:00:00Z", "days": 3, "operations": 200, "machines": 3, "answered_percent": 99},
+ "projects": ["my-project"],
+ "other": [{"name": "Races between machines", "done": true, "note": "Passed Jan 1"}]}
+```
+
+```sh
+ssh -t nas 'sudo python3 /srv/shadow-board/deploy/nas.py dashboard /srv/shadow-board/dashboard.json'
+```
+
+This makes a token for the page on the NAS, builds the page as a separate container and adds
+`/status` to the running node. The service and the node are not restarted. Run it again after
+changing the settings, the page or the registered machines. The numbers count operations since
+`start`, without failed commands and those still waiting for a report, so they can be lower than
+in `board_shadow.py report`.
+
+If the service stops answering, the page says so and keeps the last numbers it had. It cannot
+tell you when the whole NAS is off: use `board_git.py status` then.
+
 ## 4. Race the machines
 
 The race settings file is private, because it names machines:
