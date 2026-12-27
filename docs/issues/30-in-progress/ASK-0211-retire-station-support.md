@@ -2,7 +2,7 @@
 schema: implement-rfc.card.v1
 id: ASK-0211
 title: Retire station support from the skill library
-status: Ready
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
