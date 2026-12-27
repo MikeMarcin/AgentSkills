@@ -78,7 +78,8 @@ enrolled project's pushed main branch, rebuilds board state from Git and compare
 with the service. It runs on an enrolled machine with ordinary Git access. The
 service process holds no repository credentials.
 
-Every operation gets exactly one result:
+The reconciler matches each card move and reservation in Git's history to one report, so
+a change that was later undone is still noticed. Every operation gets exactly one result:
 
 | Result | Meaning | Counts against the service |
 |---|---|---|
@@ -88,6 +89,7 @@ Every operation gets exactly one result:
 | Wrong grant | The service allowed something invalid, or missed a duplicate | Yes |
 | Unseen | Git changed and the service was never told | Yes, coverage gap |
 | Unavailable | No answer in time | Yes, availability |
+| Imported | A card written by hand under an ID the service gave out, or a change older than enrollment | No, no command exists to compare |
 | Not carried out | The command failed for a local reason, such as uncommitted edits | No, there is nothing to compare |
 
 Differing ID numbers alone are not a disagreement if the service knew of an

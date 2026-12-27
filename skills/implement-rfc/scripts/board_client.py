@@ -18,7 +18,7 @@ import urllib.request
 import uuid
 
 ASK_SECONDS = 1.0
-REPORT_SECONDS = 0.8
+REPORT_SECONDS = 0.6
 LIMIT = 1024 * 1024
 KEY = re.compile(r"[a-f0-9]{32}")
 
@@ -134,9 +134,10 @@ class BoardClient:
         """Save what Git did, then try to deliver it. Undelivered reports wait for flush()."""
         try:
             entry = dict({k: handle[k] for k in ("ask", "epoch", "entries") if k in handle},
-                         report=dict(key=handle["ask"]["key"], outcome=outcome, **fields))
+                         report=dict(key=handle["ask"]["key"], outcome=outcome, answered=bool(handle["answer"]), **fields))
             save(self.pending(handle["ask"]["key"]), entry)
-            return self.deliver(entry, REPORT_SECONDS)
+            # After one timeout, do not make the command wait for a second.
+            return self.deliver(entry, REPORT_SECONDS) if handle["answer"] else None
         except Exception:
             return None
 
@@ -169,7 +170,7 @@ class BoardClient:
     def remember_claim(self, entry, reply):
         """Keep the epoch a claim was made in. A rebuilt service refuses older claims."""
         ask = entry["ask"]
-        if entry["report"]["outcome"] != "committed" or "id" not in ask:
+        if entry["report"]["outcome"] not in ("committed", "written") or "id" not in ask:
             return
         if ask["action"] == "claim" or ask.get("to") == "In Progress":
             epoch = entry.get("epoch", reply["epoch"]) if reply["replayed"] else reply["epoch"]

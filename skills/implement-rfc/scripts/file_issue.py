@@ -9,6 +9,7 @@ import uuid
 
 import allocation
 import board_model as board
+import board_shadow
 import issue_board
 import project_config
 
@@ -48,6 +49,7 @@ def file_issue(ctx, draft, area, apply):
         purpose=purpose,
         dry_run=not apply,
         replay=True,
+        shadow=ctx.mode == "project",
     )
     (cid,) = result["ids"]
     info = dict(
@@ -120,10 +122,14 @@ def file_issue(ctx, draft, area, apply):
         content = matter.updated(
             {"id": cid, "metadata": dict(fields["metadata"], draft_sha256=digest)}
         )
-        issue_board.require_valid(root, config, {path: content})
-        if apply:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            issue_board.apply_changes({path: content}, {path: None})
+        with board_shadow.watch(
+            root, config, "file", cid, skip=not apply or ctx.mode != "project"
+        ) as seen:
+            issue_board.require_valid(root, config, {path: content})
+            if apply:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                issue_board.apply_changes({path: content}, {path: None})
+                seen.done("written")
         return dict(
             info,
             state="commit-card" if apply else "reserved",

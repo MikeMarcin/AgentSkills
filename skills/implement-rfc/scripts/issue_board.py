@@ -25,6 +25,7 @@ if sys.version_info < (3, 10):
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board_model as board
+import board_shadow
 import project_config
 
 # Match inline links and reference definitions, retaining offsets into the
@@ -327,12 +328,26 @@ def move(root: Path, config: dict, args, runtime_root: Path | None = None) -> di
                 'dry_run': args.dry_run, 'changed_paths': sorted(p.relative_to(root).as_posix() for p in changes)}
     if args.dry_run:
         return perform()
-    with board_lock(root, runtime_root):
-        return perform()
+    with board_shadow.watch(root, config, 'move', args.id, skip=runtime_root is not None, lane=args.to,
+                            token=args.parked_on or args.blocked_by) as seen:
+        with board_lock(root, runtime_root):
+            result = perform()
+        if result['changed_paths']:
+            seen.done('written')
+        return result
 
 
 def commit_transition(root: Path, config: dict, args, runtime_root: Path | None = None) -> dict:
     """Agent selects acceptance; this command owns only the explicit Git slice."""
+    with board_shadow.watch(root, config, args.command, args.id, skip=args.dry_run or runtime_root is not None,
+                            acceptance=getattr(args, 'acceptance', None)) as seen:
+        result = _commit_transition(root, config, args, runtime_root)
+        if not args.dry_run:
+            seen.done('committed', commit=result['commit'])
+        return result
+
+
+def _commit_transition(root: Path, config: dict, args, runtime_root: Path | None) -> dict:
     from allocation import git
     with board_lock(root, runtime_root):
         if git(root, 'diff', '--cached', '--name-only').stdout.strip():
@@ -468,7 +483,8 @@ def main(argv: list[str] | None = None) -> int:
             code = 0
         elif args.command == 'allocate':
             import allocation
-            result = allocation.allocate(root, config, area=args.area, count=args.count, reserve_for=args.reserve_for, purpose=args.purpose, dry_run=args.dry_run)
+            result = allocation.allocate(root, config, area=args.area, count=args.count, reserve_for=args.reserve_for, purpose=args.purpose, dry_run=args.dry_run,
+                                         shadow=context.mode == 'project')
             code = 0
         elif args.command in {'claim', 'finish'}:
             result = commit_transition(root, config, args,

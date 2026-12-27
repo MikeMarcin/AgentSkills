@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS grants(
 CREATE TABLE IF NOT EXISTS projects(
   name TEXT PRIMARY KEY, epoch TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, chain TEXT NOT NULL,
   saved INTEGER NOT NULL DEFAULT 0, restored INTEGER NOT NULL DEFAULT 0,
-  recovering INTEGER NOT NULL DEFAULT 0, baseline TEXT, deferring TEXT NOT NULL DEFAULT '[]');
+  recovering INTEGER NOT NULL DEFAULT 0, reconciled TEXT, baseline TEXT, deferring TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS counters(
   project TEXT NOT NULL, area TEXT NOT NULL, next INTEGER NOT NULL, floor INTEGER NOT NULL,
   PRIMARY KEY(project, area));
@@ -44,9 +44,14 @@ CREATE TABLE IF NOT EXISTS operations(
   project TEXT NOT NULL, seq INTEGER NOT NULL, machine TEXT NOT NULL, key TEXT NOT NULL,
   card TEXT, ask_sha256 TEXT NOT NULL, ask TEXT NOT NULL, answer TEXT, asked INTEGER NOT NULL,
   report_sha256 TEXT, report TEXT, reported_seq INTEGER, outcome TEXT, result TEXT, detail TEXT,
+  on_main TEXT, settled TEXT, settled_reason TEXT,
   PRIMARY KEY(project, seq), UNIQUE(project, key));
 CREATE INDEX IF NOT EXISTS waiting ON operations(project, asked) WHERE outcome IS NULL;
 CREATE INDEX IF NOT EXISTS by_card ON operations(project, card) WHERE card IS NOT NULL;
+CREATE TABLE IF NOT EXISTS findings(
+  project TEXT NOT NULL, seq INTEGER NOT NULL, n INTEGER NOT NULL, card TEXT NOT NULL, status TEXT,
+  git_commit TEXT NOT NULL, result TEXT NOT NULL, detail TEXT NOT NULL, settled TEXT, settled_reason TEXT,
+  PRIMARY KEY(project, seq, n));
 CREATE TABLE IF NOT EXISTS log(
   project TEXT NOT NULL, seq INTEGER NOT NULL, chain TEXT NOT NULL, entry TEXT NOT NULL,
   PRIMARY KEY(project, seq));
@@ -223,8 +228,8 @@ class Store:
         body, effect, seq = entry["body"], entry["effect"], entry["seq"]
         machine = names["machine"] if names else entry["machine"]
         if entry["kind"] in ("seed", "base"):
-            db.execute("UPDATE projects SET epoch=?, baseline=?, deferring=? WHERE name=?",
-                       (body["epoch"], body["baseline"], encode(body["deferring"]), project))
+            db.execute("UPDATE projects SET epoch=?, baseline=?, deferring=?, reconciled=? WHERE name=?",
+                       (body["epoch"], body["baseline"], encode(body["deferring"]), body["commit"], project))
         elif entry["kind"] == "ask":
             ask = body["ask"]
             db.execute("INSERT INTO operations(project,seq,machine,key,card,ask_sha256,ask,answer,asked) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -246,6 +251,22 @@ class Store:
             for blocked in effect.get("withdrawn", []):
                 db.execute("UPDATE operations SET result='wrong-refusal', detail='blocker-withdrawn' WHERE project=? AND seq=?",
                            (project, blocked))
+            if "explains" in effect:
+                found_seq, n, commit = effect["explains"]
+                db.execute("UPDATE findings SET settled='late', settled_reason='reported-later' WHERE project=? AND seq=? AND n=?",
+                           (project, found_seq, n))
+                db.execute("UPDATE operations SET on_main=? WHERE project=? AND seq=?", (commit, project, body["operation"]))
+        elif entry["kind"] == "reconcile":
+            db.execute("UPDATE projects SET reconciled=? WHERE name=?", (body["commit"], project))
+            for operation, commit in body["matched"]:
+                db.execute("UPDATE operations SET on_main=? WHERE project=? AND seq=?", (commit, project, operation))
+            for n, found in enumerate(body["findings"]):
+                db.execute("INSERT INTO findings(project,seq,n,card,status,git_commit,result,detail) VALUES(?,?,?,?,?,?,?,?)",
+                           (project, seq, n, found["card"], found["status"], found["commit"], found["result"], found["detail"]))
+        elif entry["kind"] == "settle":
+            table, extra = ("findings", (body["n"],)) if "n" in body else ("operations", ())
+            db.execute(f"UPDATE {table} SET settled=?, settled_reason=? WHERE project=? AND seq=?" + " AND n=?" * len(extra),
+                       (body["result"], body["reason"], project, body["seq"], *extra))
         elif entry["kind"] == "restore":
             db.execute("UPDATE projects SET epoch=?, restored=? WHERE name=?", (body["epoch"], seq, project))
         floor = entry["kind"] in ("seed", "base", "restore")
@@ -254,7 +275,10 @@ class Store:
                        " next=max(next, excluded.next), floor=max(floor, excluded.floor)",
                        (project, area, number, number if floor else 1))
         for item in effect.get("items", []):
-            owner = item["owner"] and (names or dict(item["owner"], machine=item["owner"]["machine"]))
+            owner = item["owner"]
+            if owner and names:
+                # Only a report makes a claim. A reconcile keeps the owner that is already there.
+                owner = names if entry["kind"] == "report" else self._item(db, project, item["id"])
             db.execute("INSERT OR REPLACE INTO items VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (
                 project, item["id"], item["status"], int(item["delivered"]), item["version"], item["generation"],
                 item["token"], item["commit"], *((owner[k] for k in ("machine", "worktree", "session")) if owner else (None,) * 3),
@@ -297,6 +321,23 @@ class Store:
         waited = int(self.clock() - json.loads(row["entry"])["at"] / 1000) if row else 0
         return dict(seconds=max(0, waited), warning=waited > UNSAVED_SECONDS)
 
+    @staticmethod
+    def _board(counters, cards):
+        """Check a whole board as read from Git."""
+        found = {}
+        for item in cards:
+            rules.fields(item, ("id", "status"), ("rejected", "token"))
+            card = rules.text(item["id"], rules.CARD, "id")
+            area, number = rules.split(card)
+            if card in found or counters.get(area, 0) <= number:
+                raise rules.Invalid("card repeats or exceeds its counter")
+            status = rules.one_of(item["status"], rules.STATUSES, "status")
+            if type(item.get("rejected", False)) is not bool:
+                raise rules.Invalid("invalid rejected")
+            token = rules.text(item["token"], rules.TOKEN, "token") if "token" in item else None
+            found[card] = dict(status=status, delivered=status == "Done" and not item.get("rejected", False), token=token)
+        return found
+
     def seed(self, machine, project, body):
         rules.fields(body, ("commit", "next", "deferring", "items"))
         rules.text(body["commit"], rules.COMMIT, "commit")
@@ -307,19 +348,8 @@ class Store:
         if not isinstance(body["deferring"], list):
             raise rules.Invalid("invalid deferring")
         deferring = [rules.one_of(s, rules.STATUSES, "deferring") for s in body["deferring"]]
-        items = {}
-        for item in body["items"]:
-            rules.fields(item, ("id", "status"), ("rejected", "token"))
-            card = rules.text(item["id"], rules.CARD, "id")
-            area, number = rules.split(card)
-            if card in items or counters.get(area, 0) <= number:
-                raise rules.Invalid("card repeats or exceeds its counter")
-            status = rules.one_of(item["status"], rules.STATUSES, "status")
-            if type(item.get("rejected", False)) is not bool:
-                raise rules.Invalid("invalid rejected")
-            token = rules.text(item["token"], rules.TOKEN, "token") if "token" in item else None
-            items[card] = dict(id=card, status=status, delivered=status == "Done" and not item.get("rejected", False),
-                               version=1, generation=0, token=token, commit=None, owner=None, seq=1)
+        items = {card: dict(facts, id=card, version=1, generation=0, commit=None, owner=None, seq=1)
+                 for card, facts in self._board(counters, body["items"]).items()}
         fingerprint = digest(encode(body))
         with self.write() as db:
             row = self._project(db, machine, project, seed=True)
@@ -427,8 +457,13 @@ class Store:
                         result=result, detail=detail)
             if row is None:
                 body["ask"] = self._masked_ask(ask, names)
-            effect = (self._adoption(db, project, names, ask, report, operation, late=row is None)
-                      if report["outcome"] == "committed" else dict(withdrawn=self._blocked_by(db, project, operation)))
+            if report["outcome"] in rules.DONE:
+                explains = self._explains(db, project, ask, report)
+                effect = self._adoption(db, project, names, ask, report, operation, late=row is None or bool(explains))
+                if explains:
+                    effect["explains"] = explains
+            else:
+                effect = dict(withdrawn=self._blocked_by(db, project, operation))
             self._append(db, project, "report", body, effect, names)
             return self._response(db, project, key, False)
 
@@ -442,11 +477,11 @@ class Store:
         if ask["action"] != "reserve":
             # Only a second grant is the service's mistake. Work it refused is Git's.
             rival = db.execute(
-                "SELECT answer FROM operations WHERE project=? AND card=? AND outcome='committed' AND reported_seq>?",
+                "SELECT answer FROM operations WHERE project=? AND card=? AND outcome IN ('committed','written') AND reported_seq>?",
                 (project, ask["id"], asked)).fetchall()
             granted = [r for r in rival if r["answer"] and json.loads(r["answer"])["decision"] == "granted"]
             return rules.compare(ask, answer, report, rival=bool(granted))
-        if report["outcome"] != "committed":
+        if report["outcome"] not in rules.DONE:
             return rules.compare(ask, answer, report)
         area = ask["area"]
         counter = db.execute("SELECT floor FROM counters WHERE project=? AND area=?", (project, area)).fetchone()
@@ -476,6 +511,16 @@ class Store:
                           (project, operation)).fetchall()
         return [r["seq"] for r in rows if json.loads(r["answer"]).get("blocker") == operation]
 
+    @staticmethod
+    def _explains(db, project, ask, report):
+        """A change the reconciler could not account for, now that its report has arrived."""
+        card = report["ids"][0] if ask["action"] == "reserve" else ask["id"]
+        status = None if ask["action"] == "reserve" else rules.target(ask)
+        row = db.execute("SELECT seq, n, git_commit FROM findings WHERE project=? AND card=? AND status IS ? AND result='unseen'"
+                         " AND settled IS NULL ORDER BY git_commit=? DESC, seq, n LIMIT 1",
+                         (project, card, status, report.get("commit"))).fetchone()
+        return row and list(row)
+
     def _adoption(self, db, project, names, ask, report, operation, late):
         """The effect of following Git."""
         if ask["action"] == "reserve":
@@ -489,7 +534,7 @@ class Store:
         return dict(items=[dict(
             id=ask["id"], status=status, delivered=status == "Done" and not ask.get("rejected", False),
             version=(row["version"] if row else 0) + 1, generation=(row["generation"] if row else 0) + int(claiming),
-            token=ask.get("token"), commit=report["commit"], owner=self.masked(names) if claiming else None,
+            token=ask.get("token"), commit=report.get("commit"), owner=self.masked(names) if claiming else None,
             seq=operation)])
 
     def items(self, machine, project, wanted):
@@ -510,11 +555,171 @@ class Store:
     def totals(self, machine, project):
         with self.read() as db:
             self._project(db, machine, project)
-            rows = db.execute("SELECT coalesce(result, CASE WHEN asked>? THEN 'waiting' ELSE 'unreported' END) AS name,"
-                              " count(*) AS n FROM operations WHERE project=? GROUP BY name",
-                              ((self.clock() - rules.HOLD_SECONDS) * 1000, project))
+            rows = db.execute("SELECT name, count(*) AS n FROM (SELECT coalesce(settled, result, CASE WHEN asked>? THEN"
+                              " 'waiting' ELSE 'unreported' END) AS name FROM operations WHERE project=? UNION ALL"
+                              " SELECT coalesce(settled, result) FROM findings WHERE project=?) GROUP BY name",
+                              ((self.clock() - rules.HOLD_SECONDS) * 1000, project, project))
+            use = db.execute("SELECT count(*) AS operations, count(DISTINCT machine) AS machines, min(asked) AS since,"
+                             " coalesce(sum(result='late'), 0) AS unanswered FROM operations WHERE project=?", (project,)).fetchone()
             return dict(schema="board.v1", project=project, unsaved=self._unsaved(db, project),
-                        totals={r["name"]: r["n"] for r in rows})
+                        totals={r["name"]: r["n"] for r in rows}, **dict(use))
+
+    def open(self, machine, project):
+        """Everything a person still has to look at, oldest first."""
+        with self.read() as db:
+            head = self._project(db, machine, project)
+            marks = ",".join("?" * len(rules.OPEN))
+            found = [dict(seq=r["seq"], n=r["n"], card=r["card"], to=r["status"], result=r["result"], detail=r["detail"],
+                          commit=r["git_commit"])
+                     for r in db.execute(f"SELECT * FROM findings WHERE project=? AND settled IS NULL AND result IN ({marks})",
+                                         (project, *rules.OPEN))]
+            for r in db.execute(f"SELECT * FROM operations WHERE project=? AND settled IS NULL AND (result IN ({marks})"
+                                " OR (outcome IS NULL AND asked<=?))",
+                                (project, *rules.OPEN, (self.clock() - rules.HOLD_SECONDS) * 1000)):
+                ask, report = json.loads(r["ask"]), json.loads(r["report"] or "{}")
+                found.append(dict(seq=r["seq"], card=r["card"] or (report.get("ids") or [ask["area"]])[0], action=ask["action"],
+                                  machine=r["machine"], at=r["asked"], result=r["result"] or "unreported", detail=r["detail"],
+                                  commit=report.get("commit")))
+            ahead = [dict(card=i["id"], status=i["status"], seq=i["seq"], machine=o["machine"], at=o["asked"])
+                     for i in db.execute("SELECT * FROM items WHERE project=? ORDER BY seq", (project,))
+                     if (o := self._ahead(db, project, i))]
+            found.sort(key=lambda f: (f["seq"], f.get("n", 0)))
+            return dict(schema="board.v1", project=project, reconciled=head["reconciled"], count=len(found), open=found[:200],
+                        ahead_count=len(ahead), ahead=ahead[:200])
+
+    # Comparison with the main branch.
+
+    @staticmethod
+    def _ahead(db, project, item):
+        """The reported work behind this status, if the main branch does not show it yet."""
+        return db.execute("SELECT * FROM operations WHERE project=? AND seq=? AND outcome IN ('committed','written')"
+                          " AND on_main IS NULL AND settled IS NOT 'void'", (project, item["seq"])).fetchone()
+
+    def reconcile(self, machine, project, body):
+        """Account for every board change on main since the last call, then follow main.
+
+        Each change is matched to one reported operation. What is left over was never reported."""
+        rules.fields(body, ("previous", "commit", "changes", "next", "items"))
+        rules.text(body["commit"], rules.COMMIT, "commit")
+        if not isinstance(body["next"], dict) or not all(isinstance(body[k], list) and len(body[k]) <= 20000 for k in ("changes", "items")):
+            raise rules.Invalid("invalid board")
+        counters = {rules.text(a, rules.AREA, "area"): rules.number(n, 1, rules.MAX_NUMBER, "next") for a, n in body["next"].items()}
+        board = self._board(counters, body["items"])
+        for change in body["changes"]:
+            rules.fields(change, ("commit", "at"), ("id", "from", "to", "ids"))
+            rules.text(change["commit"], rules.COMMIT, "commit")
+            rules.number(change["at"], 0, 2**53, "at")
+            if "ids" in change:
+                if not rules.cards(change["ids"], "ids", 64):
+                    raise rules.Invalid("invalid ids")
+            else:
+                rules.text(change.get("id"), rules.CARD, "id")
+                for key in ("from", "to"):
+                    if change.get(key) is not None:
+                        rules.one_of(change[key], rules.STATUSES, key)
+        with self.write() as db:
+            head = self._project(db, machine, project, ready=True)
+            if body["previous"] != head["reconciled"]:
+                raise Conflict("another machine reconciled first")
+            matched, findings, effect = self._account(db, head, board, counters, body)
+            if matched or findings or effect:
+                self._append(db, project, "reconcile", dict(commit=body["commit"], matched=matched, findings=findings), effect,
+                             dict(machine=machine))
+            else:
+                db.execute("UPDATE projects SET reconciled=? WHERE name=?", (body["commit"], project))
+            seq = self._head(db, project)["seq"]
+            return dict(schema="board.v1", project=project, commit=body["commit"], matched=len(matched), findings=findings,
+                        entries=self._entries(db, project, [seq]) if matched or findings or effect else [])
+
+    def _account(self, db, head, board, counters, body):
+        project, matched, findings, changed = head["name"], [], [], {}
+        begin = json.loads(db.execute("SELECT entry FROM log WHERE project=? ORDER BY seq LIMIT 1", (project,)).fetchone()["entry"])
+        waiting = {}
+        for row in db.execute("SELECT * FROM operations WHERE project=? AND outcome IN ('committed','written') AND on_main IS NULL"
+                              " ORDER BY seq", (project,)):
+            ask, report = json.loads(row["ask"]), json.loads(row["report"])
+            key = tuple(report["ids"]) if ask["action"] == "reserve" else (ask["id"], rules.target(ask))
+            waiting.setdefault(key, []).append((row["seq"], report.get("commit")))
+        reserved = {r["id"] for r in db.execute("SELECT id FROM reservations WHERE project=?", (project,))}
+        known = {r["id"]: r for r in db.execute("SELECT * FROM items WHERE project=?", (project,))}
+        landed = {}
+
+        def find(card, status, commit, result, detail):
+            findings.append(dict(card=card, status=status, commit=commit, result=result, detail=detail))
+            changed[card] = commit
+
+        for change in body["changes"]:
+            commit, card, to = change["commit"], change.get("id"), change.get("to")
+            candidates = waiting.get(tuple(change["ids"]) if "ids" in change else (card, to), [])
+            if candidates:
+                # Prefer the very commit that was reported. A rebase changes it, so fall back to the oldest.
+                pick = next((c for c in candidates if c[1] == commit), candidates[0])
+                candidates.remove(pick)
+                matched.append([pick[0], commit])
+                landed[pick[0]] = commit
+            elif change["at"] < begin["at"] // 1000:
+                find(card or change["ids"][0], to, commit, "imported", "before-enrollment")
+            elif "ids" in change:
+                find(change["ids"][0], None, commit, "unseen", "reservation")
+            elif to is None:
+                find(card, None, commit, "unseen", "card-removed")
+            elif change.get("from") is None and card not in known and card in reserved and to in ("Inbox", "Backlog", "Ready"):
+                # Packs are written by hand. The service checked these numbers when they were reserved.
+                find(card, to, commit, "imported", "new-card")
+            else:
+                find(card, to, commit, "unseen", "new-card" if change.get("from") is None else "status")
+        items, base = [], begin["seq"] if begin["kind"] == "base" else 0
+        for card, facts in board.items():
+            item = known.get(card)
+            same = item is not None and all(facts[k] == (bool(item[k]) if k == "delivered" else item[k]) for k in ("status", "delivered"))
+            if item is not None:
+                operation = self._ahead(db, project, item)
+                commit = landed.get(item["seq"])
+                if same and commit and item["git_commit"] != commit:
+                    # Cite the commit main has. The reported one may be gone after a rebase.
+                    items.append(self._row(item, commit=commit))
+                    continue
+                if same or (operation and item["seq"] not in landed):
+                    continue
+                if not operation and item["seq"] <= base and card not in changed:
+                    continue  # Reported before the rebuild. Its operation is no longer listed.
+            if card not in changed:
+                find(card, facts["status"], body["commit"], "unseen", "state")
+            claiming = facts["status"] == "In Progress"
+            items.append(dict(facts, id=card, version=(item["version"] if item else 0) + 1,
+                              generation=(item["generation"] if item else 0) + int(claiming),
+                              commit=changed[card], owner=None, seq=head["seq"] + 1))
+        higher = {a: n for a, n in counters.items()
+                  if n > max((r["next"] for r in db.execute("SELECT next FROM counters WHERE project=? AND area=?", (project, a))), default=1)}
+        for area, number in higher.items():
+            if not any(f["card"].startswith(area + "-") and (f["status"] is None or f["detail"] == "before-enrollment")
+                       for f in findings):
+                find(f"{area}-{number - 1:04}", None, body["commit"], "unseen", "counter")
+        effect = {k: v for k, v in (("items", items), ("next", higher)) if v}
+        return matched, findings, effect
+
+    def _row(self, row, **change):
+        owner = {k: row[k] for k in ("machine", "worktree", "session")} if row["machine"] else None
+        return dict(dict(id=row["id"], status=row["status"], delivered=bool(row["delivered"]), version=row["version"],
+                         generation=row["generation"], token=row["token"], commit=row["git_commit"],
+                         owner=owner and self.masked(owner), seq=row["seq"]), **change)
+
+    def settle(self, machine, project, body):
+        """A person's final word on one operation or finding. The first result stays in the log."""
+        rules.fields(body, ("seq", "result", "reason"), ("n",))
+        rules.number(body["seq"], 1, 2**53, "seq")
+        rules.one_of(body["result"], rules.FINAL, "result")
+        rules.text(body["reason"], rules.REASON, "reason")
+        if "n" in body:
+            rules.number(body["n"], 0, 20000, "n")
+        with self.write() as db:
+            self._project(db, machine, project, ready=True)
+            table, extra = ("findings", (body["n"],)) if "n" in body else ("operations", ())
+            if not db.execute(f"SELECT 1 FROM {table} WHERE project=? AND seq=?" + " AND n=?" * len(extra),
+                              (project, body["seq"], *extra)).fetchone():
+                raise Denied("not found")
+            entry = self._append(db, project, "settle", body, {}, dict(machine=machine))
+            return dict(schema="board.v1", project=project, entries=self._entries(db, project, [entry["seq"]]))
 
     # Saving to Git and rebuilding from it.
 
@@ -580,7 +785,7 @@ class Store:
                 rules.fields(item, ("entry", "chain"))
                 entry = rules.fields(item["entry"], ("seq", "at", "kind", "machine", "body", "effect"))
                 seq = rules.number(entry["seq"], 1, 2**53, "seq")
-                rules.one_of(entry["kind"], ("seed", "ask", "report"), "kind")
+                rules.one_of(entry["kind"], ("seed", "ask", "report", "reconcile", "settle"), "kind")
                 rules.text(item["chain"], rules.re.compile("[a-f0-9]{64}"), "chain")
                 known = db.execute("SELECT chain FROM log WHERE project=? AND seq=?", (project, seq)).fetchone()
                 if known:

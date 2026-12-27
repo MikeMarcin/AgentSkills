@@ -266,7 +266,7 @@
     },
     {
       "path": "scripts/allocation.py",
-      "sha256": "38a889cfd21e9c10843aebc3efe7fea9144b7feb6b77124c9daeb3be7b0ef6d8"
+      "sha256": "a520d7ff7c36a6481967b45280364de37b75a46403ff38efb5084f4ce903fd34"
     },
     {
       "path": "scripts/audit_board.py",
@@ -274,15 +274,19 @@
     },
     {
       "path": "scripts/board_client.py",
-      "sha256": "e7faa79bd144b7e8e79817877486b6ea4980cf19114dd7e0b773d1914c09e6e0"
+      "sha256": "d3cf25172ddce1037659f6213d616840fd195c3e0485c9536fddbd5a75d27f3f"
     },
     {
       "path": "scripts/board_git.py",
-      "sha256": "24b16365e3c1d6c424fe52ee820243e60e30c1f833a36977ad69357dddc093ee"
+      "sha256": "57cef5690c6f053216e57fb8afb3abafcfbbce1a4e7ec68452c47e9c902d8420"
     },
     {
       "path": "scripts/board_model.py",
       "sha256": "44870e012659df9de36ded82a3729d08d67a2432fbe14420aab4bc5034f0aaa6"
+    },
+    {
+      "path": "scripts/board_shadow.py",
+      "sha256": "d572cd8eee173e4f50bbbf84c7aac3bc09b32bf90481c36119d2f2389a0d8ce9"
     },
     {
       "path": "scripts/codex_lane.py",
@@ -298,11 +302,11 @@
     },
     {
       "path": "scripts/file_issue.py",
-      "sha256": "1f939114d2b6087ef8077c6fb491f6f209f5bb83162d93c73ae583fb668f8b59"
+      "sha256": "4beab6a45025775740b9fc485c15c50e1933161216ab906055248702b59e4364"
     },
     {
       "path": "scripts/issue_board.py",
-      "sha256": "1cfbd7a758eeb576d1ddd21a742205284ea9b6e733e8d10ee5d3ecac9dd69fb6"
+      "sha256": "563a5cb25275df89ce1a9e6b945f538a0afbb0fca3957ad0356faabc356ebeef"
     },
     {
       "path": "scripts/milestone_checkpoint.py",
@@ -426,7 +430,7 @@
     },
     {
       "path": "scripts/threaded.py",
-      "sha256": "a15ca7f188f4d61a81063f90b979be03a353b2a436b1470630ad36d9d0add3ae"
+      "sha256": "f6acc666a3f6738e1b12f85ea740f6934b056a72559ecfd8b00a2dfccfcc5f63"
     },
     {
       "path": "scripts/toolkit.py",
@@ -721,6 +725,6 @@
       "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "78bc6aea16c99d6b",
+  "portable_digest": "890fa7c744147adc",
   "schema": "implement-rfc.portable-manifest.v1"
 }

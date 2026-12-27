@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import board_model as board
+import board_shadow
 import project_config
 
 
@@ -91,24 +92,39 @@ def inspect_counters(root: Path, config: dict, cards: dict) -> tuple[dict, list,
     return counters, errors, info
 
 
-def allocate(root: Path, config: dict, *, area: str | None, count: int, reserve_for: str, purpose: str = '', dry_run=False, replay=False) -> dict:
-    from issue_board import board_lock, apply_changes
+def allocate(root: Path, config: dict, *, area: str | None, count: int, reserve_for: str, purpose: str = '', dry_run=False, replay=False, shadow=True) -> dict:
     if not 1 <= count <= 64 or not board.TOKEN_RE.fullmatch(reserve_for):
         raise board.BoardError(root, 'allocation', 'count must be 1..64 and reserve-for a token')
     if git(root, 'branch', '--show-current').stdout.strip() != config['workstreams']['main']['branch']:
         raise board.BoardError(root, 'allocation', 'only the configured main integrator may reserve IDs')
+    # A replay of a finished reservation decides nothing.
+    done = replay and _reservations(root, config, reserve_for)
+    with board_shadow.watch(root, config, 'reserve', skip=dry_run or done or not shadow, area=area, count=count) as seen:
+        result = _allocate(root, config, area, count, reserve_for, purpose, dry_run, replay)
+        if not dry_run:
+            seen.done('written', ids=result['ids'])
+        return result
+
+
+def _reservations(root: Path, config: dict, reserve_for: str) -> list:
+    directory = board.safe_path(root, root / config['reservations_dir'])
+    matches = []
+    for receipt in directory.glob('*.json'):
+        record = json.loads(board.safe_path(root, receipt).read_text(encoding='utf8'))
+        if record.get('reserve_for') == reserve_for:
+            matches.append((receipt, record))
+    return matches
+
+
+def _allocate(root: Path, config: dict, area, count, reserve_for, purpose, dry_run, replay) -> dict:
+    from issue_board import board_lock, apply_changes
     with board_lock(root):
         cards, errors = board.read_cards(root, config)
         counters, counter_errors, history = inspect_counters(root, config, cards)
         if errors or counter_errors:
             raise board.ValidationError(root, errors + counter_errors)
         if replay:
-            directory = board.safe_path(root, root / config['reservations_dir'])
-            matches = []
-            for receipt in directory.glob('*.json'):
-                record = json.loads(board.safe_path(root, receipt).read_text(encoding='utf8'))
-                if record.get('reserve_for') == reserve_for:
-                    matches.append((receipt, record))
+            matches = _reservations(root, config, reserve_for)
             if matches:
                 receipt, record = matches[0]
                 if len(matches) != 1 or record.get('purpose') != purpose or len(record['ids']) != count:

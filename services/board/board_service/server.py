@@ -10,7 +10,7 @@ from . import rules
 from .store import Conflict, Denied, Recovering, encode
 
 BEARER = re.compile(r"Bearer ([A-Za-z0-9_-]{43})")
-ROUTE = re.compile(r"/v1/projects/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(seed|ask|report|items|totals|log|saved|recover|operations/[a-f0-9]{32})")
+ROUTE = re.compile(r"/v1/projects/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(seed|ask|report|items|totals|log|saved|recover|reconcile|settle|open|operations/[a-f0-9]{32})")
 LIMIT = 64 * 1024
 SEED_LIMIT = 4 * 1024 * 1024
 LOOPBACK = ("127.0.0.1", "::1")
@@ -72,8 +72,8 @@ class Handler(BaseHTTPRequestHandler):
             if not route:
                 raise Denied("not found")
             project, action = route.groups()
-            if method == "POST" and action in ("seed", "ask", "report", "saved", "recover"):
-                body = self.body(SEED_LIMIT if action in ("seed", "recover") else LIMIT)
+            if method == "POST" and action in ("seed", "ask", "report", "saved", "recover", "reconcile", "settle"):
+                body = self.body(SEED_LIMIT if action in ("seed", "recover", "reconcile") else LIMIT)
                 return self.reply(200, getattr(store, action)(machine, project, body))
             if method == "GET" and action == "items":
                 return self.reply(200, store.items(machine, project, parse_qs(url.query).get("id", [])))
@@ -82,8 +82,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not after:
                     raise rules.Invalid("invalid after")
                 return self.reply(200, store.log(machine, project, int(after[1])))
-            if method == "GET" and action == "totals":
-                return self.reply(200, store.totals(machine, project))
+            if method == "GET" and action in ("totals", "open"):
+                return self.reply(200, getattr(store, action)(machine, project))
             if method == "GET" and action.startswith("operations/"):
                 return self.reply(200, store.operation(machine, project, action.split("/")[1]))
             raise Denied("not found")

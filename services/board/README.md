@@ -4,8 +4,8 @@ Records what one fleet-wide board would decide, beside the Git boards that still
 every decision. Its answers grant nothing. The design, limits and proof required
 before any switch are in [RFC-ASK-0036](../../docs/rfcs/RFC-ASK-0036-shadow-board-service.md).
 
-**Current state:** the service, storage, client and Git record work locally. No board
-command calls them yet. Nothing is deployed, and no real project is enrolled.
+**Current state:** everything here works locally, and the board commands call it for
+enrolled projects. Nothing is deployed, and no real project is enrolled.
 
 | Part | Role |
 |---|---|
@@ -14,6 +14,7 @@ command calls them yet. Nothing is deployed, and no real project is enrolled.
 | `board_service/server.py` | HTTP on loopback only |
 | [board_client.py](../../skills/implement-rfc/scripts/board_client.py) | Client shipped with `implement-rfc` |
 | [board_git.py](../../skills/implement-rfc/scripts/board_git.py) | Saves the board to the project's repository, and reads it back |
+| [board_shadow.py](../../skills/implement-rfc/scripts/board_shadow.py) | Hooks for the board commands, comparison with `main`, and the report |
 
 Requires Python 3.11 or newer and nothing else.
 
@@ -47,13 +48,52 @@ a key for different content is refused.
 | `conflict` | Git accepted something another machine already had |
 | `wrong-refusal` | The service refused valid work |
 | `wrong-grant` | The service allowed something Git refused, or let a duplicate through |
-| `unseen` | Git used an ID the service was never told about |
-| `late` | Reported after the fact, so there was no decision to compare |
+| `unseen` | Git changed and the service was never told |
+| `late` | No answer in time, so there was no decision to compare |
+| `imported` | A card written by hand under a number the service gave out, or a change made before enrollment |
 | `void` | The command failed for a local reason. Nothing to compare |
 | `waiting`, `unreported` | No report yet, within or beyond 15 minutes |
 
 Requests with unknown fields are refused, so card titles and text cannot be stored by
 accident.
+
+## Enroll a project on a machine
+
+Enrolling a real project needs the owner's explicit approval. Each machine has one
+private file, `~/.implement-rfc/board/settings.json`:
+
+```json
+{"url": "https://board.example", "token_file": "board.token",
+ "projects": {"my-project": {"checkpoints": "check", "save": true}}}
+```
+
+The project name is the one in its `project.json`. The token path is relative to the
+settings file. `checkpoints` is `check` or `push`, and only the synthetic project pushes.
+`"save": false` stops the background pushes to `board-state`. One machine then runs
+`board_shadow.py enroll`, which uploads the board on `main` as the starting point.
+
+From then on `allocate`, `claim`, `finish`, `move` and filing ask before they act and
+report afterwards. Their output, exit code and Git result do not change, and they wait
+at most two seconds. A project that is not listed sends nothing and writes nothing.
+Personal trackers are never compared.
+
+After each command a background process delivers waiting reports, saves to Git and, at
+most once an hour, compares the service with `main`.
+
+| Command | Effect |
+|---|---|
+| `report` | Totals, the share answered in time, and everything still open |
+| `settle NUMBER RESULT --reason WORDS` | Records your decision on one open item. The first result stays in the log |
+| `reconcile` | Compares with `main` now |
+| `sync` | Does all the background work now |
+
+**How unseen changes are found.** `reconcile` reads each commit on `main` since the last
+time and matches every card move and reservation to one report. A move left over was
+made without the board commands. Work reported but not on `main` yet is listed as ahead,
+not as a mistake. If the missing report arrives later, the finding closes as `late`.
+
+`move`, `allocate` and filing change files and leave the commit to their caller. They
+are reported as written, and matched once somebody commits them.
 
 ## The record in Git
 

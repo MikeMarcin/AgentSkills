@@ -7,7 +7,11 @@ import re
 
 STATUSES = ("Inbox", "Backlog", "Ready", "In Progress", "Parked", "Blocked", "Done")
 ACTIONS = ("reserve", "claim", "finish", "move", "file")
-OUTCOMES = ("committed", "refused", "failed")
+# Written: the command changed the board files and leaves the commit to its caller.
+OUTCOMES = ("committed", "written", "refused", "failed")
+DONE = ("committed", "written")
+FINAL = ("agree", "conflict", "wrong-refusal", "wrong-grant", "unseen", "imported", "void")
+OPEN = ("conflict", "wrong-refusal", "wrong-grant", "unseen")
 HOLD_SECONDS = 15 * 60
 MAX_NUMBER = 9999
 
@@ -106,16 +110,18 @@ def check_ask(ask):
 
 
 def check_report(report, ask):
-    fields(report, ("key", "outcome"), ("commit", "ids", "reason", "ask"))
+    fields(report, ("key", "outcome"), ("commit", "ids", "reason", "ask", "answered"))
     outcome = one_of(report["outcome"], OUTCOMES, "outcome")
     if outcome == "committed":
         text(report.get("commit"), COMMIT, "commit")
     elif "commit" in report:
         raise Invalid("commit without a committed outcome")
+    if type(report.get("answered", True)) is not bool:
+        raise Invalid("invalid answered")
     if "reason" in report:
         text(report["reason"], REASON, "reason")
-    if (ask["action"] == "reserve" and outcome == "committed") != ("ids" in report):
-        raise Invalid("ids belong to a committed reservation")
+    if (ask["action"] == "reserve" and outcome in DONE) != ("ids" in report):
+        raise Invalid("ids belong to a completed reservation")
     if "ids" in report:
         ids = cards(report["ids"], "ids", 64)
         if len(ids) != ask["count"] or any(split(i)[0] != ask["area"] for i in ids):
@@ -186,6 +192,8 @@ def compare(ask, answer, report, *, taken=(), offered_taken=False, explained=Fal
     """
     outcome = report["outcome"]
     granted = answer["decision"] == "granted"
+    if report.get("answered") is False:
+        return "late", "no-answer"  # The answer existed but came too late to be compared fairly.
     if outcome == "failed":
         return "void", report.get("reason", "not-carried-out")
     if outcome == "refused":

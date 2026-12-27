@@ -180,7 +180,7 @@ class State:
 
     def __init__(self, head=None, log=b""):
         self.head = head or dict(schema="board-state.v1", project=None, epoch=None, seq=0, chain=GENESIS, at=0,
-                                 baseline=None, deferring=[], next={}, log=None)
+                                 baseline=None, deferring=[], reconciled=None, next={}, log=None)
         self.log = log
 
     def add(self, project, item):
@@ -196,6 +196,8 @@ class State:
         for key in ("epoch", "baseline", "deferring"):
             if entry["kind"] in ("seed", "base", "restore") and key in body:
                 head[key] = body[key]
+        if entry["kind"] in ("seed", "base", "reconcile"):
+            head["reconciled"] = body["commit"]
         for area, number in effect.get("next", {}).items():
             head["next"][area] = max(number, head["next"].get(area, 1))
         if head["log"] is None or len(self.log) >= LOG_BYTES:
@@ -354,7 +356,8 @@ class Board:
         for item in items:
             path, blob, matter = cards.get(item["id"], (None, None, None))
             agrees = matter is not None and matter.values["status"] == item["status"]
-            merged = item["commit"] is None or item["commit"] in history
+            # A move that nobody has committed has no commit to cite. Baseline cards never do.
+            merged = item["version"] == 1 if item["commit"] is None else item["commit"] in history
             if item["status"] == "Done" and agrees:
                 # After a squash or rebase the reported commit is gone. Cite the one main has.
                 landing = item["commit"] if merged else \
@@ -365,14 +368,14 @@ class Board:
             elif item["status"] == "Done":
                 item.update(content=None, landing=item["commit"])
         if unmerged:
-            branches = self.branches({i["commit"] for i in unmerged}, base, heads)
+            branches = self.branches({i["commit"] for i in unmerged} - {None}, base, heads)
             for item in list(unmerged):
                 if item["status"] == "Done" and item["commit"] not in branches:
                     unmerged.remove(item)
                     item.update(content=None, landing=item["commit"])
         return dict(
             schema="board-checkpoint.v1", project=head["project"], epoch=head["epoch"], seq=head["seq"],
-            chain=head["chain"], at=head["at"], baseline=head["baseline"], deferring=head["deferring"], next=head["next"],
+            chain=head["chain"], at=head["at"], baseline=head["baseline"], deferring=head["deferring"], reconciled=head["reconciled"], next=head["next"],
             state_commit=state_commit, base=base, items=items,
             unmerged=[dict(id=i["id"], commit=i["commit"], branch=branches.get(i["commit"])) for i in unmerged])
 
@@ -600,7 +603,7 @@ class Board:
             project = checkpoint["project"]
             entries = [dict(chain=checkpoint["chain"], entry=dict(
                 seq=checkpoint["seq"], at=checkpoint["at"], kind="base", machine=None,
-                body={k: checkpoint[k] for k in ("epoch", "baseline", "deferring")},
+                body=dict({k: checkpoint[k] for k in ("epoch", "baseline", "deferring")}, commit=checkpoint["reconciled"]),
                 effect=dict(next=checkpoint["next"], items=checkpoint["items"])))]
         return dict(schema="board-dump.v1", project=project, entries=entries, floors=self.floors(heads))
 

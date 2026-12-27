@@ -14,6 +14,7 @@ import uuid
 
 import board_model as board
 import execution_strategy as strategy
+import board_shadow
 import issue_board
 import milestone_plan
 import project_config
@@ -207,12 +208,14 @@ def block(ctx, record, save, reason):
     record.update(state=reason if reason in HOLDS else 'blocking', reason=reason)
     save(record)  # Latch the hold even if a concurrent edit prevents the board move.
     live_claim(ctx, record)
-    with issue_board.board_lock(root):
-        changes, originals = issue_board.plan_move(root, ctx.config, cid, ctx.config['lanes']['blocked'], None, reason)
+    lane = ctx.config['lanes']['blocked']
+    with board_shadow.watch(root, ctx.config, 'move', cid, lane=lane, token=reason) as seen, issue_board.board_lock(root):
+        changes, originals = issue_board.plan_move(root, ctx.config, cid, lane, None, reason)
         paths = sorted(p.relative_to(root).as_posix() for p in changes)
         issue_board.apply_changes(changes, originals)
         git(root, 'add', '--', *paths)
         git(root, 'commit', '--only', '-m', f'Block {cid} ({reason})', '--', *paths)
+        seen.done('committed', commit=revision(root))
     record.update(state=reason if reason in HOLDS else 'blocked', commit=revision(root))
     return save(record)
 
