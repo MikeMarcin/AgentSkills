@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0215"
 title: "Compare every board command with the service"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0036"]
 depends_on: ["ASK-0213"]
 metadata: {"covers":["RFC-ASK-0036-AC01", "RFC-ASK-0036-AC02", "RFC-ASK-0036-AC05"]}
