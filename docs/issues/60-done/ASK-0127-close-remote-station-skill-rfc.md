@@ -7,12 +7,12 @@ rfcs: ["RFC-ASK-0017"]
 depends_on: ["ASK-0124", "ASK-0125", "ASK-0126", "ASK-0128"]
 closeout_for: ["RFC-ASK-0017"]
 priority: "P1"
-metadata: {"resolution":"superseded","superseded_by":"ASK-0211","milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans/remote-station-skill/milestone-plan.json"}}
+metadata: {"resolution":"superseded","superseded_by":"ASK-0212","milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans/remote-station-skill/milestone-plan.json"}}
 ---
 
 # Close the remote-station skill RFC
 
-Superseded by ASK-0211. AC06 remained unobserved when the owner retired the skill. The RFC is Superseded. The following evidence is historical.
+Superseded by ASK-0212. AC06 remained unobserved when the owner retired the skill. The RFC is Superseded. The following evidence is historical.
 
 RFC_BASE_SHA: 3ad85990719baec8f38544006a110c7a91bf6ab2
 

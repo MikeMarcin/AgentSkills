@@ -6,5 +6,10 @@
   "reserve_for": "retire-station",
   "purpose": "",
   "created": "2026-12-27T00:27:59.524976+00:00",
-  "base": "c6402be240cad0fb583ec15501c7bff93056d555"
+  "base": "c6402be240cad0fb583ec15501c7bff93056d555",
+  "reconciliation": {
+    "original_id": "ASK-0211",
+    "remapped_to": "ASK-0212",
+    "reason": "The published icon-design reservation and local station retirement reservation collided. Keep both original receipts and the original acceptance commits."
+  }
 }

@@ -7,7 +7,7 @@ metadata: {"milestone_plan":{"id":"remote-station-skill","path":"docs/rfcs/plans
 
 # Standalone remote-station skill and a version-agnostic launch command
 
-## Superseded by ASK-0211
+## Superseded by ASK-0212
 
 The owner retired the skill in favor of desktop-managed remote sessions.
 The original design below is historical. Its launch commands, dispatch
