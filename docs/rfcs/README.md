@@ -81,3 +81,9 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 | RFC | Status | Scope |
 |---|---|---|
 | RFC-ASK-0035 | Auto-Verified | [Acquire and refine a permitted performance](RFC-ASK-0035-portable-motion.md) |
+
+## Board service
+
+| RFC | Status | Scope |
+|---|---|---|
+| RFC-ASK-0036 | Implementing | [Prove a multi-machine board service in shadow](RFC-ASK-0036-shadow-board-service.md) |
