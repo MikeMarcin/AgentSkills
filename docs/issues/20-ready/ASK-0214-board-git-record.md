@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0214"
 title: "Keep the board recoverable from Git alone"
-status: "Backlog"
+status: "Ready"
 rfcs: ["RFC-ASK-0036"]
 depends_on: ["ASK-0213"]
 metadata: {"covers":["RFC-ASK-0036-AC07", "RFC-ASK-0036-AC08", "RFC-ASK-0036-AC09"]}
