@@ -12,6 +12,11 @@ SKILL.md, including **Specification targets**, with the original target,
 arguments, authority and stop conditions. If missing or ambiguous, report
 the unresolved workflow and leave the installation unchanged.
 
+For an explicit `implement-spec --strategy threaded SPEC`, pass the
+selection through unchanged. The coordinator uses a separate durable
+top-level thread and isolated worktree for each eligible card. A safety
+restriction stops all dispatch for human review. Never reassign denied work.
+
 Compare the approved diff and base revision with the live source. Reconcile
 drift that changes the requested behavior before editing. Resume with the
 same checkout, tracker, configuration, strategy, binding, outstanding checks

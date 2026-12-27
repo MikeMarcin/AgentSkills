@@ -137,7 +137,10 @@ def preflight(root: Path, command: list[str], *, mode: str | None = None,
                            | ({"path": row["path"]} if row.get("path") else {})
                            | ({"sha256": row["observed_sha256"]} if row.get("observed_sha256") else {})
                            for row in report.get("roles") or [] if not agent or row["agent"] == agent]
-        if agent:
+        if chosen['topology_id'] == 'threaded':
+            result["host_dispatch"] = dict(tool="t3 thread start", state="check_t3_project",
+                                           root=str(selected_root), roles=[])
+        elif agent:
             result["host_dispatch"] = dict(HOSTS[agent], state="check_current_session", root=str(selected_root),
                                            roles=[row["name"] for row in result["roles"]])
     if workflow.get("worktree_setup"):

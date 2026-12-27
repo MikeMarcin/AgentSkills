@@ -72,7 +72,9 @@ Read the [Engineering contract](references/engineering-contract.md), then
 - For an adopted plan bind the milestone. A designated integrator under
   `coordinator-integrator` follows [Milestone integration](references/milestone-integration.md).
 - For required human review follow [Attendance](references/attendance.md)
-  in the session's mode. For quota refusals consult
+  in the session's mode. Any safety restriction stops autonomous dispatch
+  for human review. Never retry, rephrase or reassign denied work.
+  For ordinary quota refusals only, where the recipe permits, consult
   [Quota fallback](references/quota-fallback.md) before changing models.
 
 Preserve the mandate, amendments, outcomes, evidence and remaining obligations

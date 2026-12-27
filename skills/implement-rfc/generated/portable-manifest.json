@@ -10,7 +10,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "3ba5689cd0a73725dc705ba87153d9a186d7fd4d4977699ce679ed2e24534320"
+      "sha256": "3c20b0e822a4bdb0166aeb9ae21b62c570d8a378019c5828246213b3f16b6024"
     },
     {
       "path": "agents/openai.yaml",
@@ -38,7 +38,7 @@
     },
     {
       "path": "config/strategy-catalog.json",
-      "sha256": "bb3ce35d385174531aff24d781e613c0773b30b819d0c1bc2331edee159de305"
+      "sha256": "c526685c3c27d78c61124923b35ba9fb3cad6436c67cc56e0f510c8d488fd6b2"
     },
     {
       "path": "examples/milestone-plans/IMPLEMENTATION_PROMPT.md",
@@ -70,7 +70,7 @@
     },
     {
       "path": "mask-workflow.json",
-      "sha256": "8579bf071279a4c626a0eb93b7a6f05f2df108645db943badc389fa3106cd600"
+      "sha256": "b26abd738d016c27ab309fea96dd11b74673129b3eaa27fab72cca75da7a27d5"
     },
     {
       "path": "references/attendance.md",
@@ -189,12 +189,16 @@
       "sha256": "67533675abcd0e087897321a6827f723905b25f20ca1de6fb6ef210802a47597"
     },
     {
+      "path": "references/strategies/threaded.md",
+      "sha256": "1557739d11879f22923ffa4f178da157549ec82e73c72f2b9cf890950c6e75ff"
+    },
+    {
       "path": "references/strategy-host-controls.md",
       "sha256": "02e8557b06b0ed28ef8b50a969d17dc7a1a1b8529d50db719027dcc0f372549d"
     },
     {
       "path": "references/strategy-selection.md",
-      "sha256": "52d55ca08ac115be0122e233c067f583ab51ba993a98805590f3ff8625c5e397"
+      "sha256": "b5a7e1ad223b311c46e71ab51b8acc992534bc52f87aae89338aa6c713eca95e"
     },
     {
       "path": "references/strategy-study/README.md",
@@ -413,6 +417,10 @@
       "sha256": "6de25b463f11c8cd72aa1e1998a628960c4583ed722efe4cc687a837513cd730"
     },
     {
+      "path": "scripts/threaded.py",
+      "sha256": "a15ca7f188f4d61a81063f90b979be03a353b2a436b1470630ad36d9d0add3ae"
+    },
+    {
       "path": "scripts/toolkit.py",
       "sha256": "f0f2549b676ffddf2dcd0430c78cd386b00a26322d5d15b7159883edb6a7e933"
     },
@@ -458,7 +466,7 @@
     },
     {
       "path": "scripts/workflow_preflight.py",
-      "sha256": "2b5ee599431e880045b190bab8a58676f821a7203dfbe6275a3d7c4d65d87d8d"
+      "sha256": "c9808e35b1034892acb31c86f84dd58a3e3d399fa26729df055597bd09538075"
     },
     {
       "path": "tests/legacy_rehearsal.py",
@@ -650,11 +658,15 @@
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "a26c23c1be94e75d6911acb26cd38d71e640d13223b36b6042ecb7a4185a8f4e"
+      "sha256": "67cbf762b412255cfe7dad81d72b82513f81ff6bdc13fa66a5bf9378a4260bf8"
     },
     {
       "path": "tests/test_strategy_study.py",
       "sha256": "12ab96704e9a121c407a34a4cf3803044a5389e0b288aeffcf3b35b7d5e9c271"
+    },
+    {
+      "path": "tests/test_threaded.py",
+      "sha256": "cf4faa9cc350e4a3b3adfe735ab3c747448ffc4fd2b4076f6fb429a07c1cb9f5"
     },
     {
       "path": "tests/test_toolkit.py",
@@ -701,6 +713,6 @@
       "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "b8f5324ce99806c6",
+  "portable_digest": "6294aff74fe87106",
   "schema": "implement-rfc.portable-manifest.v1"
 }
