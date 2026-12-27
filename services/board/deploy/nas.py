@@ -211,7 +211,10 @@ def dashboard(args):
     os.chmod(str(folder), 0o700)
     print("Building the page here. This can take a few minutes.", flush=True)
     write_env(COMPOSE_PROFILES="dashboard")
-    compose("up", "-d", "--no-deps", "--build", "--force-recreate", "dashboard")
+    # Only the page's own container is replaced. --no-deps would say so more directly, but then
+    # older Compose versions cannot find the node's network.
+    compose("rm", "-s", "-f", "dashboard")
+    compose("up", "-d", "--build", "--no-recreate", "dashboard")
     wait("the page", page_healthy)
     if handlers(served()) != HANDLERS:
         # serve.json says the same, but the node reads that only when it starts.
@@ -220,13 +223,14 @@ def dashboard(args):
 
 
 def status(args):
-    problems = []
+    problems, started = [], {}
     for service in ("tailscale", "board") + (("dashboard",) if has_page() else ()):
         container = compose("ps", "-q", service).stdout.strip()
         facts = json.loads(run(docker(), "inspect", container).stdout)[0] if container else None
         if not facts or not facts["State"]["Running"]:
             problems.append(service + " is not running")
             continue
+        started[service] = facts["State"]["StartedAt"][:19] + "Z"
         if any((facts["NetworkSettings"].get("Ports") or {}).values()) or facts["HostConfig"].get("PortBindings"):
             problems.append(service + " publishes a port")
         if any(v.startswith("TS_AUTHKEY=") and v != "TS_AUTHKEY=" for v in facts["Config"]["Env"]):
@@ -247,7 +251,7 @@ def status(args):
         problems.append("there is no backup yet")
     name = node().get("Self", {}).get("DNSName", "").rstrip(".")
     print(json.dumps(dict(address="https://" + name if name else None, latest_backup=latest,
-                          problems=problems)))
+                          started=started, problems=problems)))
     if problems:
         raise Stop("The service needs attention.")
 

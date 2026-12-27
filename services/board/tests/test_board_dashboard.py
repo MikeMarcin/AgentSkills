@@ -201,7 +201,8 @@ class Deploying(unittest.TestCase):
             self.assertEqual((settings["machines"], settings["service"]), ({"aa": "m5"}, nas.HANDLERS["/"]))
             self.assertEqual([stat.S_IMODE((root / "dashboard" / n).stat().st_mode) for n in ("", "token", "settings.json")], [0o700, 0o600, 0o600])
             self.assertEqual((root / ".env").read_text(), "COMPOSE_PROFILES=dashboard\nTS_EXTRA_ARGS=--advertise-tags=tag:x\n")
-            self.assertEqual([c for c in calls if c[0] != "exec"], [("up", "-d", "--no-deps", "--build", "--force-recreate", "dashboard")])
+            self.assertEqual([c for c in calls if c[0] != "exec"], [
+                ("rm", "-s", "-f", "dashboard"), ("up", "-d", "--build", "--no-recreate", "dashboard")])
             again, _ = self.deploy(root, live)
             self.assertEqual((root / "dashboard/token").read_text(), token)
             self.assertFalse([c for c in again if "--set-path=/status" in c])
