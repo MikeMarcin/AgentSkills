@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0211"
 title: "Design and package application icons from editable SVGs"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 metadata: {"criterion_coverage":["AC01","AC02"]}
