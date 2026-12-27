@@ -14,7 +14,7 @@ metadata: {"covers":["RFC-ASK-0036-AC04", "RFC-ASK-0036-AC06", "RFC-ASK-0036-AC0
 
 ## Scope
 
-Own the container, Tailscale node, separate Git writer, machine enrollment and the synthetic race project. Every key, node and access rule is an owner step. Resolve decision D4 first.
+Own the container, Tailscale node, machine enrollment and the synthetic race project. Every key, node and access rule is an owner step. The NAS receives no repository keys.
 
 ## Criteria
 

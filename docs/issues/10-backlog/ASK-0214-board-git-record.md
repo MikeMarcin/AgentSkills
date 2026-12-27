@@ -14,7 +14,7 @@ metadata: {"covers":["RFC-ASK-0036-AC07", "RFC-ASK-0036-AC08", "RFC-ASK-0036-AC0
 
 ## Scope
 
-Own the `board-state` writer, checkpoints on `main`, both rebuild paths, opaque aliases for public repositories and export to ordinary board folders. Use disposable repositories and local bare remotes.
+Own the client-side `board-state` writer, checkpoints on `main`, both rebuild paths, opaque aliases for public repositories and export to ordinary board folders. Use disposable repositories and local bare remotes.
 
 ## Criteria
 
@@ -22,4 +22,4 @@ RFC-ASK-0036-AC07, RFC-ASK-0036-AC08, RFC-ASK-0036-AC09. A criterion shared with
 
 ## Verify
 
-Delete the database and rebuild from each source. Move `main` during a checkpoint. Cite a missing landing. Inspect pushed bytes for machine names, titles and card text.
+Push the same operations from two machines at once. Stop a machine before it pushes and act from another. Delete the database and rebuild from each source. Move `main` during a checkpoint. Cite a missing landing. Inspect pushed bytes for machine names, titles and card text.

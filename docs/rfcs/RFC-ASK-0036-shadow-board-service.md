@@ -111,8 +111,8 @@ per project.
   are distinct. The server stores only token hashes.
 - **Data held.** IDs, statuses, dependencies, commit and content hashes, machine and
   session names. No card titles, card text or source.
-- **Git writer.** A separate container with no inbound network holds the repository
-  keys and does all pushing. The service that answers requests cannot push.
+- **No repository access.** The service never pushes and holds no repository keys.
+  The machines doing board work write its state to Git, as described below.
 - **Separation.** Own container, database, node and tokens. It shares nothing with
   the review hub except the NAS.
 
@@ -127,21 +127,40 @@ everything since it was taken.
 The database is therefore a rebuildable copy, and each project repository stays
 self-contained. The lasting record is kept in four places:
 
-1. **A `board-state` branch in the project repository.** The service is its only
-   writer. Every accepted operation is pushed within 1 minute, batched when busy,
-   with one small file per card plus the operation log. The branch shares no history
-   with `main`, so it never conflicts with code. It contains no workflow files, so
-   pushing it starts no CI.
-2. **Checkpoints on `main`.** The service commits one generated file holding the
-   complete board. It does so when a feature lands, once a day if anything else
+1. **A `board-state` branch in the project repository.** It holds one small file per
+   card plus the operation log. It shares no history with `main`, so it never
+   conflicts with code. It contains no workflow files, so pushing it starts no CI.
+2. **Checkpoints on `main`.** One generated file holds the complete board. It is
+   written when a feature lands, by the first board action of a day if anything else
    changed, and on request. An ordinary clone of `main` then carries a usable board
    that includes the latest landed feature.
 3. **The machine that made the change.** Each client saves its request before sending
    and the full receipt afterwards, until a checkpoint on `main` covers it.
 4. **Nightly database backups** on the NAS, for a faster restore.
 
-If pushes to `board-state` stall for 15 minutes, every client response carries a
-warning and the report shows it.
+**Who writes to Git.** The machine that performs a board action already has push
+access, so it does the writing. After its own work is finished, it takes every
+operation not yet on `board-state`, its own included, and pushes them in the
+background. Nothing changes without an action, so there is always a machine to do it.
+
+- **Any machine can finish another's work.** If one goes offline before pushing, the
+  next action by anyone picks up what it left.
+- **Simultaneous pushes are harmless.** The commit is computed only from the operation
+  log, including its dates and author, so two machines produce the same commit. A push
+  never forces. A machine that finds the branch already ahead stops or continues from
+  there.
+- **Git is the evidence of what was saved.** A machine reads the branch itself to see
+  what is missing. A mistaken "pushed" report cannot hide a gap.
+- **A landing carries its own checkpoint.** The checkpoint commit goes out in the same
+  push as the feature, so `main` never shows one without the other.
+- **Local work is never touched.** These commits are built without the working tree,
+  index or current branch, and unpushed local commits are never included.
+
+Enrolling a project authorizes these pushes and no others. A machine without push
+access still works. Its operations wait for the next machine that has it.
+
+If operations wait more than 15 minutes, every client response carries a warning and
+the report shows it.
 
 **What makes a checkpoint consistent.** It is written only if all of these hold:
 
@@ -157,8 +176,7 @@ A failed check keeps the previous checkpoint and is reported.
 
 **What counts as a feature landing.** The work is on `main` and it finishes either an
 RFC or a card that belongs to no RFC. Finishing one card of a larger RFC does not
-trigger a checkpoint. The checkpoint is a separate commit made just after the landing
-is verified, and landings within 5 minutes of each other share one.
+trigger a checkpoint.
 
 **Why not write every change to `main`?** It would be simpler, but every status
 change would move `main` under whoever is pushing code. The noise is already high:
@@ -167,20 +185,20 @@ AgentSkills' 268 touched only the issue board. A separate repository was also
 considered and rejected, because a clone would no longer carry its own board.
 
 **Public repositories.** AgentSkills, BetterPullReview, FindInMedia and
-ManageAgentSkills are public. Everything pushed uses opaque machine and session
-aliases. The alias list stays on the NAS and in its backups. Losing it loses only
+ManageAgentSkills are public. The service supplies only opaque machine and
+session aliases for them. The alias list stays on the NAS and in its backups. Losing it loses only
 the readable names.
 
 | Failure | Effect after a switch |
 |---|---|
 | Service or home connection down | Current work continues. Status can be read from `board-state`, marked with its age. New claims, new IDs and status changes wait. |
 | Database lost or NAS destroyed | Rebuild from `board-state` plus client receipts, on any machine that runs Docker. Claims are reissued before work resumes. |
-| `board-state` deleted or damaged | Push it again from the database. |
+| `board-state` deleted or damaged | The next board action pushes it again from the service's log. |
 | NAS and `board-state` both lost | Rebuild from the last checkpoint on `main` plus client receipts. |
 | Service abandoned | Export the state to ordinary Git board folders and continue as today. |
 
 Losing the NAS and the machine that made a change, both before the next push, can
-lose that machine's last minute or so of status changes. It cannot lose anything
+lose the changes that machine had not pushed. It cannot lose anything
 already pushed. Unpushed card text is as exposed to a lost laptop as it is today.
 
 During the shadow period the Git boards are still complete, so none of this is needed
@@ -221,13 +239,14 @@ shadow beside the Git boards, and prove it before switching.
 - Losing the service must not lose project state.
 - Project repositories stay self-contained: a `board-state` branch for every change
   and consistent checkpoints on `main`, daily and when a feature lands.
+- The machines doing board actions write that state to Git. The NAS holds no
+  repository keys. This replaced a proposed Git writer on the NAS and closed D4.
 
 **Open.** Each has a recommendation; none is approved.
 
 | Question | Recommendation | Blocks |
 |---|---|---|
 | D3. What proves it works? | See the gate below. | Step 5 |
-| D4. May the NAS hold keys that can write to the project repositories? | Yes, one revocable deploy key per repository. GitHub's free plan cannot limit a key to one branch in a private repository, so a compromised NAS could write to `main` there. | Step 3 |
 
 **Proposed gate (D3).** One unbroken window of at least 14 days covering at least 200
 real operations from at least three machines, with:
@@ -269,7 +288,9 @@ is reachable.
 - **RFC-ASK-0036-AC08** — With the service stopped, a machine can still list every card's last
   known status and its age. Exporting that state produces a valid ordinary Git board.
 - **RFC-ASK-0036-AC09** — Landing a feature produces a checkpoint that includes it. While another client pushes code to `main` continuously, checkpoints land
-  without a forced push or a lost commit. A checkpoint that cites a card or landing
+  without a forced push or a lost commit. Two machines saving
+  the same operations produce one commit, and a machine stopped before pushing has its
+  operations saved by the next action elsewhere. A checkpoint that cites a card or landing
   missing from `main` is refused. Pushing `board-state` starts no CI run.
 - **RFC-ASK-0036-AC10** — Each project in the fleet is shadowed or listed with the reason it is not,
   and a decision packet reports the measured results against the gate, including any
