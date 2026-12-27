@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0220"
 title: "Move the shared tooling out of implement-rfc into spec-toolkit-core"
-status: "Backlog"
+status: "Ready"
 rfcs: []
 depends_on: []
 metadata: {"filing_id":"90b84443-9f4d-4e53-89f9-7334d47053a5","origin":"Owner request, 2026-12-27","draft_sha256":"28c5944ed4f4b39a27d0148aadea8919c9b4d917e41cb74734457c5f02c8f5d7"}
