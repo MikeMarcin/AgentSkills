@@ -17,6 +17,7 @@ KEY = re.compile(r"[a-f0-9]{32}")
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 COMMIT = re.compile(r"[a-f0-9]{40}|[a-f0-9]{64}")
 REASON = re.compile(r"[a-z][a-z0-9-]{0,63}")
+TOKEN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 # Refusals that say another machine got there first. Git committing anyway is the
 # conflict this service exists to catch. Any other refusal of work Git accepted is
@@ -78,11 +79,13 @@ ASK_FIELDS = {
 def check_ask(ask):
     action = one_of(ask.get("action") if isinstance(ask, dict) else None, ACTIONS, "action")
     fields(ask, ("key", "action", "session", "worktree", "base", *ASK_FIELDS[action]),
-           ("rejected",) if action in ("finish", "move") else ())
+           ("epoch", *(("rejected", "token") if action in ("finish", "move") else ())))
     text(ask["key"], KEY, "key")
     text(ask["session"], NAME, "session")
     text(ask["worktree"], NAME, "worktree")
     text(ask["base"], COMMIT, "base")
+    if "epoch" in ask:
+        text(ask["epoch"], KEY, "epoch")
     if action == "reserve":
         text(ask["area"], AREA, "area")
         number(ask["count"], 1, 64, "count")
@@ -95,6 +98,10 @@ def check_ask(ask):
         one_of(ask["from"], STATUSES, "from")
     if "to" in ask:
         one_of(ask["to"], STATUSES if action == "move" else ("Done", "Parked"), "to")
+    if "token" in ask:
+        if ask["to"] not in ("Parked", "Blocked"):
+            raise Invalid("token belongs to a parked or blocked card")
+        text(ask["token"], TOKEN, "token")
     return ask
 
 
@@ -127,12 +134,15 @@ def split(card):
 
 def decide(ask, machine, card, rivals, view):
     """Answer one ask. `card` is the stored row or None. `rivals` are other sessions'
-    unreported grants. `view` supplies next_number(area), done(id), known_id(id) and
+    unreported grants. `view` supplies epoch, next_number(area), done(id), known_id(id) and
     the project's `deferring` statuses, which may hold unfinished dependencies."""
     action = ask["action"]
 
     def refuse(reason, blocker=None):
         return dict(decision="refused", reason=reason, blocker=blocker)
+
+    if ask.get("epoch", view.epoch) != view.epoch:
+        return refuse("old-epoch")
 
     if action == "reserve":
         start, count = view.next_number(ask["area"]), ask["count"]
@@ -182,6 +192,8 @@ def compare(ask, answer, report, *, taken=(), offered_taken=False, explained=Fal
         return ("wrong-grant", "git-refused") if granted else ("agree", answer["reason"])
     if not granted:
         reason = answer["reason"]
+        if reason == "old-epoch":
+            return "void", "service-restored"
         if withdrawn:
             return "wrong-refusal", "blocker-withdrawn"
         return ("conflict" if reason in RIVAL_REASONS else "wrong-refusal"), reason

@@ -460,7 +460,7 @@ class BoardTests(unittest.TestCase):
                     f'``[card]({target}) ` code``\n']
         for text in examples:
             with self.subTest(text=text):
-                self.assertEqual(cli.rewrite_links(text.encode(), path, path, source, dest, self.root), text.encode())
+                self.assertEqual(cli.rewrite_links(text.encode(), path, path, {source: dest}, self.root), text.encode())
 
     def test_url_encoding_root_relative_links_and_self_links(self):
         source = self.card(lane='ready', body='[self](XYZ-0001-fixture.md#here)\n')

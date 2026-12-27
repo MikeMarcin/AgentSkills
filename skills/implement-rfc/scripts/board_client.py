@@ -116,16 +116,25 @@ class BoardClient:
         try:
             key = uuid.uuid4().hex
             body = dict(key=key, action=action, base=base, worktree=self.worktree, session=self.session, **fields)
+            # Work done under a claim names the epoch of that claim. Taking the claim again does not.
+            if fields.get("from") == "In Progress" != fields.get("to") and self.claim_file(fields["id"]).exists():
+                body["epoch"] = json.loads(self.claim_file(fields["id"]).read_text(encoding="utf-8"))["epoch"]
             save(self.pending(key), dict(ask=body))
             reply = self.exchange("ask", body, ASK_SECONDS)
-            return dict(ask=body, answer=reply and reply.get("answer"))
+            handle = dict(ask=body, answer=reply and reply.get("answer"))
+            if reply:
+                # An answer is an acknowledgement. Keep it, so a lost service can be rebuilt.
+                handle.update(epoch=reply["epoch"], entries=reply["entries"])
+                save(self.pending(key), handle)
+            return handle
         except Exception:
             return None
 
     def report(self, handle, outcome, **fields):
         """Save what Git did, then try to deliver it. Undelivered reports wait for flush()."""
         try:
-            entry = dict(ask=handle["ask"], report=dict(key=handle["ask"]["key"], outcome=outcome, **fields))
+            entry = dict({k: handle[k] for k in ("ask", "epoch", "entries") if k in handle},
+                         report=dict(key=handle["ask"]["key"], outcome=outcome, **fields))
             save(self.pending(handle["ask"]["key"]), entry)
             return self.deliver(entry, REPORT_SECONDS)
         except Exception:
@@ -150,8 +159,48 @@ class BoardClient:
         elif reply:
             # The receipt stays until Git holds the operation, so a lost service can be rebuilt.
             save(self.state / "receipts" / (key + ".json"), dict(entry, receipt=reply))
+            self.remember_claim(entry, reply)
             self.pending(key).unlink(missing_ok=True)
         return reply
+
+    def claim_file(self, card):
+        return self.state / "claims" / (card + ".json")
+
+    def remember_claim(self, entry, reply):
+        """Keep the epoch a claim was made in. A rebuilt service refuses older claims."""
+        ask = entry["ask"]
+        if entry["report"]["outcome"] != "committed" or "id" not in ask:
+            return
+        if ask["action"] == "claim" or ask.get("to") == "In Progress":
+            epoch = entry.get("epoch", reply["epoch"]) if reply["replayed"] else reply["epoch"]
+            save(self.claim_file(ask["id"]), dict(epoch=epoch))
+        else:
+            self.claim_file(ask["id"]).unlink(missing_ok=True)
+
+    def seed(self, baseline):
+        reply = self.send("seed", baseline)
+        save(self.state / "receipts" / "seed.json", dict(receipt=reply))
+        return reply
+
+    def kept(self):
+        """Every log entry this machine still holds, by the file that holds it."""
+        found = {}
+        for path in sorted([*(self.state / "receipts").glob("*.json"), *(self.state / "pending").glob("*.json")]):
+            try:
+                value = json.loads(path.read_text(encoding="utf-8"))
+                found[path] = value.get("entries", []) + value.get("receipt", {}).get("entries", [])
+            except (OSError, ValueError):
+                continue  # Delivered and moved by another process.
+        return found
+
+    def recover(self):
+        """Give a service that is being rebuilt everything this machine was told."""
+        entries = {(e["entry"]["seq"], e["chain"]): e for held in self.kept().values() for e in held}
+        entries = [entries[k] for k in sorted(entries)]
+        result = dict(sent=len(entries), contradicted=0)
+        for start in range(0, len(entries), 200):
+            result["contradicted"] += self.send("recover", dict(entries=entries[start:start + 200]))["contradicted"]
+        return result
 
     def flush(self, seconds=10):
         """Deliver saved reports, oldest first. Return how many are still waiting."""
@@ -186,6 +235,7 @@ def main():
     items.add_argument("id", nargs="+")
     commands.add_parser("totals", help="count results by kind")
     commands.add_parser("flush", help="deliver saved reports")
+    commands.add_parser("recover", help="send kept receipts to a service that is being rebuilt")
     args = parser.parse_args()
     client = BoardClient.load(args.config, args.project, args.worktree, args.session)
     if args.command == "flush":
@@ -194,7 +244,10 @@ def main():
         return int(bool(left))
     try:
         if args.command == "seed":
-            result = client.send("seed", json.loads(args.baseline.read_text(encoding="utf-8")))
+            result = client.seed(json.loads(args.baseline.read_text(encoding="utf-8")))
+            result.pop("entries")
+        elif args.command == "recover":
+            result = client.recover()
         elif args.command == "items":
             result = client.send("items?" + urlencode([("id", i) for i in args.id]))
         else:

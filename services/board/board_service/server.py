@@ -7,10 +7,10 @@ import sys
 from urllib.parse import parse_qs, urlsplit
 
 from . import rules
-from .store import Conflict, Denied, encode
+from .store import Conflict, Denied, Recovering, encode
 
 BEARER = re.compile(r"Bearer ([A-Za-z0-9_-]{43})")
-ROUTE = re.compile(r"/v1/projects/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(seed|ask|report|items|totals|operations/[a-f0-9]{32})")
+ROUTE = re.compile(r"/v1/projects/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(seed|ask|report|items|totals|log|saved|recover|operations/[a-f0-9]{32})")
 LIMIT = 64 * 1024
 SEED_LIMIT = 4 * 1024 * 1024
 LOOPBACK = ("127.0.0.1", "::1")
@@ -72,11 +72,16 @@ class Handler(BaseHTTPRequestHandler):
             if not route:
                 raise Denied("not found")
             project, action = route.groups()
-            if method == "POST" and action in ("seed", "ask", "report"):
-                body = self.body(SEED_LIMIT if action == "seed" else LIMIT)
+            if method == "POST" and action in ("seed", "ask", "report", "saved", "recover"):
+                body = self.body(SEED_LIMIT if action in ("seed", "recover") else LIMIT)
                 return self.reply(200, getattr(store, action)(machine, project, body))
             if method == "GET" and action == "items":
                 return self.reply(200, store.items(machine, project, parse_qs(url.query).get("id", [])))
+            if method == "GET" and action == "log":
+                after = re.fullmatch(r"after=([0-9]{1,15})", url.query)
+                if not after:
+                    raise rules.Invalid("invalid after")
+                return self.reply(200, store.log(machine, project, int(after[1])))
             if method == "GET" and action == "totals":
                 return self.reply(200, store.totals(machine, project))
             if method == "GET" and action.startswith("operations/"):
@@ -89,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(409, dict(error=str(error)))
         except Denied:
             self.reply(404, dict(error="not found"))
+        except Recovering as error:
+            self.reply(503, dict(error=str(error)))
         except sqlite3.Error:
             print("board: storage unavailable", file=sys.stderr, flush=True)
             self.reply(503, dict(error="storage unavailable"))

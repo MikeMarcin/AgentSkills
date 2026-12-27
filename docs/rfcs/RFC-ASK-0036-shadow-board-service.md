@@ -173,7 +173,9 @@ the report shows it.
 - The push succeeds only if `main` has not moved. Otherwise the checkpoint is rebuilt
   on the new tip and checked again. It is never forced.
 
-A failed check keeps the previous checkpoint and is reported.
+A failed check keeps the previous checkpoint and is reported. It never holds back the
+finished work. After a squash or rebase, the landing cited is the commit on `main` that
+holds the finished card.
 
 **What counts as a feature landing.** The work is on `main` and it finishes either an
 RFC or a card that belongs to no RFC. Finishing one card of a larger RFC does not
@@ -187,8 +189,8 @@ considered and rejected, because a clone would no longer carry its own board.
 
 **Public repositories.** AgentSkills, BetterPullReview, FindInMedia and
 ManageAgentSkills are public. The service supplies only opaque machine and
-session aliases for them. The alias list stays on the NAS and in its backups. Losing it loses only
-the readable names.
+session aliases, for these and every other project. The alias list stays on the NAS and
+in its backups. Losing it loses only the readable names.
 
 | Failure | Effect after a switch |
 |---|---|

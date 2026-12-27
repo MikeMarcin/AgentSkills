@@ -146,8 +146,9 @@ def protected(root: Path, path: Path, rules: dict) -> bool:
             and not any(fnmatch.fnmatchcase(relative, pattern) for pattern in rules['editable_globs']))
 
 
-def rewrite_links(data: bytes, path: Path, new_path: Path, source: Path, destination: Path, root: Path) -> bytes:
-    if source == destination and path == new_path:
+def rewrite_links(data: bytes, path: Path, new_path: Path, moves: dict[Path, Path], root: Path) -> bytes:
+    """Keep links working when `moves` maps old card paths to new ones."""
+    if path == new_path and all(source == destination for source, destination in moves.items()):
         return data
     text = data.decode('utf-8')
     masked = mask_code(text)
@@ -165,8 +166,8 @@ def rewrite_links(data: bytes, path: Path, new_path: Path, source: Path, destina
         resolved = ((root / decoded.lstrip('/')) if decoded.startswith('/') else path.parent / decoded).resolve()
         if not resolved.is_relative_to(root):
             continue
-        new_target = destination if resolved == source else resolved
-        if resolved != source and path.parent == new_path.parent:
+        new_target = moves.get(resolved, resolved)
+        if resolved not in moves and path.parent == new_path.parent:
             continue
         if decoded.startswith('/'):
             rewritten = '/' + new_target.relative_to(root).as_posix()
@@ -220,7 +221,7 @@ def plan_move(root: Path, config: dict, card_id: str, lane: str,
         if path != source and can_prefilter and source_needle not in data.lower() and b'%' not in data:
             updated = data
         else:
-            updated = rewrite_links(data, path, new_path, source, destination, root)
+            updated = rewrite_links(data, path, new_path, {source: destination}, root)
         if new_path != path or updated != originals[path]:
             if protected(root, path, rules) or protected(root, new_path, rules):
                 raise board.BoardError(path, 'link', 'move would change protected content')

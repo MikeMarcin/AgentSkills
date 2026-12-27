@@ -274,7 +274,11 @@
     },
     {
       "path": "scripts/board_client.py",
-      "sha256": "9fad4dc5fb996bcd2be1359d77dcf26dad65a80eb2c2934d12ea91c83afc38fa"
+      "sha256": "e7faa79bd144b7e8e79817877486b6ea4980cf19114dd7e0b773d1914c09e6e0"
+    },
+    {
+      "path": "scripts/board_git.py",
+      "sha256": "24b16365e3c1d6c424fe52ee820243e60e30c1f833a36977ad69357dddc093ee"
     },
     {
       "path": "scripts/board_model.py",
@@ -298,7 +302,7 @@
     },
     {
       "path": "scripts/issue_board.py",
-      "sha256": "ebaf1eed5f0a625362d3c8c77799fbc9bd91a664714050f9265bb4e72ea871bc"
+      "sha256": "1cfbd7a758eeb576d1ddd21a742205284ea9b6e733e8d10ee5d3ecac9dd69fb6"
     },
     {
       "path": "scripts/milestone_checkpoint.py",
@@ -526,7 +530,7 @@
     },
     {
       "path": "tests/test_issue_board.py",
-      "sha256": "a0528dfd71ed80b428968599fd6f114e70847caedc19fe2ccc6c9f57786d4138"
+      "sha256": "4a50fe60c111d365826f571169bd46f24783a307582741b2d957440462aeead4"
     },
     {
       "path": "tests/test_legacy_rehearsal.py",
@@ -717,6 +721,6 @@
       "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "1753bd354eb52e78",
+  "portable_digest": "78bc6aea16c99d6b",
   "schema": "implement-rfc.portable-manifest.v1"
 }

@@ -4,8 +4,8 @@ Records what one fleet-wide board would decide, beside the Git boards that still
 every decision. Its answers grant nothing. The design, limits and proof required
 before any switch are in [RFC-ASK-0036](../../docs/rfcs/RFC-ASK-0036-shadow-board-service.md).
 
-**Current state:** the service, storage and client work locally. No board command
-calls the client yet. Nothing is deployed, and no real project is enrolled.
+**Current state:** the service, storage, client and Git record work locally. No board
+command calls them yet. Nothing is deployed, and no real project is enrolled.
 
 | Part | Role |
 |---|---|
@@ -13,6 +13,7 @@ calls the client yet. Nothing is deployed, and no real project is enrolled.
 | `board_service/store.py` | SQLite tables, one transaction per request |
 | `board_service/server.py` | HTTP on loopback only |
 | [board_client.py](../../skills/implement-rfc/scripts/board_client.py) | Client shipped with `implement-rfc` |
+| [board_git.py](../../skills/implement-rfc/scripts/board_git.py) | Saves the board to the project's repository, and reads it back |
 
 Requires Python 3.11 or newer and nothing else.
 
@@ -53,6 +54,54 @@ a key for different content is refused.
 
 Requests with unknown fields are refused, so card titles and text cannot be stored by
 accident.
+
+## The record in Git
+
+The database is a copy that can be rebuilt. The service never touches a repository.
+Client machines run `board_git.py`:
+
+| Command | Effect |
+|---|---|
+| `save` | Pushes every operation Git lacks to the `board-state` branch, one commit each, then checks whether a checkpoint is due |
+| `land` | Sends finished work to `main` with the checkpoint that includes it, in one push |
+| `status` | Lists each card's last known status and age. Needs no service, and works offline from the last copy |
+| `export` | Writes the board as ordinary lane folders on a new local branch |
+| `dump` | Collects what a new service needs |
+
+Both `save` and `land` push `board-state`. They push to `main` only with `--push-main`.
+Without it they build and check the checkpoint and stop, which is the rule for real
+projects during the shadow period.
+
+- Nothing is ever forced. If `main` or `board-state` moves first, the work is redone on
+  the new tip. If it keeps moving, the command gives up and the next action retries.
+- The working tree, index, local branches and `origin/*` are not touched. Private
+  copies are kept under `refs/board/`.
+- A checkpoint is refused if it calls a card Done that `main` does not have. The
+  previous one stays. A refusal never holds back the finished work itself.
+- After a squash or rebase the reported commit is gone, so the checkpoint cites the
+  commit on `main` that holds the finished card.
+- The log holds only aliases for machines, worktrees and sessions, in every project.
+  `aliases` on the service host shows the machine names.
+- Git history that disagrees with the service is an error for a person to settle. An
+  edited or deleted `board-state` is put back by the next `save`.
+
+## Rebuild a lost service
+
+1. On any machine with the repository, run `board_git.py dump --source board-state
+   --output board.json`. If that branch is gone, use `--source checkpoint`.
+2. On the new host, run `restore board.json`, `enroll` every machine again, and start
+   the service. It refuses ordinary requests until step 4.
+3. On each machine, run `board_client.py ... recover`. This sends the operations that
+   machine was told about but that never reached Git.
+4. On the host, run `finish-restore PROJECT`. It lists any operation still missing and
+   stops, so check for a machine you forgot. `--accept-gaps` continues without them.
+
+Every claim made before the rebuild ends, and its owner must claim again. New IDs start
+above every number found in Git, in the log or in an earlier offer.
+
+For a faster restore, `backup FILE` makes a verified copy of the running database.
+Operations since that copy are not in it. The clients then report that the service is
+behind Git, and the steps above apply.
 
 ## Tests
 
