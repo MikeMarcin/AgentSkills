@@ -1,0 +1,15 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0213",
+    "ASK-0214",
+    "ASK-0215",
+    "ASK-0216",
+    "ASK-0217",
+    "ASK-0218"
+  ],
+  "reserve_for": "shadow-board-service",
+  "purpose": "",
+  "created": "2026-12-27T08:11:23.273666+00:00",
+  "base": "aea1581863bd485f97c5d440aac046a647770857"
+}
