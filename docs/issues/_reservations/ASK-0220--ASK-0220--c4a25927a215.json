@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0220"
+  ],
+  "reserve_for": "file-90b844439f4d4e5389f97334d47053a5",
+  "purpose": "[\"agent-skills\", null, \"28c5944ed4f4b39a27d0148aadea8919c9b4d917e41cb74734457c5f02c8f5d7\"]",
+  "created": "2026-12-27T21:56:29.519374+00:00",
+  "base": "fd6f967617b39d6013d1d0dae56c2c750f147b19"
+}
