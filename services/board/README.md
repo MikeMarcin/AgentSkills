@@ -4,14 +4,18 @@ Records what one fleet-wide board would decide, beside the Git boards that still
 every decision. Its answers grant nothing. The design, limits and proof required
 before any switch are in [RFC-ASK-0036](../../docs/rfcs/RFC-ASK-0036-shadow-board-service.md).
 
-**Current state:** everything here works locally, and the board commands call it for
-enrolled projects. Nothing is deployed, and no real project is enrolled.
+**Current state:** the board commands call it for enrolled projects. No real project is
+enrolled. [Running it on a NAS](deploy/README.md) covers the container, the owner's steps
+and the races between real machines.
 
 | Part | Role |
 |---|---|
 | `board_service/rules.py` | Decisions and comparison with Git. No I/O |
 | `board_service/store.py` | SQLite tables, one transaction per request |
 | `board_service/server.py` | HTTP on loopback only |
+| `board_service/backups.py` | One verified copy a day, and the way back to one |
+| [deploy](deploy/README.md) | Container, Tailscale node and the script the owner runs on the NAS |
+| `race/` | Races between real machines, and the rebuilds that follow |
 | [board_client.py](../../skills/implement-rfc/scripts/board_client.py) | Client shipped with `implement-rfc` |
 | [board_git.py](../../skills/implement-rfc/scripts/board_git.py) | Saves the board to the project's repository, and reads it back |
 | [board_shadow.py](../../skills/implement-rfc/scripts/board_shadow.py) | Hooks for the board commands, comparison with `main`, and the report |
@@ -28,8 +32,9 @@ python3 -m board_service --data DATA enroll laptop --project demo --seed --token
 python3 -m board_service --data DATA serve --port 8080
 ```
 
-`enroll` writes the token once and stores only its hash. `revoke laptop` stops it at
-once, including for a request already in progress.
+`enroll` writes the token once and stores only its hash. For a machine elsewhere, run
+`board_shadow.py token` on it and give the hash to `register`, so the token never travels.
+`revoke laptop` stops it at once, including for a request already in progress.
 
 ## How an operation works
 
@@ -139,9 +144,9 @@ projects during the shadow period.
 Every claim made before the rebuild ends, and its owner must claim again. New IDs start
 above every number found in Git, in the log or in an earlier offer.
 
-For a faster restore, `backup FILE` makes a verified copy of the running database.
-Operations since that copy are not in it. The clients then report that the service is
-behind Git, and the steps above apply.
+For a faster restore, `backup FILE` makes a verified copy of the running database, and
+`serve --backups DIRECTORY` makes one a day. With the service stopped, `restore-backup FILE`
+goes back to one. Operations since that copy are not in it, so continue at step 3 above.
 
 ## Tests
 

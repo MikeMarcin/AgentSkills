@@ -6,9 +6,11 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 from test_board_service import ROOT, SCRIPTS, STATUSES, Case
 
@@ -274,6 +276,18 @@ class Saving(GitCase):
         self.assertTrue(store.totals("m5", "demo")["unsaved"]["warning"])
 
 
+    @unittest.skipUnless(os.name == "posix", "a shell script stands in for Git")
+    def test_a_stuck_git_is_given_up_with_everything_it_started(self):
+        fake = self.base / "fake/git"
+        fake.parent.mkdir()
+        fake.write_text("#!/bin/sh\nsleep 40 &\nsleep 40\n")
+        fake.chmod(0o755)
+        began = time.monotonic()
+        with mock.patch.dict(os.environ, PATH=f"{fake.parent}:{os.environ['PATH']}"), self.assertRaises(subprocess.TimeoutExpired):
+            board_git.Repo(self.repos["m5"]).run("push", timeout=0.5)
+        self.assertLess(time.monotonic() - began, 15)
+
+
 class Checkpoints(GitCase):
     def checkpoint(self, commit="main"):
         return json.loads(git(self.remote, "show", f"{commit}:docs/issues/board-checkpoint.json"))
@@ -468,11 +482,12 @@ class Rebuilding(GitCase):
         """On a machine that has never seen the project, with a new service and new tokens."""
         self.stop()
         shutil.rmtree(self.data)
-        self.repos["spare"] = self.clone("spare" + source)
+        self.repos["spare"] = self.clone(f"spare-{source}-{len(self.repos)}")
         dump = self.base / (source + ".json")
+        dump.unlink(missing_ok=True)
         self.cli("board_git.py", "--repo-root", self.repos["spare"], "dump", "--source", source, "--output", dump)
-        self.data = self.base / ("data-" + source)
-        self.data.mkdir(mode=0o700)
+        self.data = Path(tempfile.mkdtemp(dir=self.base, prefix="data-"))
+        self.data.chmod(0o700)
         self.admin("restore", dump)
         self.store = Store(self.data / "board.sqlite")
         for machine in ("m5", "m4", "win"):
@@ -528,6 +543,13 @@ class Rebuilding(GitCase):
         saved = self.board("m5").save()
         self.board("m5").checkpoint(saved["commit"], push=True, requested=True)
         # The branch now starts at the checkpoint, and can itself be rebuilt from.
+        self.assertEqual(self.rebuild("board-state")["gaps"], [])
+
+    def test_a_second_loss_right_after_a_rebuild(self):
+        """The rebuild makes entries of its own. Someone besides the new service must hold them."""
+        self.work()
+        self.assertEqual(self.rebuild("board-state")["gaps"], [])
+        self.client("win").ask("reserve", "a" * 40, area="APP", count=1)
         self.assertEqual(self.rebuild("board-state")["gaps"], [])
 
     def test_receipts_go_only_when_git_covers_them(self):

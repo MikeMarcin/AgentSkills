@@ -103,10 +103,10 @@ def report_digest(report):
 class View:
     """What the rules may look up while deciding."""
 
-    def __init__(self, db, project, rivals):
+    def __init__(self, db, project, offered):
         self.db, self.project, self.epoch = db, project["name"], project["epoch"]
         self.deferring = json.loads(project["deferring"])
-        self.offered = {i for r in rivals for i in r["answer"].get("ids", [])}
+        self.offered = offered
 
     def next_number(self, area):
         row = self.db.execute("SELECT next FROM counters WHERE project=? AND area=?", (self.project, area)).fetchone()
@@ -184,6 +184,46 @@ class Store:
             for project in projects:
                 db.execute("INSERT INTO grants VALUES(?,?,?)", (machine, project, int(seed)))
         return token
+
+    def register(self, wanted):
+        """Add what is missing and return everything registered. Nothing is ever removed or replaced.
+
+        Each machine makes its own token and sends only the hash, so no token has to travel."""
+        rules.fields(wanted, ("projects", "machines"))
+        with self.write() as db:
+            for project in wanted["projects"]:
+                if not self._head(db, rules.text(project, rules.NAME, "project")):
+                    self._new_project(db, project)
+            for machine in wanted["machines"]:
+                rules.fields(machine, ("name", "token_sha256", "projects"), ("seed",))
+                name = rules.text(machine["name"], rules.NAME, "machine")
+                token = rules.text(machine["token_sha256"], rules.re.compile("[a-f0-9]{64}"), "token_sha256")
+                known = db.execute("SELECT * FROM machines WHERE name=?", (name,)).fetchone()
+                if known and (known["revoked"] or known["token_sha256"] != token):
+                    raise Conflict(f"{name} is revoked or has another token; register the machine under a new name")
+                if not known:
+                    db.execute("INSERT INTO machines(name, token_sha256) VALUES(?,?)", (name, token))
+                for project in machine["projects"]:
+                    if not self._head(db, project):
+                        raise rules.Invalid(f"unknown project {project}")
+                    db.execute("INSERT INTO grants VALUES(?,?,?) ON CONFLICT DO UPDATE SET seed=max(seed, excluded.seed)",
+                               (name, project, int(machine.get("seed") is True)))
+            return self._registered(db)
+
+    @staticmethod
+    def _registered(db):
+        machines = {r["name"]: dict(revoked=bool(r["revoked"]), projects=[
+            g["project"] for g in db.execute("SELECT project FROM grants WHERE machine=? ORDER BY project", (r["name"],))])
+            for r in db.execute("SELECT * FROM machines ORDER BY name").fetchall()}
+        return dict(projects=[r["name"] for r in db.execute("SELECT name FROM projects ORDER BY name")], machines=machines)
+
+    def reopen(self):
+        """After going back to a backup, accept nothing until the machines have sent what it lacks.
+
+        Without this, a claim made since the backup would be given out a second time."""
+        with self.write() as db:
+            db.execute("UPDATE projects SET recovering=1 WHERE baseline IS NOT NULL")
+            return self._registered(db)
 
     def revoke(self, machine):
         with self.write() as db:
@@ -372,17 +412,21 @@ class Store:
         return row
 
     @staticmethod
-    def _rivals(db, project, machine, ask, now):
-        """Unreported grants held by any other session. They stop counting after the hold."""
+    def _unreported(db, project, machine, ask, now):
+        """Grants still waiting for their report. They stop counting after the hold.
+
+        Only another session's grant can compete for a card. Numbers are different: one session
+        may reserve twice at once, so its own open offers count too."""
         rows = db.execute("SELECT * FROM operations WHERE project=? AND outcome IS NULL AND asked>? AND seq>? ORDER BY seq",
                           (project["name"], (now - rules.HOLD_SECONDS) * 1000, project["restored"])).fetchall()
-        rivals = []
+        rivals, offered = [], set()
         for row in rows:
             other, answer = json.loads(row["ask"]), json.loads(row["answer"])
+            offered |= set(answer.get("ids", []))
             same = (row["machine"], other["worktree"], other["session"]) == (machine, ask["worktree"], ask["session"])
             if answer["decision"] == "granted" and not same:
                 rivals.append(dict(seq=row["seq"], ask=other, answer=answer))
-        return rivals
+        return rivals, offered
 
     @staticmethod
     def _item(db, project, card):
@@ -406,7 +450,16 @@ class Store:
             # A replayed receipt is history. Ownership is always read fresh.
             current=self._current(db, project, row["card"]),
             # The client keeps these until Git holds them, so a lost service can be rebuilt.
-            entries=self._entries(db, project, dict.fromkeys((row["seq"], row["reported_seq"]))))
+            entries=self._entries(db, project, dict.fromkeys((*self._own(db, head), row["seq"], row["reported_seq"]))))
+
+    @staticmethod
+    def _own(db, head):
+        """Entries made on this host by a rebuild. No client sent them, so give them out until Git holds them."""
+        if head["restored"] <= head["saved"]:
+            return []
+        return [r["seq"] for r in db.execute("SELECT seq FROM log WHERE project=? AND seq>? AND seq<=? AND"
+                                             " json_extract(entry, '$.kind') IN ('restore', 'gap') ORDER BY seq",
+                                             (head["name"], head["saved"], head["restored"]))]
 
     def ask(self, machine, project, ask):
         rules.check_ask(ask)
@@ -418,9 +471,9 @@ class Store:
                 if prior["ask_sha256"] != ask_digest(ask):
                     raise Conflict("operation key reused")
                 return self._response(db, project, ask["key"], True)
-            rivals = self._rivals(db, head, machine, ask, self.clock())
+            rivals, offered = self._unreported(db, head, machine, ask, self.clock())
             card = self._item(db, project, ask["id"]) if "id" in ask else None
-            answer = rules.decide(ask, machine, card, rivals, View(db, head, rivals))
+            answer = rules.decide(ask, machine, card, rivals, View(db, head, offered))
             self._append(db, project, "ask", dict(ask=self._masked_ask(ask, names), answer=answer), {}, names)
             return self._response(db, project, ask["key"], False)
 
@@ -785,7 +838,7 @@ class Store:
                 rules.fields(item, ("entry", "chain"))
                 entry = rules.fields(item["entry"], ("seq", "at", "kind", "machine", "body", "effect"))
                 seq = rules.number(entry["seq"], 1, 2**53, "seq")
-                rules.one_of(entry["kind"], ("seed", "ask", "report", "reconcile", "settle"), "kind")
+                rules.one_of(entry["kind"], ("seed", "ask", "report", "reconcile", "settle", "restore", "gap"), "kind")
                 rules.text(item["chain"], rules.re.compile("[a-f0-9]{64}"), "chain")
                 known = db.execute("SELECT chain FROM log WHERE project=? AND seq=?", (project, seq)).fetchone()
                 if known:

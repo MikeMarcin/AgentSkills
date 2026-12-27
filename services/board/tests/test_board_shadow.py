@@ -1,5 +1,6 @@
 """The board commands with the service attached: same results, and nothing goes unnoticed."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -144,7 +145,12 @@ class SameResults(ShadowCase):
         git(root, "add", "staged.txt")
         run(board, "claim", "APP-0003", "--json")
         run(board, "validate", "--json")
-        text = json.dumps(seen).replace(str(root), "ROOT").replace(str(good), "GOOD").replace(str(bad), "BAD").replace(str(draft), "DRAFT")
+        text = json.dumps(seen)
+        for path, name in ((root, "ROOT"), (good, "GOOD"), (bad, "BAD"), (draft, "DRAFT")):
+            # A Windows path has its backslashes doubled by each level of JSON or quoting around it.
+            for level in (8, 4, 2, 1):
+                text = text.replace(str(path).replace("\\", "\\" * level), name)
+            text = text.replace(path.as_posix(), name)
 
         def plain(value):
             value = re.sub(r'--[0-9a-f]{12}\.json', "--UNIQUE.json", value)
@@ -448,6 +454,15 @@ class Noticing(ShadowCase):
 
 
 class Syncing(ShadowCase):
+    def test_a_machine_makes_its_token_once(self):
+        first, second = self.shadow("m5", "token"), self.shadow("m5", "token")
+        self.assertEqual(first, second)
+        path = self.home("m5") / "board/board.token"
+        self.assertEqual(first["token_sha256"], hashlib.sha256(path.read_text().strip().encode()).hexdigest())
+        self.assertNotIn(path.read_text().strip(), json.dumps(first))
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+
     def test_one_process_works_and_picks_up_what_arrives_meanwhile(self):
         self.attach("m5", save=True)
         jobs = [subprocess.Popen([sys.executable, "-B", service.SCRIPTS / "board_shadow.py", "--repo-root", self.repos["m5"], "sync"],
@@ -462,6 +477,20 @@ class Syncing(ShadowCase):
         self.assertEqual(self.shadow("m5", "sync")["result"], "another process is syncing")
         os.utime(state / "sync.lock", (time.time() - 3600,) * 2)
         self.assertIn("save", self.shadow("m5", "sync"))
+
+    def test_many_processes_can_share_one_state_folder(self):
+        """Windows refuses a file that another process is using. Nobody may fail or leave the lock behind."""
+        code = ("import sys, time; from pathlib import Path; sys.path.insert(0, sys.argv[1]);"
+                "import board_client as c, board_shadow as s; d = Path(sys.argv[2]); end = time.time() + 3\n"
+                "while time.time() < end:\n"
+                "    c.insist((d / 'sync.want').touch); c.save(d / 'x.json', {'n': 1}); assert c.read(d / 'x.json') == {'n': 1}\n"
+                "    with s.only_one(d) as mine:\n"
+                "        if mine: c.insist(lambda: (d / 'sync.want').unlink(missing_ok=True))\n")
+        shared = self.base / "shared"
+        shared.mkdir()
+        jobs = [subprocess.Popen([sys.executable, "-B", "-c", code, service.SCRIPTS, shared], stderr=subprocess.PIPE, text=True) for _ in range(6)]
+        self.assertEqual([j.communicate(timeout=60)[1] for j in jobs], [""] * 6)
+        self.assertFalse((shared / "sync.lock").exists())
 
     def test_failures_are_kept_for_the_report(self):
         shutil.move(self.remote, self.base / "gone.git")

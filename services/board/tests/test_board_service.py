@@ -1,5 +1,6 @@
 """The service and its clients as separate processes. Loopback and temporary files only."""
 from contextlib import closing
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -12,6 +13,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 
@@ -21,6 +23,7 @@ SCRIPTS = ROOT / "skills/implement-rfc/scripts"
 sys.path[:0] = [str(SERVICE), str(SCRIPTS)]
 
 from board_client import BoardClient  # noqa: E402
+from board_service import backups  # noqa: E402
 from board_service.store import Store  # noqa: E402
 
 COMMIT = "a" * 40
@@ -39,6 +42,8 @@ if kind == "claim":
     ask = client.ask("claim", "a" * 40, id=target, deps=[], **{"from": "Ready"})
 else:
     ask = client.ask("reserve", "a" * 40, area="APP", count=3)
+if ask["answer"] is None:  # Too slow under load. Repeating the question gives the original answer.
+    ask["answer"] = client.send("ask", ask["ask"])["answer"]
 print(json.dumps(ask))
 """
 
@@ -189,6 +194,9 @@ class Decisions(Case):
         first, second = reserve(a, 2), reserve(b)
         self.assertEqual(first["answer"]["ids"], ["APP-0006", "APP-0007"])
         self.assertEqual(second["answer"]["ids"], ["APP-0008"])
+        together = reserve(b)
+        self.assertEqual(together["answer"]["ids"], ["APP-0009"], "one session may reserve twice at once")
+        b.report(together, "failed", reason="dirty")
         a.report(first, "committed", commit=COMMIT, ids=first["answer"]["ids"])
         reused = b.report(second, "committed", commit=COMMIT, ids=["APP-0007"])
         self.assertEqual((reused["result"], reused["detail"]), ("conflict", "duplicate-id"))
@@ -345,6 +353,66 @@ class Access(Case):
         self.admin("enroll", "again", "--project", "demo", "--token-file", self.token("m5"), fail=True)
         self.admin("enroll", "m5", "--project", "demo", "--token-file", self.base / "unused", fail=True)
         self.assertFalse((self.base / "unused").exists())
+
+
+    def test_registering_by_hash(self):
+        secret = "T" * 43
+        wanted = dict(projects=["demo", "late"], machines=[dict(
+            name="desk", token_sha256=hashlib.sha256(secret.encode()).hexdigest(), projects=["late"])])
+        for _ in range(2):  # Repeating it changes nothing.
+            found = self.store.register(wanted)
+        self.assertEqual(found["machines"]["desk"], dict(revoked=False, projects=["late"]))
+        self.assertIn("late", found["projects"])
+        self.token("desk").write_text(secret)
+        self.assertEqual(self.code(self.client("desk"), "totals"), 404)
+        self.client("desk", project="late").send("totals")
+        wanted["machines"][0]["projects"] = ["demo"]
+        self.store.register(wanted)
+        self.client("desk").send("totals")
+        self.assertEqual(self.code(self.client("desk"), "seed", {"commit": COMMIT, "next": {}, "deferring": [], "items": []}), 404)
+        other = dict(projects=["sneaked-in"], machines=[dict(wanted["machines"][0], token_sha256="0" * 64)])
+        with self.assertRaises(ValueError):
+            self.store.register(other)
+        self.store.revoke("desk")
+        with self.assertRaises(ValueError):
+            self.store.register(wanted)
+        self.assertNotIn("sneaked-in", self.store.register(dict(projects=[], machines=[]))["projects"], "all or nothing")
+
+
+class Backups(Case):
+    def test_one_a_day_and_old_ones_go_last(self):
+        folder = self.base / "backups"
+        folder.mkdir()
+        (folder / "notes.txt").write_text("not a backup")
+        (folder / "partial.sqlite").write_text("left by a crash")
+        for day in ("2026-01-01", "2026-01-02", "2026-01-03", "2026-01-03"):
+            backups.daily(self.store, folder, 2, day)
+        kept = ["board-2026-01-02.sqlite", "board-2026-01-03.sqlite", "notes.txt"]
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), kept)
+        with mock.patch.object(self.store, "backup", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            backups.daily(self.store, folder, 1, "2026-01-04")
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), kept, "a failure removes nothing")
+
+    def test_going_back_cannot_give_a_card_out_twice(self):
+        a, b = self.client("m5"), self.client("m4")
+        copy = self.base / "copy.sqlite"
+        self.admin("backup", copy)
+        a.report(self.claim(a), "committed", commit=COMMIT)
+        self.stop()
+        self.admin("restore-backup", copy)
+        self.start(self.port)
+        self.assertIsNone(self.claim(b)["answer"], "it must not answer before the machines have caught it up")
+        self.assertEqual(len(list(self.data.glob("board.sqlite.replaced-*Z"))), 1)
+        for client in (a, b):
+            client.recover()
+        self.assertEqual(json.loads(self.admin("finish-restore", "demo").stdout)["gaps"], [])
+        self.assertEqual(self.claim(b)["answer"]["reason"], "already-claimed")
+
+    def test_a_damaged_backup_replaces_nothing(self):
+        copy = self.base / "copy.sqlite"
+        copy.write_bytes(b"SQLite format 3" + b"\0" * 5000)
+        self.admin("restore-backup", copy, fail=True)
+        self.client("m5").send("totals")
 
 
 class Hostile(BaseHTTPRequestHandler):

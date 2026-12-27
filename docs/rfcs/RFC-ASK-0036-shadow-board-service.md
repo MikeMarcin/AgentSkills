@@ -246,15 +246,14 @@ shadow beside the Git boards, and prove it before switching.
   and consistent checkpoints on `main`, daily and when a feature lands.
 - The machines doing board actions write that state to Git. The NAS holds no
   repository keys. This replaced a proposed Git writer on the NAS and closed D4.
+- **D3, what proves it works:** the gate below, on a shorter schedule than the 14 days
+  first proposed. The owner asked for a more aggressive schedule without naming a number.
+  Three days is the implementer's reading, and the owner can change it.
 
-**Open.** Each has a recommendation; none is approved.
+No decision is open.
 
-| Question | Recommendation | Blocks |
-|---|---|---|
-| D3. What proves it works? | See the gate below. | Step 5 |
-
-**Proposed gate (D3).** One unbroken window of at least 14 days covering at least 200
-real operations from at least three machines, with:
+**The gate (D3).** One unbroken window of at least 3 days covering at least 200 real
+operations from at least three machines, whichever takes longer, with:
 
 - zero wrong grants and zero wrong refusals
 - zero unseen operations after reconciliation
@@ -263,9 +262,13 @@ real operations from at least three machines, with:
 - both rebuilds without the NAS, its database or its backups (RFC-ASK-0036-AC07)
 - one export back to ordinary Git boards (RFC-ASK-0036-AC08)
 
-A behavior change to the service restarts the window. AgentSkills and
-BetterPullReview together made about 300 board commits in the past 14 days, so 200
-is reachable.
+Only the length changed. Zero unseen operations means every agent has to use the board
+commands during the window. Cards written by hand under an issued number count as
+imported, not unseen.
+
+A behavior change to the service restarts the window. The two busiest projects made about
+1,500 board changes in the 30 days before this was settled, or 150 in 3 days. The
+operation count will probably decide the length.
 
 ## Acceptance
 

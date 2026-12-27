@@ -1,0 +1,51 @@
+# The board service behind its own Tailscale node. It publishes no host port: the service
+# listens on loopback in the node's network namespace, and only Tailscale Serve reaches it.
+name: shadow-board
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.104.4@sha256:ed6480b33c6eb67c9cbd203ed42b9fb57e361986725b6856def71b7a3d9e276c
+    environment:
+      TS_HOSTNAME: ${BOARD_HOSTNAME:-shadow-board}
+      # Used once. deploy/nas.py clears it after the first login.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      # In userspace mode Tailscale would pass tailnet connections to any loopback port,
+      # which would expose the service beside Serve.
+      TS_USERSPACE: "false"
+      TS_ACCEPT_DNS: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./deploy/serve.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+
+  board:
+    build: .
+    image: shadow-board:local
+    pull_policy: build
+    init: true
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+    volumes:
+      - data:/data
+      - backups:/backups
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:
+  data:
+  backups:

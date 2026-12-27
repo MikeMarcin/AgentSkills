@@ -274,11 +274,11 @@
     },
     {
       "path": "scripts/board_client.py",
-      "sha256": "d3cf25172ddce1037659f6213d616840fd195c3e0485c9536fddbd5a75d27f3f"
+      "sha256": "8ee1a6d866af8cb65af702187abe8a349d8e36bba2e2d94678bd449d34a5338b"
     },
     {
       "path": "scripts/board_git.py",
-      "sha256": "57cef5690c6f053216e57fb8afb3abafcfbbce1a4e7ec68452c47e9c902d8420"
+      "sha256": "89e22009c2635f02b8036814e824d174844e8d9e383a8873dac306120802b6dc"
     },
     {
       "path": "scripts/board_model.py",
@@ -286,7 +286,7 @@
     },
     {
       "path": "scripts/board_shadow.py",
-      "sha256": "d572cd8eee173e4f50bbbf84c7aac3bc09b32bf90481c36119d2f2389a0d8ce9"
+      "sha256": "f0cb3145f02085d9a999ad1c0c73ae49e95d21a3a24a7170599d2c0274e158c5"
     },
     {
       "path": "scripts/codex_lane.py",
@@ -362,7 +362,7 @@
     },
     {
       "path": "scripts/project_config.py",
-      "sha256": "43fbe448e047b54be318d15db6571adf2201bc53b242737621959448eb316ac7"
+      "sha256": "c6feadddf806574af1f584429eaba146b4ffc9091f7d359f09aa34e0fe5aeb9c"
     },
     {
       "path": "scripts/qualification_guard.py",
@@ -725,6 +725,6 @@
       "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "890fa7c744147adc",
+  "portable_digest": "15343247a6f6bae6",
   "schema": "implement-rfc.portable-manifest.v1"
 }

@@ -8,10 +8,12 @@ here prints during a board command, changes its result, or raises into it.
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import sys
 import time
@@ -29,6 +31,18 @@ LOCK_SECONDS = 30 * 60
 
 def settings_path():
     return Path(os.environ.get(HOME_ENV) or "~/.implement-rfc").expanduser() / "board" / "settings.json"
+
+
+def token():
+    """The token never leaves this machine except as the credential in its own requests."""
+    path = settings_path().with_name("board.token")
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
+            stream.write(secrets.token_urlsafe(32) + "\n")
+    except FileExistsError:
+        pass
+    return dict(token_file=str(path), token_sha256=hashlib.sha256(path.read_text().strip().encode()).hexdigest())
 
 
 def enrolled(config):
@@ -261,37 +275,39 @@ def reconcile(tool):
 @contextmanager
 def only_one(state):
     """Yield True for one process per project. Others leave a note, which that one reads."""
+    from board_client import insist
     lock = state / "sync.lock"
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         if time.time() - lock.stat().st_mtime > LOCK_SECONDS:
-            lock.unlink(missing_ok=True)  # Its owner died.
+            insist(lambda: lock.unlink(missing_ok=True))  # Its owner died.
     except OSError:
         pass
     try:
-        os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        os.close(insist(lambda: os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)))
     except FileExistsError:
         yield False
         return
     try:
         yield True
     finally:
-        lock.unlink(missing_ok=True)
+        insist(lambda: lock.unlink(missing_ok=True))
 
 
 def sync(root, config):
     """Deliver, save, check a checkpoint and, once an hour, reconcile."""
+    from board_client import insist
     client, chosen = connect(root, config), enrolled(config)
     want = client.state / "sync.want"
     client.state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    want.touch()
+    insist(want.touch)
     result = None
     while want.exists():
         with only_one(client.state) as mine:
             if not mine:
                 return dict(result="another process is syncing")
             while want.exists():
-                want.unlink(missing_ok=True)
+                insist(lambda: want.unlink(missing_ok=True))
                 result = sync_once(root, config, client, chosen)
     return result
 
@@ -320,8 +336,9 @@ def sync_once(root, config, client, chosen):
 
 
 def read_json(path):
+    from board_client import read
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return read(path)
     except (OSError, ValueError):
         return {}
 
@@ -374,6 +391,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("sync", help="deliver saved reports and save to Git now")
     commands.add_parser("reconcile", help="compare the service with main now")
+    commands.add_parser("token", help="make this machine's token once, and print the hash its owner registers on the service")
     commands.add_parser("enroll", help="upload main's board as the starting point, once per project")
     summary = commands.add_parser("report", help="show totals and open items for this machine's projects")
     summary.add_argument("--project")
@@ -394,6 +412,9 @@ def main():
                     values.append(dict(project=project, error=str(error)))
             print(json.dumps(values) if args.json else "\n".join(map(show, values)))
             return int(any("error" in v for v in values))
+        if args.command == "token":
+            print(json.dumps(token()))
+            return 0
         context = project_config.resolve_context(repo_root=args.repo_root)
         if context.mode != "project" or enrolled(context.config) is None:
             raise ValueError("this project is not enrolled on this machine")

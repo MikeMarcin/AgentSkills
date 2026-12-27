@@ -241,7 +241,8 @@ def _git(root: Path, *args: str) -> str | None:
 
 
 def _origin_name(origin: str) -> str:
-    return origin.rstrip("/").removesuffix(".git").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+    # A local remote on Windows uses backslashes.
+    return origin.replace("\\", "/").rstrip("/").removesuffix(".git").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
 
 
 def resolve_context(*, repo_root: Path | str | None = None,

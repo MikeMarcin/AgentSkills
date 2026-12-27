@@ -61,6 +61,17 @@ def day(milliseconds):
     return datetime.fromtimestamp(milliseconds / 1000, timezone.utc).date()
 
 
+def stop(process):
+    """End Git and what it started. A helper left behind would hold the pipes, and its caller, forever."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+    process.kill()
+    try:
+        process.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass  # Its pipes are abandoned, not waited for.
+
+
 class Repo:
     """Git plumbing against one repository and one remote."""
 
@@ -71,10 +82,16 @@ class Repo:
 
     def run(self, *args, data=None, timeout=120):
         # Hooks stay on: they are the owner's rules for what may leave this machine.
-        return subprocess.run(["git", "-C", str(self.root), "-c", "gc.auto=0", "-c", "maintenance.auto=false", *args],
-                              env=dict(project_config.git_environment(), GIT_TERMINAL_PROMPT="0"),
-                              capture_output=True, timeout=timeout,
-                              **(dict(input=data) if data is not None else dict(stdin=subprocess.DEVNULL)))
+        command = ["git", "-C", str(self.root), "-c", "gc.auto=0", "-c", "maintenance.auto=false", *args]
+        process = subprocess.Popen(command, env=dict(project_config.git_environment(), GIT_TERMINAL_PROMPT="0"),
+                                   stdin=subprocess.DEVNULL if data is None else subprocess.PIPE,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            output, error = process.communicate(data, timeout)
+        except BaseException:
+            stop(process)
+            raise
+        return subprocess.CompletedProcess(command, process.returncode, output, error)
 
     def git(self, *args, data=None, timeout=120):
         result = self.run(*args, data=data, timeout=timeout)
@@ -524,7 +541,7 @@ class Board:
         held = {e["chain"] for e in self.log(checkpoint["state_commit"])}
         for path, entries in self.client.kept().items():
             if path.parent.name == "receipts" and entries and all(e["chain"] in held for e in entries):
-                path.unlink(missing_ok=True)
+                board_client.insist(lambda: path.unlink(missing_ok=True))
 
     # Reading without the service.
 

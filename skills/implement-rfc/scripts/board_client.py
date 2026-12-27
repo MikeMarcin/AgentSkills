@@ -35,6 +35,16 @@ def alias(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:16]
 
 
+def insist(work):
+    """Windows refuses a file for a moment while another process uses or deletes it. Try again."""
+    for _ in range(40 if os.name == "nt" else 0):
+        try:
+            return work()
+        except PermissionError:
+            time.sleep(0.01)
+    return work()
+
+
 def save(path, value):
     """Replace a private file completely or not at all."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -44,10 +54,14 @@ def save(path, value):
             json.dump(value, stream, sort_keys=True)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(name, path)
+        insist(lambda: os.replace(name, path))
     except BaseException:
         Path(name).unlink(missing_ok=True)
         raise
+
+
+def read(path):
+    return json.loads(insist(lambda: path.read_text(encoding="utf-8")))
 
 
 def within(seconds, work):
@@ -118,7 +132,7 @@ class BoardClient:
             body = dict(key=key, action=action, base=base, worktree=self.worktree, session=self.session, **fields)
             # Work done under a claim names the epoch of that claim. Taking the claim again does not.
             if fields.get("from") == "In Progress" != fields.get("to") and self.claim_file(fields["id"]).exists():
-                body["epoch"] = json.loads(self.claim_file(fields["id"]).read_text(encoding="utf-8"))["epoch"]
+                body["epoch"] = read(self.claim_file(fields["id"]))["epoch"]
             save(self.pending(key), dict(ask=body))
             reply = self.exchange("ask", body, ASK_SECONDS)
             handle = dict(ask=body, answer=reply and reply.get("answer"))
@@ -156,12 +170,12 @@ class BoardClient:
         reply = within(seconds, work)
         if reply and "refused" in reply:
             save(self.state / "refused" / (key + ".json"), dict(entry, status=reply["refused"]))
-            self.pending(key).unlink(missing_ok=True)
+            insist(lambda: self.pending(key).unlink(missing_ok=True))
         elif reply:
             # The receipt stays until Git holds the operation, so a lost service can be rebuilt.
             save(self.state / "receipts" / (key + ".json"), dict(entry, receipt=reply))
             self.remember_claim(entry, reply)
-            self.pending(key).unlink(missing_ok=True)
+            insist(lambda: self.pending(key).unlink(missing_ok=True))
         return reply
 
     def claim_file(self, card):
@@ -176,7 +190,7 @@ class BoardClient:
             epoch = entry.get("epoch", reply["epoch"]) if reply["replayed"] else reply["epoch"]
             save(self.claim_file(ask["id"]), dict(epoch=epoch))
         else:
-            self.claim_file(ask["id"]).unlink(missing_ok=True)
+            insist(lambda: self.claim_file(ask["id"]).unlink(missing_ok=True))
 
     def seed(self, baseline):
         reply = self.send("seed", baseline)
@@ -188,7 +202,7 @@ class BoardClient:
         found = {}
         for path in sorted([*(self.state / "receipts").glob("*.json"), *(self.state / "pending").glob("*.json")]):
             try:
-                value = json.loads(path.read_text(encoding="utf-8"))
+                value = read(path)
                 found[path] = value.get("entries", []) + value.get("receipt", {}).get("entries", [])
             except (OSError, ValueError):
                 continue  # Delivered and moved by another process.
@@ -208,7 +222,7 @@ class BoardClient:
         waiting = []
         for path in (self.state / "pending").glob("*.json"):
             try:
-                entry = json.loads(path.read_text(encoding="utf-8"))
+                entry = read(path)
                 if KEY.fullmatch(path.stem) and "report" in entry:
                     waiting.append((path.stat().st_mtime, path.stem, entry))
             except (OSError, ValueError):
