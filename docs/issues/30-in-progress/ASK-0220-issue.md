@@ -16,8 +16,8 @@ schemas, validation, project discovery, tracker operations, continuation and evi
 handling. That code still ships inside `implement-rfc`, and the shadow board's client was
 added there too. The owner expected to find it in the library.
 
-Moving the board client changes what the machines run, so the shadow window of ASK-0217
-restarts when they have the new version. The owner chose this while the window was new.
+The owner asked for the move at once, accepting that a changed board client would restart
+the shadow window of ASK-0217. The decision below avoids that.
 
 ## Scope
 
@@ -30,8 +30,7 @@ restarts when they have the new version. The owner chose this while the window w
 - The library has no user command. `.mask/skill-config/implement-rfc/`, the existing schema
   IDs and the private board settings stay where they are.
 
-The machines and projects already in the shadow window are upgraded as part of ASK-0217.
-Other projects need their own approval.
+Upgrading any project or machine is not part of this card.
 
 ## Decision, 2026-12-27
 
