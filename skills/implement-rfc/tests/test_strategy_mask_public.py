@@ -41,12 +41,14 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 script=root/'.agents/skills/implement-rfc/scripts/workflow_preflight.py'
                 self.assertTrue(script.is_file())
                 before=(base/'machine/state.json').read_bytes()
-                for strategy in ('direct','native','coordinator-implementer'):
+                for strategy in ('direct','native','threaded','coordinator-implementer'):
                     done=subprocess.run([sys.executable,'-B',str(script),'--repo-root',str(root),'--mask',os.environ['MASK_TEST_PROGRAM'],
                                          '--strategy',strategy,'--json'],env=env,capture_output=True,text=True)
                     self.assertEqual(done.returncode,0,done.stdout+done.stderr)
                     result=json.loads(done.stdout)
                     self.assertEqual((result['state'], result['host_load']), ('ready', 'not_verified'))
+                    if strategy == 'threaded':
+                        self.assertEqual(result['host_dispatch']['tool'], 't3 thread start')
                     if strategy == 'coordinator-implementer':
                         roles = {(row['agent'], row['name']): row for row in result['roles']}
                         self.assertEqual(set(roles), {('codex', 'sdd-implementer'),

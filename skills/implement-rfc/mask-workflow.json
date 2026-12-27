@@ -359,6 +359,9 @@
             "claude/sdd-implementer",
             "gemini/sdd-implementer"
           ]
+        },
+        "threaded": {
+          "native_roles": []
         }
       }
     }
@@ -379,6 +382,9 @@
         "claude/sdd-implementer",
         "gemini/sdd-implementer"
       ]
+    },
+    "threaded": {
+      "native_roles": []
     }
   }
 }

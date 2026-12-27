@@ -99,6 +99,24 @@
         "claude": "unverified",
         "gemini": "unverified"
       }
+    },
+    {
+      "id": "threaded",
+      "revision": "1",
+      "common_contract": "implement-rfc.engineering.v1",
+      "entrypoint": "references/strategies/threaded.md",
+      "requirement_profile": "threaded",
+      "owners": {
+        "engineering": "coordinator",
+        "bookkeeping": "coordinator",
+        "product_edits": "thread-worker"
+      },
+      "delegation": "recipe",
+      "required_routes": [],
+      "hosts": {
+        "codex": "t3-unverified",
+        "claude": "t3-unverified"
+      }
     }
   ],
   "presets": [

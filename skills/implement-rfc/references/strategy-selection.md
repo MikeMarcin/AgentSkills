@@ -7,6 +7,11 @@ a saved `--preserved FILE`, an explicitly configured `--preference NAME`, then
 each milestone and post-review engineering round. The coordinator has its
 own session route.
 
+Explicit `--strategy threaded` selects the experimental project-board
+coordinator with one independent T3 thread and worktree per eligible card.
+It requires separate launch authority. A safety restriction stops all
+dispatch pending human review. Never retry or reroute denied work.
+
 Keep topology separate from provider routes (`--routing FILE`), storage
 (`workflow_preflight.py --mode project|personal`) and the older command
 runner's direct/runner setting. Use the package catalog for supported recipes
