@@ -18,7 +18,7 @@ def main():
     source = Path(__file__).resolve().parents[1]
     entry = args.mask_program.resolve() / 'mask.py'
     motion = ('acquire-animation', 'refine-animation')
-    skills = motion + ('manage-agent-skills', 'trellis-image-to-3d', 'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
+    skills = motion + ('icon-design', 'manage-agent-skills', 'trellis-image-to-3d', 'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
     if not entry.is_file():
         parser.error('Select the ManageAgentSkills checkout containing mask.py.')
 
@@ -52,7 +52,7 @@ def main():
         mask('tap', 'fetch', 'agentskills')
         catalog = {row['id'] for row in mask('search')['data']['skills']}
         assert set(skills) <= catalog, catalog
-        for name in motion:
+        for name in (*motion, 'icon-design'):
             mask('skill', 'validate', name)
         for consumer in (project, second):
             preview = mask('install', *skills, '--project', consumer, '--dry-run')
@@ -66,6 +66,16 @@ def main():
                                  '--skills', str(project / '.agents/skills')], cwd=unrelated,
                                 env=environment, check=True, stdout=subprocess.PIPE, text=True)
         print('Installed animation course', json.loads(course.stdout)['package_sha256'])
+        for consumer in (project, second):
+            package = consumer / '.agents/skills/icon-design'
+            (consumer / 'beacon.svg').write_bytes((package / 'assets/beacon.svg').read_bytes())
+            recipe = consumer / 'icon-design.json'
+            recipe.write_text(json.dumps({'source': 'beacon.svg', 'icns': 'beacon.icns'}))
+            for flags in ([], ['--check']):
+                subprocess.run([sys.executable, '-B', package / 'scripts/icons.py', recipe, *flags],
+                               cwd=unrelated, env=environment, check=True)
+            assert (consumer / 'beacon.icns').read_bytes().startswith(b'icns')
+            assert not (unrelated / 'beacon.icns').exists()
         scripts = (
             project / '.agents/skills/trellis-image-to-3d/tests/test_trellis_client.py',
             project / '.claude/skills/concept-art-approval-pipeline/scripts/test_build_art_review.py',

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Beacon</title>
+  <desc id="desc">Two radio waves fan out above a bright transmitting dot.</desc>
+  <defs>
+    <linearGradient id="tile" x2=".85" y2="1">
+      <stop stop-color="#0b1837"/>
+      <stop offset="1" stop-color="#060317"/>
+    </linearGradient>
+    <linearGradient id="signal" gradientUnits="userSpaceOnUse" x1="230" y1="290" x2="780" y2="680">
+      <stop stop-color="#38f5ff"/>
+      <stop offset=".38" stop-color="#168bff"/>
+      <stop offset=".72" stop-color="#913bff"/>
+      <stop offset="1" stop-color="#ff40c9"/>
+    </linearGradient>
+    <filter id="bloom" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="32"/>
+    </filter>
+    <clipPath id="bounds"><rect x="88" y="88" width="848" height="848" rx="196"/></clipPath>
+    <g id="mark" fill="none" stroke="url(#signal)" stroke-width="80" stroke-linecap="round">
+      <path d="M230 400 Q512 134 794 400"/>
+      <path d="M354 536 Q512 386 670 536"/>
+      <circle cx="512" cy="675" r="82" fill="url(#signal)" stroke="none"/>
+    </g>
+  </defs>
+  <g clip-path="url(#bounds)">
+    <rect width="1024" height="1024" fill="url(#tile)"/>
+    <use xlink:href="#mark" filter="url(#bloom)" opacity=".6"/>
+    <use xlink:href="#mark"/>
+  </g>
+</svg>

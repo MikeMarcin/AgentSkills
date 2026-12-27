@@ -72,6 +72,7 @@ def main():
         ('wizard', 'tests', 'test_*.py'),
         ('trellis-image-to-3d', 'tests', 'test_*.py'),
         ('sprite-sheet-animation-updater', 'tests', 'test_*.py'),
+        ('icon-design', 'tests', 'test_*.py'),
         ('clang-split-refactor', 'tests', 'test_*.py'),
         ('cpp-architecture-rules', 'tests', 'test_*.py'),
         ('disk-hygiene', 'tests', 'test_*.py'),
