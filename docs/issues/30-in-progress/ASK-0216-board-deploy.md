@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0216"
 title: "Run the service on the NAS and race real machines"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0036"]
 depends_on: ["ASK-0214", "ASK-0215"]
 metadata: {"covers":["RFC-ASK-0036-AC04", "RFC-ASK-0036-AC06", "RFC-ASK-0036-AC07"]}
