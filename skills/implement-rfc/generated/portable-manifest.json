@@ -273,6 +273,10 @@
       "sha256": "869a86fa80e81b1512cb32e593d0db23a9e72215a8189827df6abd221bda03b5"
     },
     {
+      "path": "scripts/board_client.py",
+      "sha256": "9fad4dc5fb996bcd2be1359d77dcf26dad65a80eb2c2934d12ea91c83afc38fa"
+    },
+    {
       "path": "scripts/board_model.py",
       "sha256": "44870e012659df9de36ded82a3729d08d67a2432fbe14420aab4bc5034f0aaa6"
     },
@@ -713,6 +717,6 @@
       "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
     }
   ],
-  "portable_digest": "6294aff74fe87106",
+  "portable_digest": "1753bd354eb52e78",
   "schema": "implement-rfc.portable-manifest.v1"
 }

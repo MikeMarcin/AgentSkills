@@ -88,6 +88,7 @@ Every operation gets exactly one result:
 | Wrong grant | The service allowed something invalid, or missed a duplicate | Yes |
 | Unseen | Git changed and the service was never told | Yes, coverage gap |
 | Unavailable | No answer in time | Yes, availability |
+| Not carried out | The command failed for a local reason, such as uncommitted edits | No, there is nothing to compare |
 
 Differing ID numbers alone are not a disagreement if the service knew of an
 unpushed reservation elsewhere. A person confirms each conflict, wrong refusal and
