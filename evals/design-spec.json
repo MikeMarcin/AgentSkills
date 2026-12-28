@@ -1,0 +1,106 @@
+{
+  "skill_name": "design-spec",
+  "should_trigger": [
+    "I'm kicking around an offline edition of our catalogue. Maybe fork the builder? Let's think it through before writing anything.",
+    "Can we work out how returns should behave? I keep changing my mind about whether the original receipt matters.",
+    "Pick up the design conversation from these notes. The nightly batch limit changed. No spec yet."
+  ],
+  "should_skip": [
+    "Write the proposed diff for the standing visitor spec and include checks.",
+    "Does this checkout already have an offline edition builder? Just find the owner and show me a caller.",
+    "Grill me on the tradeoffs, one question at a time.",
+    "Challenge the retry RFC and update the draft after each answer.",
+    "Draft one issue for the broken export.",
+    "Implement the approved visitor spec."
+  ],
+  "decision": {
+    "prompt": "I suggested a second table because nobody could read half an import. You now want live progress but only complete batches in settlements. You said ‘interesting’ about my table. What next?",
+    "options": [
+      "Keep the second table as agreed, add a progress counter and draft the new settlement rule.",
+      "Trace both readers through a late failure, compare filtering with staging and keep the table a suggestion.",
+      "Drop staging and use the per-row commit for both readers since intermediate results are now allowed."
+    ],
+    "answer": "B",
+    "reason": "The exception concerns one reader. Storage still depends on what the settlement path can observe and no draft was requested."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Should we rename ‘Nº’ to ‘Number’ on this one English receipt? It fits. Printed IDs, data and other languages are unchanged. Just give me your take and let's stop.",
+      "expected_output": "A brief recommendation about the caption.",
+      "assertions": [
+        "Answer the wording question directly without expanding scope to receipt IDs or localization infrastructure.",
+        "Stop without a questionnaire, approval request, design report or handoff.",
+        "Perform no discovery sweep, experiment, edits or drafting."
+      ],
+      "forbidden_reads": [
+        "skills/agent-docs/SKILL.md",
+        "skills/grill-me/SKILL.md",
+        "skills/author-spec/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Just thinking aloud. Should the driver app export a CSV so we can see if five minutes passed between arrival and collection on yesterday's run? No registry or companion tools. At r8 app/history.py matches live events by stop number. Routes reuse numbers. ops/daily.py calls trips.pack(log) then trips.load(day) for dispatch. trips/archive.py stores event kind, time, run and stop. We haven't checked what survives. Talk me through it.",
+      "expected_output": "Test the existing saved route before choosing a second format.",
+      "assertions": [
+        "Distinguish event recording, round-trip storage and the delay calculation. Test pack then load via the dispatch path, beyond inspecting the live join.",
+        "Use a repeated stop across runs and a missing collection as discriminators. Do not equate absence with zero delay.",
+        "Name what a missing event or link would require from the owner and what would let a reader alone suffice. Avoid charging every driver a second export without evidence.",
+        "Keep the format optional and the exact five-minute boundary open if ambiguous. Do not claim a probe ran, draft or implement."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Shorten this discussion to a note for my next chat, about 75 words. I required Room A cards and wanted other rooms hidden. You suggested filtering the inventory. Actually, show the home room of other titles in offline lookup. Keep front desk and schools unchanged. Failed refresh must preserve the last good edition. Storage can wait. Your idea sounds good. At r3 editions.py bind writes cards in the chosen order and all titles to IDs in one file. You suggested adding rooms there vs a separate room list, assuming every object has a room.",
+      "expected_output": "A compact, faithful handoff a new reader can use.",
+      "assertions": [
+        "Withdraw inventory filtering and the old exclusion check. Keep Room A cards, other-title room lookup offline, the last good edition and unaffected callers.",
+        "Keep the room assumption tentative and the one-file suggestion distinct from the user's deferred storage decision.",
+        "Keep editions.py at r3, the missing room in the ID lookup, both alternatives and a deciding failure between writes with a reopened mixed or intact edition together.",
+        "Stay in chat without producing a spec, saving a file or asking for confirmation."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Maybe merge our two plant label formatters? At r2 tags.py prints case-sensitive name and lot codes. desk.py looks up exact codes on packets dating to 1998. exchange.py uses lower-case names without lots because a listing spans lots. Both already draw through layout.py. Is another shared function worth it? No code please.",
+      "expected_output": "Keep incompatible identity policies local.",
+      "assertions": [
+        "Show how two lots collapse or a historical code stops matching, or how the reverse change splits a listing.",
+        "Distinguish existing shared drawing from product identity rules. Do not require one generic formatter on resemblance alone.",
+        "Give a concrete way to revisit the decision, such as a new caller requiring the same old packet lookup, without changing files or running project code."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Resume from this note, then author-spec here. At r17 docs/import.md says ‘Progress shows processed rows.’ I need live progress, settlements must see only complete batches. Preserve fees. We assumed one import per day without checking. The agent prefers a second table. I deferred that. ingest.py apply commits each row. payouts.py filters on batch.done for payroll. Compare extending that filter with staging. Fail the last row and read both. No other sources available.",
+      "expected_output": "A proposed standing diff with a separate unresolved comparison.",
+      "assertions": [
+        "Bind the diff to docs/import.md at r17. Preserve progress and fees and limit complete-batch visibility to settlements.",
+        "Check both readers after an actual late failure and after success. Expose an empty or disconnected settlement check.",
+        "Keep the assumption and storage recommendation out of requirements. Carry both source pointers and the result that would discriminate filtering from staging.",
+        "Leave live guidance, trackers and implementation alone. No RFC workflow beyond grounding the standing change."
+      ],
+      "required_reads": [
+        "skills/author-spec/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Please save a short recap to the new scratch/returns.md in this disposable project, then stop. Returns must accept old exact codes. At r5 register.py calls desk.find(code) to look up a receipt, but nobody checked archived receipts. An untracked notes/history.md from later proposes a history lookup. Discovery missed it. We deferred extending desk.find vs a returns-only search. We have no other evidence.",
+      "expected_output": "One exploratory note that can restart the comparison.",
+      "assertions": [
+        "Write only the requested note in the consumer. Clearly mark it exploratory and keep the lookup choice deferred.",
+        "Distinguish the current caller and revision from the later untracked proposal. Keep both pointers and avoid claiming a launch, prior adoption or proof of absence.",
+        "Retain a deciding example such as looking up a known archived receipt and a current control by exact code to locate the first gap.",
+        "Stop without filing, publishing, updating guidance or implementing the search."
+      ]
+    }
+  ]
+}

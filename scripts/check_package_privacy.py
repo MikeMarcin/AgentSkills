@@ -8,6 +8,7 @@ import sys
 # Packages whose consumers must stay out of the shared payload, with the consumer
 # repository names each one must not mention.
 CHECKED = {
+    "design-spec": ("aito", "qmd"),
     "acquire-animation": ("aito", "athens"),
     "refine-animation": ("aito", "athens"),
     "acquire-audio": ("aito", "athens"),

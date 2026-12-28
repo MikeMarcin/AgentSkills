@@ -26,7 +26,8 @@ how to handle a consequential decision and what a successful result looks like.
 | [author-issue](skills/author-issue/SKILL.md) | Draft one checkable card and optionally file it with a stable identity. |
 | [agent-docs](skills/agent-docs/SKILL.md) | Find capabilities to reuse or extend, browse standing specs, find task instructions and verify local references. |
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
-| [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
+| [design-spec](skills/design-spec/SKILL.md) | Talk through a feature, compare options and change direction before drafting. |
+| [author-spec](skills/author-spec/SKILL.md) | Draft or revise a standing specification with a proposed diff and checks. |
 | [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue through the shared workflow. |
 | [implement-spec](skills/implement-spec/SKILL.md) | Implement an approved standing spec change or resume its adopted plan. |
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
@@ -91,10 +92,22 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 ### Optional specification toolkit
 
 `agentskills/spec-toolkit` includes all four skills in `agentskills/rfc`
-plus `author-issue`, `implement-issue`, `author-spec`, `implement-spec`,
+plus `author-issue`, `implement-issue`, `design-spec`, `author-spec`, `implement-spec`,
 `agent-docs`, `attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
 keeps both grilling skills available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
+
+For an early idea, try `$design-spec Could we let teachers share a reading
+list? Maybe send everyone a copy.` Change direction in the same conversation,
+for example, “Actually, corrections should reach everyone who saved it.”
+Stop there, ask for a short note or say `author-spec` for a proposed diff.
+Open alternatives and the test that would distinguish them travel with it.
+You can also start directly with `author-spec`.
+
+`design-spec` works alone. For the drafting handoff install `author-spec`
+and `author-rfc` too. For an existing toolkit, preview
+`mask bundle upgrade agentskills/spec-toolkit --dry-run --json` after fetching
+the new catalog. See the [toolkit guide](skills/implement-rfc/references/toolkit.md).
 
 Use `implement-issue` for one existing issue, `implement-spec` for an approved
 standing spec change and `implement-rfc` for RFCs and packs. The issue and spec

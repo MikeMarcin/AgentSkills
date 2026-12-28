@@ -16,6 +16,7 @@ RFC = "agentskills/rfc"
 CORES = [
     "author-issue",
     "author-rfc",
+    "design-spec",
     "implement-rfc",
     "agent-docs",
     "attended-review",
@@ -170,16 +171,18 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         assert {p.name for p in links.iterdir()} == rfc_bindings
         assert cli(root, "status", "--check")["healthy"]
     expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue"])
-    assert {b["id"] for b in bundle["bindings"]} == expected and len(expected) == 11
+    assert {b["id"] for b in bundle["bindings"]} == expected
+    assert len(bundle["bindings"]) == len(expected)
 
     if upgrade_toolkit:
-        assert expected - previous_bindings <= {"implement-issue"}
+        assert expected - previous_bindings <= {"implement-issue", "design-spec"}
         assert previous_bindings - expected == retired
         apply(previous_toolkit, "bundle", "upgrade", BUNDLE, removed=retired)
         toolkit_links = previous_toolkit / ".agents/skills"
         assert cli(previous_toolkit, "status", "--check")["healthy"]
         assert {p.name for p in toolkit_links.iterdir()} == expected
         check_installed(toolkit_links / "implement-issue")
+        check_installed(toolkit_links / "design-spec")
         print("upgraded previous toolkit", rfc_revision, "to", revision, flush=True)
 
         # Add just the entry point alongside the older installed workflow.
@@ -233,7 +236,11 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
 
     for name in CORES:
         root = base / name
-        init_repo(root, token="demo")
+        if name == "design-spec":
+            root.mkdir()
+            git(root, "init", "-b", "main")
+        else:
+            init_repo(root, token="demo")
         cli(root, "list")
         apply(root, "install", "agentskills/" + name)
         links = root / ".agents/skills"
@@ -255,6 +262,18 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
             assert "rfcs: []" in (root / "draft.md").read_text()
         elif name == "author-rfc":
             check_installed(skill, "assets/rfc.template.md", "references/artifact-contract.md")
+        elif name == "design-spec":
+            check_installed(skill)
+            assert cli(root, "status", "--check")["healthy"]
+            original = skill.resolve()
+            apply(root, "install", "agentskills/author-spec", "agentskills/author-rfc", removed=())
+            assert {p.name for p in links.iterdir()} == {name, "author-spec", "author-rfc"}
+            assert skill.resolve() == original
+            for companion in ("author-spec", "author-rfc"):
+                check_installed(links / companion)
+            assert cli(root, "status", "--check")["healthy"]
+            assert not (root / ".agent-docs.json").exists()
+            assert not (root / ".mask/skill-config").exists()
         elif name == "implement-rfc":
             invoke(
                 root,

@@ -66,6 +66,20 @@
       "forbidden_reads": [
         "skills/implement-rfc/references/import.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Write one draft at ./drafts/return.md. A return must match the original lot on a scanned packet. At r3 till.py calls stock.find(code) for new packets. We don't know if it handles old labels. I deferred extending that lookup vs a local reader. The agent suggested a local reader. Leave the tracker alone.",
+      "expected_output": "One issue that preserves the unresolved design in the saved card.",
+      "assertions": [
+        "Inspect the saved card for a lot-matching outcome and the till.py source at r3.",
+        "Retain both options and the uncertainty about old labels in the card itself. Do not require a local reader.",
+        "Check an old packet with a known lot through the existing lookup and explain what failure would change the design. Leave the board untouched."
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ]
     }
   ]
 }

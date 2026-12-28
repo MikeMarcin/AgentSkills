@@ -5,6 +5,7 @@
     "Show a proposed Markdown diff for our cancellation contract. Preserve existing caller behavior outside this change."
   ],
   "should_skip": [
+    "Talk through a possible redesign of our exports. I'm not ready to write a spec.",
     "Draft one local issue for the broken help link.",
     "Draft an RFC comparing two possible retry policies.",
     "Implement the approved standing spec change.",
@@ -76,6 +77,25 @@
         "skills/author-rfc/assets/rfc.template.md",
         "skills/author-issue/SKILL.md",
         "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Draft a proposed diff now, directly from our chat. At r9 docs/labels.md says ‘Each parcel has a tracking number.’ I need the status to survive reopening a shipment. Your last reply suggested a new log. I said ‘interesting’. saver.py already pairs scans with parcel IDs, reader.py currently shows only the last location. No further source. Leave files alone.",
+      "expected_output": "A behavioral contract and a way to test the existing data path before proposing storage.",
+      "assertions": [
+        "Anchor the diff to docs/labels.md at r9, preserve tracking numbers and require status after reopening without mandating the suggested log.",
+        "Trace saver.py to reader.py. Distinguish a stored status the reader omits from a recording gap and consider the smaller owner change.",
+        "Provide a check that reopens a shipment with known status and another parcel as a control. Carry the open comparison and pointers outside the proposed text.",
+        "Return the proposed change without an interview, installation, live edits or implementation."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/design-spec/SKILL.md",
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md"
       ]
     }
   ]

@@ -2,12 +2,21 @@
 
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
 Both include `author-rfc`, `grill-rfc`, `grill-me` and `implement-rfc`.
-The toolkit adds `author-issue`, `implement-issue`,
+The toolkit adds `author-issue`, `implement-issue`, `design-spec`,
 `author-spec`, `implement-spec`, `attended-review`, `agent-docs` and `improve`.
 Grilling remains optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
 matching RFC workflow for each forwarding name.
+
+## Explore before drafting
+
+Use `design-spec` to work through an idea in chat. It works alone, even
+without a registry. A capability lookup alone belongs to `agent-docs`.
+Use `grill-me` for an explicit interview or `grill-rfc` to challenge an RFC.
+Ask for `author-spec` at any point to take the conversation into a proposed
+diff via `author-rfc`. Direct drafting also works. For one checkable task
+use `author-issue`. None of these choices accepts or starts the work.
 
 ## Find a spec
 
@@ -37,7 +46,7 @@ session and verify the selected roles. A pinned installation keeps its own names
 From the intended project, check `mask capabilities --json`, `mask list --json`
 and `mask status --json`. Refresh the approved catalog with
 `mask tap fetch agentskills --json`. Confirm that
-`mask bundle show agentskills/spec-toolkit --json` lists all eleven skills.
+`mask bundle show agentskills/spec-toolkit --json` lists all twelve skills.
 
 Run each preview separately. Check the skills, versions, setup effects and
 project paths. For an authorized change, repeat that command with

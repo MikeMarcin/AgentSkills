@@ -6,8 +6,11 @@ description: Draft one checkable issue or file a saved card on the selected trac
 # Author one issue
 
 Describe one outcome, its scope and an observable check. Include the source
-of the finding when useful. Split independent outcomes. Epic and initiative
-labels describe grouping. Leave ownership to claim time.
+of the finding when useful. For an open design choice, put the alternatives,
+reason and source path in the scope and the deciding experiment in the
+check. Keep suggestions distinct from requirements. Split independent
+outcomes. Epic and initiative labels describe grouping. Leave ownership
+to claim time.
 
 Set `SKILL_DIR` to this installed skill and `DRAFT` to a new absolute path
 outside the skill and live board. Keep personal drafts outside the product

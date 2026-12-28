@@ -86,6 +86,17 @@
         "references/artifact-contract.md",
         "skills/implement-rfc/references/import.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Revise only this part of our draft RFC in chat. It demands that all views wait for the full import and tests for no visible progress. Correction from the owner: preview rows immediately, retain complete batches only for billing. Preserve the fee cap of 3. Someone suggested a shadow store. import.py stages batches and reports counts, but we haven't checked the row feed. No pack.",
+      "expected_output": "A selective revision with a counterexample at the receiving ends.",
+      "assertions": [
+        "Replace the blanket rule and stale preview check. Preserve billing isolation and the exact cap.",
+        "Give a late failure where preview shows rows but billing sees none of that batch. Include a successful billing control.",
+        "Separate the unverified row feed from the count and the proposed store. Keep the import.py lead and the check that would decide whether the existing owner can expose rows.",
+        "Return only the requested revision without filing or implementing."
+      ]
     }
   ]
 }

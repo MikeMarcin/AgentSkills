@@ -24,8 +24,20 @@ For a proposal that needs debate, continue with the RFC workflow.
 ## Ground and decide
 
 Read applicable instructions, project context, relevant requirements and
-affected code. Cite decisive sources. Separate observed behavior from
-proposed changes and surface contradictions. Drafting needs no execution preflight.
+affected code. Cite decisive sources and surface contradictions. Separate
+observations, explicit decisions, assumptions and recommendations.
+Drafting needs no execution preflight.
+
+Keep suggested mechanisms optional unless the user or a binding constraint
+requires one. Before adding a new one, reuse current evidence or trace a
+case through the existing API and a caller or test. Where does it first
+fail? Could its owner cover that gap with a smaller change? For a promise
+across components, name its owner and check it at the receiving end.
+
+When an answer changes, revise affected requirements, checks and derived
+artifacts. Reopen only dependent choices and confirmation. Even in a short
+draft, keep unresolved alternatives, the source pointer and deciding test
+together, outside settled requirements.
 
 Resolve discoverable facts yourself. Ask about concrete conflicts that change
 outcomes, scope, safety, compatibility, authority or a caller's contract.
@@ -47,9 +59,7 @@ RFC. Cards and plans may use IDs. Use provisional `RFC-DRAFT-NNNN` and
 
 Keep decisions, actual answers and open questions inline. Use a
 [decision record](assets/decisions.template.md) for substantial history.
-Propagate changed answers to affected requirements, acceptance and derived
-artifacts. Reopen only dependent questions and confirmation. On interruption,
-record the next decision and action.
+On interruption, record the next decision and action.
 
 - **Pack requested, supplied or required** — Follow the
   [artifact contract](references/artifact-contract.md). Resolve `implement-rfc`

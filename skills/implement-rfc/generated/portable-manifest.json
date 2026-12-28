@@ -218,7 +218,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "9388a34f3cddf6f688380152c93d3ef56477568f94d73796da36cb1711318875"
+      "sha256": "f3f8b2d0cbd722837e54c79c64683cfdc3b4b2cfb7d1f835a3e02962b3ac409a"
     },
     {
       "path": "references/usage-accounting.md",
@@ -722,9 +722,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "bf96c09341328b509a58d6c5ec3b55c26920203de99e189cae80af02a38e4be6"
+      "sha256": "f3314ab79a45217aa17c1e20dc00d67226cc0dbef4eaf2dc52037e19d349ca17"
     }
   ],
-  "portable_digest": "15343247a6f6bae6",
+  "portable_digest": "d1f23104aaa4520d",
   "schema": "implement-rfc.portable-manifest.v1"
 }
