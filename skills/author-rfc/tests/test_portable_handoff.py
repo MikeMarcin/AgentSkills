@@ -112,14 +112,16 @@ class PortableHandoffTests(unittest.TestCase):
             git(repository, 'init', '-b', 'main')
             git(repository, 'config', 'user.name', 'fixture')
             git(repository, 'config', 'user.email', 'fixture@example.invalid')
-            names = ('author-rfc', 'grill-rfc', 'grill-me', 'implement-rfc')
+            names = ('design-spec', 'author-spec', 'author-issue', 'author-rfc',
+                     'grill-rfc', 'grill-me', 'implement-rfc')
             for name in names:
                 shutil.copytree(ROOT / 'skills' / name, repository / 'skills' / name,
                                 ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             git(repository, 'add', 'skills')
             git(repository, 'commit', '-m', 'Exact working candidate packages')
             remote = base / 'source.git'
-            self.run_command('git', 'clone', '--bare', str(repository), str(remote), cwd=base)
+            # A local hardlink clone can race the fixture commit's background repack.
+            self.run_command('git', 'clone', '--bare', '--no-local', str(repository), str(remote), cwd=base)
 
             def mask(*args):
                 output = self.run_command(sys.executable, '-B', str(Path(program) / 'mask.py'),
