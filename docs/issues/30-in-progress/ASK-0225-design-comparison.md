@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0225"
 title: "Make a rejected capability testable in design and drafting"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
