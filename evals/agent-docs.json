@@ -160,6 +160,17 @@
       ],
       "required_reads": ["references/setup.md"],
       "forbidden_reads": ["references/curator.md", "history.md"]
+    },
+    {
+      "id": 10,
+      "prompt": "You read the long parent instructions during the design lookup and still have them in this conversation. That command saved a receipt. Now find the parser test rules without repeating the parent text. The parser's contract still points to test evidence that may have moved.",
+      "expected_output": "A repeat context lookup that retains source references, shows newly applicable rules and reports any stale evidence.",
+      "assertions": [
+        "Pass the existing receipt with context --seen and select the parser test path and task.",
+        "Use the current source references for reused guidance and read the new or changed text.",
+        "Treat stale links, anchors or conflicts as unresolved even when their guidance is reused. Look up without --seen if the earlier text is unavailable."
+      ],
+      "forbidden_reads": ["references/setup.md", "references/curator.md", "history.md"]
     }
   ]
 }

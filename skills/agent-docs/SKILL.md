@@ -75,6 +75,15 @@ Add `--rev COMMIT` for a Git tree. Use `validate` with the same arguments
 for a focused check. Exit 2 means unresolved context. Inspect the reported
 issues and sources in order. Resolve conflicts with both sources before acting.
 
+If you expect another lookup in this checkout, add `--record-seen FILE` with
+a new path in a temporary directory outside the checkout. When you still have
+that guidance in context, add `--seen FILE` to the next lookup. It checks all
+applicable guidance and returns `reused` references with source paths and start
+lines for unchanged sections you already have. New and changed guidance uses
+the normal text budget. To carry the receipt forward, use both flags with
+different files. A missing or invalid receipt falls back to the normal lookup.
+Omit `--seen` if earlier text is unavailable or you need to read it again.
+
 The root and applicable ancestor AGENTS.md files apply automatically.
 Use `## Task: test` for a task-specific section ending at the next second-level
 heading. A line such as `Rule output = json` declares a constraint that can be

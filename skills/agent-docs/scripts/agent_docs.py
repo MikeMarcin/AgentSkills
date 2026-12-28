@@ -79,6 +79,8 @@ EXCLUDE = {
     ".venv",
 }
 MAX_BYTES = 512 * 1024
+RECEIPT_SCHEMA = "agent-docs.seen.v1"
+MAX_SEEN = 4096
 
 
 class Sources:
@@ -477,7 +479,54 @@ def discover(files, terms):
     }
 
 
-def context(files, path, task):
+def read_seen(path, root):
+    if not path.is_file():
+        raise ValueError("receipt is missing or is not a file")
+    with path.open("rb") as source:
+        raw = source.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("receipt is too large")
+    receipt = json.loads(raw)
+    if not isinstance(receipt, dict) or receipt.get("schema") != RECEIPT_SCHEMA:
+        raise ValueError("unknown receipt format")
+    if receipt.get("root") != str(root):
+        raise ValueError("receipt belongs to another checkout")
+    keys = receipt.get("seen")
+    if not isinstance(keys, list) or len(keys) > MAX_SEEN or not all(
+        isinstance(key, str) and re.fullmatch(r"[0-9a-f]{64}", key) for key in keys
+    ):
+        raise ValueError("invalid receipt entries")
+    return keys
+
+
+def record_seen(path, root, prior, shown):
+    parent = path.parent.resolve(strict=True)
+    if any(directory.samefile(root) for directory in (parent, *parent.parents)):
+        raise ValueError("store the receipt outside the checkout")
+    keys = dict.fromkeys(prior)
+    for key in shown:
+        keys.pop(key, None)
+        keys[key] = None
+    receipt = {
+        "schema": RECEIPT_SCHEMA,
+        "root": str(root),
+        "seen": list(keys)[-MAX_SEEN:],
+    }
+    with (parent / path.name).open("x", encoding="utf-8") as output:
+        json.dump(receipt, output, separators=(",", ":"))
+        output.write("\n")
+
+
+def add_reused(matches, reference, line):
+    if matches and matches[-1].get("reused") and all(
+        matches[-1][field] == value for field, value in reference.items()
+    ):
+        matches[-1]["lines"].append(line)
+    else:
+        matches.append(dict(reference, reused=True, lines=[line]))
+
+
+def context(files, path, task, *, seen=(), shown=None):
     cfg = configuration(files)
     budget = cfg.get("budget", 12000)
     if not isinstance(budget, int) or not 0 < budget <= 100000:
@@ -486,6 +535,7 @@ def context(files, path, task):
     rules = {}
     issues = []
     matches = []
+    reused = set()
     sources = []
     for i in range(len(parts)):
         name = "/".join(parts[:i] + ["AGENTS.md"])
@@ -514,36 +564,53 @@ def context(files, path, task):
         try:
             identity, text, _ = read_source(files, spec, issues)
             sections = re.split(r"(?m)(?=^## )", text)
+            over_budget = False
+            line = 1
             for section in sections:
+                start = line
+                line += section.count("\n")
                 header = section.partition("\n")[0].removeprefix("## ").strip()
                 if header.startswith("Task: ") and header[6:] != task:
                     continue
-                if not section.strip():
+                body = section.strip()
+                if not body:
                     continue
+                # The display budget and receipt do not affect validation.
                 for key, value in re.findall(r"(?m)^Rule ([\w.-]+) = (.+)$", section):
                     if key in rules and rules[key][0] != value:
                         issues.append(
                             f"conflict {key}: {rules[key][1]} and {name} ({header})"
                         )
                     rules[key] = (value, name)
-                budget -= len(section)
-                if budget < 0:
-                    issues.append(name + ": context budget exceeded")
-                    break
-                matches.append(
-                    dict(
-                        identity,
-                        section=header if section.startswith("#") else "intro",
-                        scope=scope or ".",
-                        reason=spec.get("kind", "registered source")
-                        + (
-                            " for " + task
-                            if spec.get("tasks") or header.startswith("Task: ")
-                            else " inherited"
-                        ),
-                        text=section.strip(),
+                label = header if section.startswith("#") else "intro"
+                kind = spec.get("kind", "registered source")
+                specific = spec.get("tasks") or header.startswith("Task: ")
+                reason = kind + (" for " + task if specific else " inherited")
+                display_scope = scope or "."
+                if seen or shown is not None:
+                    evidence = (
+                        name, identity["sha256"], start, label, scope, kind,
+                        task if specific else None, body,
                     )
+                    fingerprint = sha(json.dumps(evidence).encode())
+                    if fingerprint in seen:
+                        if fingerprint not in reused:
+                            reference = dict(identity, scope=display_scope, reason=reason)
+                            add_reused(matches, reference, start)
+                            reused.add(fingerprint)
+                        continue
+                if len(section) > budget:
+                    if not over_budget:
+                        issues.append(name + ": context budget exceeded")
+                        over_budget = True
+                    budget = 0
+                    continue
+                budget -= len(section)
+                matches.append(
+                    dict(identity, section=label, scope=display_scope, reason=reason, text=body)
                 )
+                if shown is not None:
+                    shown.append(fingerprint)
         except ValueError as error:
             issues.append(f"{name}: {error}")
     if not matches:
@@ -587,6 +654,14 @@ def main():
         read.add_argument("path")
         read.add_argument("--task", required=True)
         read.add_argument("--rev")
+        if action == "context":
+            read.add_argument(
+                "--seen", type=Path, metavar="FILE", help="Reuse a prior receipt"
+            )
+            read.add_argument(
+                "--record-seen", type=Path, metavar="NEW_FILE",
+                help="Create a receipt outside the checkout",
+            )
     args = p.parse_args()
     root = args.root.resolve(strict=True)
     if not root.is_dir():
@@ -606,8 +681,22 @@ def main():
                 task=args.task,
                 include_all=args.include_all,
             )
-        else:
+        elif args.action == "validate":
             result = context(files, args.path, args.task)
+        else:
+            prior = []
+            warning = None
+            if args.seen is not None:
+                try:
+                    prior = read_seen(args.seen, root)
+                except (ValueError, OSError, RecursionError) as error:
+                    warning = f"Cannot reuse guidance. {error}"
+            shown = [] if args.record_seen is not None else None
+            result = context(files, args.path, args.task, seen=set(prior), shown=shown)
+            if args.record_seen is not None:
+                record_seen(args.record_seen, root, prior, shown)
+            if warning is not None:
+                result["receipt_warning"] = warning
         if result["issues"]:
             print(json.dumps(result))
             raise SystemExit(2)

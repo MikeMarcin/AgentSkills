@@ -8,7 +8,9 @@ Existing instructions remain authoritative. Keep repository policy in the
 checkout. A scaffold is a starting point, never evidence of host loading.
 
 Register additional sources in `.agent-docs.json`. The optional budget counts
-characters. Scope is a relative directory or file. Omit tasks for all tasks.
+characters of guidance selected for display. Exceeding it reports unresolved
+context while checks continue. Scope is a relative directory or file. Omit
+tasks for all tasks.
 Unclassified entries need review. Historical and superseded entries stay out of task context.
 
 ```json
