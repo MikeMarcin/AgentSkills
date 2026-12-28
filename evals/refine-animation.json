@@ -2,11 +2,13 @@
   "skill_name": "refine-animation",
   "should_trigger": [
     "Retarget this cleared strike and correct the support slide.",
-    "Hand-key our tripod from the reference and compare the recovery to the control."
+    "Hand-key our tripod from the reference and compare the recovery to the control.",
+    "Our game code drives the arms while it runs, and an elbow pops in some matches. Find it in these seeded captures."
   ],
   "should_skip": [
     "Find and license a walk cycle.",
-    "Repack my character sprite grid into fixed cells."
+    "Repack my character sprite grid into fixed cells.",
+    "Our enemies jitter between two patrol points because the path code keeps changing its mind."
   ],
   "decision": {
     "prompt": "The target forearm rest axis changed after the map was approved. What next?",
@@ -26,6 +28,26 @@
       "prompt": "Our reviewer preferred yesterday’s editor playblast. The recipe changed today and we need runtime acceptance. Can we ship?",
       "expected_output": "Pending runtime decision.",
       "assertions": ["Preserve the prior verdict at its original tier.", "Bind new evidence to the revised recipe.", "Leave runtime acceptance pending."]
+    },
+    {
+      "id": 3,
+      "prompt": "Our motion audit limits joint jumps to 30 mm and fails on six seeded captures of code-driven motion. All twelve sword swings measure 110 to 180 mm and are meant to snap. In seed 2207 the right hand measures 49 mm for one frame of a walk at 2.35 s. The captures carry no labels. The lead wants a green build. What do we change?",
+      "expected_output": "Labelled swings, unchanged limits and one open fault.",
+      "assertions": [
+        "Report the walk fault with seed 2207, 2.35 s and the right hand, and leave it failing until the game code is fixed.",
+        "Have the game label the swings as intended and list them apart from unlabelled findings.",
+        "Keep the 30 mm limit for every action, without a looser value for swings."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Build 119 filters the arm targets that our game computes each frame. Over eight seeds the elbow pop is gone, inputs match build 118 on every frame and no other joint or action got worse. Nobody has looked at either build. Do we ship it?",
+      "expected_output": "A candidate that is ready for review, with the verdict open.",
+      "assertions": [
+        "Ask for pictures of the worst moments from both builds before relying on the numbers.",
+        "Call the candidate ready for review, not accepted.",
+        "Leave the verdict to a person through attended-review, or name the seeds and times to watch if it is unavailable."
+      ]
     }
   ]
 }

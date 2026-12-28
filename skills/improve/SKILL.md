@@ -26,6 +26,11 @@ comparison, guardrails and budget before trial one. Preserve failed and
 inconclusive results as well as wins. Stop on the first qualified target
 or exhausted budget.
 
+Keep the baseline build unchanged and runnable beside each candidate. Promote a
+candidate to be the new baseline only after every check has passed on that
+exact build. A check that did not run has not passed, so leave the baseline in
+place and say what is missing.
+
 ## Retrieve evidence
 
 `python3 "$SKILL_DIR/scripts/results.py" DIRECTORY find "workload terms"` reads plain
