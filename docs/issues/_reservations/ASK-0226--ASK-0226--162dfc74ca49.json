@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0226"
+  ],
+  "reserve_for": "agent-docs-repeat-context",
+  "purpose": "",
+  "created": "2026-12-28T22:40:26.385966+00:00",
+  "base": "3f82031ca0cb8237baf16bc4db53a01ffcecf955"
+}
