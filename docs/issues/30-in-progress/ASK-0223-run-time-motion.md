@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0223"
 title: "Judge motion that game code generates at run time"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
