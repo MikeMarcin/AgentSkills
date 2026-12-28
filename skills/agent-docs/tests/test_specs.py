@@ -98,6 +98,43 @@ class SpecBrowser(unittest.TestCase):
         )["specs"]
         self.assertIn("Wait 3", selected["text"])
 
+    def test_browse_only_keeps_checks_without_consuming_task_budget(self):
+        self.sources = [self.sources[0], self.sources[-1]]
+        self.sources[0]["context"] = False
+        self.save()
+        (self.root / "AGENTS.md").write_text("Rule mode = normal")
+        (self.root / "retry.md").write_text("Rule mode = strict\n" + "x" * 13000)
+        context = run(self.root, "context", "lib/client", "--task", "test")
+        self.assertNotIn("retry.md", str(context))
+        self.assertIn("common.md", str(context))
+        self.assertFalse(self.browse("--search", "strict")["specs"][0]["context"])
+        (self.root / "lib/client").write_text("changed")
+        result = self.browse("--show", "retry.md", code=2)
+        self.assertIn("lost anchor", str(result["issues"]))
+        self.sources[0]["context"] = "false"
+        self.save()
+        self.assertIn("boolean", run(self.root, "context", "lib/client", "--task", "test", code=1)["error"])
+
+    def test_directory_links_and_code_samples_in_working_and_pinned_guides(self):
+        (self.root / "retry.md").write_text(
+            "# Retry\n````cpp\n[&](auto& event) {}\n```\n[](arg)\n````\n"
+            "   ~~~cpp\n[bad](fake)\n   ~~~\n`[](example)` [`client`](lib/)\n"
+            "[missing](gone)\n[invalid](lib#L1)\n[unsafe](linked/)\n"
+        )
+        (self.root / "linked").symlink_to("lib", target_is_directory=True)
+        for args in (["init", "-b", "main"], ["add", "."],
+                     ["-c", "user.name=Test", "-c", "user.email=test@example.org",
+                      "commit", "-qm", "initial"]):
+            subprocess.run(["git", "-C", self.root, *args], check=True, capture_output=True)
+        for revision in ([], ["--rev", "HEAD"]):
+            result = self.browse("--show", "retry.md", *revision, code=2)
+            self.assertEqual([link["line"] for link in result["specs"][0]["links"]],
+                             [10, 11, 12, 13])
+            self.assertEqual(len(result["issues"]), 3, result["issues"])
+            self.assertIn("retry.md:11 gone", result["issues"][0])
+            self.assertIn("retry.md:12 lib#L1", result["issues"][1])
+            self.assertIn("retry.md:13 linked/", result["issues"][2])
+
     def test_history_and_unclassified_require_explicit_opt_in(self):
         for name in ("prior.md", "proposal.md", "guide.md", "adr.md"):
             self.assertEqual(self.browse("--show", name, code=2)["specs"], [])

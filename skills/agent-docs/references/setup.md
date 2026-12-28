@@ -24,6 +24,12 @@ and source anchors. A contract may link an RFC, issue or ADR directly.
 It needs no parent document. To register the same path in more than one
 scope, make sure the path and task filters can identify a single entry.
 
+For a long guide add `"context": false` to its contract entry. It stays
+searchable and `specs --show` checks its evidence. It contributes no rules,
+links or text to `context` or path-based `validate`. Omit this option for
+required guidance. Check the installed version before adopting this option.
+Older readers ignore it and still include the full guide.
+
 A source or anchor can include its reviewed SHA-256 in `sha256`. Keep extra
 build and inventory validation in the project's own profile and run those
 checks separately. No project-specific adapter is installed by default.

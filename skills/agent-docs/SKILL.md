@@ -1,6 +1,6 @@
 ---
 name: agent-docs
-description: Find existing capabilities to reuse or extend when designing a feature, even without a known path. Browse standing specs, find task instructions, validate or scaffold guidance and propose corrections.
+description: Find reuse or extension options for a design, draft or workaround before choosing a new mechanism, even without a known path. Browse standing specs, find task instructions, validate or scaffold guidance and propose corrections.
 ---
 
 # AgentDocs
@@ -11,7 +11,7 @@ Context lookup and validation need no scaffold or installation changes.
 
 ## Find an existing capability
 
-When a design could introduce a new mechanism, start with one lookup.
+When a design or draft could introduce a new mechanism, start with one lookup.
 Skip routine edits on a known path. Translate the user’s example into
 what the system does. Include the example and one or two likely technical
 terms in the same call. Search for the operation inside a workaround too.
@@ -22,15 +22,20 @@ python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" discover "double charg
 
 `discover` uses Git to search tracked AGENTS.md, README.md and Markdown under
 `docs/`. It also works on a plain source snapshot. Use `--rev COMMIT` for
-history. It needs no registry. It returns up to five candidate excerpts for
-one to five literal alternatives. If results are truncated or empty, narrow a
+history. It needs no registry. With one, it also searches registered current
+Markdown contracts and favors them among equally matched leads.
+`registered_contract` identifies a registration. Use `specs --show` to check
+the actual contract. Explicitly noncurrent sources stay out of discovery.
+It returns up to five excerpts for one to five literal alternatives.
+If results are truncated or empty, narrow a
 broad term or check the project index and source. An empty search does not
 rule out a capability.
 
 Check the strongest lead against one real caller or test at that revision.
 If the full workflow does not fit, could its owner expose the smaller operation?
 Name the actual constraint and the smallest change that could remove it.
-Keep any unresolved comparison and its deciding test in the existing handoff.
+Keep any unresolved comparison, source path and deciding test in the draft
+itself or the existing handoff. Keep a local solution when the evidence fits it.
 Search results alone establish neither current behavior nor a duty to share.
 
 ## Browse standing specs
@@ -49,7 +54,8 @@ to see its Markdown and local links. Keep the selected revision across calls.
 Use `--path lib/client.py` and `--task test` to narrow registrations.
 For governing instructions and task sections, use **Find applicable guidance**.
 
-The default lists current contracts in `.agent-docs.json`. Add `--all` for
+The default lists current contracts in `.agent-docs.json`, including those
+with `context: false` reserved for browsing. Add `--all` for
 history and unclassified candidates. If the registry is absent or empty,
 say so. Follow the project's own index if available. A filename or linked
 proposal alone cannot establish current behavior. Report unresolved matches
@@ -71,10 +77,16 @@ The root and applicable ancestor AGENTS.md files apply automatically.
 Use `## Task: test` for a task-specific section ending at the next second-level
 heading. A line such as `Rule output = json` declares a constraint that can be
 checked for disagreement. Compare other prose yourself. Plain inline local
-Markdown links, simple heading fragments and line anchors are checked. Commands
+Markdown links to files and directories, simple heading fragments and line
+anchors are checked outside code examples. Commands
 and external links are never run. A changed digest calls for review.
 
 ## Set up guidance
+
+For instruction edits, read the effective parent chain and the project's
+own authoring rules first. Keep only boundaries, hazards and focused checks
+that change a decision. Check the source, build and tests. Run any project
+adapter checks as well as the relevant portable checks.
 
 To preview a scaffold or register a source in `.agent-docs.json`, follow
 [setup](references/setup.md). Preview first. Only `scaffold --apply` writes

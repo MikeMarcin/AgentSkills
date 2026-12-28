@@ -104,3 +104,46 @@ class Discovery(unittest.TestCase):
         result = run(self.root, "discover", "receipt")
         self.assertTrue(result["truncated"])
         self.assertEqual(len(result["candidates"]), 5)
+
+    def test_current_contract_survives_shortlist_without_promoting_drafts(self):
+        for i in range(100):
+            self.write(f"example{i}/README.md", "Receipts")
+        contract = "lib/terms/receipt[1].md"
+        self.write(contract, "Receipts")
+        self.write("lib/terms/receipt1.md", "Receipts and refund")
+        self.write("docs/proposal.md", "Receipts and refund")
+        self.write("docs/proposals/idea.md", "Receipts and refund")
+        self.write("vendor/guide.md", "Receipts and refund")
+        self.write(".agent-docs.json", json.dumps({
+            "schema": "agent-docs.v1",
+            "sources": [
+                {"kind": "contract", "status": "current", "path": contract, "context": False},
+                {"kind": "contract", "path": "docs/proposal.md"},
+                {"kind": "contract", "path": "vendor/guide.md", "status": "current"},
+            ],
+        }))
+        result = run(self.root, "discover", "receipts", "refund")
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["candidates"][0]["path"], contract)
+        self.assertTrue(result["candidates"][0]["registered_contract"])
+        self.assertFalse(run(self.root, "discover", "refund")["candidates"])
+
+    def test_revision_owns_registration_and_a_stronger_lead_still_wins(self):
+        self.git("init", "-b", "main")
+        self.write("docs/examples.md", "Receipt refund")
+        self.write("docs/a.md", "Receipt")
+        self.write("docs/z.md", "Receipt")
+        registry = self.write(".agent-docs.json", json.dumps({
+            "schema": "agent-docs.v1",
+            "sources": [{"kind": "contract", "status": "current", "path": "docs/z.md"}],
+        }))
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "commit", "-qm", "initial")
+        registry.unlink()
+        current = run(self.root, "discover", "receipt", "refund")["candidates"]
+        pinned = run(self.root, "discover", "receipt", "refund", "--rev", "HEAD")["candidates"]
+        self.assertEqual(pinned[0]["path"], "docs/examples.md")
+        self.assertTrue(pinned[1]["registered_contract"])
+        self.assertEqual(pinned[1]["path"], "docs/z.md")
+        self.assertFalse(any("registered_contract" in row for row in current))

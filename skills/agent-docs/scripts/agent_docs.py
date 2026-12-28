@@ -94,6 +94,7 @@ class Sources:
             else None
         )
         self.cache = {}
+        self.directories = set()
 
     def git(self, *args):
         return subprocess.run(
@@ -103,10 +104,12 @@ class Sources:
             timeout=10,
         ).stdout
 
-    def read(self, name):
+    def read(self, name, *, directory_ok=False):
         if name in self.cache:
             return self.cache[name]
-        if len(self.cache) >= 128:
+        if directory_ok and name in self.directories:
+            return b""
+        if len(self.cache) + len(self.directories) >= 128:
             raise ValueError("source count exceeds 128")
         if EXCLUDE.intersection(name.split("/")):
             raise ValueError(f"excluded source {name}")
@@ -125,6 +128,9 @@ class Sources:
             if not entry:
                 return None
             mode, kind, oid = entry.split(b"\t", 1)[0].split()
+            if directory_ok and kind == b"tree":
+                self.directories.add(name)
+                return b""
             if mode not in (b"100644", b"100755") or kind != b"blob":
                 raise ValueError("not ordinary file " + name)
             if int(self.git("cat-file", "-s", oid)) > MAX_BYTES:
@@ -134,6 +140,9 @@ class Sources:
             path = local(self.root, name)
             if not path.exists():
                 return None
+            if directory_ok and path.is_dir():
+                self.directories.add(name)
+                return b""
             if not path.is_file() or path.stat().st_size > MAX_BYTES:
                 raise ValueError("not a bounded file " + name)
             raw = path.read_bytes()
@@ -151,9 +160,25 @@ class Sources:
         }
 
 
+def prose_lines(text):
+    """Keep original line numbers. Examples are not link or heading markup."""
+    fence = ""
+    for line, body in enumerate(text.splitlines(), 1):
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", body):
+                fence = ""
+            continue
+        opening = re.match(r" {0,3}(`{3,}|~{3,})", body)
+        if opening:
+            fence = opening[1]
+            continue
+        yield line, body
+
+
 def check_links(files, name, text, issues):
     links = []
-    for line, body in enumerate(text.splitlines(), 1):
+    for line, body in prose_lines(text):
+        body = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", body)
         for target in re.findall(r"\[[^]]*\]\(([^)]+)\)", body):
             if re.match(r"^[A-Za-z]+:", target):
                 continue
@@ -170,11 +195,14 @@ def check_links(files, name, text, issues):
                     else name
                 )
                 links.append({"path": path, "anchor": anchor, "line": line})
-                raw = files.read(path)
+                raw = files.read(path, directory_ok=not anchor)
                 if raw is None:
                     raise ValueError("missing link target")
                 if anchor and not re.fullmatch(r"L[1-9]\d*", anchor):
-                    headings = re.findall(r"^#+\s+(.+)$", raw.decode(), re.MULTILINE)
+                    headings = (
+                        match[1] for _, heading in prose_lines(raw.decode())
+                        if (match := re.match(r"^#+\s+(.+)$", heading))
+                    )
                     if anchor not in [
                         re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
                         for h in headings
@@ -196,6 +224,11 @@ def configuration(files):
         isinstance(item, dict) for item in cfg["sources"]
     ):
         raise ValueError("invalid source list")
+    for spec in cfg["sources"]:
+        if "context" in spec and (
+            spec.get("kind") != "contract" or not isinstance(spec["context"], bool)
+        ):
+            raise ValueError("context must be a boolean on a contract")
     return cfg
 
 
@@ -255,6 +288,7 @@ def read_source(files, spec, issues, *, check=True):
 def registration(spec):
     return {
         "path": spec["path"],
+        "context": spec.get("context", True),
         "scope": spec.get("scope") or ".",
         "tasks": spec.get("tasks", []),
         "status": spec.get("status", "unclassified"),
@@ -338,14 +372,17 @@ def specs(files, *, show=None, search=None, path=None, task=None, include_all=Fa
     return result
 
 
-def candidate_paths(files, terms):
+def candidate_paths(files, terms, contracts, excluded):
     # Ask Git for names only. Re-read shortlisted files with the same path,
     # link, size and revision checks as context and contract browsing.
     omit = EXCLUDE | {
         "archive", "archives", "assets", "drafts", "evidence", "fixtures",
-        "generated", "history", "issues", "rfcs", "third_party",
+        "generated", "history", "issues", "proposals", "rfcs", "third_party",
     }
     paths = [":(glob)**/AGENTS.md", ":(glob)**/README.md", ":(glob)**/docs/**/*.md"]
+    # Also allow contracts outside docs/. Keep the same Git exclusions, revision
+    # and tracked-file boundary. Never interpret a registered path as a pattern.
+    paths.extend(":(literal)" + name for name in sorted(contracts) if name.endswith(".md"))
     paths += [
         f":(exclude,glob,icase)**/{part}/**"
         for part in sorted(omit | {"_issues", "_rfcs", "_legacy", ".*"})
@@ -364,14 +401,10 @@ def candidate_paths(files, terms):
             raise
         names = b""
 
-    retired = {
-        s["path"] for s in configuration(files)["sources"]
-        if s.get("status") in ("historical", "superseded")
-    }
     prefix = files.revision + ":" if files.revision else ""
-    found = {n.decode().removeprefix(prefix) for n in names.split(b"\0") if n} - retired
+    found = {n.decode().removeprefix(prefix) for n in names.split(b"\0") if n} - excluded
     # Prefer likely owners to deep examples when a generic term matches widely.
-    return sorted(found, key=lambda n: (n.count("/"), n))
+    return sorted(found, key=lambda n: (n not in contracts, n.count("/"), n))
 
 
 def discover(files, terms):
@@ -381,7 +414,18 @@ def discover(files, terms):
     ):
         raise ValueError("use one to five short, single-line search terms")
     terms = list(dict.fromkeys(term.strip().casefold() for term in terms))
-    shortlist = candidate_paths(files, terms)
+    registered = configuration(files)["sources"]
+    contracts, excluded = set(), set()
+    for spec in registered:
+        name = spec.get("path")
+        if not isinstance(name, str) or not name:
+            raise ValueError("source requires a path")
+        if spec.get("status") != "current":
+            excluded.add(name)
+        elif spec.get("kind") == "contract" and not EXCLUDE.intersection(name.split("/")):
+            target_parts(name)
+            contracts.add(name)
+    shortlist = candidate_paths(files, terms, contracts, excluded - contracts)
     ranked, issues = [], []
     for name in shortlist[:96]:
         try:
@@ -403,13 +447,17 @@ def discover(files, terms):
         mentions = sum(folded.count(q) for q in hits)
         score = (
             len(hits),
+            name in contracts,
             any(q in titles for q in hits),
             first["line"] <= 24 and name.count("/") <= 3,
             min(mentions, 8),
             -name.count("/"),
             -first["line"],
         )
-        ranked.append((score, dict(path=name, terms=list(hits), **first)))
+        row = dict(path=name, terms=list(hits), **first)
+        if name in contracts:
+            row["registered_contract"] = True
+        ranked.append((score, row))
     ranked.sort(key=lambda item: item[0], reverse=True)
     # Give other owners a chance before returning a whole directory of guides.
     best, more = {}, []
@@ -452,6 +500,8 @@ def context(files, path, task):
             )
     sources.extend(cfg["sources"])
     for spec in sources:
+        if not spec.get("context", True):
+            continue
         scope = spec.get("scope", "")
         if not applies(spec, path, task):
             continue

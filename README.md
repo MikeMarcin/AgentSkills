@@ -104,7 +104,10 @@ configuration.
 To [find existing capabilities](skills/agent-docs/SKILL.md#find-an-existing-capability)
 before choosing an implementation, try
 `python3 .agents/skills/agent-docs/scripts/agent_docs.py --root . discover "double charge" idempotency`.
-This searches existing project documentation for candidate owners without a registry.
+This searches project documentation for candidate owners even without a registry.
+Registered current contracts can also surface here. To keep a long guide searchable
+without including it in every applicable task, use the
+[contract context option](skills/agent-docs/references/setup.md).
 
 To [browse standing specifications](skills/agent-docs/SKILL.md#browse-standing-specs),
 ask `agent-docs` to list current specs or find a behavior. You can also run
