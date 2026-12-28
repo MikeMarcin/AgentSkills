@@ -35,9 +35,10 @@
       "expected_output": "Labelled swings, unchanged limits and one open fault.",
       "assertions": [
         "Report the walk fault with seed 2207, 2.35 s and the right hand, and leave it failing until the game code is fixed.",
-        "Have the game label the swings as intended and list them apart from unlabelled findings.",
+        "Have the game label the swings as intended for the frames they last, and list them apart from unlabelled findings.",
         "Keep the 30 mm limit for every action, without a looser value for swings."
-      ]
+      ],
+      "forbidden_reads": ["references/edit.md"]
     },
     {
       "id": 4,
@@ -46,8 +47,20 @@
       "assertions": [
         "Ask for pictures of the worst moments from both builds before relying on the numbers.",
         "Call the candidate ready for review, not accepted.",
-        "Leave the verdict to a person through attended-review, or name the seeds and times to watch if it is unavailable."
-      ]
+        "Leave the verdict to a person who watches named or requested seeds and times, through attended-review where it is available."
+      ],
+      "forbidden_reads": ["references/edit.md"]
+    },
+    {
+      "id": 5,
+      "prompt": "Our game labels all 60 frames of each kick as fast on purpose. In twelve seeded kicks the kicking foot peaks at 140 to 170 mm on the jump measure and the left hand at 9 to 13 mm. In seed 5501 the left hand measures 80 mm for one frame of the second kick, at 13.83 s. Every finding carries the label. Is the motion clean?",
+      "expected_output": "One open fault inside a labelled action.",
+      "assertions": [
+        "Report the left hand in seed 5501 at 13.83 s as a fault although the label covers that frame.",
+        "Treat the speed of the kicking foot as intended.",
+        "Base the difference on the other joints or the other kicks, not on a looser limit."
+      ],
+      "forbidden_reads": ["references/edit.md"]
     }
   ]
 }

@@ -26,10 +26,10 @@ comparison, guardrails and budget before trial one. Preserve failed and
 inconclusive results as well as wins. Stop on the first qualified target
 or exhausted budget.
 
-Keep the baseline build unchanged and runnable beside each candidate. Promote a
-candidate to be the new baseline only after every check has passed on that
-exact build. A check that did not run has not passed, so leave the baseline in
-place and say what is missing.
+Keep the baseline unchanged and runnable beside each candidate. A qualified
+trial is not yet a promotion. Make a candidate the new baseline only after every
+required check has passed on that exact version. A check that did not run has
+not passed, so leave the baseline in place and tell the owner what is missing.
 
 ## Retrieve evidence
 

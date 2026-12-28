@@ -1,4 +1,4 @@
 interface:
   display_name: "Refine Animation"
-  short_description: "Retarget, edit and compare a character action"
+  short_description: "Retarget, edit, debug and compare character motion"
   default_prompt: "Use $refine-animation to fix the sliding support foot and compare both takes at normal speed."

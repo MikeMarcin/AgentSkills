@@ -5,6 +5,9 @@ description: Retarget or hand-key an existing character performance, find and fi
 
 # Refine animation
 
+For motion that game code generates while it runs, follow
+[its own section](#motion-generated-at-run-time) and skip the other steps.
+
 Use the [selected consumer profile](references/profile.md). Start from a
 supplied receipt or equivalent cleared evidence. [Verify the original](references/edit.md),
 take, project, grants and consent before use. Acquisition can remain offline.
@@ -25,22 +28,31 @@ Keep the control recoverable.
 
 ## Motion generated at run time
 
-There is no take here, so skip the receipt, solve and export steps. Change the
-game's code and judge what the game drew. Use the consumer's motion trace and
-audit tool. Without one, have the game write joints, contacts, action, labels
-and simulation state for each drawn frame.
+Read the consumer's `.mask/skill-config/refine-animation/project.md` for its
+motion trace and audit tool. Without one, have the game write joints, contacts,
+action, labels, camera and simulation state for each drawn frame. Judge what the
+game drew. A fix belongs in the game's code.
 
-1. Fix the seeds. Prove that control and candidate match frame by frame in
-   everything except the pose. A pair that differs says nothing about the
-   change, so record it again.
+1. Fix the seeds. Prove that control and candidate have the same inputs,
+   simulation state, timing, camera, actions and labels on every frame. Pose,
+   contacts and build may differ. With any other difference the pair says
+   nothing about the change, so find the cause before you record it again. If
+   the change itself moves the simulation, run both versions of the motion code
+   on the control's recorded states.
 2. Measure every joint and action over many seeds, including seeds that never
    showed the fault, because a fix can move it. Rank the outliers before you
    open a picture. Name the seed, time, joint and action of each.
-3. A fast action that the game labels as intended is not a fault. List it
-   apart. If the label is missing, have the game add it. Keep every limit as it
-   is, even for that action alone, because a looser one hides real pops.
-4. Draw the worst unlabelled moments as pictures, from both builds in a
-   comparison, and look at them before you accept a number.
-5. Report a candidate that passes as ready for review. A person accepts it
-   through `attended-review`. Without that skill, give the owner the seeds and
-   times to watch and leave the verdict open.
+3. Motion that is meant to be fast is not a fault. Have the game label it in
+   both builds for the frames it lasts, from the action's own phase and never
+   from measured speed. List it apart instead of loosening a limit. If the tool
+   cannot do that, do it in your report and tell the tool's owner.
+4. A label excuses only the motion it names. Compare labelled moments with each
+   other across seeds. A jump in another joint, or in one repeat of the action
+   and not the rest, is still a fault.
+5. Look at the worst moments as pictures before you accept a number, from both
+   builds in a comparison. Use the game's own frames where you can. A figure
+   drawn from the trace shows the pose only.
+6. Report a candidate that passes as ready for review. A person accepts it
+   through `attended-review`: hand over both builds, the
+   [matched views](references/review.md) and the seeds and times to watch.
+   Without that skill, give the owner the same and leave the verdict open.
