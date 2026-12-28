@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0224"
+  ],
+  "reserve_for": "acquire-animation-refusal-cleanup",
+  "purpose": "",
+  "created": "2026-12-28T06:29:35.931437+00:00",
+  "base": "833f344b21d69e368fc0f3a7086e98de1d4b043f"
+}
