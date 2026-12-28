@@ -51,10 +51,13 @@ def validate(record, kind=None):
     require(isinstance(record, dict) and record.get("contract") == VERSION, "contract-version")
     actual = record.get("kind")
     require(isinstance(actual, str) and actual in RECORDS and kind in (None, actual), "record-kind")
+    encodable = False
     try:
         encode(record)
+        encodable = True
     except (ValueError, TypeError, RecursionError):
-        raise Refusal("invalid-json") from None
+        pass
+    require(encodable, "invalid-json")
     error = next(RECORDS[actual].iter_errors(record), None)
     if error:
         path = set(error.path)

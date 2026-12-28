@@ -55,4 +55,5 @@ def local_read(profile, expected_digest):
         require(path.resolve() == path and path.is_file(), "missing-original")
         return path.read_bytes()
     except OSError:
-        raise Refusal("missing-original") from None
+        pass
+    raise Refusal("missing-original")

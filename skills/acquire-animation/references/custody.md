@@ -35,6 +35,11 @@ store. It installs a new private `<key>.source` file only after matching
 length and digest. Keep the returned receipt and key in the consumer’s
 immutable index. Any exported checkout stays pending.
 
+A refusal removes any file that this call added to scratch and keeps an
+earlier `<key>.source`. The exception is `cleanup-failed`: the disk refused the
+removal, so original bytes may remain. Stop staging and have the operator remove
+temporary files and any `<key>.source` whose key is not in the index.
+
 On `Refusal` return the fixed reason, never a resolver traceback. Before
 disclosure, report only a redacted diagnostic. For a visible take the curator
 may call `stage.blocked(query, results, take, refusal_grant)` to issue a

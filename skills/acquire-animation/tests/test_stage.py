@@ -1,10 +1,17 @@
 from copy import deepcopy
+from datetime import datetime, timezone
+import errno
+import os
 from pathlib import Path
+import tempfile
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from test_exchange import Profile, Refusal, encode, exchange, fixture, search
+import acquire_animation.receipt
 from acquire_animation.stage import blocked, stage
+import refine_animation.receipt
 from refine_animation.receipt import local_read, reopen
 
 RAW = b"owned synthetic original"
@@ -118,6 +125,85 @@ class StageTest(unittest.TestCase):
         self.assertEqual(s.reads, [])
         with self.assertRaisesRegex(Refusal, "selection-mismatch"):
             blocked(s.q, s.results, dict(take, track="unlisted"), denial)
+
+    def refuse(self, reason, left=()):
+        """No disk error, which would name a file, may stay attached to the refusal."""
+        with self.assertRaises(Refusal) as caught:
+            self.s.stage()
+        self.assertEqual(caught.exception.args, (reason,))
+        if reason != "cleanup-failed":
+            self.assertEqual(self.left(), list(left))
+        self.assertIsNone(caught.exception.__context__)
+        self.assertIsNone(caught.exception.__cause__)
+
+    def left(self):
+        return list(self.root.iterdir())
+
+    def test_failure_after_link(self):
+        link, unlink = os.link, os.unlink
+
+        def reports_failure(source, target):
+            link(source, target)
+            raise OSError(errno.EIO, "I/O error", str(source), None, str(target))
+
+        fails_once = mock.Mock(wraps=unlink, side_effect=[
+            OSError(errno.EIO, "I/O error", str(self.root)), mock.DEFAULT, mock.DEFAULT])
+        for name, fault in (("link", reports_failure), ("unlink", fails_once)):
+            with self.subTest(name):
+                with mock.patch.object(os, name, fault):
+                    self.refuse("staging-failed")
+
+    def test_interrupt_after_link(self):
+        interrupted = mock.Mock(wraps=os.unlink, side_effect=[
+            KeyboardInterrupt, mock.DEFAULT, mock.DEFAULT])
+        with mock.patch.object(os, "unlink", interrupted):
+            with self.assertRaises(KeyboardInterrupt):
+                self.s.stage()
+        self.assertEqual(self.left(), [])
+
+    def test_failure_before_link(self):
+        full = OSError(errno.ENOSPC, "No space left on device", str(self.root))
+        for module, name in ((os, "link"), (tempfile, "mkstemp")):
+            with self.subTest(name):
+                with mock.patch.object(module, name, side_effect=full):
+                    self.refuse("staging-failed")
+
+    def test_failed_removal_has_its_own_reason(self):
+        broken = OSError(errno.EIO, "I/O error", str(self.root))
+        with mock.patch.object(os, "unlink", side_effect=broken):
+            self.refuse("cleanup-failed")
+
+    def test_already_staged_keeps_earlier_file(self):
+        now = datetime.now(timezone.utc)
+        with mock.patch("acquire_animation.stage.datetime") as clock:
+            clock.now.return_value = now  # The same receipt gives the same key.
+            _, key = self.s.stage()
+            earlier = self.root / (key + ".source")
+            before = earlier.stat()
+            self.refuse("already-staged", [earlier])
+            with mock.patch.object(os, "unlink", side_effect=OSError(errno.EIO, "I/O error")):
+                self.refuse("cleanup-failed")
+        after = earlier.stat()
+        self.assertEqual((after.st_ino, after.st_mtime_ns), (before.st_ino, before.st_mtime_ns))
+        self.assertEqual(local_read(self.s.profile, key), RAW)
+
+    def test_refusals_drop_the_original_error(self):
+        denied = PermissionError(errno.EACCES, "Permission denied", str(self.root))
+        with mock.patch.object(self.s, "read", side_effect=denied):
+            self.refuse("read-failed")
+        for package in (acquire_animation, refine_animation):
+            with self.subTest(package.__name__), self.assertRaises(package.Refusal) as caught:
+                package.decode(b'{"private": ')
+            self.assertIsNone(caught.exception.__context__)
+            with self.subTest(package.__name__), self.assertRaises(package.Refusal) as caught:
+                package.exchange.validate(dict(self.s.q, private={1, 2}))
+            self.assertIsNone(caught.exception.__context__)
+            with mock.patch.object(Path, "is_file", side_effect=denied):
+                for call in (lambda: package.profile(self.root),
+                             lambda: package.receipt.local_read(self.s.profile, "0" * 64)):
+                    with self.subTest(package.__name__), self.assertRaises(package.Refusal) as caught:
+                        call()
+                    self.assertIsNone(caught.exception.__context__)
 
     def test_bad_bytes_preserve_previous(self):
         s = self.s

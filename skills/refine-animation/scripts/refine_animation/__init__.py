@@ -12,7 +12,11 @@ SKILL = __package__.replace("_", "-")
 
 
 class Refusal(ValueError):
-    """Only fixed, safe diagnostics may cross the consumer boundary."""
+    """Only fixed, safe diagnostics may cross the consumer boundary.
+
+    Raise it after the except block. "from None" hides the original error, which can
+    hold a file name or input, but keeps it in __context__.
+    """
 
 
 def require(condition, reason):
@@ -40,7 +44,8 @@ def decode(raw):
     except Refusal:
         raise
     except (ValueError, RecursionError):
-        raise Refusal("invalid-json") from None
+        pass
+    raise Refusal("invalid-json")
 
 
 @dataclass(frozen=True)
@@ -58,11 +63,14 @@ def profile(root):
     require(root.is_absolute(), "absolute-root-required")
     root = root.resolve()
     path = root / ".mask" / "skill-config" / SKILL / "project.json"
+    raw = None
     try:
         require(path.resolve() == path and path.is_file(), "missing-context")
-        data = decode(path.read_bytes())
+        raw = path.read_bytes()
     except OSError:
-        raise Refusal("missing-context") from None
+        pass
+    require(raw is not None, "missing-context")
+    data = decode(raw)
     keys = {"project", "principal", "audience", "revision", "scratch", "adapter"}
     require(isinstance(data, dict) and data.keys() == keys | {"contract", "schema_sha256"}
             and all(isinstance(data[k], str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", data[k])
