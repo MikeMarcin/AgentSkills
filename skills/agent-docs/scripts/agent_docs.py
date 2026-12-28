@@ -442,13 +442,13 @@ def discover(files, terms):
         first = min(hits.values(), key=lambda m: m["line"])
         headings = re.findall(r"^#{1,6}[ \t]+(.+)$", text, re.MULTILINE)
         titles = (name + " " + " ".join(headings)).casefold()
-        # Several mentions usually beat an incidental hit in a long example.
+        # Prefer topical guides to incidental mentions in a registered contract.
         folded = text.casefold()
         mentions = sum(folded.count(q) for q in hits)
         score = (
             len(hits),
-            name in contracts,
             any(q in titles for q in hits),
+            name in contracts,
             first["line"] <= 24 and name.count("/") <= 3,
             min(mentions, 8),
             -name.count("/"),

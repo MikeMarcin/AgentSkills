@@ -128,6 +128,17 @@ class Discovery(unittest.TestCase):
         self.assertTrue(result["candidates"][0]["registered_contract"])
         self.assertFalse(run(self.root, "discover", "refund")["candidates"])
 
+    def test_topic_in_heading_beats_incidental_contract_mention(self):
+        self.write("docs/scheduling.md", "No guarantees about billing.")
+        self.write("lib/docs/guide.md", "# Billing\nIssue a receipt.")
+        self.write(".agent-docs.json", json.dumps({
+            "schema": "agent-docs.v1",
+            "sources": [{"kind": "contract", "status": "current", "path": "docs/scheduling.md"}],
+        }))
+        topic, incidental = run(self.root, "discover", "billing")["candidates"]
+        self.assertEqual(topic["path"], "lib/docs/guide.md")
+        self.assertTrue(incidental["registered_contract"])
+
     def test_revision_owns_registration_and_a_stronger_lead_still_wins(self):
         self.git("init", "-b", "main")
         self.write("docs/examples.md", "Receipt refund")

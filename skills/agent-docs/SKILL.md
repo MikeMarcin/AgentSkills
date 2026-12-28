@@ -13,8 +13,9 @@ Context lookup and validation need no scaffold or installation changes.
 
 When a design or draft could introduce a new mechanism, start with one lookup.
 Skip routine edits on a known path. Translate the user’s example into
-what the system does. Include the example and one or two likely technical
-terms in the same call. Search for the operation inside a workaround too.
+what the system does. Include a single technical keyword alongside the
+example since longer phrases must match literally. For a workaround,
+search for the underlying operation.
 
 ```sh
 python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" discover "double charge" idempotency "duplicate request"
@@ -23,12 +24,13 @@ python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" discover "double charg
 `discover` uses Git to search tracked AGENTS.md, README.md and Markdown under
 `docs/`. It also works on a plain source snapshot. Use `--rev COMMIT` for
 history. It needs no registry. With one, it also searches registered current
-Markdown contracts and favors them among equally matched leads.
+Markdown contracts. More matching terms and hits in paths or headings
+take priority, then registration breaks ties.
 `registered_contract` identifies a registration. Use `specs --show` to check
 the actual contract. Explicitly noncurrent sources stay out of discovery.
 It returns up to five excerpts for one to five literal alternatives.
-If results are truncated or empty, narrow a
-broad term or check the project index and source. An empty search does not
+If results are truncated or empty, narrow a broad term or check the
+project index and source. An empty search does not
 rule out a capability.
 
 Check the strongest lead against one real caller or test at that revision.
