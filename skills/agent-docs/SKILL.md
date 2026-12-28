@@ -84,6 +84,10 @@ the normal text budget. To carry the receipt forward, use both flags with
 different files. A missing or invalid receipt falls back to the normal lookup.
 Omit `--seen` if earlier text is unavailable or you need to read it again.
 
+If the budget runs out, repeat the same lookup with both flags to get the next
+sections. When no new text fits, open the reported source directly. Resolve the
+other reported issues before acting.
+
 The root and applicable ancestor AGENTS.md files apply automatically.
 Use `## Task: test` for a task-specific section ending at the next second-level
 heading. A line such as `Rule output = json` declares a constraint that can be
