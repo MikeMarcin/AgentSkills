@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0226"
 title: "Skip unchanged guidance on repeat Agent Docs lookups"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
