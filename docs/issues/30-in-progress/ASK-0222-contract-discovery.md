@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0222"
 title: "Find standing contracts without loading whole guides into task context"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
