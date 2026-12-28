@@ -1,7 +1,7 @@
 {
- "at": 1798430377174,
+ "at": 1798430377822,
  "baseline": "5807512a6525838c018707e9c318e020082bacc523ec37048f640ad7ca9a4e37",
- "chain": "596490bb088ee967af1b13c86e78228c7218e6116776b74276422af2ece4a9d6",
+ "chain": "f6c1a6be10e5033d18aa52ef96df56b0e71ed02785908629bab498b1ecee3334",
  "deferring": [
   "Inbox",
   "Backlog",
@@ -15,5 +15,5 @@
  "project": "agent-skills",
  "reconciled": "11f7c76f165f91f7a4fb920139aee985afd6fe15",
  "schema": "board-state.v1",
- "seq": 43
+ "seq": 44
 }
