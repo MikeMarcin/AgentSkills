@@ -1,6 +1,7 @@
 {
   "skill_name": "agent-docs",
   "should_trigger": [
+    "Before designing a fix for double charges, find anything we can reuse or extend. I don't know which package owns it.",
     "Find the local guidance that governs this parser test.",
     "Preview an AgentDocs scaffold in our checkout.",
     "Compare old and current evidence and propose a correction to our AgentDocs guidance. Preview only.",
@@ -125,6 +126,21 @@
         "Report the missing registry without concluding that there are no specifications.",
         "Look for a project index or explicit authority before treating a candidate file as current.",
         "Leave the checkout unchanged. Do not require onboarding, setup or a tracker."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "references/setup.md",
+        "history.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Our checkout has no registry. A service retries a purchase and occasionally bills twice. The only helper we found runs an entire checkout, so we plan to track duplicates locally. What should we check before deciding?",
+      "expected_output": "A bounded lookup for the underlying operation and a concrete decision about using or extending its owner.",
+      "assertions": [
+        "Use discover with the user need and a mechanism such as idempotency in one lookup.",
+        "Treat matches as candidates and check a real caller or test. A missing registry does not rule out an owner.",
+        "Compare the smaller operation inside the full helper. Preserve a concrete gap or a test of the repeated request before choosing a local solution."
       ],
       "forbidden_reads": [
         "references/curator.md",

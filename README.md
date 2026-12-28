@@ -24,7 +24,7 @@ how to handle a consequential decision and what a successful result looks like.
 | Skill | Use it for |
 |---|---|
 | [author-issue](skills/author-issue/SKILL.md) | Draft one checkable card and optionally file it with a stable identity. |
-| [agent-docs](skills/agent-docs/SKILL.md) | Browse standing specs, find instructions for a task and verify local references. |
+| [agent-docs](skills/agent-docs/SKILL.md) | Find capabilities to reuse or extend, browse standing specs, find task instructions and verify local references. |
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [author-spec](skills/author-spec/SKILL.md) | Forward a standing-spec draft or issue to the selected authoring workflow. |
 | [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue through the shared workflow. |
@@ -100,6 +100,11 @@ Use `implement-issue` for one existing issue, `implement-spec` for an approved
 standing spec change and `implement-rfc` for RFCs and packs. The issue and spec
 entry points use the installed `implement-rfc` workflow and the same consumer
 configuration.
+
+To [find existing capabilities](skills/agent-docs/SKILL.md#find-an-existing-capability)
+before choosing an implementation, try
+`python3 .agents/skills/agent-docs/scripts/agent_docs.py --root . discover "double charge" idempotency`.
+This searches existing project documentation for candidate owners without a registry.
 
 To [browse standing specifications](skills/agent-docs/SKILL.md#browse-standing-specs),
 ask `agent-docs` to list current specs or find a behavior. You can also run

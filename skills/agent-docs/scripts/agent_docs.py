@@ -338,6 +338,97 @@ def specs(files, *, show=None, search=None, path=None, task=None, include_all=Fa
     return result
 
 
+def candidate_paths(files, terms):
+    # Ask Git for names only. Re-read shortlisted files with the same path,
+    # link, size and revision checks as context and contract browsing.
+    omit = EXCLUDE | {
+        "archive", "archives", "assets", "drafts", "evidence", "fixtures",
+        "generated", "history", "issues", "rfcs", "third_party",
+    }
+    paths = [":(glob)**/AGENTS.md", ":(glob)**/README.md", ":(glob)**/docs/**/*.md"]
+    paths += [
+        f":(exclude,glob,icase)**/{part}/**"
+        for part in sorted(omit | {"_issues", "_rfcs", "_legacy", ".*"})
+    ]
+    args = ["grep", "--no-textconv", "--no-color", "-I", "-l", "-z", "-i", "-F"]
+    if not files.revision and not (files.root / ".git").exists():
+        args.extend(["--no-index", "--exclude-standard"])
+    for term in terms:
+        args.extend(["-e", term])
+    if files.revision:
+        args.append(files.revision)
+    try:
+        names = files.git(*args, "--", *paths)
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+        names = b""
+
+    retired = {
+        s["path"] for s in configuration(files)["sources"]
+        if s.get("status") in ("historical", "superseded")
+    }
+    prefix = files.revision + ":" if files.revision else ""
+    found = {n.decode().removeprefix(prefix) for n in names.split(b"\0") if n} - retired
+    # Prefer likely owners to deep examples when a generic term matches widely.
+    return sorted(found, key=lambda n: (n.count("/"), n))
+
+
+def discover(files, terms):
+    """Find leads in project documentation without granting them contract status."""
+    if not 1 <= len(terms) <= 5 or any(
+        not t.strip() or len(t) > 100 or "\n" in t or "\r" in t for t in terms
+    ):
+        raise ValueError("use one to five short, single-line search terms")
+    terms = list(dict.fromkeys(term.strip().casefold() for term in terms))
+    shortlist = candidate_paths(files, terms)
+    ranked, issues = [], []
+    for name in shortlist[:96]:
+        try:
+            source = files.read(name)
+            if source is None:
+                raise ValueError("missing " + name)
+            text = source.decode()
+        except (ValueError, OSError) as error:
+            issues.append(f"{name}: {error}")
+            continue
+        hits = {q: match for q in terms if (match := first_match(q, text))}
+        if not hits:
+            continue
+        first = min(hits.values(), key=lambda m: m["line"])
+        headings = re.findall(r"^#{1,6}[ \t]+(.+)$", text, re.MULTILINE)
+        titles = (name + " " + " ".join(headings)).casefold()
+        # Several mentions usually beat an incidental hit in a long example.
+        folded = text.casefold()
+        mentions = sum(folded.count(q) for q in hits)
+        score = (
+            len(hits),
+            any(q in titles for q in hits),
+            first["line"] <= 24 and name.count("/") <= 3,
+            min(mentions, 8),
+            -name.count("/"),
+            -first["line"],
+        )
+        ranked.append((score, dict(path=name, terms=list(hits), **first)))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    # Give other owners a chance before returning a whole directory of guides.
+    best, more = {}, []
+    for _, row in ranked:
+        directory = posixpath.dirname(row["path"])
+        if directory in best:
+            more.append(row)
+        else:
+            best[directory] = row
+    candidates = list(best.values()) + more
+    candidates.sort(key=lambda row: len(row["terms"]), reverse=True)
+    return {
+        "revision": files.revision or "working",
+        "candidates": candidates[:5],
+        "truncated": len(shortlist) > 96 or len(ranked) > 5,
+        "issues": issues,
+    }
+
+
 def context(files, path, task):
     cfg = configuration(files)
     budget = cfg.get("budget", 12000)
@@ -419,6 +510,9 @@ def main():
     p.add_argument("--root", type=Path, required=True)
     cmd = p.add_subparsers(dest="action", required=True)
     cmd.add_parser("scaffold").add_argument("--apply", action="store_true")
+    lookup = cmd.add_parser("discover", help="Find possible owners in existing documentation")
+    lookup.add_argument("terms", nargs="+", help="Alternative literal phrases")
+    lookup.add_argument("--rev", help="Search only this Git revision")
     browse = cmd.add_parser("specs", help="List registered standing contracts")
     selection = browse.add_mutually_exclusive_group()
     selection.add_argument(
@@ -451,7 +545,9 @@ def main():
         result = scaffold(root, args.apply)
     else:
         files = Sources(root, args.rev)
-        if args.action == "specs":
+        if args.action == "discover":
+            result = discover(files, args.terms)
+        elif args.action == "specs":
             result = specs(
                 files,
                 show=args.show,

@@ -1,0 +1,106 @@
+"""Exercise candidate discovery separately from the contract browser."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from test_guidance import SCRIPT, run
+
+
+class Discovery(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", "-C", self.root, *args], text=True, stderr=subprocess.PIPE
+        ).strip()
+
+    def test_snapshot_without_registry_is_bounded_and_read_only(self):
+        for i in range(9):
+            self.write(f"apps/{i}/README.md", "Duplicate request")
+        owner = "lib/payments/docs/retry.md"
+        self.write(owner, "# Idempotency\nDuplicate requests share an ID.")
+        before = sorted(self.root.rglob("*"))
+        self.assertEqual(run(self.root, "specs")["specs"], [])
+        terms = ["double charge", "IDEMPOTENCY", "duplicate request"]
+        result = run(self.root, "discover", *terms)
+        self.assertEqual(result, run(self.root, "discover", *terms))
+        self.assertEqual(len(result["candidates"]), 5)
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["candidates"][0], {
+            "path": owner, "terms": ["idempotency", "duplicate request"],
+            "line": 1, "excerpt": "# Idempotency",
+        })
+        self.assertEqual(before, sorted(self.root.rglob("*")))
+
+    def test_git_revision_ignores_working_files_and_retired_guidance(self):
+        self.git("init", "-b", "main")
+        self.write("lib/AGENTS.md", "Use a receipt ID")
+        for folder in ("archive", "build", "vendor", "_rfcs", ".build", "fixtures"):
+            self.write(f"{folder}/lib/README.md", "receipt ID")
+        self.write("docs/retired.md", "receipt ID")
+        self.write(".agent-docs.json", json.dumps({
+            "schema": "agent-docs.v1",
+            "sources": [{"kind": "contract", "status": "historical", "path": "docs/retired.md"}],
+        }))
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "commit", "-qm", "initial")
+        self.write("lib/AGENTS.md", "Use a transaction key")
+        self.write("other/README.md", "receipt ID")
+        before = self.git("status", "--porcelain")
+        pinned = run(self.root, "discover", "receipt ID", "--rev", "HEAD")
+        self.assertEqual(pinned["revision"], self.git("rev-parse", "HEAD"))
+        self.assertEqual([c["path"] for c in pinned["candidates"]], ["lib/AGENTS.md"])
+        self.assertEqual(run(self.root, "discover", "receipt ID")["candidates"], [])
+        self.assertEqual(len(run(self.root, "discover", "transaction key")["candidates"]), 1)
+        self.assertEqual(run(self.root, "specs")["specs"], [])
+        self.assertEqual(before, self.git("status", "--porcelain"))
+
+    def test_symlinked_skill_keeps_consumers_and_link_targets_separate(self):
+        script = self.root / "linked-tool"
+        first = self.write("one/README.md", "First owner")
+        self.write("two/README.md", "Second owner")
+        try:
+            script.symlink_to(SCRIPT)
+            (self.root / "two/docs").symlink_to(first.parent, target_is_directory=True)
+        except OSError:
+            self.skipTest("file and directory symlinks unavailable")
+        for name, expected in (("one", "First owner"), ("two", "Second owner")):
+            result = run(self.root / name, "discover", "owner", script=script)
+            self.assertEqual([r["excerpt"] for r in result["candidates"]], [expected])
+
+    def test_literals_and_bounds(self):
+        self.write("docs/calls.md", "prefix\n" + "x" * 900 + "a.b" + "y" * 900)
+        self.assertFalse(run(self.root, "discover", "a.*b")["candidates"])
+        hit, = run(self.root, "discover", "a.b")["candidates"]
+        self.assertEqual(hit["line"], 2)
+        self.assertIn("a.b", hit["excerpt"])
+        self.assertLessEqual(len(hit["excerpt"]), 180)
+        for terms in ([" "], ["x\ny"], ["x" * 101], list("abcdef")):
+            self.assertIn("error", run(self.root, "discover", *terms, code=1))
+
+    def test_one_directory_cannot_hide_another_owner(self):
+        for i in range(8):
+            self.write(f"app/docs/page{i}.md", "# Receipt details\nReceipt ID")
+        self.write("library/docs/core.md", "Keep the receipt ID on retry.")
+        rows = run(self.root, "discover", "receipt")["candidates"]
+        self.assertIn("library/docs/core.md", {r["path"] for r in rows})
+
+    def test_excess_matches_are_reported(self):
+        for i in range(100):
+            self.write(f"example{i}/README.md", "Receipt ID")
+        result = run(self.root, "discover", "receipt")
+        self.assertTrue(result["truncated"])
+        self.assertEqual(len(result["candidates"]), 5)

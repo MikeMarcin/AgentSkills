@@ -1,6 +1,6 @@
 ---
 name: agent-docs
-description: Browse and search standing specs, find instructions for a path and task, validate guidance, scaffold AgentDocs or propose evidence-based corrections.
+description: Find existing capabilities to reuse or extend when designing a feature, even without a known path. Browse standing specs, find task instructions, validate or scaffold guidance and propose corrections.
 ---
 
 # AgentDocs
@@ -9,9 +9,33 @@ Use Python 3.11+. Set `SKILL_DIR` to this installed skill and `ROOT` to the
 consumer checkout. `scripts/agent_docs.py` also runs alone with the standard library.
 Context lookup and validation need no scaffold or installation changes.
 
+## Find an existing capability
+
+When a design could introduce a new mechanism, start with one lookup.
+Skip routine edits on a known path. Translate the user’s example into
+what the system does. Include the example and one or two likely technical
+terms in the same call. Search for the operation inside a workaround too.
+
+```sh
+python3 "$SKILL_DIR/scripts/agent_docs.py" --root "$ROOT" discover "double charge" idempotency "duplicate request"
+```
+
+`discover` uses Git to search tracked AGENTS.md, README.md and Markdown under
+`docs/`. It also works on a plain source snapshot. Use `--rev COMMIT` for
+history. It needs no registry. It returns up to five candidate excerpts for
+one to five literal alternatives. If results are truncated or empty, narrow a
+broad term or check the project index and source. An empty search does not
+rule out a capability.
+
+Check the strongest lead against one real caller or test at that revision.
+If the full workflow does not fit, could its owner expose the smaller operation?
+Name the actual constraint and the smallest change that could remove it.
+Keep any unresolved comparison and its deciding test in the existing handoff.
+Search results alone establish neither current behavior nor a duty to share.
+
 ## Browse standing specs
 
-Start with `specs` when the user wants to see what exists. No target path
+Start with `specs` when the user asks for standing contracts. No target path
 or task is required. Return a short list with titles, paths and scope.
 
 ```sh
