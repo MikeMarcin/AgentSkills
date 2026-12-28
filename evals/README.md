@@ -4,6 +4,10 @@ Each catalog ID has a JSON suite here. Keeping suites outside `skills/`
 keeps answer keys out of installed packages. The test driver checks coverage,
 frontmatter/policy parity, local links and the scorer offline. It never calls a model.
 
+For a conversation that changes direction before drafting, try the
+[design-spec exercise](design-spec/README.md). It includes a small consumer
+project and separate turns for exploration, shortening and authoring.
+
 ## Run a comparison
 
 Use Python 3.11+ from the repository root. Export a blind set for the subject

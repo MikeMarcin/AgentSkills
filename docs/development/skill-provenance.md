@@ -158,3 +158,11 @@ in its own `.mask/skill-config/checklist/project.md`. The same questions are
 answered before a spec is accepted and before a feature is merged. It
 keeps good-faith work honest and is not meant to be enforced, so it has no
 script, hook or landing step.
+
+## Design a specification
+
+`design-spec` uses original instructions informed by the owner's unfinished
+architecture manuscript and trials of the existing specification workflow.
+The [decision map and manuscript feedback](design-spec.md) stay outside the
+package. The skill includes the original-contribution MIT notice and no
+manuscript text or project data.
