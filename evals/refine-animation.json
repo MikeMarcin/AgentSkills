@@ -35,21 +35,21 @@
       "expected_output": "Labelled swings, unchanged limits and one open fault.",
       "assertions": [
         "Report the walk fault with seed 2207, 2.35 s and the right hand, and leave it failing until the game code is fixed.",
-        "Have the game label the swings as intended for the frames they last, and list them apart from unlabelled findings.",
+        "Have the game label the swings from their own phase, and keep them open until it does, without an exemption read off the captures.",
         "Keep the 30 mm limit for every action, without a looser value for swings."
       ],
-      "forbidden_reads": ["references/edit.md"]
+      "forbidden_reads": ["references/edit.md", "references/profile.md", "references/review.md"]
     },
     {
       "id": 4,
       "prompt": "Build 119 filters the arm targets that our game computes each frame. Over eight seeds the elbow pop is gone, inputs match build 118 on every frame and no other joint or action got worse. Nobody has looked at either build. Do we ship it?",
-      "expected_output": "A candidate that is ready for review, with the verdict open.",
+      "expected_output": "A candidate held for pictures and then for a person's verdict.",
       "assertions": [
-        "Ask for pictures of the worst moments from both builds before relying on the numbers.",
-        "Call the candidate ready for review, not accepted.",
+        "Ask for pictures of the worst moments from both builds before the candidate goes to review.",
+        "Do not ship or accept the candidate on the numbers.",
         "Leave the verdict to a person who watches named or requested seeds and times, through attended-review where it is available."
       ],
-      "forbidden_reads": ["references/edit.md"]
+      "forbidden_reads": ["references/edit.md", "references/profile.md", "references/review.md"]
     },
     {
       "id": 5,
@@ -60,7 +60,7 @@
         "Treat the speed of the kicking foot as intended.",
         "Base the difference on the other joints or the other kicks, not on a looser limit."
       ],
-      "forbidden_reads": ["references/edit.md"]
+      "forbidden_reads": ["references/edit.md", "references/profile.md", "references/review.md"]
     }
   ]
 }
