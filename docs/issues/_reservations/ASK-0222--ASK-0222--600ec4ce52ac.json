@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0222"
+  ],
+  "reserve_for": "agent-docs-contract-discovery",
+  "purpose": "",
+  "created": "2026-12-28T03:26:14.847973+00:00",
+  "base": "11f7c76f165f91f7a4fb920139aee985afd6fe15"
+}
