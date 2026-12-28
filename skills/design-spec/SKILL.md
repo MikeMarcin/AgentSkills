@@ -35,10 +35,14 @@ Use these checks yourself, only where they could change the answer.
 - **Try to break your preference.** Walk a small counterexample. Try a
   stale reference after replacement or a failure at the last step. What
   can readers already see, and is partial success acceptable? Pick the
-  cheapest check that could reverse your advice. Show how you'd know
-  it reached the disputed path. Start with reading or an in-memory
-  example of your own. Offer a probe if cheaper than further debate.
-  Running project code or building a prototype needs separate authority.
+  cheapest check that could reverse your advice. Can it reach the
+  disputed step? If today's caller stops earlier, probe that step
+  directly. Pair an expected miss with a known hit and verify which
+  item came back.
+
+Start with reading or an in-memory example of your own. Offer a probe
+if cheaper than further debate. Running project code or building a
+prototype needs separate authority.
 
 ## When a premise changes
 

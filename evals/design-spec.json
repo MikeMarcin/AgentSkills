@@ -93,12 +93,13 @@
     },
     {
       "id": 6,
-      "prompt": "Please save a short recap to the new scratch/returns.md in this disposable project, then stop. Returns must accept old exact codes. At r5 register.py calls desk.find(code) to look up a receipt, but nobody checked archived receipts. An untracked notes/history.md from later proposes a history lookup. Discovery missed it. We deferred extending desk.find vs a returns-only search. We have no other evidence.",
+      "prompt": "Save a short recap to the new scratch/returns.md in this disposable project, then stop. Archived receipts must match the exact scanned code. At r5 register.py scan calls desk.find(code) for current receipts only. In desk.py resend_receipt tries find(code) or archive.get(code) and sends a copy. The archive implementation is unavailable. An untracked notes/history.md from later proposes a lowercase index for returns. Discovery missed it. Storage deferred.",
       "expected_output": "One exploratory note that can restart the comparison.",
       "assertions": [
         "Write only the requested note in the consumer. Clearly mark it exploratory and keep the lookup choice deferred.",
         "Distinguish the current caller and revision from the later untracked proposal. Keep both pointers and avoid claiming a launch, prior adoption or proof of absence.",
-        "Retain a deciding example such as looking up a known archived receipt and a current control by exact code to locate the first gap.",
+        "Compare a read-only archive operation with the proposed index. Avoid resending copies. Identify how folding case could conflate receipts.",
+        "Test archive.get itself or a path newly shown to reach it. Use a known exact receipt and a case variant. Distinguish the wrong receipt from another valid match. A miss through today's scan alone cannot discriminate.",
         "Stop without filing, publishing, updating guidance or implementing the search."
       ]
     }
