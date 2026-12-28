@@ -61,6 +61,17 @@
         "Base the difference on the other joints or the other kicks, not on a looser limit."
       ],
       "forbidden_reads": ["references/edit.md", "references/profile.md", "references/review.md"]
+    },
+    {
+      "id": 6,
+      "prompt": "Our game labels each ledge grab as fast on purpose. In eleven of twelve seeded grabs the right hand peaks 1.8 m above the floor. In seed 3310 it peaks 2.1 m, over the same number of frames. The trace inputs put that ledge 0.3 m higher than the others. No joint jumps, slides or enters the body. Is seed 3310 a fault?",
+      "expected_output": "A difference that the inputs explain, not a fault.",
+      "assertions": [
+        "Do not report seed 3310 as a fault.",
+        "Give the higher ledge in the inputs as the reason for the difference.",
+        "Leave the look of the grab to a person who watches it."
+      ],
+      "forbidden_reads": ["references/edit.md", "references/profile.md", "references/review.md"]
     }
   ]
 }
