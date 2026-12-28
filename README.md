@@ -53,7 +53,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [disk-hygiene](skills/disk-hygiene/SKILL.md) | Audit disk growth and worktrees, preview pruning or archiving, and apply only an explicitly approved plan. Manual invocation. |
 | [secret-scan](skills/secret-scan/SKILL.md) | Scan a checkout, its history or a release folder for secrets with a pinned scanner, and add the scan to commits and releases. |
 | [acquire-animation](skills/acquire-animation/SKILL.md) | Find and stage one permitted take from a scoped motion library. |
-| [refine-animation](skills/refine-animation/SKILL.md) | Retarget or hand-key a cleared performance and compare contacts, timing and recovery. |
+| [refine-animation](skills/refine-animation/SKILL.md) | Retarget or hand-key a cleared performance, or find and fix faults in motion that game code generates, and compare it to its control. |
 | [acquire-audio](skills/acquire-audio/SKILL.md) | Fill a game or product cue list library-first with rights-qualified, frozen and auditioned recordings, optionally retained in Git LFS or bound as Roblox assets. Library locations and holdings stay in consumer context. |
 
 `implement-rfc` was imported first with the supplied seed provenance preserved. `manage-agent-skills` was added after the CLI contracts were verified. Source membership and deployment scope are separate. MASK user commands explicitly select personal skills; project declarations continue to select project workflows.
