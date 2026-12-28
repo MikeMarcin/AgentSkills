@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0221"
 title: "Find candidate owners before a design picks a local implementation"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
