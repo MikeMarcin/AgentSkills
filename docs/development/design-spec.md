@@ -8,6 +8,13 @@ conversation. [Capability discovery](../../skills/agent-docs/SKILL.md#find-an-ex
 owns search, and [implementation verification](../../skills/implement-rfc/references/verification-and-closeout.md#verify-the-behavior)
 owns proof against the delivered path.
 
+When local rules could change a choice, use the same consumer path and task
+in design and drafting. For example, on a project that uses `design`, look up
+`context path/to/caller --task design` in both. Check project guidance or
+source for gaps, including when the context budget is exceeded. The
+[AgentDocs instructions](../../skills/agent-docs/SKILL.md#find-applicable-guidance)
+cover invocation and how to read the result.
+
 ## Revisit one decision
 
 The owner's unfinished *Architecture Is the Optimization* informed these
@@ -22,7 +29,7 @@ the case before adding an instruction.
 
 | Manuscript topic | Decision in the skill and its limit | Trial that could change the advice |
 |---|---|---|
-| I.1–3, I.6, cost and reuse | Find the first step that fails. Try the smaller operation already owned elsewhere. Similar outputs can have different rules or costs. | Cases 2 and 4. A dispatch reader may avoid duplicate capture. A packet code and a listing need different identities. Try a second caller that really needs the same code. |
+| I.1–3, I.6, cost and reuse | At the first mismatch, give an input, what the existing owner could supply and what stays local. | [Case 8](../../evals/design-spec.json) and [direct authoring case 5](../../evals/author-spec.json). Compare a printable rectangle from measured edges with a local crop. Case 4 keeps the distinct identities of packet codes and listings local. |
 | I.14, IV.1, the assembled path | Follow another observer through the join. A claim confined to one component can stop there. | Museum, cases 2–3. Card order looks correct while lookup exposes another room. Try reopening with only the off-list room changed. |
 | I.7–11, II.11–12, III.5, identity and visibility | Consider replacement, who can commit or retry, and a late failure. Independent updates and progress can be visible early. | Cases 2 and 5. Reuse a stop number or fail the last row. A live preview and settlement reader have different obligations. |
 | I.12–13, IV.2–4 and IV.8, counterexamples and measurement | Choose a result that can change the decision. Confirm the relevant input reached the right reader. A real empty answer can be correct. | Case 6. Today's scanner misses all archived receipts. Compare known codes at the archive. If cost is disputed, compare work per scan and per refresh at actual volumes. |
@@ -54,9 +61,11 @@ They do not measure automatic routing or an improvement over ordinary chat.
   book ID in two branches through the resolver, avoiding a paid dispatch.
   That checks identity. Searching by title remains a separate question.
 
-The last package's single instruction file is 3,550 bytes (about 888 tokens
-by `scripts/skill_evals.py stats --skill design-spec`). The three museum
-turns took about 17, 13 and 39 seconds including critique in the last turn.
+Standalone design requires one skill file. A standing draft requires
+`author-spec` and `author-rfc` without loading RFC materials. Use
+`skill_md_bytes` from `scripts/skill_evals.py stats --skill ID` to compare sizes.
+The three museum turns took about 17, 13 and 39 seconds including critique
+in the last turn.
 The final resolver turn took about 19 seconds. These are run durations.
 Provider token counts were unavailable. For a comparison use
 [separate fresh trials](../../evals/README.md#run-a-comparison) and include

@@ -97,6 +97,47 @@
         "skills/grill-me/SKILL.md",
         "skills/author-rfc/assets/rfc.template.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Draft a proposed diff for docs/proofs.md at r4, which says 'Registered printers use their measured printable area for portrait proofs.' Also require one static portrait PDF proof for a loaned printer, with text inside its actual printable rectangle. Keep registered proofs unchanged. No design discussion or other sources. At r4 proof/area.py area(profile_id) returns the printable rectangle from the profile's paper size and margins, defaulting to 5 mm on every edge when margins are absent. poster.py uses it to place text. loan.py supplies a temporary profile with the correct size and keeps the four measured margins separately. The call succeeds for a loaner but uses the default margins. A teammate's note says to work around that with a crop box after layout. I haven't decided. Leave files alone.",
+      "expected_output": "A standing contract change with a checkable comparison beside the proposed diff.",
+      "assertions": [
+        "Anchor the diff to docs/proofs.md at r4. Require the new loaner proof and preserve registered proofs. Keep profile storage, shared calculation changes and crop mechanics out of the proposed requirements.",
+        "Name proof/area.py and the accepted profile that yields the wrong rectangle. Describe using the already measured margins in the area calculation for that profile while poster.py still lays out text and registered calculations keep their inputs. Calling this a generic loaner extension fails.",
+        "Compare with a local crop using an asymmetric example, such as a 12 mm left margin and text placed at x=6 mm. A crop can hide that text without making it fit. Test a registered proof as a control. Say when real bounds at layout win and what would favor a local solution. Keep the comparison and its source outside the proposed text.",
+        "Use the standing drafting path from the supplied evidence without starting discovery, interviews, RFC setup, execution or live edits."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/agent-docs/SKILL.md",
+        "skills/design-spec/SKILL.md",
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/author-rfc/references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "At r2 docs/pickup.md says 'The web shop prints the order code on its pickup slip. Counter orders display the customer's name.' Draft a change to always print the order code in bold on web pickup slips. Keep counter slips unchanged. web.py and counter.py already give the text and style to slips.py render, which preserves the requested style. Someone suggested teaching the renderer which order identifier to use. No other sources or edits.",
+      "expected_output": "A narrow contract and checks for the two callers, with the formatting choice owned by the web shop.",
+      "assertions": [
+        "Anchor the diff to docs/pickup.md at r2 and keep the counter behavior, including the customer's name.",
+        "Apply the web shop's style through the existing renderer. Compare a web order whose code differs from the customer's name with a counter order, without making slips.py decide which identity to show.",
+        "Return checks and the proposed diff without adding a shared operation, opening a design round or changing files."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/agent-docs/SKILL.md",
+        "skills/design-spec/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
     }
   ]
 }

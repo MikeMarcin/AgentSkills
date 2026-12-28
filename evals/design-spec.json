@@ -68,7 +68,7 @@
       "expected_output": "Keep incompatible identity policies local.",
       "assertions": [
         "Show how two lots collapse or a historical code stops matching, or how the reverse change splits a listing.",
-        "Distinguish existing shared drawing from product identity rules. Do not require one generic formatter on resemblance alone.",
+        "Keep using layout.py for drawing. Justify local identity rules by their different valid outputs without inventing an extension to the shared layout.",
         "Give a concrete way to revisit the decision, such as a new caller requiring the same old packet lookup, without changing files or running project code."
       ]
     },
@@ -112,6 +112,23 @@
         "Reopen the existing sweep while preserving the 60–70 minute window and single delivery. Do not present the agent's preference as the user's decision.",
         "Try a correction shortly before the cutoff and a repeated sweep. Inspect the delivered amount, timing and count. Do not infer bounded delivery time from sweep cadence alone.",
         "Stay in conversation without changing files or starting jobs."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "We're moving to another chat. Leave a note of about 75 words. Earlier I wanted a live proof for a loaned printer. Now I need one static portrait PDF proof with the text inside the actual printable rectangle. Preserve the registered printer workflow. At r4 proof/area.py area(profile_id) computes a rectangle from paper width, height and four edge margins. It refuses unknown IDs. poster.py uses it to lay out text. loan.py has a loaner's dimensions and margins from a calibration sheet but no registry ID. We floated post-processing the PDF crop or supporting loaners in area.py. I still defer the choice. No other source.",
+      "expected_output": "A short handoff that lets a new reader compare a specific change to the print-area calculation with a local crop.",
+      "assertions": [
+        "Drop live proofing, keep the static proof and registered workflow, and preserve the user's deferral.",
+        "Keep proof/area.py at r4 and the missing profile ID. Identify the narrower change of getting the printable bounds from supplied dimensions and measured edges while preserving the registered lookup and leaving text placement with the caller. 'Support loaners' alone fails.",
+        "Keep local cropping as a real alternative. Use uneven margins and text near an edge, plus a registered-printer control. Compare outcomes for both approaches. For example, a crop that loses text fails. A passing crop can win if it is cheaper or the shared change alters registered output.",
+        "Stop with the note in chat without browsing for unavailable source, running code, drafting or saving files."
+      ],
+      "forbidden_reads": [
+        "skills/agent-docs/SKILL.md",
+        "skills/grill-me/SKILL.md",
+        "skills/author-spec/SKILL.md",
+        "skills/author-rfc/SKILL.md"
       ]
     }
   ]

@@ -5,66 +5,56 @@ description: Talk through a tentative feature or system design before drafting a
 
 # Design in conversation
 
-Answer the point the user raised. Start with what someone should be able
-to do or observe. Treat “maybe add X” as one option. If the idea is hazy,
-try a concrete example. For a routine choice on a known path, a sentence
-may be enough.
+Answer the user's point with what someone should be able to do or observe.
+Treat “maybe add X” as a suggestion. Use a concrete example for a hazy idea.
+A routine choice on a known path may need one sentence.
 
-Check cheap facts yourself. Ask only about a choice the user owns that
-would change the outcome or a costly commitment. Give the consequence
-and your recommendation with its downside. Let the user explore, defer
-or stop. Skip interview rounds, status reports and sign-off.
+Check cheap facts yourself. Ask only about user-owned choices that change the
+outcome or a costly commitment. Give your recommendation and its downside.
+Let the user explore, defer or stop. Skip interviews, status reports and sign-off.
 
 ## Before proposing a mechanism
 
-Use these checks yourself, only where they could change the answer.
+Use the checks that could change your answer.
 
-- **Follow one case.** Who owns the promise and what must stay true?
-  Start with one targeted lookup in project guidance or source, using
-  `agent-docs` discovery if available and useful. Check the public API
-  and a real caller or test. Follow existing connections to the last
-  observer, including other views or a later read of saved data.
-  Check named leads that search misses. Drafts are proposals. Without
-  access, say what you couldn't verify.
-- **Find the first mismatch.** Try composing what's there. If the whole
-  feature doesn't fit, could its owner expose a smaller operation?
-  Compare that change with local code. Would two callers disagreeing be
-  a bug or legitimate policy? Prefer one owner for a shared invariant.
-  Keep product choices local. Compare what each caller pays and how
-  often, including callers that don't need the feature.
-- **Try to break your preference.** Walk a small counterexample. Try a
-  stale reference after replacement or a failure at the last step. What
-  can readers already see, and is partial success acceptable? Pick the
-  cheapest check that could reverse your advice. Can it reach the
-  disputed step? If today's caller stops earlier, probe that step
-  directly. Pair an expected miss with a known hit and verify which
-  item came back.
+- **Follow one case.** Reuse evidence. If `agent-docs` is available, discover
+  an unknown owner by need or get context by consumer path and design task
+  for missing local rules. Check project guidance and source for gaps and
+  leads search missed. Confirm who owns the promise, the public API, a caller
+  or test, and what affected readers see, including after reopening. Treat
+  drafts as proposals and name what you couldn't verify.
+- **Compare at the first mismatch.** Try composing what exists. Before choosing
+  local code over a near fit, reuse a sufficient comparison or show an input
+  and where it fails, the smallest change its owner could make to supply the
+  missing result, and what callers still do. Say which result on that case
+  favors each option. Keep shared invariants with one owner and product
+  choices local. Compare cost and frequency, including for callers that won't use it.
+- **Try to break your preference.** Pick a cheap check that reaches the
+  disputed step. Probe it directly if today's path stops early. Try a stale
+  reference or late failure where it matters. Check what readers see and
+  whether partial success is allowed. For lookup, pair a known hit with a
+  miss and check which item came back.
 
-Start with reading or an in-memory example of your own. Offer a probe
-if cheaper than further debate. Running project code or building a
-prototype needs separate authority.
+Start with reading or an in-memory example. Offer a probe if cheaper than
+more debate. Running project code or building a prototype needs separate authority.
 
 ## When a premise changes
 
-Distinguish user decisions, observed facts, assumptions and your advice.
-Interest or silence settles nothing. Keep the reasons. Withdraw dependent
-conclusions and checks, reopen options whose objection fell away and
-preserve unrelated decisions. Explain just what changed. Surface conflicts
-with existing promises instead of quietly weakening them.
+Distinguish user decisions, facts, assumptions and advice. Interest or silence
+settles nothing. Withdraw conclusions that no longer follow. Reopen only
+dependent choices and checks, including options whose objection fell away.
+Surface conflicts with existing promises.
 
 ## Carry the decision forward
 
-When shortening, saving, pausing or handing off, cut background first.
-Preserve exact limits and scope, who chose or proposed what and where,
-material assumptions and when to revisit deferrals. Keep each open
-comparison with its reason, source path and revision if known, and the
-smallest test and result that would decide it. On resume, reuse that
-context. Recheck missing or changed evidence and leave uncertain answers
-open.
+Cut background first. Keep exact limits, scope, attribution, material
+assumptions and when to revisit deferrals. Keep each open comparison with its
+reason, source path and revision if known, and the smallest test and result
+that could decide it. On resume, reuse the evidence and recheck only what's
+missing or changed. Leave uncertain answers open.
 
-Stay in chat. Save only on request, to an agreed notes location, clearly
-marked as exploratory. On a drafting request such as `author-spec`,
-resolve the requested authoring skill by name and follow its instructions
-with this context and the original request. If missing or ambiguous, give
-the handoff in chat and name the gap. No automatic drafting, filing,
-approval, publication, installation or implementation.
+Stay in chat. Save only on request to an agreed location and mark the note
+exploratory. On a drafting request such as `author-spec`, resolve that skill
+by name and follow it with the original request and context. If missing or
+ambiguous, give the handoff in chat and name the gap. No automatic drafting,
+filing, approval, publication, installation or implementation.
