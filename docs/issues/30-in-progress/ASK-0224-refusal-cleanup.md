@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0224"
 title: "Leave no original behind when acquire-animation refuses"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
