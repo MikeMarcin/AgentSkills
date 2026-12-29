@@ -14,6 +14,7 @@ SKILL = Path(__file__).resolve().parents[1]
 SCRIPT = SKILL / "scripts/cpp_contracts.py"
 sys.path.insert(0, str(SCRIPT.parent))
 from gcc_backend import Incomplete, Site, command_flags, probe, split_flags, violation
+from lexer import lex, strip
 from markers import expose
 
 GCC = os.environ.get("CPP_CONTRACTS_CXX") or shutil.which("g++-16")
@@ -155,6 +156,26 @@ class Portable(Fixture):
         result = subprocess.run([self.root / "plain"], capture_output=True, text=True, check=True)
         self.assertIn("quota cases passed", result.stdout)
 
+    @unittest.skipUnless(shutil.which("c++") and shutil.which("nm"), "requires c++ and nm")
+    def test_cpp20_external_symbols(self):
+        def symbols():
+            subprocess.run(["c++", "-std=c++20", "-c", "quota.cpp", "-o", "quota.o"],
+                           cwd=self.root, check=True)
+            result = subprocess.run(["nm", "-g", "-P", "quota.o"], cwd=self.root,
+                                    check=True, capture_output=True, text=True)
+            return {tuple(line.split()[:2]) for line in result.stdout.splitlines() if line.strip()}
+
+        annotated = symbols()
+        self.assertTrue(any("reserve" in name and kind == "T" for name, kind in annotated))
+        for name in ("quota.cpp", "quota.hpp"):
+            path = self.root / name
+            source = path.read_text()
+            plain = strip(source, lex(source), literals=False)
+            self.assertNotIn("//%", plain)
+            self.assertNotIn("/*%", plain)
+            path.write_text(plain)
+        self.assertEqual(annotated, symbols())
+
 
 @unittest.skipUnless(GCC, "select native GCC 16+ with CPP_CONTRACTS_CXX")
 class Native(Fixture):
@@ -212,6 +233,21 @@ class Native(Fixture):
         for name in ("original.o", "original.d"):
             self.assertEqual((self.root / name).read_text(), "untouched")
 
+    def test_active_site_does_not_establish_execution(self):
+        # Only the extra two-argument case in this disposable runner reaches slots().
+        path = self.root / "test.cpp"
+        path.write_text(path.read_text().replace("    if (argc > 1)",
+                                                 "    if (argc > 2) return slots(-argc);\n    if (argc > 1)"))
+        args = ["run", "--cache", "cache", "quota.cpp", "test.cpp"]
+        result = self.cli(*args, "--require", "quota.hpp:4", "--expect-output", "quota cases passed")
+        self.assertIn("4 active", result)
+        wrong = self.cli(*args, "--expect-violation", "quota.hpp:4", "--", "negative", status=1)
+        self.assertIn("2 cached", wrong)
+        self.assertIn("quota.hpp:11:9: unexpected pre violation", wrong)
+        observed = self.cli(*args, "--expect-violation", "quota.hpp:4", "--", "negative", "slots")
+        self.assertIn("2 cached", observed)
+        self.assertIn("quota.hpp:4:9: observed enforced pre violation", observed)
+
     def test_runtime_regression_and_counterexamples(self):
         args = ["run", "--cache", "cache", "quota.cpp", "test.cpp"]
         good = ["--expect-output", "quota cases passed"]
@@ -224,8 +260,11 @@ class Native(Fixture):
         path = self.root / "quota.cpp"
         path.write_text(path.read_text().replace("-= requested;", "-= requested + 1;"))
         self.cli("check", "quota.cpp")
+        failure = self.cli(*args, *good, status=1)
+        self.assertIn("1 cached", failure)
+        self.assertIn("quota.cpp:9:9: unexpected contract_assert violation", failure)
         result = self.cli(*args, "--expect-violation", "quota.cpp:9")
-        self.assertIn("1 cached", result)
+        self.assertIn("2 cached", result)
         self.assertIn("contract_assert violation", result)
         path.write_text(path.read_text().replace("available >= 0", "available >= -1"))
         self.assertIn("post violation", self.cli(*args, "--expect-violation", "quota.hpp:13"))

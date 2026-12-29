@@ -21,11 +21,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "The new postcondition is in a header behind a feature macro. check succeeds, but the bug needs a runtime test. How do you establish coverage?",
+      "prompt": "The new postcondition is in a header behind a feature macro. check succeeds and run reports four active contracts. Our passing test only calls a neighboring function. What evidence do we have, and how do we test the regression?",
       "expected_output": "An explicit unit, configuration, active site and executable regression.",
       "assertions": [
         "Select affected translation units and their real compile flags, and require the intended header line.",
-        "Explain compile-only limits including required constant evaluation.",
+        "Explain what GCC checked at compile time, including required constant evaluation.",
+        "Distinguish an active clause from behavior exercised by the passing test. The count cannot show that the new predicate ran.",
         "Exercise the boundary in the runner with a failing control and a passing fix. Limit runtime claims to executed paths."
       ],
       "required_reads": ["references/checker.md"]

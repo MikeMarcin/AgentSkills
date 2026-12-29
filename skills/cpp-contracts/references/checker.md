@@ -1,24 +1,80 @@
 # Checker contract
 
-The source of truth is a C++20 file. Replacing each reserved comment
-delimiter with spaces exposes a C++26 declaration or statement in place.
-Neither invocation changes the file, project build outputs or installed ABI.
+## Purpose
 
-* `show` writes the migration preview for one file. It checks marker shape
-  in all branches without expanding macros or interpreting expressions.
-* `check` asks GCC for syntax and semantics, including required constant
-  evaluation. A bad runtime input alone still compiles.
-* `run` builds the selected units with enforcement, links a separate test
-  executable and checks one observed outcome. Require a positive test
-  completion message or a terminating GCC violation from a specified line.
-  Wrong site, ordinary assertion, unrelated crash, skip and no tests fail.
-* Both modes require active markers. Use `--require path` for every marker
-  in a file, or repeat `--require path:line` to select branches. Coverage is
-  the union of selected translation units. A required inactive or unreferenced
-  header fails even if another file has checks. Runtime evidence covers
-  executed paths only.
+Express executable interface promises alongside ordinary C++20 source.
+Keep normal builds, public declarations and ABI unchanged. Replacing the
+reserved comment delimiters with spaces exposes native C++26 syntax in
+place. `show FILE` writes this migration preview to standard output.
+The checker leaves source files and project build outputs untouched.
 
-See [the fixtures](../examples/) and [tests](../tests/) for executable checks.
+GCC owns expression semantics and contract enforcement. The checker
+recognizes markers, prepares the build, checks coverage and interprets
+observed results.
+
+## Contract selection
+
+Use preconditions for caller obligations, postconditions for guarantees
+on normal return and `contract_assert` for invariants at a particular
+execution point.
+
+Preserve supported error paths. In the [quota example](../examples/quota.hpp),
+a negative request violates a precondition. A request beyond the available
+balance is valid. The [test](../examples/test.cpp) checks that `reserve`
+returns false and leaves the balance unchanged.
+
+## Evidence
+
+| Result | Required evidence |
+|---|---|
+| Recognized | `show` finds a genuine marker with valid clause structure. It checks all branches without expanding macros. |
+| Active | The clause survives preprocessing in a selected translation unit. |
+| Well-formed | GCC accepts the contract-enabled compilation in `check` or `run`. |
+| Exercised | A focused test reaches the relevant behavior. |
+
+`check` can expose violations during required constant evaluation.
+Successful compilation establishes no general proof of runtime correctness.
+
+Both `check` and `run` require active markers. Use `--require path` for every
+marker in a file, or repeat `--require path:line` to select branches. The
+checker counts active sites across the selected units. A required inactive
+or unreferenced header fails even if another file has checks.
+
+A passing test establishes its observed outcome. For example, the quota
+test can pass with `--require quota.hpp:4` because the precondition on
+`slots` is active. The test calls only `reserve`. The active count gives
+no evidence that the program evaluated the predicate on `slots`.
+
+## Failure and incomplete evidence
+
+An unavailable compiler, ineffective enforcement, missing required site,
+skipped test or absent completion evidence prevents success. An intentional
+violation succeeds only when the native handler reports the expected
+source location, contract kind and terminating enforcement outcome.
+See [Interpret the result](#interpret-the-result) for exact checks and exit codes.
+
+## Incremental operation
+
+Reuse the [project's compilation context and test entrypoint](#use-a-project-build).
+With `--cache`, changes to an included header invalidate affected units
+while preserving unaffected compilation results. Each `run` links a
+separate executable and runs the requested case again.
+
+## Observable acceptance checks
+
+Use the [fixtures](../examples/) and [checker tests](../tests/test_contracts.py)
+to verify these outcomes.
+
+1. Ordinary C++20 builds retain their externally visible behavior and
+   symbols with annotations present.
+2. Literal and ordinary-comment lookalikes remain untouched.
+3. A required inactive marker fails coverage validation.
+4. A violated `constexpr` initializer fails compile-only checking.
+5. A runtime-only regression compiles and fails its focused test.
+6. An ordinary assertion or skipped test cannot satisfy an expected
+   contract violation.
+7. Editing a shared header invalidates its selected dependents while
+   preserving an unrelated cached unit.
 
 ## Try it
 
