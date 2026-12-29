@@ -29,12 +29,17 @@ Use Python 3.11+ and this skill's `scripts/cpp_contracts.py`. Read
 [the checker guide](references/checker.md) for project commands, syntax
 limits and how to distinguish evidence from skips.
 
-1. Run `probe` with GCC 16+. Preview with `show FILE`. Keep the ordinary
-   C++20 build and tests passing. Never redirect the preview onto its input.
-2. During implementation, `check` the changed units and header users with
+1. Run `probe` before writing contracts. If GCC 16+ is missing, it prints a
+   `Setup:` suggestion for this machine. Tell the user what it would install
+   and offer to run it. Install only with their agreement, then probe again.
+   If they decline, you can still write markers and use `show`. Report those
+   contracts as unchecked.
+2. Preview with `show FILE`. Keep the ordinary C++20 build and tests
+   passing. Never redirect the preview onto its input.
+3. During implementation, `check` the changed units and header users with
    real build flags. Require the affected sites. This checks formation and
    required constant evaluation. It cannot establish general correctness.
-3. For a regression, reduce the failing input, run the existing test with
+4. For a regression, reduce the failing input, run the existing test with
    enforcement and confirm the precise failure before fixing it. Repeat
    the same case after the fix and keep a passing boundary and the old
    failure in the test suite. For intentional misuse require an exact

@@ -11,6 +11,7 @@ import shutil
 import signal
 import subprocess
 
+from gcc_setup import MINIMUM, gcc_major, suggestion
 from markers import Incomplete, Site, expose, verify_expansion
 
 FLAGS = ("-std=c++26", "-fcontracts", "-fcontract-evaluation-semantic=enforce",
@@ -73,14 +74,16 @@ def violation(result, sites, directories):
 def probe(compiler, work, runtime):
     driver = shutil.which(compiler)
     if not driver:
-        raise Incomplete(f"{compiler} unavailable, select GCC 16+ with --cxx")
+        raise Incomplete(f"{compiler} unavailable, select GCC 16+ with --cxx\n{suggestion()}")
     driver = os.path.abspath(driver)
     source, binary = work / "probe.cpp", work / "probe"
     source.write_text(PROBE)
     base = [driver, *FLAGS, source]
     valid = execute(base + (["-o", binary] if runtime else ["-fsyntax-only"]))
     if valid.returncode:
-        raise Incomplete(f"need GCC 16+ with native contracts: {valid.stderr.strip()}")
+        # A new enough GCC that fails here is broken. Another copy would not help.
+        setup = "" if gcc_major(driver) >= MINIMUM else "\n" + suggestion()
+        raise Incomplete(f"need GCC 16+ with native contracts: {valid.stderr.strip()}{setup}")
     source.write_text(PROBE + "constexpr int bad = positive(0);\n")
     bad = execute([*base, "-fsyntax-only"])
     if bad.returncode != 1 or not re.search(r":11:\d+: error: contract .*constant", bad.stderr):

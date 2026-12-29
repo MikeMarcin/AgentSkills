@@ -13,6 +13,7 @@ from unittest.mock import patch
 SKILL = Path(__file__).resolve().parents[1]
 SCRIPT = SKILL / "scripts/cpp_contracts.py"
 sys.path.insert(0, str(SCRIPT.parent))
+import gcc_setup
 from gcc_backend import Incomplete, Site, command_flags, probe, split_flags, violation
 from lexer import lex, strip
 from markers import expose
@@ -113,6 +114,49 @@ void g(){ /*% contract_assert(')' != '('); */ }
                 probe(sys.executable, Path(tmp), True)
 
 
+class Setup(unittest.TestCase):
+    """Use canned lookups, so no case depends on this machine's packages."""
+
+    def suggest(self, answers, tools=()):
+        def query(*command):
+            return next((text for key, text in answers.items() if key in " ".join(command)), "")
+        with (patch.object(gcc_setup, "query", side_effect=query),
+              patch.object(gcc_setup.shutil, "which", side_effect=lambda name: dict(tools).get(name))):
+            return gcc_setup.suggestion()
+
+    def test_prefers_an_installed_gcc_and_rejects_clang(self):
+        tools = {"g++-16": "tools/clang", "g++": "tools/gcc"}
+        clang = "#define __GNUC__ 16\n#define __clang__ 1\n"
+        text = self.suggest({"tools/clang": clang, "tools/gcc": "#define __GNUC__ 17\n"}, tools)
+        self.assertIn("GCC 17 is already installed. Rerun with --cxx tools/gcc", text)
+        self.assertIn("no GCC 16+ package", self.suggest({"tools/clang": clang}, tools))
+
+    def test_offers_only_packages_that_are_new_enough(self):
+        def brew(version):
+            return self.suggest({"brew info": json.dumps({"formulae": [{"versions": {"stable": version}}]})},
+                                {"brew": "brew"})
+        self.assertIn("brew install gcc", brew("17.1.0"))
+        self.assertIn("--cxx g++-17", brew("17.1.0"))
+        self.assertIn("Ask the user", brew("16.2.0"))
+        self.assertIn("no GCC 16+ package", brew("15.2.0"))
+        self.assertIn("no GCC 16+ package", self.suggest({}, {"brew": "brew"}))
+        def apt(candidate):
+            return self.suggest({"apt-cache policy": f"g++-16:\n  Installed: (none)\n  Candidate: {candidate}\n"},
+                                {"apt-cache": "apt-cache"})
+        self.assertIn("sudo apt install g++-16", apt("16.1.0-1ubuntu1"))
+        self.assertIn("no GCC 16+ package", apt("(none)"))
+
+    def test_old_compiler_gets_a_suggestion_and_broken_new_one_does_not(self):
+        failed = subprocess.CompletedProcess([], 1, "", "bad option")
+        for major, expected in ((0, True), (15, True), (16, False)):
+            with (tempfile.TemporaryDirectory() as tmp, patch("gcc_backend.execute", return_value=failed),
+                  patch("gcc_backend.gcc_major", return_value=major),
+                  patch("gcc_backend.suggestion", return_value="Setup: x")):
+                with self.assertRaises(Incomplete) as caught:
+                    probe(sys.executable, Path(tmp), False)
+                self.assertEqual("Setup: x" in str(caught.exception), expected)
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory(prefix="contracts test ")
@@ -135,7 +179,9 @@ class Portable(Fixture):
         before = source.read_bytes()
         self.assertIn("post(ok :", self.cli("show", "quota.hpp"))
         self.assertEqual(source.read_bytes(), before)
-        self.assertIn("unavailable", self.cli("probe", "--cxx", "./absent", status=2))
+        missing = self.cli("probe", "--cxx", "./absent", status=2)
+        self.assertIn("unavailable", missing)
+        self.assertIn("Setup: ", missing)
 
     @unittest.skipUnless(shutil.which("clang-format"), "no clang-format")
     def test_formatter_preserves_all_markers(self):

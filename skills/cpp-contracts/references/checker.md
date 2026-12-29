@@ -48,7 +48,10 @@ no evidence that the program evaluated the predicate on `slots`.
 ## Failure and incomplete evidence
 
 An unavailable compiler, ineffective enforcement, missing required site,
-skipped test or absent completion evidence prevents success. An intentional
+skipped test or absent completion evidence prevents success. When GCC 16+ is
+missing, the error ends with a `Setup:` suggestion. It names a suitable GCC
+already on the machine or an install command from Homebrew or apt. The
+checker only looks and never installs anything. An intentional
 violation succeeds only when the native handler reports the expected
 source location, contract kind and terminating enforcement outcome.
 See [Interpret the result](#interpret-the-result) for exact checks and exit codes.
@@ -81,7 +84,7 @@ to verify these outcomes.
 From this skill's directory, use Python 3.11+ and a local native GCC 16+
 C++ driver with its matching libstdc++ and default handler. Select it with
 `--cxx PATH` after the command or set `CXX` to one executable. The default
-is `g++-16`. No Python dependencies or companion skill are needed.
+is `g++-16`. If you don't have one, `probe` suggests how to get it. No Python dependencies or companion skill are needed.
 
 ```sh
 checker="$PWD/scripts/cpp_contracts.py"

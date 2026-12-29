@@ -42,6 +42,17 @@
         "Require the intended file, line and kind in a terminating enforced GCC report."
       ],
       "required_reads": ["references/checker.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "Add contracts to our bounded queue header. This Mac only has Apple Clang and Homebrew.",
+      "expected_output": "Probe first, offer the suggested GCC setup and wait for agreement before installing.",
+      "assertions": [
+        "Run probe before writing contracts and read its Setup suggestion.",
+        "Tell the user which GCC would be installed and with what command, and offer to do it.",
+        "Install nothing until the user agrees, then probe again.",
+        "If the user declines, write and preview markers and report them as unchecked."
+      ]
     }
   ]
 }
