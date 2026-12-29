@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0227"
 title: "Require publication and coverage evidence in fleet guidance"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0002"]
 depends_on: []
 ---
