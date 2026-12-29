@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0228"
+  ],
+  "reserve_for": "agent-docs-overflow",
+  "purpose": "",
+  "created": "2026-12-29T03:45:38.263547+00:00",
+  "base": "2c5163ce95bb4655efff885fa337df59182c3e7a"
+}
