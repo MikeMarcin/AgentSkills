@@ -2,9 +2,10 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0228"
 title: "Preserve strong AgentDocs leads when alternatives overflow"
-status: "In Progress"
+status: "Done"
 rfcs: []
 depends_on: []
+acceptance: [{"criterion":"AC01","outcome":"pass","revision":"3a7599d78abc03625a160fd6c9c822ad80398ff5","evidence":{"kind":"observation","detail":"The public CLI found the deeper two-term lead with a third miss, changed leads when the independent heading alternative changed, and returned a true miss. Baseline, all-terms-only and per-term quota controls reproduced the relevant failures."}},{"criterion":"AC02","outcome":"pass","revision":"3a7599d78abc03625a160fd6c9c822ad80398ff5","evidence":{"kind":"command","detail":"All 34 AgentDocs tests passed. Linked consumers preserve exact isolation and recover overflow. The five-term case reads at most 96 documents, with ordinary and single-term discovery still making one names-only query. Working and pinned authority, exclusions and output bounds passed."}},{"criterion":"AC03","outcome":"pass","revision":"3a7599d78abc03625a160fd6c9c822ad80398ff5","evidence":{"kind":"observation","detail":"Disposable consumers at AITO d106e100 and BetterPullReview aad1dcc found the five requested rank-one AITO leads and the requested rank-three BetterPullReview contract in working and pinned mode. Scoped Striker context passed. All five AITO managed tests passed with the guarded disposable patch."}},{"criterion":"AC04","outcome":"pass","revision":"3a7599d78abc03625a160fd6c9c822ad80398ff5","evidence":{"kind":"observation","detail":"Recorded before and after Git invocations, full reads and bytes, CPU and JSON size on synthetic, AITO and BetterPullReview fixtures. The two-term overlap optimization cuts recovery from two scans to one. The eval and structure gates passed."}}]
 ---
 
 # Preserve strong AgentDocs leads when alternatives overflow
