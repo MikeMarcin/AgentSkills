@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0228"
 title: "Preserve strong AgentDocs leads when alternatives overflow"
-status: "Ready"
+status: "In Progress"
 rfcs: []
 depends_on: []
 ---
