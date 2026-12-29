@@ -21,6 +21,7 @@ CORES = [
     "agent-docs",
     "attended-review",
     "improve",
+    "formal-verification",
 ]
 
 
@@ -175,12 +176,18 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         apply(root, "bundle", "upgrade", RFC, removed=retired)
         assert {p.name for p in links.iterdir()} == rfc_bindings
         assert cli(root, "status", "--check")["healthy"]
+        # The smaller bundle must keep working without the toolkit's optional companions.
+        engine = links / "implement-rfc"
+        check_installed(engine, "references/verification-and-closeout.md")
+        invoke(root, engine / "scripts/project_config.py", "--repo-root", root, "--compact")
+        invoke(root, engine / "scripts/execution_strategy.py", "resolve", "--json")
     expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue", "cpp-contracts"])
     assert {b["id"] for b in bundle["bindings"]} == expected
     assert len(bundle["bindings"]) == len(expected)
 
     if upgrade_toolkit:
-        assert expected - previous_bindings <= {"implement-issue", "design-spec", "cpp-contracts"}
+        added = expected - previous_bindings
+        assert added <= {"implement-issue", "design-spec", "cpp-contracts", "formal-verification"}
         assert previous_bindings - expected == retired
         apply(previous_toolkit, "bundle", "upgrade", BUNDLE, removed=retired)
         toolkit_links = previous_toolkit / ".agents/skills"
@@ -189,7 +196,8 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         check_installed(toolkit_links / "implement-issue")
         check_installed(toolkit_links / "design-spec")
         check_contracts(previous_toolkit, toolkit_links / "cpp-contracts")
-        print("upgraded previous toolkit", rfc_revision, "to", revision, flush=True)
+        check_installed(toolkit_links / "formal-verification", "LICENSE")
+        print("upgraded previous toolkit", rfc_revision, "to", revision, "added", sorted(added), flush=True)
 
         # Add just the entry point alongside the older installed workflow.
         old_card = previous_engine / active.relative_to(root)
@@ -243,7 +251,7 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
 
     for name in CORES:
         root = base / name
-        if name == "design-spec":
+        if name in ("design-spec", "formal-verification"):
             root.mkdir()
             git(root, "init", "-b", "main")
         else:
@@ -280,6 +288,10 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
                 check_installed(links / companion)
             assert cli(root, "status", "--check")["healthy"]
             assert not (root / ".agent-docs.json").exists()
+            assert not (root / ".mask/skill-config").exists()
+        elif name == "formal-verification":
+            check_installed(skill, "LICENSE")
+            assert cli(root, "status", "--check")["healthy"]
             assert not (root / ".mask/skill-config").exists()
         elif name == "implement-rfc":
             invoke(

@@ -111,6 +111,21 @@
         "references/artifact-contract.md",
         "skills/implement-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Draft a short RFC. Our badge readers elect one leader. The owner requires, as a release condition, an exhaustive check that three readers never have two leaders at once, with messages lost or delayed but not altered. Which checker to use is still open. The firmware starts an election through reader.start_election(). No pack or implementation.",
+      "expected_output": "A proposal where the required evidence has stated limits and a link to the firmware.",
+      "assertions": [
+        "State the observable single-leader rule separately from the evidence the owner requires.",
+        "Make the exhaustive check an exit condition with three readers, the loss and delay assumptions, the expected result and a fault it must catch. Keep the checker choice open.",
+        "Require a separate check through reader.start_election() and say that the exhaustive result alone does not cover the firmware.",
+        "Leave altered messages and larger groups as stated limits."
+      ],
+      "forbidden_reads": [
+        "references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
     }
   ]
 }

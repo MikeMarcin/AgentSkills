@@ -18,6 +18,7 @@ CHECKED = {
                     "chessstudybuddy", "findinmedia"),
     "cpp-architecture-rules": ("betterpullreview", "bpr", "mikemarcin"),
     "cpp-contracts": ("aito", "meros", "seme", "mikemarcin"),
+    "formal-verification": ("aito", "meros", "snaptrack", "mikemarcin"),
 }
 
 NATIVE_PATH = re.compile(

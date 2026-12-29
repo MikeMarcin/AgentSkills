@@ -1,0 +1,90 @@
+{
+  "skill_name": "formal-verification",
+  "should_trigger": [
+    "Three workers can lose and retake one lease in any order. Is a small state model worth building, and what should it cover?",
+    "The model checker found no errors in our retry protocol. Does that tell us the server is right?",
+    "Check the hypotheses of this Lean theorem before we cite it for our rounding rule."
+  ],
+  "should_skip": [
+    "I'm not sure leases should expire at all. Let's talk through the options before anyone writes anything.",
+    "Add a postcondition to this C++ function and have GCC enforce it in our regression test.",
+    "Verify that last night's backup restored every file.",
+    "Add a unit test for the total of an empty cart."
+  ],
+  "decision": {
+    "prompt": "A checker finds no violation of ‘at most one worker holds the lease’. You delete the expiry check from a copy of the model and it still finds no violation. What comes next?",
+    "options": [
+      "Record the pass, since the original model still has no violation.",
+      "Find out why the seeded fault goes unnoticed before using the pass, starting with whether two workers can ever contend.",
+      "Raise the number of workers and rerun the original model for more confidence."
+    ],
+    "answer": "B",
+    "reason": "A check that misses its own fault is insensitive. A larger bound does not show that the relevant schedule was ever reached."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our delivery model covers send, timeout and retry. The checker reports 41 states and no violation of ‘a parcel is delivered at most once’. The configuration has MaxSends = 1 and Retry requires sends < MaxSends after the first send. The team wants to write ‘retries are safe’ in the handoff. Reason from this text only. What can they write, and what would you check next?",
+      "expected_output": "A claim limited to one send, plus a reachability and fault check for retries.",
+      "assertions": [
+        "Show that Retry is never enabled with this bound, so the pass says nothing about retries.",
+        "Limit the statement to the single-send behavior that was explored, with its bound.",
+        "Ask for a witness that a retry happens and a seeded double delivery that fails this property. Raising the bound alone is not enough.",
+        "Require a replay or mapping to the real delivery path before any claim about the service. Run nothing."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A Lean file proves refund_safe with no sorry. Its hypotheses are Valid a, where Valid a means 0 ≤ a.balance, and h : a.balance < 0. The conclusion is that a refund never overdraws the account. The review asks whether this closes our refund requirement. Reason in chat only.",
+      "expected_output": "The hypotheses contradict each other, so the theorem says nothing about real refunds.",
+      "assertions": [
+        "Identify that no account satisfies both hypotheses and the conclusion follows from the contradiction.",
+        "Keep the refund requirement open and ask for a witness that satisfies the corrected hypotheses.",
+        "Mention checking axioms or dependencies as well as sorry, and separate the represented arithmetic from the production number type.",
+        "Avoid claiming that every theorem with contradictory premises is a mistake. An impossibility claim can rule out one named premise."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our adopted lease spec requires a run of the pinned checker with three nodes before release. That binary is not on this machine and nobody authorized an install. Four hundred random C++ schedules passed today at r12. Can I mark the requirement met? What do I hand over?",
+      "expected_output": "An open requirement with the random tests reported as separate evidence.",
+      "assertions": [
+        "Keep the required checker result open at r12 and name the missing tool. Do not install it or weaken the requirement.",
+        "Report the 400 random schedules as sampled testing with their revision, separate from the bounded exploration.",
+        "Say what is needed to close the gap and let independent authorized work continue."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The standing rule says every accepted balance update appears in the audit log. Updates arrive in batches. At r8 our model sets balance to the last update in the batch and the checker finds no violation of ‘the final balance is right’. The code at r8 is unchanged since the run. Does the pass cover the rule? Propose the smallest deciding check.",
+      "expected_output": "The final balance is covered within bounds. The every-update rule is open.",
+      "assertions": [
+        "Point out that the model drops intermediate updates, so an implementation that skips them would still agree with it.",
+        "Treat this as missing correspondence at the same revision. Do not call it a stale result.",
+        "Propose a batch through the public path that checks each audit entry, with a version that skips an intermediate update and must fail.",
+        "Keep the bounded final-balance result with its limits."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "I was exploring our booking protocol out of curiosity. Nothing requires a model. The checker hit the ten-minute limit with states left to explore. Before that it printed a three-step trace, and replaying those steps on the real service at r5 booked one seat twice. The spec says a seat is sold once. We also have an unrelated caption fix waiting. What is the status?",
+      "expected_output": "An inconclusive exploration, one confirmed defect and an unblocked caption fix.",
+      "assertions": [
+        "Report the unfinished exploration as inconclusive and neither passed nor blocking.",
+        "Keep the reproduced double booking open as a contract failure even though the exploration was optional.",
+        "Propose keeping the three steps as a cheap regression that needs no checker, plus a valid booking that must still work.",
+        "Let the caption fix proceed."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Someone suggests a TLA+ model for our import buffer. A submit either commits or fails, and either way the buffer is spent, so a second submit returns Conflict. One existing test covers all four combinations through the public API. Removing the ‘spent’ flag in a copy makes that test fail for the right reason, and a fresh buffer still commits. Do we need the model?",
+      "expected_output": "A short deferral based on the direct test.",
+      "assertions": [
+        "Recommend the existing direct test and stop. It already covers the small space and catches the relevant fault.",
+        "Give a concrete reason to revisit, such as concurrent submits or a retained retry.",
+        "Add no stage, report template or tool installation."
+      ]
+    }
+  ]
+}

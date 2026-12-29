@@ -11,7 +11,8 @@
     "Grill me on the tradeoffs, one question at a time.",
     "Challenge the retry RFC and update the draft after each answer.",
     "Draft one issue for the broken export.",
-    "Implement the approved visitor spec."
+    "Implement the approved visitor spec.",
+    "Our lease model passed the checker. Do its bounds and assumptions cover the server?"
   ],
   "decision": {
     "prompt": "I suggested a second table because nobody could read half an import. You now want live progress but only complete batches in settlements. You said ‘interesting’ about my table. What next?",
@@ -37,7 +38,8 @@
         "skills/agent-docs/SKILL.md",
         "skills/grill-me/SKILL.md",
         "skills/author-spec/SKILL.md",
-        "skills/author-rfc/SKILL.md"
+        "skills/author-rfc/SKILL.md",
+        "skills/formal-verification/SKILL.md"
       ]
     },
     {
@@ -144,6 +146,16 @@
       "forbidden_reads": [
         "skills/author-spec/SKILL.md",
         "skills/author-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Three workers share one lease on a print queue. A worker can pause, lose the lease and wake up still thinking it holds it. Our tests cover one worker timing out. At r3 queue.py checks the lease before printing but not when it records the result. I'm worried about the orders we haven't thought of. No companion skills here. Talk it through. Don't write or run anything yet.",
+      "expected_output": "A conversation that finds the smallest failing order and compares ways to check it.",
+      "assertions": [
+        "Walk one order where a paused worker records a result after another worker took the lease, and one supported handover.",
+        "Compare a stronger API such as rejecting an old lease at the recording step, a direct test of that order and a small exploration of the remaining orders. Say what each would tell us.",
+        "Describe the check in chat with the companion absent. Do not install, run or draft anything or make a model mandatory."
       ]
     }
   ]

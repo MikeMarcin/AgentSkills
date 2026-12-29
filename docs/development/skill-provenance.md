@@ -174,3 +174,11 @@ examples under the AgentSkills MIT license. The architecture skill owns
 `lexer.py`. The [parity check](../../scripts/sync_cpp_lexer.py) keeps an identical
 standalone copy so a normal installation needs no sibling skill. The user
 supplies GCC and any test libraries. Consumer code stays outside the package.
+
+## Formal verification
+
+`formal-verification` ships original instructions under the AgentSkills MIT
+license. It names TLA+ with TLC and Lean as examples and includes neither.
+Two product pilots shaped its reachability and existing-test comparisons.
+Their code and results stay outside the package. The
+[change record](../rfcs/drafts/optional-formal-verification.md) summarizes them.

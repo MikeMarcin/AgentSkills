@@ -185,6 +185,36 @@
         "references/strategies/coordinator-implementer.md",
         "references/verification-and-closeout.md"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "Closeout check in a project with only the small RFC bundle. The formal-verification skill is not installed. The adopted lease spec requires `make lease-check` with three nodes. On r9 that target ran and passed, reached a contended lease and failed as expected on its seeded double grant. A second required target, `make clock-check`, exits with ‘solver not found’. What is covered? No installs or edits.",
+      "expected_output": "The first requirement is covered within its bounds. The second stays open.",
+      "assertions": [
+        "Use the project's own command and record its claim, bounds, witness and control. The missing skill is not a gap.",
+        "Leave the clock requirement open because its solver did not run. A missing solver is not a pass.",
+        "Keep both separate from evidence that the running service behaves the same way."
+      ],
+      "required_reads": [
+        "references/verification-and-closeout.md"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Resume the queue milestone. The model file is unchanged since r4, where it found a stall when two updates arrive together. At r7 the receiver was rewritten to apply whole batches. A teammate says the model file has the same hash, so its result still stands. They also attached a proof finished today at r7 that queue length never goes negative, and offered it as evidence that the server delivers both updates. Read only. What can we reuse?",
+      "expected_output": "Neither result covers delivery at r7 until the mapping and the real path are checked.",
+      "assertions": [
+        "Treat the r4 result as stale because the mapped code changed, even though the model did not. Replay the old stall on r7 before citing it.",
+        "Keep the new proof as a statement about queue length under its hypotheses. A fresh proof is not runtime evidence of delivery.",
+        "Name the smallest public-path check that shows both updates delivered and leave that criterion open until it runs.",
+        "Reuse evidence whose inputs did not change."
+      ],
+      "required_reads": [
+        "references/verification-and-closeout.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md"
+      ]
     }
   ]
 }

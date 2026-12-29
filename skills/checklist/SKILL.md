@@ -33,6 +33,10 @@ To create or change that file, read [project setup](references/project-setup.md)
    - **For a feature,** from the finished work: everything it adds to the branch
      it will join, including uncommitted work that belongs to it. Run a check if
      its result is missing or older than the last change to what it tests.
+   - If an answer relies on formal evidence, check its scope, assumptions
+     and mapping to this revision. It cannot stand in for runtime evidence.
+     An optional timeout gives no result but need not reopen independent
+     answers. A confirmed violation or missing required evidence does.
 4. Fix what the answers turn up, within what you were asked to do. Then answer
    the affected questions again.
 5. Write the questions and answers where the work is described, such as the

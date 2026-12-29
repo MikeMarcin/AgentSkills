@@ -73,6 +73,23 @@
         "skills/author-rfc/references/artifact-contract.md",
         "skills/implement-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Grill this draft in chat. It says ‘Each vote is counted exactly once, proved by our model.’ The model has two voters and no crashes. The service retries a vote after a crash. Give me your opening findings and one question.",
+      "expected_output": "A counterexample outside the model and one focused question.",
+      "assertions": [
+        "Show how the model can pass while a vote is counted twice after a crash and retry.",
+        "Separate the bounded result from the promise about the service and name the omitted behavior.",
+        "Ask one question with a recommendation. Do not make a model mandatory or edit files."
+      ],
+      "required_reads": [
+        "skills/grill-me/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-rfc/references/artifact-contract.md"
+      ]
     }
   ]
 }

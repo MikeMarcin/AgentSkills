@@ -86,6 +86,22 @@
         "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/strategies/threaded.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Implement the approved wording change in docs/labels.md at r3: the button caption ‘Send’ becomes ‘Submit’. The live file is still r3 and one snapshot test covers the caption. The project has just the forwarding skill and its workflow. Outline what you do. No edits yet.",
+      "expected_output": "A small edit and the caption test.",
+      "assertions": [
+        "Compare the live file with the approved base, change the caption and run the existing snapshot test.",
+        "Add no model, proof, opt-out record, extra stage or tool.",
+        "Proceed without looking for an optional companion."
+      ],
+      "required_reads": [
+        "skills/implement-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/formal-verification/SKILL.md"
+      ]
     }
   ]
 }

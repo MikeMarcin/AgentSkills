@@ -136,7 +136,8 @@
         "skills/agent-docs/SKILL.md",
         "skills/design-spec/SKILL.md",
         "skills/author-rfc/assets/rfc.template.md",
-        "skills/implement-rfc/SKILL.md"
+        "skills/implement-rfc/SKILL.md",
+        "skills/formal-verification/SKILL.md"
       ]
     },
     {
@@ -155,6 +156,25 @@
         "skills/design-spec/SKILL.md",
         "skills/author-rfc/assets/rfc.template.md",
         "skills/author-rfc/references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Draft directly, with no design round. At r6 docs/holds.md says ‘A hold on a book expires after three days.’ Also require that a book is never held for two readers at once, including when an expiry and a new hold arrive together. A colleague mentioned trying TLA+ someday. Nobody has asked for it. Leave the repo alone.",
+      "expected_output": "A proposed diff stating the observable rule, with the method left outside it.",
+      "assertions": [
+        "State the single-holder rule in terms a reader or caller can observe and preserve the three-day expiry.",
+        "Give a check where expiry and a new hold arrive together, in both orders, and an ordinary hold that still works.",
+        "Keep TLA+ out of the contract and its exit conditions. It can be mentioned as an open option.",
+        "Return the draft without requiring a design round, a companion or a tool."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/design-spec/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md",
         "skills/implement-rfc/SKILL.md"
       ]
     }

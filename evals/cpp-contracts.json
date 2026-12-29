@@ -6,7 +6,8 @@
   ],
   "should_skip": [
     "Add CMake dependency boundary rules to our architecture gate.",
-    "Review a vendor service contract for ambiguous payment terms."
+    "Review a vendor service contract for ambiguous payment terms.",
+    "Explore every order in which three workers can take a lease and look for a double grant."
   ],
   "decision": {
     "prompt": "A valid caller may submit an expired ticket. redeem must return false and leave it intact. Which contract preserves the API?",

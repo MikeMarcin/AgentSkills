@@ -39,6 +39,8 @@ class SkillEvals(unittest.TestCase):
         self.assertNotIn('design-spec', {entry['id'] for entry in rfc})
         self.assertIn(('agentskills', 'cpp-contracts'), coordinates)
         self.assertNotIn('cpp-contracts', {entry['id'] for entry in rfc})
+        self.assertIn(('agentskills', 'formal-verification'), coordinates)
+        self.assertNotIn('formal-verification', {entry['id'] for entry in rfc})
         self.assertIn(('agentskills', 'improve'), coordinates)
         self.assertNotIn(('agentskills', 'improvement'), coordinates)
 
@@ -294,6 +296,20 @@ class SkillEvals(unittest.TestCase):
                      r'C:\repo\.agents\skills\author-issue\SKILL.md'):
             self.assertFalse(failures(path, 'skills/another-skill/references/import.md'))
             self.assertTrue(failures(path, '/store/payload/implement-rfc/references/import.md'))
+
+    def test_routine_cases_fail_if_the_trace_reads_formal_verification(self):
+        # This checks the grader on synthetic traces. It says nothing about what a model reads.
+        companion = 'skills/formal-verification/SKILL.md'
+        guarded = {i: pair for i, pair in self.cases.items()
+                   if companion in pair[1].get('forbidden_reads', [])}
+        self.assertLessEqual({'design-spec', 'author-spec', 'implement-spec'},
+                             {req['skill'] for req, _ in guarded.values()})
+        for case_id, pair in guarded.items():
+            row = example_row(*pair)
+            self.assertFalse(runner.score({case_id: pair}, [row])['failures'])
+            for path in (companion, '/consumer/.agents/skills/formal-verification/SKILL.md'):
+                failed, = runner.score({case_id: pair}, [dict(row, reads=[*row['reads'], path])])['failures']
+                self.assertEqual(failed['reasons'], ['forbidden read: ' + companion])
 
     def test_stats_action_reports_zero_broken_links(self):
         report = runner.stats()

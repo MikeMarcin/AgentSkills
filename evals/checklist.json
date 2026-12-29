@@ -72,6 +72,20 @@
       "forbidden_reads": [
         "references/project-setup.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run the feature checklist. Questions: (1) Does it work with two clients? (2) Does anything the spec requires still lack a result? (3) What got slower? The feature adds shared cursors at r11. For question 1 there is a proof finished today that merging two cursor lists keeps every entry. Nobody has run two clients. The spec requires no proof. An optional model run timed out. A benchmark at r11 shows no change in frame time. The spec's one required check, the reconnect test, passed at r11. Write the answers.",
+      "expected_output": "Question 1 open, questions 2 and 3 answered from their own evidence.",
+      "assertions": [
+        "Leave question 1 open. A proof about merging lists does not show two clients working.",
+        "Answer question 2 from the reconnect test at r11. The optional timeout has no result and is not a missing requirement.",
+        "Answer question 3 from the r11 benchmark without reopening it because of the timeout.",
+        "Do not say the feature is ready to merge."
+      ],
+      "forbidden_reads": [
+        "references/project-setup.md"
+      ]
     }
   ]
 }

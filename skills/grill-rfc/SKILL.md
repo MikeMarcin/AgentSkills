@@ -26,6 +26,8 @@ Use concrete counterexamples to test the relevant boundaries.
   How do existing users, data and active work survive migration or rollback?
 - Which observable failure would each acceptance criterion catch? Is the
   required evidence obtainable?
+- If a model or proof is cited, could it pass while the caller fails?
+  Challenge reachability, bounds, assumptions and one omitted behavior.
 - Can each milestone deliver a usable outcome with its stated dependencies?
   Preserve authored grouping and exits. Account for undecomposed requirements
   separately from behavior nobody has decided.

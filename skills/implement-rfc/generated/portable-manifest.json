@@ -218,7 +218,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "a46cd2f15c8ccce0ac02a92a2e0f87a4540ff4d8f790f12fa24792f454b9180e"
+      "sha256": "552914d2f207687b4d38ae3b2939ffd864f8f83c5fcc89b45c0be99295c54762"
     },
     {
       "path": "references/usage-accounting.md",
@@ -230,7 +230,7 @@
     },
     {
       "path": "references/verification-and-closeout.md",
-      "sha256": "eca0e540d002a996dc67d8543f3bd9a0b2c722f1c1a3961ed8aac677715c3bdc"
+      "sha256": "0c5359e7b7f1aa84fc017d72e34a17b28a69c8c81d265459dace2bdadc15a5a1"
     },
     {
       "path": "schemas/issue-card.schema.json",
@@ -722,9 +722,9 @@
     },
     {
       "path": "tests/verify_toolkit.py",
-      "sha256": "f45dcc0dd91da67ac14db2189217a861dacaf59661da88bfcf8792eb08560439"
+      "sha256": "139738a3f3586624ec0b025d806f620a4645630453cd14ee5f03f421dfb64326"
     }
   ],
-  "portable_digest": "6bdb8bf8d85052db",
+  "portable_digest": "20e7d4956c5866fe",
   "schema": "implement-rfc.portable-manifest.v1"
 }

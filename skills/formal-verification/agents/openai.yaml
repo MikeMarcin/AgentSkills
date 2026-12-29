@@ -1,0 +1,6 @@
+interface:
+  display_name: "Formal Verification"
+  short_description: "Scope model checks and proofs and tie them to real code"
+  default_prompt: "Use $formal-verification to decide whether a model or proof would add evidence for one property and check how it maps to the code."
+policy:
+  allow_implicit_invocation: true

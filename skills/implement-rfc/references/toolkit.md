@@ -3,8 +3,8 @@
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
 Both include `author-rfc`, `grill-rfc`, `grill-me` and `implement-rfc`.
 The toolkit adds `author-issue`, `implement-issue`, `design-spec`,
-`author-spec`, `implement-spec`, `attended-review`, `agent-docs`, `improve` and
-`cpp-contracts`.
+`author-spec`, `implement-spec`, `attended-review`, `agent-docs`, `improve`,
+`cpp-contracts` and `formal-verification`.
 Grilling remains optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
@@ -38,6 +38,16 @@ under `.mask/skill-config/implement-rfc/`.
 For a C++ promise, use `cpp-contracts` to check the affected translation
 units and run a focused regression with enforcement. Supply GCC 16+ for
 these checks. The comments leave the ordinary C++20 build unchanged.
+
+## Consider a model or proof
+
+Most changes need neither. When a property depends on schedules or input
+combinations that examples miss, `formal-verification` helps compare a
+direct test with a small model or proof and tie the result to real code.
+It works alone and installs no solver. Design, drafting, implementation
+and the checklist work without it. An inconclusive exploration blocks
+nothing. A reproduced contract failure still counts, and evidence that an
+adopted requirement asks for stays open until it exists.
 
 ## Upgrading native roles
 

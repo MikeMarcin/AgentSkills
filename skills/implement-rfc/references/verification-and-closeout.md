@@ -25,6 +25,16 @@ false alarm. At integration, verify that the claimed path actually ran
 on the candidate or reuse evidence covering those inputs. Distinguish
 a skipped check from a pass. Keep policy and commands in the project.
 
+For selected formal work, use `formal-verification` if available. Without
+it, follow the project's check within your authority. Record the claim,
+bounds, assumptions, coverage witness and negative control separately
+from real public-path results, including obligations the model omits.
+A model or proof alone cannot certify runtime behavior. Link actions to
+revision, code paths, symbols and tests. Recheck affected evidence when
+those inputs change, even if the model is unchanged. A missing tool,
+skip or timeout gives no pass. Leave required gaps and reproduced
+violations open. An inconclusive optional experiment alone blocks nothing.
+
 The engineering owner judges the result. A coordinating agent can track
 it from the existing handoff with the revision, outcome, evidence pointer
 and any uncovered scope. Preserve the selected recipe's authority.

@@ -40,6 +40,12 @@ failure and a similar case that must keep working. Could the owner prevent
 the mistake at the API, or could an existing check catch it earlier?
 Include the cost to callers and to people making unrelated changes.
 
+If a consequential property depends on schedules or input combinations
+that examples miss, compare the cheapest real check with a small model
+or proof. Say what it could distinguish. If the optional `formal-verification`
+skill is available and useful, offer it. Otherwise describe the check
+in chat. A suggestion grants no execution authority.
+
 Start with reading or an in-memory example. Offer a probe if cheaper than
 more debate. Running project code or building a prototype needs separate authority.
 

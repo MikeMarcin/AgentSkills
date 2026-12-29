@@ -18,6 +18,7 @@
     "cpp-contracts": "skills/cpp-contracts",
     "design-spec": "skills/design-spec",
     "disk-hygiene": "skills/disk-hygiene",
+    "formal-verification": "skills/formal-verification",
     "grill-me": "skills/grill-me",
     "grill-rfc": "skills/grill-rfc",
     "icon-design": "skills/icon-design",
@@ -72,7 +73,7 @@
       ]
     },
     "spec-toolkit": {
-      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review, improvement tools and C++ contract checks. Adapters require separate opt-in.",
+      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review, improvement tools, C++ contract checks and optional formal verification guidance. Adapters require separate opt-in.",
       "skills": [
         {
           "source": "agentskills",
@@ -125,6 +126,10 @@
         {
           "source": "agentskills",
           "id": "cpp-contracts"
+        },
+        {
+          "source": "agentskills",
+          "id": "formal-verification"
         }
       ]
     }
