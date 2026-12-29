@@ -44,6 +44,19 @@
       "forbidden_reads": [
         "references/fleet.md"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "MASK fleet upgrade found zero package changes. Two primary clones select different skills, one lacks a grant and main omits a local addition. Can I report success? Give a read-only verification plan and explain the later rollout.",
+      "expected_output": "Separate coverage, publication, Git state, control parity and installed readiness.",
+      "assertions": [
+        "Inspect grants, expected primaries and inventory coverage even with zero upgrades.",
+        "Compare local additions and pins with the live default branch before recommending a reviewed single publication.",
+        "Preserve personal choices and exceptions, restore the exact lock and recheck readiness without granting access or claiming convergence."
+      ],
+      "required_reads": [
+        "references/fleet.md"
+      ]
     }
   ]
 }

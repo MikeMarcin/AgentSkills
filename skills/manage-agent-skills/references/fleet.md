@@ -22,6 +22,41 @@ Tap delegation names exact repositories or trusted forge namespaces and
 eligible scope aliases. Rollout, upgrade, project Git commits and program
 updates have their own grants.
 
+## Verify shared projects even when zero packages change
+
+Check `data.fleet.project_inventory` in capabilities. If missing, report the
+limitation and use authorized direct checks. First compare
+`fleet device list --json` with the user's actual primary checkout inventory.
+Account for extra grants, distinct personal choices and feature exceptions.
+A grant list alone cannot tell you which primaries are missing.
+
+1. Fetch the approved controller taps. Preview `fleet upgrade --all --dry-run --json`.
+   Read `data.project_check.peer_differences`, each target's controls, bundle
+   drift, deployment and blockers. Zero changes and `fleet.packages_current`
+   say nothing about omitted selections or publication.
+2. Use the MASK rollout guide's private v1 inventory. For each repository,
+   supply the controller checkout, reviewed origin, full default-branch revision
+   and expected device/scope pairs. Give exceptions explicit reasons. Run
+   `fleet upgrade --all --inventory FILE --dry-run --json` before and after.
+   This mode checks projects and can still propose personal upgrades.
+3. Compare local and published selections, pins, bundles, locks, payloads and
+   Git histories. Keep newer local work visible when upstream is stale. Resolve
+   conflicting choices explicitly. On one reviewed base use the ordinary project
+   upgrade preview for bundle membership and versions. Verify setup and status.
+   With publication authority, commit only reviewed paths, publish once and
+   confirm the live tip. Never publish unrelated commits.
+4. Fast-forward safe primaries through normal Git. Protect local work, branches
+   and holds. Review exact `register` on a fresh clone or `repair` on an existing
+   checkout, approve its hash and run `status --check --json`. Verify the
+   declaration and exact lock against the published revision. Avoid independent
+   re-resolution on followers. Check ungranted primaries only through separately
+   authorized access. Never expand grants to turn a missing row green.
+5. Repeat both previews. Report publication, Git revisions, control matches,
+   verified deployments, grant coverage, direct checks and exceptions separately.
+   Require `data.project_check.converged` for a verified inventory. Without it,
+   state what remains unverified, even after a successful apply. Continue safe
+   projects independently and name offline or unknown results.
+
 ## Choose the operation
 
 | Intent | Command after `mask` |
