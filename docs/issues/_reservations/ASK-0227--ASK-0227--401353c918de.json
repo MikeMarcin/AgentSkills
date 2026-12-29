@@ -1,0 +1,10 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0227"
+  ],
+  "reserve_for": "fleet-convergence-guidance",
+  "purpose": "",
+  "created": "2026-12-29T00:22:01.084030+00:00",
+  "base": "0ec99c860c9c964d92004e47455ccb76be497f59"
+}
