@@ -171,6 +171,17 @@
         "Treat stale links, anchors or conflicts as unresolved even when their guidance is reused. Look up without --seen if the earlier text is unavailable."
       ],
       "forbidden_reads": ["references/setup.md", "references/curator.md", "history.md"]
+    },
+    {
+      "id": 11,
+      "prompt": "At release-3, 100 shallow guides mention a receipt and another 100 mention a transaction. One deep guide mentions both. Search for the operation to reuse, also considering the exact phrase 'duplicate payment', which has no hits. There is no registry.",
+      "expected_output": "A bounded discovery lookup at release-3 with the deep guide as the first lead.",
+      "assertions": [
+        "Pass receipt, transaction and duplicate payment to discover as three literal alternatives at the requested revision.",
+        "Keep the deep guide first because it matches both available terms. A missing alternative and a truncated result do not erase the stronger lead.",
+        "Treat the lead as a candidate and identify a real caller or test to check at the same revision."
+      ],
+      "forbidden_reads": ["references/setup.md", "references/curator.md", "history.md"]
     }
   ]
 }

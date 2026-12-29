@@ -1,6 +1,7 @@
 """Portable local guidance. Reads only explicitly selected roots and Git objects."""
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import posixpath
@@ -79,6 +80,7 @@ EXCLUDE = {
     ".venv",
 }
 MAX_BYTES = 512 * 1024
+MAX_DISCOVERY_FILES = 96
 RECEIPT_SCHEMA = "agent-docs.seen.v1"
 MAX_SEEN = 4096
 
@@ -389,24 +391,44 @@ def candidate_paths(files, terms, contracts, excluded):
         f":(exclude,glob,icase)**/{part}/**"
         for part in sorted(omit | {"_issues", "_rfcs", "_legacy", ".*"})
     ]
-    args = ["grep", "--no-textconv", "--no-color", "-I", "-l", "-z", "-i", "-F"]
+    options = ["grep", "--no-textconv", "--no-color", "-I", "-l", "-z", "-i", "-F"]
     if not files.revision and not (files.root / ".git").exists():
-        args.extend(["--no-index", "--exclude-standard"])
-    for term in terms:
-        args.extend(["-e", term])
-    if files.revision:
-        args.append(files.revision)
-    try:
-        names = files.git(*args, "--", *paths)
-    except subprocess.CalledProcessError as error:
-        if error.returncode != 1:
-            raise
-        names = b""
-
+        options.extend(["--no-index", "--exclude-standard"])
     prefix = files.revision + ":" if files.revision else ""
-    found = {n.decode().removeprefix(prefix) for n in names.split(b"\0") if n} - excluded
-    # Prefer likely owners to deep examples when a generic term matches widely.
-    return sorted(found, key=lambda n: (n not in contracts, n.count("/"), n))
+
+    def matching_paths(queries):
+        args = list(options)
+        for query in queries:
+            args.extend(["-e", query])
+        if files.revision:
+            args.append(files.revision)
+        try:
+            names = files.git(*args, "--", *paths)
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 1:
+                raise
+            return set()
+        return {n.decode().removeprefix(prefix) for n in names.split(b"\0") if n} - excluded
+
+    def owner_order(name):
+        return name not in contracts, name.count("/"), name
+
+    found = matching_paths(terms)
+    overflow = len(found) > MAX_DISCOVERY_FILES
+    if not overflow or len(terms) == 1:
+        return sorted(found, key=owner_order)[:MAX_DISCOVERY_FILES], overflow
+
+    # Recover per-term names only when a combined search would drop matches.
+    term_hits = [found & matching_paths((term,)) for term in terms]
+    counts = Counter(name for hits in term_hits for name in hits)
+    ordered = sorted(found, key=lambda name: (-counts[name], *owner_order(name)))
+    # Reserve each term's strongest representative before filling by overlap.
+    selected = {next(name for name in ordered if name in hits) for hits in term_hits if hits}
+    for name in ordered:
+        if len(selected) == MAX_DISCOVERY_FILES:
+            break
+        selected.add(name)
+    return [name for name in ordered if name in selected], overflow
 
 
 def discover(files, terms):
@@ -427,9 +449,9 @@ def discover(files, terms):
         elif spec.get("kind") == "contract" and not EXCLUDE.intersection(name.split("/")):
             target_parts(name)
             contracts.add(name)
-    shortlist = candidate_paths(files, terms, contracts, excluded - contracts)
+    shortlist, overflow = candidate_paths(files, terms, contracts, excluded - contracts)
     ranked, issues = [], []
-    for name in shortlist[:96]:
+    for name in shortlist:
         try:
             source = files.read(name)
             if source is None:
@@ -474,7 +496,7 @@ def discover(files, terms):
     return {
         "revision": files.revision or "working",
         "candidates": candidates[:5],
-        "truncated": len(shortlist) > 96 or len(ranked) > 5,
+        "truncated": overflow or len(ranked) > 5,
         "issues": issues,
     }
 
