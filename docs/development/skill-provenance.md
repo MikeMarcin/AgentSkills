@@ -166,3 +166,11 @@ architecture manuscript and trials of the existing specification workflow.
 The [decision map and manuscript feedback](design-spec.md) stay outside the
 package. The skill includes the original-contribution MIT notice and no
 manuscript text or project data.
+
+## C++ contracts
+
+`cpp-contracts` ships original instructions, a Python CLI and synthetic quota
+examples under the AgentSkills MIT license. The architecture skill owns
+`lexer.py`. The [parity check](../../scripts/sync_cpp_lexer.py) keeps an identical
+standalone copy so a normal installation needs no sibling skill. The user
+supplies GCC and any test libraries. Consumer code stays outside the package.

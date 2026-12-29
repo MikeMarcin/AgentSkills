@@ -17,6 +17,7 @@ CHECKED = {
     "secret-scan": ("aito", "athens", "betterpullreview", "bpr", "attendedreviewhub", "allthethings",
                     "chessstudybuddy", "findinmedia"),
     "cpp-architecture-rules": ("betterpullreview", "bpr", "mikemarcin"),
+    "cpp-contracts": ("aito", "meros", "seme", "mikemarcin"),
 }
 
 NATIVE_PATH = re.compile(

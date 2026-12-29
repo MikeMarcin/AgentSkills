@@ -87,6 +87,16 @@ runs require the public MASK checkout and integration checks; a failed checkout
 fails the job. Native driver qualification and human decisions remain separate
 from fixture and CI results; see the [preview scope](docs/development/public-preview.md).
 
+## C++ contract checks
+
+Edit the lexer in `skills/cpp-architecture-rules/scripts/cpp_architecture_rules/`.
+Run `python3 -B scripts/sync_cpp_lexer.py --write` to refresh the standalone
+copy in `cpp-contracts`, then run without `--write` to check parity.
+Run `python3 -B -m unittest discover -s skills/cpp-contracts/tests -v`.
+The native cases select `g++-16` on PATH or an explicit `CPP_CONTRACTS_CXX`
+driver. A missing default driver skips those tests. A selected incompatible
+driver fails. Use a native run to verify actual enforcement.
+
 ## Animation exchange
 
 Keep the canonical schema, examples, profile and shared Python modules under

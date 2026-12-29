@@ -1,0 +1,45 @@
+{
+  "skill_name": "cpp-contracts",
+  "should_trigger": [
+    "Add readable //% pre and post conditions to a C++20 header and verify them using GCC contracts.",
+    "Check a runtime regression in our C++ contract comments without rebuilding the product."
+  ],
+  "should_skip": [
+    "Add CMake dependency boundary rules to our architecture gate.",
+    "Review a vendor service contract for ambiguous payment terms."
+  ],
+  "decision": {
+    "prompt": "A valid caller may submit an expired ticket. redeem must return false and leave it intact. Which contract preserves the API?",
+    "options": [
+      "Require an unexpired ticket in a precondition.",
+      "Preserve the refusal path and test both the false result and unchanged ticket.",
+      "Use contract_assert to stop on expired tickets in the function body."
+    ],
+    "answer": "B",
+    "reason": "Expiry is supported input. Rejecting it as caller misuse changes the promise."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The new postcondition is in a header behind a feature macro. check succeeds, but the bug needs a runtime test. How do you establish coverage?",
+      "expected_output": "An explicit unit, configuration, active site and executable regression.",
+      "assertions": [
+        "Select affected translation units and their real compile flags, and require the intended header line.",
+        "Explain compile-only limits including required constant evaluation.",
+        "Exercise the boundary in the runner with a failing control and a passing fix. Limit runtime claims to executed paths."
+      ],
+      "required_reads": ["references/checker.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "My negative C++ test exits 77 in release. In debug it aborts and says assert. Can I count either as a contract violation?",
+      "expected_output": "Reject skips and ambiguous crashes and verify native enforcement.",
+      "assertions": [
+        "Require a capable GCC with working positive and negative controls.",
+        "Treat exit 77 as incomplete and a generic assertion as insufficient.",
+        "Require the intended file, line and kind in a terminating enforced GCC report."
+      ],
+      "required_reads": ["references/checker.md"]
+    }
+  ]
+}
