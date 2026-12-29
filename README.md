@@ -94,9 +94,10 @@ For hosted art approvals, install the flat `agentskills/art-review` bundle. It s
 
 `agentskills/spec-toolkit` includes all four skills in `agentskills/rfc`
 plus `author-issue`, `implement-issue`, `design-spec`, `author-spec`, `implement-spec`,
-`agent-docs`, `attended-review` and `improve`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
+`agent-docs`, `attended-review`, `improve` and `cpp-contracts`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
 keeps both grilling skills available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
+Only the native C++ contract checks need GCC 16+. Supply the compiler separately.
 
 For an early idea, try `$design-spec Could we let teachers share a reading
 list? Maybe send everyone a copy.` Change direction in the same conversation,

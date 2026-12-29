@@ -72,7 +72,7 @@
       ]
     },
     "spec-toolkit": {
-      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review and improvement tools. Adapters require separate opt-in.",
+      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review, improvement tools and C++ contract checks. Adapters require separate opt-in.",
       "skills": [
         {
           "source": "agentskills",
@@ -121,6 +121,10 @@
         {
           "source": "agentskills",
           "id": "improve"
+        },
+        {
+          "source": "agentskills",
+          "id": "cpp-contracts"
         }
       ]
     }

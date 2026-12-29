@@ -61,6 +61,11 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
             actual = (skill / relative).read_bytes()
             assert actual.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n"), source
 
+    def check_contracts(root, skill):
+        check_installed(skill, "scripts/cpp_contracts.py", "scripts/lexer.py", "examples/quota.hpp")
+        shown = invoke(root, skill / "scripts/cpp_contracts.py", "show", skill / "examples/quota.hpp")
+        assert "pre(capacity >= 0)" in shown and "//%" not in shown
+
     def check_browsing(root, skill):
         script = skill / "scripts/agent_docs.py"
         check_installed(skill, "scripts/agent_docs.py")
@@ -170,12 +175,12 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         apply(root, "bundle", "upgrade", RFC, removed=retired)
         assert {p.name for p in links.iterdir()} == rfc_bindings
         assert cli(root, "status", "--check")["healthy"]
-    expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue"])
+    expected = rfc_bindings | set(CORES + ["author-spec", "implement-spec", "implement-issue", "cpp-contracts"])
     assert {b["id"] for b in bundle["bindings"]} == expected
     assert len(bundle["bindings"]) == len(expected)
 
     if upgrade_toolkit:
-        assert expected - previous_bindings <= {"implement-issue", "design-spec"}
+        assert expected - previous_bindings <= {"implement-issue", "design-spec", "cpp-contracts"}
         assert previous_bindings - expected == retired
         apply(previous_toolkit, "bundle", "upgrade", BUNDLE, removed=retired)
         toolkit_links = previous_toolkit / ".agents/skills"
@@ -183,6 +188,7 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         assert {p.name for p in toolkit_links.iterdir()} == expected
         check_installed(toolkit_links / "implement-issue")
         check_installed(toolkit_links / "design-spec")
+        check_contracts(previous_toolkit, toolkit_links / "cpp-contracts")
         print("upgraded previous toolkit", rfc_revision, "to", revision, flush=True)
 
         # Add just the entry point alongside the older installed workflow.
@@ -213,6 +219,7 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         for name in ("sdd-worker", "sdd-worker-deep"):
             assert (agents / (name + suffix)).read_text().count("Retain the migration fixture constraint.") == 1
     check_browsing(root, links / "agent-docs")
+    check_contracts(root, links / "cpp-contracts")
     check_issue(root, links / "implement-issue", active)
     assert (links / "implement-rfc/scripts/toolkit.py").is_file()
     invoke(
