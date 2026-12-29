@@ -156,6 +156,10 @@ class Discovery(unittest.TestCase):
         for name, expected in (("one", "First"), ("two", "Second")):
             with self.subTest(name=name):
                 script = self.root / name / ".agents/skills/agent-docs/scripts/agent_docs.py"
+                exact = run(self.root / name, "discover", "owner", script=script)
+                self.assertEqual(exact["candidates"], [{
+                    "path": guide, "terms": ["owner"], "line": 1, "excerpt": f"# {expected} owner",
+                }])
                 result = run(self.root / name, "discover", "manual", "owner", script=script)
                 lead = result["candidates"][0]
                 self.assertEqual(lead["excerpt"], f"# {expected} owner")
