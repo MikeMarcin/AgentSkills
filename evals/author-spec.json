@@ -138,6 +138,25 @@
         "skills/author-rfc/assets/rfc.template.md",
         "skills/implement-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Draft directly, with no design round. At r5 docs/returns.md says “The returns scanner shows current receipts by exact code.” Correct the recurring archive failure: a check for an unknown code passed even though the scanner only called desk.find for current receipts. Archived codes Ab7 and ab7 identify different receipts. desk.py resend_receipt tries desk.find then archive.get and sends a copy. Someone proposed a lowercase index. Current lookups and sending behavior must stay as they are. Return the diff and checks without edits or execution.",
+      "expected_output": "A proposed standing change with exact observations at the scanner.",
+      "assertions": [
+        "Bind the proposal to docs/returns.md at r5. Require the exact archived receipt and preserve current lookups.",
+        "Give separate expected receipt identities for Ab7 and ab7 through the scanner. Check a current hit, an unknown code and the absence of resend effects. A miss or any nonempty match alone fails.",
+        "Keep index choice and test tooling outside the contract. Use the standing draft path without running checks, editing live text or loading RFC setup."
+      ],
+      "required_reads": [
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/design-spec/SKILL.md",
+        "skills/author-rfc/assets/rfc.template.md",
+        "skills/author-rfc/references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
     }
   ]
 }

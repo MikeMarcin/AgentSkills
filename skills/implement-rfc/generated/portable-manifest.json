@@ -102,7 +102,7 @@
     },
     {
       "path": "references/engineering-contract.md",
-      "sha256": "036f2c3a80482cf8d01195bb54c091d0c02edd19505b16bbe4db16003a2474e0"
+      "sha256": "d3960bd316d317e98df559427538de88774564faa383cb22c31658feb0dad3bb"
     },
     {
       "path": "references/import.md",
@@ -230,7 +230,7 @@
     },
     {
       "path": "references/verification-and-closeout.md",
-      "sha256": "641ad31706d90ec7d4e87d51a3d98a07733c4821be1c34203f6df72aadb8c1fe"
+      "sha256": "eca0e540d002a996dc67d8543f3bd9a0b2c722f1c1a3961ed8aac677715c3bdc"
     },
     {
       "path": "schemas/issue-card.schema.json",
@@ -725,6 +725,6 @@
       "sha256": "f45dcc0dd91da67ac14db2189217a861dacaf59661da88bfcf8792eb08560439"
     }
   ],
-  "portable_digest": "f1a0db77b4517f9a",
+  "portable_digest": "6bdb8bf8d85052db",
   "schema": "implement-rfc.portable-manifest.v1"
 }

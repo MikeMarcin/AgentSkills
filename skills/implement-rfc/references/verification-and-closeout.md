@@ -19,6 +19,16 @@ removes the essential dependency or breaks the assertion and demonstrate failure
 For an installed/release claim, exercise that bundle with its actual test-only
 features disabled. Choose these checks for the claim, not a universal test matrix.
 
+For a safeguard, show that the original failure is prevented or detected
+and the supported case still works. During review, try a likely bypass or
+false alarm. At integration, verify that the claimed path actually ran
+on the candidate or reuse evidence covering those inputs. Distinguish
+a skipped check from a pass. Keep policy and commands in the project.
+
+The engineering owner judges the result. A coordinating agent can track
+it from the existing handoff with the revision, outcome, evidence pointer
+and any uncovered scope. Preserve the selected recipe's authority.
+
 Mutation-capable qualification uses the explicit disposable roots and live-state
 comparison in [Qualification guard](qualification-guard.md). Record the limits of
 that cooperative check; it cannot sandbox a native agent or authorize live edits.

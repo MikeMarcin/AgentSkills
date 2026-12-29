@@ -36,6 +36,10 @@ the smallest owner change that supplies the missing result, and what the
 caller still does. Say which test result favors each option. Name the owner
 of cross-component promises and check the receiving end.
 
+When a failure recurs or exposes a serious gap, carry it and a similar
+supported case into the observable checks. Say where each result must be
+visible. Keep proposed tooling outside the contract unless required.
+
 For a changed premise, update only affected requirements, checks and artifacts.
 Reopen only dependent choices and confirmation. Keep each open comparison
 outside the contract with its reason, source, test and deciding result.

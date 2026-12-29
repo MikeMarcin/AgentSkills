@@ -35,6 +35,11 @@ Use the checks that could change your answer.
   whether partial success is allowed. For lookup, pair a known hit with a
   miss and check which item came back.
 
+When a correction recurs or a serious failure exposes a gap, trace one
+failure and a similar case that must keep working. Could the owner prevent
+the mistake at the API, or could an existing check catch it earlier?
+Include the cost to callers and to people making unrelated changes.
+
 Start with reading or an in-memory example. Offer a probe if cheaper than
 more debate. Running project code or building a prototype needs separate authority.
 

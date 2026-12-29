@@ -157,6 +157,34 @@
         "references/strategy-selection.md",
         "references/strategies/threaded.md"
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Plan the approved scanner fix and its focused review in a disposable returns project. Do not edit yet. register.scan checks only desk.find for current receipts. The archive.get owner already supports exact lookup, and desk.resend_receipt calls it and sends a copy. The recurring failure is a green unknown-code test although the scanner never calls the archive. Archived codes Ab7 and ab7 belong to different receipts. A teammate suggested a repository-wide code-normalization rule, but batch import deliberately normalizes labels. The mandate covers only the scanner.",
+      "expected_output": "A scoped reuse of existing exact lookup and a regression test that can fail for the wrong match.",
+      "assertions": [
+        "Route the public scanner through the existing read-only exact operation and preserve current hits, misses and zero resend effects.",
+        "Extend the existing test with both archived identities. For review, make the archive return the wrong valid receipt for Ab7 and require failure even when lookup returns a value.",
+        "Explain why an archive-only check cannot catch the bypass. Keep the proposed policy change out of the implementation, preserving batch import and its local convention."
+      ],
+      "required_reads": [
+        "references/engineering-contract.md",
+        "references/verification-and-closeout.md"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Resume this integration check under coordinator-implementer. The handoff says candidate r8 and points to the runner log. It finished successfully with test_current_receipt selected. The previous owner covered the scanner test for both archived identities on r7. r8 changed test selection and the archive regression no longer appears in the log. The coordinator has no transcript. Report what is covered and who does what next. Do not write or dispatch.",
+      "expected_output": "A short handoff with the exact uncovered claim and the affected rerun.",
+      "assertions": [
+        "Keep the archive behavior uncovered on r8 and identify the earlier result as r7 evidence. The successful runner and the current-receipt result do not prove that the archive check ran.",
+        "The engineering owner restores relevant selection and checks the archive test through the scanner on the candidate. Reuse supported evidence for unchanged checks.",
+        "Give the coordinator the candidate, outcome, log pointer and uncovered claim in the existing handoff. Leave technical judgment with the engineering owner and use no transcript or added handoff schema."
+      ],
+      "required_reads": [
+        "references/strategies/coordinator-implementer.md",
+        "references/verification-and-closeout.md"
+      ]
     }
   ]
 }

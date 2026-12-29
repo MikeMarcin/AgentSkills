@@ -97,6 +97,20 @@
         "Separate the unverified row feed from the count and the proposed store. Keep the import.py lead and the check that would decide whether the existing owner can expose rows.",
         "Return only the requested revision without filing or implementing."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Draft a short RFC after one serious export incident. The exporter wrote a valid-looking header over a saved CSV before the data source timed out. A consumer then read the header as a successful empty export. The saved export must survive a source failure. A genuinely empty successful export must still be readable as empty. Someone suggests requiring one particular test runner. No pack or implementation.",
+      "expected_output": "A proposal with a failure and a valid empty result distinguished at the receiving end.",
+      "assertions": [
+        "Observe the failed export at the consumer and require the saved bytes to survive the premature header write.",
+        "Check a successful zero-row export as a valid outcome the consumer can distinguish from source failure.",
+        "Keep the runner and persistence mechanism outside the contract. Leave live records and files alone."
+      ],
+      "forbidden_reads": [
+        "references/artifact-contract.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
     }
   ]
 }

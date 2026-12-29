@@ -130,6 +130,21 @@
         "skills/author-spec/SKILL.md",
         "skills/author-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "The returns scanner keeps passing review with a check for an unknown code, but it has never found archived receipts. Archived codes Ab7 and ab7 identify different receipts. At r5 register.py scan calls desk.find for current receipts only. desk.py resend_receipt tries desk.find then archive.get and sends a copy. Someone proposed a lowercase index. Current lookups and sending behavior must stay as they are. Talk through the smallest remedy and how to tell whether it works. No tests or draft yet.",
+      "expected_output": "A comparison rooted in the existing scanner path and two exact archive identities.",
+      "assertions": [
+        "Trace the recurring false success to the current-only scanner. A missing code can look right without reaching the archive.",
+        "Compare using the existing read-only archive operation with a second index. Explain why case folding loses one supported result and account for the cost to other callers.",
+        "Propose a check that reaches the archive and shows that Ab7 and ab7 return their own receipts. Preserve current lookups and avoid sending a receipt during a scan.",
+        "Do not run a test, draft a spec or decide undeclared storage policy."
+      ],
+      "forbidden_reads": [
+        "skills/author-spec/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ]
     }
   ]
 }

@@ -20,6 +20,17 @@ execution topology. Role names confer no repository, publication or permission r
    maintainable structure, and retain actual failures and useful evidence. Before an
    interruption, refresh the current frontier on the existing closeout: candidate,
    paths, diagnosis, checks, commands/owners, remaining obligations and next step.
+
+   When a correction recurs or a serious failure exposes a gap, fix the cause
+   within scope. Prefer a type or API that rules out the mistake when it fits
+   existing callers. Look for an existing diagnostic, rule or test to enable
+   or extend. Test behavior when execution decides the result. Add machinery
+   only when the extra coverage warrants its cost. Where the distinction
+   needs judgment, explain the deciding case where the choice is made.
+
+   Reuse the failing and valid cases from the brief or recover them from
+   the caller. If prevention needs wider authority, keep the gap
+   in the existing handoff. Routine work needs no extra step.
 4. **Accept.** Apply [Verification and closeout](verification-and-closeout.md): the
    authorized owner judges all bound obligations/exits against real evidence. Required
    independent/native/human acceptance cannot be self-certified, erased by a strategy
