@@ -75,6 +75,7 @@ def main():
         ('icon-design', 'tests', 'test_*.py'),
         ('clang-split-refactor', 'tests', 'test_*.py'),
         ('cpp-architecture-rules', 'tests', 'test_*.py'),
+        ('cpp-contracts', 'tests', 'test_*.py'),
         ('disk-hygiene', 'tests', 'test_*.py'),
         ('secret-scan', 'tests', 'test_*.py'),
         ('refine-animation', 'tests', 'test_*.py'),
@@ -86,7 +87,8 @@ def main():
         run(f'Testing {skill}', python, '-B', '-c', DISCOVER, str(root / 'skills' / skill / directory), pattern)
     run('Testing the board service', sys.executable, '-B', '-c', DISCOVER,
         str(root / 'services' / 'board' / 'tests'), 'test_*.py')
-    for check in ('sync_toolkit_core.py', 'test_toolkit_core.py', 'sync_animation.py', 'animation_course.py'):
+    for check in ('sync_toolkit_core.py', 'test_toolkit_core.py', 'sync_cpp_lexer.py',
+                  'sync_animation.py', 'animation_course.py'):
         run(f'Running {check}', sys.executable, '-B', str(root / 'scripts' / check))
     run('Checking shared package privacy', sys.executable, '-B',
         str(root / 'scripts' / 'check_package_privacy.py'), '--root', str(root))

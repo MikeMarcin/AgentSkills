@@ -37,6 +37,8 @@ class SkillEvals(unittest.TestCase):
         self.assertGreater(len(toolkit), len(rfc))
         self.assertIn(('agentskills', 'design-spec'), coordinates)
         self.assertNotIn('design-spec', {entry['id'] for entry in rfc})
+        self.assertIn(('agentskills', 'cpp-contracts'), coordinates)
+        self.assertNotIn('cpp-contracts', {entry['id'] for entry in rfc})
         self.assertIn(('agentskills', 'improve'), coordinates)
         self.assertNotIn(('agentskills', 'improvement'), coordinates)
 

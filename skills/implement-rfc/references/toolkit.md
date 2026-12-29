@@ -3,7 +3,8 @@
 `agentskills/spec-toolkit` is a strict superset of `agentskills/rfc`.
 Both include `author-rfc`, `grill-rfc`, `grill-me` and `implement-rfc`.
 The toolkit adds `author-issue`, `implement-issue`, `design-spec`,
-`author-spec`, `implement-spec`, `attended-review`, `agent-docs` and `improve`.
+`author-spec`, `implement-spec`, `attended-review`, `agent-docs`, `improve` and
+`cpp-contracts`.
 Grilling remains optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
 For a smaller installation, select individual packages and include the
@@ -34,6 +35,10 @@ target, arguments, scope and continuation. Explicit legacy `implement-spec`
 invocations for an issue remain supported. Keep the project's configuration
 under `.mask/skill-config/implement-rfc/`.
 
+For a C++ promise, use `cpp-contracts` to check the affected translation
+units and run a focused regression with enforcement. Supply GCC 16+ for
+these checks. The comments leave the ordinary C++20 build unchanged.
+
 ## Upgrading native roles
 
 Both bundles use the same nine `sdd-` roles. Before upgrading from `rfc-`
@@ -46,7 +51,7 @@ session and verify the selected roles. A pinned installation keeps its own names
 From the intended project, check `mask capabilities --json`, `mask list --json`
 and `mask status --json`. Refresh the approved catalog with
 `mask tap fetch agentskills --json`. Confirm that
-`mask bundle show agentskills/spec-toolkit --json` lists all twelve skills.
+`mask bundle show agentskills/spec-toolkit --json` lists the skills above.
 
 Run each preview separately. Check the skills, versions, setup effects and
 project paths. For an authorized change, repeat that command with

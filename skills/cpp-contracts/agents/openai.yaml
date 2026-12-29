@@ -1,0 +1,6 @@
+interface:
+  display_name: "C++ Contracts"
+  short_description: "Check structured C++ comments with GCC contracts"
+  default_prompt: "Use $cpp-contracts to check a C++ interface promise and run a focused regression."
+policy:
+  allow_implicit_invocation: true

@@ -18,7 +18,8 @@ def main():
     source = Path(__file__).resolve().parents[1]
     entry = args.mask_program.resolve() / 'mask.py'
     motion = ('acquire-animation', 'refine-animation')
-    skills = motion + ('icon-design', 'manage-agent-skills', 'trellis-image-to-3d', 'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
+    skills = motion + ('cpp-contracts', 'icon-design', 'manage-agent-skills', 'trellis-image-to-3d',
+                       'concept-art-approval-pipeline', 'sprite-sheet-animation-updater')
     if not entry.is_file():
         parser.error('Select the ManageAgentSkills checkout containing mask.py.')
 
@@ -52,7 +53,7 @@ def main():
         mask('tap', 'fetch', 'agentskills')
         catalog = {row['id'] for row in mask('search')['data']['skills']}
         assert set(skills) <= catalog, catalog
-        for name in (*motion, 'icon-design'):
+        for name in (*motion, 'cpp-contracts', 'icon-design'):
             mask('skill', 'validate', name)
         for consumer in (project, second):
             preview = mask('install', *skills, '--project', consumer, '--dry-run')
@@ -67,6 +68,22 @@ def main():
                                 env=environment, check=True, stdout=subprocess.PIPE, text=True)
         print('Installed animation course', json.loads(course.stdout)['package_sha256'])
         for consumer in (project, second):
+            checker = consumer / '.agents/skills/cpp-contracts/scripts/cpp_contracts.py'
+            assert not (consumer / '.agents/skills/cpp-architecture-rules').exists()
+            clause = f'pre(n > {1 if consumer == project else 2})'
+            original = f'int f(int n) /*% {clause} */;\n'
+            header = consumer / 'example.hpp'
+            header.write_text(original)
+            shown = subprocess.run([sys.executable, '-B', checker, 'show', header.name],
+                                   cwd=consumer, env=environment, check=True, capture_output=True, text=True)
+            assert clause in shown.stdout and '/*%' not in shown.stdout and header.read_text() == original
+            if driver := environment.get('CPP_CONTRACTS_CXX'):
+                unit = consumer / 'test.cpp'
+                unit.write_text('#include "example.hpp"\nint f(int n) { return n; }\n'
+                                'int main() { return f(1); }\n')
+                subprocess.run([sys.executable, '-B', checker, 'run', '--cxx', driver,
+                                '--expect-violation', 'example.hpp:1', unit.name],
+                               cwd=consumer, env=environment, check=True, timeout=60)
             package = consumer / '.agents/skills/icon-design'
             (consumer / 'beacon.svg').write_bytes((package / 'assets/beacon.svg').read_bytes())
             recipe = consumer / 'icon-design.json'

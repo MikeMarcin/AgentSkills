@@ -15,6 +15,7 @@
     "code-simplifier": "skills/code-simplifier",
     "concept-art-approval-pipeline": "skills/concept-art-approval-pipeline",
     "cpp-architecture-rules": "skills/cpp-architecture-rules",
+    "cpp-contracts": "skills/cpp-contracts",
     "design-spec": "skills/design-spec",
     "disk-hygiene": "skills/disk-hygiene",
     "grill-me": "skills/grill-me",
@@ -71,7 +72,7 @@
       ]
     },
     "spec-toolkit": {
-      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review and improvement tools. Adapters require separate opt-in.",
+      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review, improvement tools and C++ contract checks. Adapters require separate opt-in.",
       "skills": [
         {
           "source": "agentskills",
@@ -120,6 +121,10 @@
         {
           "source": "agentskills",
           "id": "improve"
+        },
+        {
+          "source": "agentskills",
+          "id": "cpp-contracts"
         }
       ]
     }
