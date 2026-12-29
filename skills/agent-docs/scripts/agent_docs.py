@@ -396,8 +396,10 @@ def candidate_paths(files, terms, contracts, excluded):
         options.extend(["--no-index", "--exclude-standard"])
     prefix = files.revision + ":" if files.revision else ""
 
-    def matching_paths(queries):
+    def matching_paths(queries, *, all_match=False):
         args = list(options)
+        if all_match:
+            args.append("--all-match")
         for query in queries:
             args.extend(["-e", query])
         if files.revision:
@@ -418,8 +420,17 @@ def candidate_paths(files, terms, contracts, excluded):
     if not overflow or len(terms) == 1:
         return sorted(found, key=owner_order)[:MAX_DISCOVERY_FILES], overflow
 
-    # Recover per-term names only when a combined search would drop matches.
-    term_hits = [found & matching_paths((term,)) for term in terms]
+    # Recover per-term coverage only when a combined search would drop matches.
+    if len(terms) == 2:
+        overlap = found & matching_paths(terms, all_match=True)
+        if overlap:
+            # Each overlap already covers both terms and outranks either alone.
+            term_hits = [overlap]
+        else:
+            first = found & matching_paths(terms[:1])
+            term_hits = [first, found - first]
+    else:
+        term_hits = [found & matching_paths((term,)) for term in terms]
     counts = Counter(name for hits in term_hits for name in hits)
     ordered = sorted(found, key=lambda name: (-counts[name], *owner_order(name)))
     # Reserve each term's strongest representative before filling by overlap.

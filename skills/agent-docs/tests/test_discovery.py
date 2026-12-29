@@ -39,7 +39,7 @@ class Discovery(unittest.TestCase):
         self.flood("examples-a", "Record an allocation receipt.")
         self.flood("examples-b", "Replay the transaction later.")
         owner = "engine/deep/runtime/docs/ledger.md"
-        self.write(owner, "# Ledger\nUse a receipt to replay the transaction.")
+        self.write(owner, "# Ledger\nIssue a receipt.\nThen replay the transaction.")
         self.assertFalse((self.root / ".agent-docs.json").exists())
         before = sorted(self.root.rglob("*"))
         for terms in (
@@ -55,6 +55,11 @@ class Discovery(unittest.TestCase):
                 self.assertEqual(hit["path"], owner)
                 self.assertCountEqual(hit["terms"], ["receipt", "transaction"])
                 self.assertNotIn("registered_contract", hit)
+        files = Sources(self.root, None)
+        with patch.object(files, "git", wraps=files.git) as git:
+            discover(files, ["receipt", "transaction"])
+        self.assertEqual(git.call_count, 2)
+        self.assertIn("--all-match", git.call_args.args)
         self.assertEqual(run(self.root, "discover", "absent operation")["candidates"], [])
         self.assertEqual(before, sorted(self.root.rglob("*")))
 
@@ -73,6 +78,7 @@ class Discovery(unittest.TestCase):
                 self.assertEqual(result["candidates"][0]["terms"], [term])
         for terms, grep_calls, expected_reads in (
             (("manual", *alternatives), 6, 96),
+            (("manual", alternatives[0]), 3, 96),
             (("manual", "MANUAL"), 1, 96),
             (alternatives, 1, 4),
         ):
