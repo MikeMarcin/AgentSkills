@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0230"
 title: "Close the picture comparison RFC"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0037"]
 depends_on: ["ASK-0229"]
 closeout_for: ["RFC-ASK-0037"]
