@@ -1,0 +1,11 @@
+{
+  "schema": "implement-rfc.reservation.v1",
+  "ids": [
+    "ASK-0229",
+    "ASK-0230"
+  ],
+  "reserve_for": "image-comparison",
+  "purpose": "",
+  "created": "2026-12-30T05:38:29.691937+00:00",
+  "base": "027dda9f98adeed8cd000338d6625fa1d15fcc0d"
+}

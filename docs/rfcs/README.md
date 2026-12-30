@@ -87,3 +87,9 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 | RFC | Status | Scope |
 |---|---|---|
 | RFC-ASK-0036 | Implementing | [Prove a multi-machine board service in shadow](RFC-ASK-0036-shadow-board-service.md) |
+
+## Attended review pictures
+
+| RFC | Status | Scope |
+|---|---|---|
+| RFC-ASK-0037 | Accepted | [Compare pictures of the same view inside an attended review](RFC-ASK-0037-image-comparison.md) |
