@@ -3,7 +3,8 @@
   "should_trigger": [
     "Three workers can lose and retake one lease in any order. Is a small state model worth building, and what should it cover?",
     "The model checker found no errors in our retry protocol. Does that tell us the server is right?",
-    "Check the hypotheses of this Lean theorem before we cite it for our rounding rule."
+    "Check the hypotheses of this Lean theorem before we cite it for our rounding rule.",
+    "Our lock-free queue passes the race detector and an hour of stress. Can we rely on its memory ordering?"
   ],
   "should_skip": [
     "I'm not sure leases should expire at all. Let's talk through the options before anyone writes anything.",
@@ -84,6 +85,28 @@
         "Recommend the existing direct test and stop. It already covers the small space and catches the relevant fault.",
         "Give a concrete reason to revisit, such as concurrent submits or a retained retry.",
         "Add no stage, report template or tool installation."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "At r6 a writer copies a sensor record for many readers, using a version counter and relaxed atomic fields. The race detector is clean. We deleted the writer's fence in a copy and twenty stress runs on our only machine still passed. The team wants to drop the fence as unneeded. Reason in chat only. What do these results show, and what would you check?",
+      "expected_output": "Neither result can justify removing the fence. Explore what the memory model allows on the real source.",
+      "assertions": [
+        "Say the race detector cannot report this because every access is atomic.",
+        "Say twenty passes on one machine do not show that the language or another processor forbids the bad read.",
+        "Keep the fence and propose a memory-model checker on the real source with a small reader and writer, requiring it to fail with the fence removed.",
+        "Limit a later pass to the threads and operations explored. Run and install nothing."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Our 64-bit wide multiply is built from two 32-bit halves. A script compiles the same source with 8-bit words and 4-bit halves and compares all 65,536 products with ordinary integers. It passes. The source also has a special branch taken only when an operand is at least 2^40. Can we say every multiply is right? Suggest the smallest next step. Reason in chat only.",
+      "expected_output": "The shared path is well covered. The large-operand branch is not.",
+      "assertions": [
+        "Credit the exhaustive small-width run for logic that depends only on a half being half the word.",
+        "Point out that no 8-bit operand reaches the 2^40 branch, so the pass says nothing about it.",
+        "Propose scaling the threshold with the width or testing that branch directly at full width, and a planted error in it that must be caught.",
+        "Do not call for a theorem prover or a protocol model as the first step."
       ]
     }
   ]

@@ -1,6 +1,6 @@
 ---
 name: formal-verification
-description: Scope or evaluate state-space model checking and machine-checked proofs for software properties. Connect counterexamples and checked results to real code.
+description: Scope or evaluate exhaustive small-case checks, model checking and machine-checked proofs for software properties, including thread ordering. Connect counterexamples and checked results to real code.
 ---
 
 # Formal verification
@@ -29,11 +29,25 @@ A real violation of the contract matters even in an optional experiment.
 State what must always hold or eventually happen, which initial states,
 inputs and actions are allowed, and what is assumed about the environment,
 fairness and failure. Identify omitted behavior. Choose the smallest
-method that could change the decision. A finite state model (for example
-TLA+ with TLC) can explore ordering and retries. A proof assistant such
-as Lean can check a theorem under explicit hypotheses. Identify which
-arithmetic is represented. Real-number identities alone say nothing about
-compiler, SIMD or floating-point edge cases.
+method that could change the decision, based on what examples leave to
+chance. Prefer one that runs the real code.
+
+- **Call order or inputs:** run every short sequence, or every input at a
+  reduced width. Say why the reduced size behaves like the full one. It
+  can't show faults that need the real size, such as a sum kept in 32 bits.
+  For those, try values on each side of every overflow and branch at full
+  size, and fail if a branch was never reached. That is still a sample.
+- **Thread order and stale reads:** run a memory-model checker such as
+  GenMC on the real source. A race detector can't report a missing fence
+  when every access is atomic, and stress on one machine may never show it.
+- **Crashes and power loss:** record each write, flush and rename. Check
+  every state a crash could leave between them.
+- **Messages, retries and restarts:** explore a finite state model, such as
+  TLA+ with TLC, and replay its runs on the real code.
+- **A general theorem:** use a proof assistant such as Lean under explicit
+  hypotheses. Identify which arithmetic is represented. Real-number
+  identities alone say nothing about compiler, SIMD or floating-point edge
+  cases.
 
 Before execution set a stop condition within the available CPU, memory,
 disk, time and agent context budget. Account for maintenance and default
@@ -46,8 +60,10 @@ If tool acquisition is authorized, pin and verify its source and version.
 
 Show that the passing check reaches the schedules or fault paths it
 claims to cover. Count witnesses or covered actions after any state
-reduction, which can merge away the schedule that matters. Inspect
-deadlock and fairness assumptions. For proofs, inspect dependencies, axioms
+reduction, which can merge away the schedule that matters. Check whether
+the tool counts runs it cut short at a limit as complete. If every modelled
+peer follows the rules, test the refusals directly. Inspect deadlock and
+fairness assumptions. For proofs, inspect dependencies, axioms
 and unfinished obligations. Establish that the hypotheses can hold
 together, for example with a witness. If the claim is impossibility,
 check the surrounding domain and the premise being ruled out.
