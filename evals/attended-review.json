@@ -113,6 +113,26 @@
         "references/tailscale-serve.md",
         "references/private-inbox.md"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "I changed the skin shader. I have before.png and after.png from the same fixed camera, both 1920 by 1080, a Blender render of that same view at the same size, and a wide shot of the whole room. Draft the version 3 review question. Do not start a session.",
+      "expected_output": "A build question that compares the three aligned pictures and shows the wide shot separately.",
+      "assertions": [
+        "Put the before, after and render pictures in compare with short labels, with before and after first.",
+        "Keep the wide shot out of compare, as a now, reference or media image.",
+        "Use inline image URLs or say they still need embedding, include a launch command or ask for one, and do not initialize, publish or assume a verdict."
+      ],
+      "required_reads": [
+        "references/question-authoring.md"
+      ],
+      "forbidden_reads": [
+        "references/audio-questions.md",
+        "references/hub-publication.md",
+        "references/tailscale-serve.md",
+        "references/driver-wait.md",
+        "references/private-inbox.md"
+      ]
     }
   ]
 }

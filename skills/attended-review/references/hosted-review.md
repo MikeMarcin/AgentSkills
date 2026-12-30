@@ -69,6 +69,10 @@ unanswered). Keep sensitive data out of all shared text and assets.
   metadata chunks**, no JPEG/WebP/SVG — note `examples/cue_audition.py` SVG
   waveforms require PNG conversion or legacy mode) and PCM WAV (1–2 ch,
   8–96 kHz, 8/16/24/32-bit).
+- **Picture comparisons** (`compare`) travel with `--include-media` and count
+  within the 8 assets. 4K captures exceed the decoded limit, so crop them. The
+  helper first asks the hub whether it can show comparisons. If not, it refuses
+  and saves nothing, so update the hub and publish again.
 - **`--include-links` limits**: up to 8 HTTPS links per item with no
   credentials, queries or fragments.
 

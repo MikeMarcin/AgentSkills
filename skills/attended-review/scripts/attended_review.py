@@ -28,6 +28,7 @@ import urllib.request
 
 VERSION = 2  # Decision intake and the state that feedback-aware intake upgrades to.
 QUESTION_VERSION = 3  # Manifests with named parts and question kinds; their state needs this helper.
+COMPARE_VERSION = 4  # State holding a picture comparison, which an earlier helper would leave out.
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
@@ -58,7 +59,7 @@ MAXIMUM_ATTACHMENT_BYTES = 4 * 1024 * 1024
 MAXIMUM_REQUEST_BYTES = 20 * 1024 * 1024
 # Presentation a candidate's fingerprint binds, and the bulk of a session: a
 # page that already holds it for that fingerprint need not download it again.
-MATERIAL = ("media", "audio", "now", "reference")
+MATERIAL = ("media", "audio", "now", "reference", "compare")
 # Earlier answers and notes, with their images. The page shows only the current ones.
 HISTORY = ("decision_history", "feedback_history", "superseded")
 
@@ -132,10 +133,18 @@ def require_text(value, label):
     return value
 
 
+def review_page():
+    """The page with its picture comparison viewer included, so it stays one file."""
+    text = (ASSETS / "review.html").read_text(encoding="utf-8")
+    for name in ("compare.css", "compare.js"):
+        text = text.replace(f"/*{name}*/", (ASSETS / name).read_text(encoding="utf-8"))
+    return text
+
+
 def canonical(candidate):
     """Only review material binds a decision; HEAD and preparation metadata do not."""
     keys = ("id", "revision", "title", "content", "criteria", "options", "media", "resource_versions", "launch", "copy", "question_type", "audio",
-            "kind", "why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "waivers", "setup")
+            "kind", "why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "waivers", "setup", "compare")
     material = {k: candidate[k] for k in keys if k in candidate}
     if "wizard" in candidate:
         material["wizard_instructions"] = candidate["wizard"].get("instructions", "")
@@ -144,7 +153,7 @@ def canonical(candidate):
 
 LEGACY_FIELDS = {"id", "title", "revision", "content", "criteria", "resources", "paths", "options", "media", "wizard", "prepare", "metadata", "resource_versions", "launch", "copy", "question_type", "audio", "comparison_group"}
 # Version 3 names each part. Free text moves to note, pasted values to steps.
-QUESTION_FIELDS = (LEGACY_FIELDS - {"content", "copy", "question_type"}) | {"kind", "why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "setup", "waivers"}
+QUESTION_FIELDS = (LEGACY_FIELDS - {"content", "copy", "question_type"}) | {"kind", "why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "setup", "waivers", "compare"}
 KINDS = ("build", "design", "decision", "audio")
 
 
@@ -167,6 +176,28 @@ def labelled_images(value, label):
             raise ReviewError(f"{label} images are inline data:image URLs")
         if "option" in image:
             require_text(image["option"], f"{label} image option")
+
+
+def image_size(url):
+    """Pixel size an inline PNG or JPEG declares, or None for any other image."""
+    header, _, data = url.partition(",")
+    try:
+        raw = base64.b64decode(data, validate=True) if header.endswith(";base64") else b""
+    except ValueError:
+        return None
+    if raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24:
+        return struct.unpack_from(">II", raw, 16)
+    position = 2
+    while raw[:2] == b"\xff\xd8" and position + 9 <= len(raw) and raw[position] == 0xFF:
+        marker = raw[position + 1]
+        if marker == 0xFF:  # Fill byte before a marker.
+            position += 1
+        elif 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack_from(">HH", raw, position + 5)
+            return width, height
+        else:
+            position += 2 + struct.unpack_from(">H", raw, position + 2)[0]
+    return None
 
 
 def question_parts(value):
@@ -202,6 +233,10 @@ def question_parts(value):
             labelled_images(item["now"], "now")
         if "reference" in item and item["reference"] != "none":
             labelled_images(item["reference"], "reference")
+        if "compare" in item:
+            labelled_images(item["compare"], "compare")
+            if not 2 <= len(item["compare"]) <= 6:
+                raise ReviewError("compare holds two to six pictures of the same view")
         if "steps" in item:
             if not isinstance(item["steps"], list) or not item["steps"]:
                 raise ReviewError("steps is a nonempty array")
@@ -375,11 +410,12 @@ RULES = {
     "build-reference": ("A build question states its reference", "Add the approved design's images, or set reference to \"none\" when no earlier design exists."),
     "design-image": ("A design question shows at least one image", "Add the mockup, render or art as a Now or Reference image."),
     "design-option-image": ("Each option of a design question has its own labelled image", "Add a Now image whose option names it."),
+    "compare-size": ("Compared pictures all have the same pixel size", "Capture every picture at one size from one camera; show other framings as Now or Reference images."),
     "decision-material": ("A decision question offers its alternatives as options or its document as material", "Add two or more options, or the document to read."),
 }
 LAUNCH_CHECK_PENDING = ("Build question waits for a launch check: give it a prepare command that starts the build and checks it, "
                         "or check it yourself and record ready ID --evidence TEXT")
-UNWAIVABLE = {"kind-required", "setup-note-words", "waiver-reason-words"}
+UNWAIVABLE = {"kind-required", "compare-size", "setup-note-words", "waiver-reason-words"}
 WAIVABLE = set(RULES) - UNWAIVABLE
 PATH_OR_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://|(?:^|[\s(\[\"'`])(?:~/|/[^\s/]+/|[A-Za-z]:\\|\\\\[^\s\\]+\\)")
 LONG_HEX = re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{12,}(?![0-9A-Za-z])")
@@ -398,10 +434,10 @@ def words(text):
 
 
 def question_images(item, every=False):
-    """Reference and Now images, plus image media (every medium's label when asked)."""
+    """Reference, Now and compared images, plus image media (every medium's label when asked)."""
     reference = item["reference"] if isinstance(item.get("reference"), list) else []
     media = [m for m in item.get("media", []) if every or m.get("kind") == "image"]
-    return [*reference, *item.get("now", []), *media]
+    return [*reference, *item.get("now", []), *item.get("compare", []), *media]
 
 
 def question_text(item):
@@ -478,15 +514,20 @@ def question_report(value):
             if "launch" in item and not images:
                 add(cid, "build-now-image", "Now", "Launch command with no image")
             continue
+        compared = item.get("compare", [])
+        sizes = {size for image in compared if (size := image_size(image["url"]))}
+        if len(sizes) > 1:
+            found = ", ".join(f"{width}×{height}" for width, height in sorted(sizes))
+            add(cid, "compare-size", "Compare", f"Compared pictures have different pixel sizes: {found}")
         kind = item.get("kind")
         if kind is None:
             add(cid, "kind-required", "Kind")
         elif kind == "build":
             if "launch" not in item:
                 add(cid, "build-launch", "Open it", waivers=waivers)
-            if not item.get("now"):
+            if not item.get("now") and not compared:
                 add(cid, "build-now-image", "Now", waivers=waivers)
-            if "reference" not in item:
+            if "reference" not in item and not compared:
                 add(cid, "build-reference", "Reference", waivers=waivers)
         elif kind == "design":
             if not images:
@@ -657,7 +698,7 @@ class Session:
 
     @staticmethod
     def check_version(state):
-        if state is not None and state.get("schema_version") not in (1, VERSION, QUESTION_VERSION):
+        if state is not None and state.get("schema_version") not in (1, VERSION, QUESTION_VERSION, COMPARE_VERSION):
             raise ReviewError("Unsupported session state; resume with a compatible attended-review helper")
 
     @staticmethod
@@ -729,7 +770,8 @@ class Session:
         self.check_version(state)
         if value["schema_version"] in (VERSION, QUESTION_VERSION):
             # An older helper would publish a build question without its launch check.
-            self.upgrade(state, value["schema_version"])
+            compared = any("compare" in candidate for candidate in value["candidates"])
+            self.upgrade(state, COMPARE_VERSION if compared else value["schema_version"])
         for candidate in value["candidates"]:
             cid = candidate["id"]
             fingerprint = canonical(candidate)
@@ -1186,7 +1228,7 @@ class Session:
         # A static file cannot know what was decided after it was written; it
         # says when it was written so nobody mistakes its silence for a record.
         snapshot["generated_at"] = now()
-        text = (ASSETS / "review.html").read_text(encoding="utf-8")
+        text = review_page()
         data = json.dumps(snapshot, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
         text = text.replace("/*SESSION_DATA*/null", data)
         destination = Path(output).resolve()
@@ -2042,7 +2084,7 @@ def serve(session, tailscale=False, tailscale_port=None, tailscale_bin="tailscal
             parsed = urllib.parse.urlsplit(self.path)
             query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             if self.path == "/":
-                html = (ASSETS / "review.html").read_text(encoding="utf-8")
+                html = review_page()
                 html = html.replace("/*INDEXED*/false", "true") if session.indexed else html
                 self.answer(200, html, "text/html")
             elif self.path == "/api/ping":

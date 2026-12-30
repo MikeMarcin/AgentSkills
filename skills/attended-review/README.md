@@ -34,12 +34,18 @@ The session directory is `<checkout>/.mask/attended-review/`. Ignore that genera
 
 Write questions with [Writing review questions](references/question-authoring.md):
 manifest version 3 gives each question a kind and named parts, and `check --manifest
-FILE` reports rule violations before `init` refuses them.
+FILE` reports rule violations before `init` refuses them. A question can
+[compare pictures of one view](references/question-authoring.md#compare-pictures-of-one-view)
+with a draggable line, a flip and a pixel difference.
 
 Run focused public-path tests:
 
 ```sh
 python -B -m unittest discover -s skills/attended-review/tests -v
 ```
+
+Set `REVIEW_TEST_BROWSER` to a Chrome, Chromium or Edge executable to include the
+picture comparison's browser test. `assets/compare.js` and `assets/compare.css` are
+shared: AttendedReviewHub serves identical copies, so update it after changing them.
 
 The implementation combines the existing SRV/sample_studio HTML review and grouped-choice concepts with the approved unified workflow. It is a new portable implementation, not a retained historical packet converter. Historical packet migrations belong outside this package.

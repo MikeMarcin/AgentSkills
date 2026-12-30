@@ -33,7 +33,8 @@ separate. Combine choices only when they need one verdict.
 Write and check the manifest as above. Choose `build`, `design`, `decision`
 or `audio`. Bind exact revisions, paths and resources. Keep identifiers and
 paths out of question prose and secrets out of content and logs. Use reviewed
-argument arrays or project adapters for preparation. For clips or microphone
+argument arrays or project adapters for preparation. Show A/B captures of one
+view with [`compare`](references/question-authoring.md#compare-pictures-of-one-view). For clips or microphone
 feedback read [audio and sound examples](references/audio-questions.md).
 Group competing sounds [by cue](references/question-authoring.md#cue-auditions).
 Microphone feedback requires a legacy page.

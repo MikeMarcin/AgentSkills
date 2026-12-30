@@ -13,8 +13,9 @@ import tempfile
 
 DATABASE = "session.sqlite3"
 HOSTED_DB_VERSION = 3
+COMPARE_DB_VERSION = 4  # Also the state version of a session holding a picture comparison.
 UNBOUND_HOSTED = "Hosted session has no recorded state directory; preserve it and create a new hosted session"
-MATERIAL = ("media", "audio", "now", "reference")
+MATERIAL = ("media", "audio", "now", "reference", "compare")
 HISTORY = ("decision_history", "feedback_history", "superseded")
 SUMMARY = ("id", "title", "revision", "fingerprint", "phase", "protected",
            "decision", "feedback", "playback_errors")
@@ -196,7 +197,7 @@ class SQLiteStore:
 
     def header(self, db, *, missing=False):
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (1, 2, HOSTED_DB_VERSION):
+        if version not in (1, 2, HOSTED_DB_VERSION, COMPARE_DB_VERSION):
             raise self.error("Unsupported attended review database version")
         row = db.execute("SELECT payload FROM metadata WHERE singleton=1").fetchone()
         if row is None:
@@ -206,7 +207,7 @@ class SQLiteStore:
         header = json.loads(row[0])
         if header["checkout"] != self.checkout:
             raise self.error("session state belongs to another source checkout")
-        if version == HOSTED_DB_VERSION:
+        if version == HOSTED_DB_VERSION or version == COMPARE_DB_VERSION and header.get("hosted"):
             if header.get("hosted") is not True or header.get("hosted_directory") != self.hosted_directory():
                 raise self.error("Hosted session belongs to its original state directory")
         return header
@@ -253,6 +254,11 @@ class SQLiteStore:
         events, history = [], []
         state = {**header, "candidates": cards, "events": events, "history": history}
         yield state
+        if state["schema_version"] >= COMPARE_DB_VERSION:
+            # Older helpers check only this version before they read a session,
+            # and would show or export the question without its pictures.
+            self.require_export_binding(state)
+            db.execute(f"PRAGMA user_version={COMPARE_DB_VERSION}")
         for item in history:
             body, media, _ = cards.original[item["id"]]
             db.execute("INSERT INTO history(sequence, body, media) VALUES (?,?,?)",

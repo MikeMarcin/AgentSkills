@@ -26,7 +26,9 @@ never mutates its bytes, fingerprints or verdicts. Adding v2 features upgrades
 state to `attended-review.state.v2` (`minimum_helper_version: 2`); initializing
 a v3 manifest upgrades state to `attended-review.state.v3`
 (`minimum_helper_version: 3`) because older helpers would publish a `build`
-question without a launch check. Resume upgraded state with a matching helper
+question without a launch check. A picture comparison needs
+`attended-review.state.v4` (`minimum_helper_version: 4`) because older helpers
+would leave its pictures out. Resume upgraded state with a matching helper
 and identical source, state and registry paths. Future unsupported versions
 refuse.
 
@@ -87,16 +89,18 @@ refuse.
 
 Version 3 gives each candidate a `kind` (`build`, `design`, `decision` or
 `audio`) and named parts (`why`, `reference`, `now`, `steps`, `links`,
-`not_in_round`, `note`, `document`, `waivers`, `setup`), rejecting legacy `content`,
+`not_in_round`, `note`, `document`, `waivers`, `setup`, `compare`), rejecting legacy `content`,
 `copy` and `question_type`. See [question authoring](question-authoring.md) for
 the authoritative rule table, exact word/item limits, waiver rules and shared
 `setups`.
 
 - Every v3 part (including waivers and resolved setup) binds the fingerprint.
 - Render order: setup note (once per group), title, Why, What to check, waiver
-  reasons, Reference beside Now, other material (`document`, `audio`, `media`),
+  reasons, picture comparison (`compare`), Reference beside Now, other material (`document`, `audio`, `media`),
   Open it (`launch`), Try (`steps`), Links, Not in this round, Note, decision
   controls, collapsed provenance (never show revision above title).
+- `compare` is two to six `{url, label, option?}` inline images of one view and one
+  pixel size. See [comparing pictures](question-authoring.md#compare-pictures-of-one-view).
 - A v3 `build` becomes `ready` only via a `prepare` command exiting 0 or
   `ready ID --evidence TEXT`; static `prepare` leaves it `waiting`.
 - `init` refuses a v3 manifest with any unwaived violation and saves nothing;

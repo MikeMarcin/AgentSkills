@@ -32,6 +32,7 @@ PROJECT_CONFIG = ".mask/skill-config/attended-review/project.json"
 PROJECT_SCHEMA = "attended-review.project.v1"
 PROJECT_CONFIG_LIMIT = 64 * 1024
 ROUTE_FIELDS = ("origin", "project", "owner", "installation")
+FEATURES = "X-Hosted-Features"  # What the hub's installation reply says it accepts.
 PACKAGE_TABLE = """
 CREATE TABLE hosted_package (
     singleton INTEGER PRIMARY KEY CHECK (singleton=1),
@@ -223,15 +224,17 @@ def valid_wav(data):
 
 
 def package_media(item, assets):
+    """The item's listed media, and its compared pictures in their own list."""
     reference = item.get("reference")
     media = [*item.get("media", []), *item.get("now", []), *(reference if isinstance(reference, list) else [])]
     if item.get("audio"):
         media.append({"url": item["audio"]["url"], "label": "Audio excerpt"})
-    if len(media) > 8:
+    compared = item.get("compare", [])
+    if len(media) + len(compared) > 8:
         raise HostedError("A hosted item supports at most eight media references")
     validators = {"data:image/png;base64": ("image/png", valid_png), "data:audio/wav;base64": ("audio/wav", valid_wav)}
-    result = []
-    for medium in media:
+
+    def packaged(medium):
         prefix, _, data = medium["url"].partition(",")
         if prefix not in validators or len(data) > (MAX_ASSET + 2) // 3 * 4:
             raise HostedError("Hosted media must be bounded inline PNG or PCM WAV")
@@ -247,8 +250,9 @@ def package_media(item, assets):
         label = medium.get("label") or ("Image" if mime == "image/png" else "Audio")
         if medium.get("option"):
             label = f"{medium['option']} — {label}"
-        result.append({"sha256": digest, "label": display_text(label, 120)})
-    return result
+        return {"sha256": digest, "label": display_text(label, 120)}
+
+    return [packaged(medium) for medium in media], [packaged(picture) for picture in compared]
 
 
 def package_links(item):
@@ -285,9 +289,11 @@ def package_item(item, args, assets):
     if text:
         result["text"] = display_text(text, 8000)
     if args.include_media:
-        media = package_media(item, assets)
+        media, compared = package_media(item, assets)
         if media:
             result["media"] = media
+        if compared:
+            result["compare"] = compared
     if args.include_links:
         links = package_links(item)
         if links:
@@ -362,6 +368,12 @@ def create_package(session, args, origin_validator, canonical, token):
             raise HostedError("Hosted package contains the producer credential")
         if len(raw) > MAX_MANIFEST or len(raw) + sum(asset["bytes"] for asset in media) > MAX_PACKAGE:
             raise HostedError("Hosted manifest or package exceeds its byte limit")
+        if any("compare" in item for item in items):
+            # A package can never change once saved, so ask before saving it.
+            current = {"origin": route["origin"], "manifest": manifest, "revision": sha256(raw)}
+            if "compare" not in Transport(current, token, origin_validator).features():
+                raise HostedError("This hub cannot show picture comparisons yet. Nothing was saved; "
+                                  "update AttendedReviewHub and publish again")
         db.execute(PACKAGE_TABLE)
         db.execute(MEDIA_TABLE)
         db.execute("INSERT INTO hosted_package (singleton, origin, manifest, revision) VALUES (1, ?, ?, ?)",
@@ -380,8 +392,9 @@ class Transport:
         self.revision = current["revision"]
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         self.context.load_default_certs()
-        self.path = "/api/producer/projects/{project}/installations/{installation}/reviews/{session}".format(
+        self.installation = "/api/producer/projects/{project}/installations/{installation}".format(
             **current["manifest"]["origin"])
+        self.path = self.installation + "/reviews/" + current["manifest"]["origin"]["session"]
         self.fixture_port = None
         fixture = os.environ.get(FIXTURE_CONNECT)
         if fixture is not None:
@@ -395,7 +408,23 @@ class Transport:
             address = ("127.0.0.1", self.fixture_port)
         return socket.create_connection(address, timeout, source_address)
 
+    def features(self):
+        """Optional package fields this hub accepts; none for a hub that predates them."""
+        return self.exchange("GET", self.installation, {204}, lambda response: {
+            name.strip() for name in response.getheader(FEATURES, "").split(",")})
+
     def request(self, method, suffix, expected, body=None, mime=None, limit=4096):
+        def receive(response):
+            if response.status == 204:
+                return None
+            raw = response.read(limit + 1)
+            if len(raw) > limit:
+                raise HostedError("Hosted response exceeds its byte limit")
+            return document(raw)
+
+        return self.exchange(method, self.path + suffix, expected, receive, body, mime)
+
+    def exchange(self, method, path, expected, receive, body=None, mime=None):
         connection = http.client.HTTPSConnection(self.origin.hostname, self.origin.port, context=self.context, timeout=10)
         connection._create_connection = self.connect
         try:
@@ -404,18 +433,13 @@ class Transport:
                 headers["Content-Length"] = str(len(body))
             if mime is not None:
                 headers["Content-Type"] = mime
-            connection.request(method, self.path + suffix, body=body, headers=headers)
+            connection.request(method, path, body=body, headers=headers)
             with connection.getresponse() as response:
                 if response.status not in expected:
                     if 300 <= response.status < 400:
                         raise HostedError(f"Hosted redirect refused (HTTP {response.status})")
                     raise HostedError(f"Hosted hub returned HTTP {response.status}")
-                if response.status == 204:
-                    return None
-                raw = response.read(limit + 1)
-                if len(raw) > limit:
-                    raise HostedError("Hosted response exceeds its byte limit")
-                return document(raw)
+                return receive(response)
         except ssl.SSLCertVerificationError:
             raise HostedError("Hosted certificate verification failed") from None
         except (OSError, http.client.HTTPException):

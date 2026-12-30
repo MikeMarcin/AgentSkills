@@ -266,10 +266,10 @@ class QuestionFormatTests(unittest.TestCase):
         for kind in review.KINDS:
             self.assertIn(f"`{kind}`", guide)
             self.assertIn(f"`{kind}`", section)
-        for field in ("why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "waivers", "setup"):
+        for field in ("why", "reference", "now", "steps", "links", "not_in_round", "note", "document", "waivers", "setup", "compare"):
             self.assertIn(f"`{field}`", guide, field)
             self.assertIn(f"`{field}`", section, field)
-        self.assertEqual(review.UNWAIVABLE, {"kind-required", "setup-note-words", "waiver-reason-words"})
+        self.assertEqual(review.UNWAIVABLE, {"kind-required", "compare-size", "setup-note-words", "waiver-reason-words"})
         self.assertIn("references/question-authoring.md", skill)
         self.assertIn("question_kinds.py", examples)
         for text in (skill, guide, section, examples):

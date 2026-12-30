@@ -230,6 +230,7 @@ textarea::placeholder{color:var(--ink-faint)}
   .decide .verdict{flex:1 1 8rem;min-width:0}
   #clear{margin-left:0}
 }
+/*compare.css*/
 </style>
 <header class="top"><h1>Attended review</h1><p id="checkout"></p><p id="mode"></p></header>
 <section class="session" aria-label="The session">
@@ -249,6 +250,7 @@ textarea::placeholder{color:var(--ink-faint)}
       <section class="ask"><h3>What to check</h3><ul id="criteria"></ul></section>
       <section id="waivers" class="part" hidden><h3>Exceptions your driver stated</h3><ul id="waiver-list"></ul></section>
       <div id="content" class="prose"></div>
+      <section id="picture-compare" aria-label="Compare pictures" hidden></section>
       <section id="compare" class="compare" hidden><div id="reference-column"><h3>Reference</h3><div id="reference"></div></div><div id="now-column"><h3>Now</h3><div id="now"></div></div></section>
       <section id="document" class="part" hidden><h3>Read</h3><div id="document-text" class="prose"></div></section>
       <div id="launch"></div>
@@ -289,9 +291,10 @@ textarea::placeholder{color:var(--ink-faint)}
 <details id="fallback"><summary>Offline fallback and partial export</summary><p>Export every answer and note now, including notes on unanswered questions. Unanswered items stay pending. Copy or download the JSON and give it to your driver to import.</p><p id="generated"></p><div class="controls"><button id="export">Show JSON</button><button id="copy">Copy JSON</button><button id="download">Download JSON</button></div><textarea id="transfer" aria-label="Decision JSON"></textarea><p id="storage"></p></details>
 <div id="viewer" hidden role="dialog" aria-label="Image at full size"><div class="bar"><span id="viewer-label"></span><button id="viewer-close">Close</button></div><div class="surface"><img id="viewer-image" alt=""></div></div>
 <script>
+/*compare.js*/
 'use strict';
 const embedded=/*SESSION_DATA*/null;
-let state=embedded, current=null, enteredFrom=null, local=[], drafts={}, diagnostics=[], saving=false, handingBack=false, polling=false, pending=[], editorKey=null, editorFeedbackId=null, mediaKey=null, saveTimer=null, saveChain=Promise.resolve();
+let state=embedded, current=null, enteredFrom=null, local=[], drafts={}, diagnostics=[], saving=false, handingBack=false, polling=false, pending=[], editorKey=null, editorFeedbackId=null, mediaKey=null, pictures=null, saveTimer=null, saveChain=Promise.resolve();
 const token=new URLSearchParams(location.hash.slice(1)).get('token');
 const online=!embedded&&['http:','https:'].includes(location.protocol);
 const el=id=>document.getElementById(id);
@@ -341,7 +344,7 @@ function receive(next, changed=next.candidates, previous){
   previous??=new Map(state?.candidates.map(card=>[card.id,card]));
   const held=previous.get(v.id);
   if(held?.fingerprint===v.fingerprint&&!held.media_lazy){
-   const fields=v.material_omitted||(v.media_lazy?['media','audio','now','reference']:[]);
+   const fields=v.material_omitted||(v.media_lazy?['media','audio','now','reference','compare']:[]);
    for(const field of fields)if(field in held)v[field]=held[field];
    delete v.media_lazy;
   }
@@ -667,7 +670,7 @@ function draw(){
  el('criteria').replaceChildren();for(const text of c.criteria){el('criteria').append(make('li',null,text));}
  loadEditor(c);feedbackStatus();
  const nextMediaKey=key(c)+(c.media_lazy?":pending":"");
- if(mediaKey!==nextMediaKey){stopPlayback();mediaKey=nextMediaKey;el('media').replaceChildren();el('audio-context').replaceChildren();el('playback-error').textContent='';el('loop').checked=false;
+ if(mediaKey!==nextMediaKey){stopPlayback();mediaKey=nextMediaKey;pictures?.destroy();pictures=c.compare?PictureCompare.mount(el('picture-compare'),c.compare.map(image=>({src:image.url,label:image.option?`${image.option}: ${image.label}`:image.label}))):null;el('picture-compare').hidden=!pictures;el('media').replaceChildren();el('audio-context').replaceChildren();el('playback-error').textContent='';el('loop').checked=false;
  const a=c.question_type==='audio'?c.audio:null;el('audio-controls').hidden=!a;
  if(a){for(const [label,value] of [['Variant',a.variant],['Purpose',a.purpose],['Scope',a.scope],['Playback context',a.context],['Listen for',a.listen_for],['Reject if',a.reject_if]])if(value)el('audio-context').append(make('dt',null,label),make('dd',null,value));}
  for(const m of [...(a?[{kind:'audio',url:a.url,label:a.variant||c.title}]:[]),...(c.media||[])]){const figure=make('figure'),node=document.createElement(m.kind==='image'?'img':m.kind);node.src=m.url;node.alt=m.label||'';if(m.kind!=='image'){node.controls=true;node.preload='metadata';node.onplay=()=>{for(const other of el('media').querySelectorAll('audio,video'))if(other!==node)other.pause();};node.onerror=()=>playbackError(c,`Could not load or decode ${m.label||'this clip'}. Playback has not succeeded.`);}else{node.title='Show at full size';node.onclick=()=>view(m.url,m.label||'');}figure.append(node);if(m.label)figure.append(make('figcaption',null,m.label));el('media').append(figure);}

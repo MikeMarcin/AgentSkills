@@ -18,6 +18,7 @@ import tempfile
 import threading
 import unittest
 
+import test_compare
 from test_hub_publication import issue
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ PROJECT_CONFIG = ".mask/skill-config/attended-review/project.json"
 
 if HUB_ROOT:
     sys.path.insert(0, str(Path(HUB_ROOT).resolve()))
-    from tests.test_hosted_access import COLLABORATION, OWNER, PRODUCER, REVIEWER, VIEWER
+    from tests.test_hosted_access import COLLABORATION, OWNER, PRODUCER, REVIEWER, VIEWER, serve_fixture
     from tests.test_hosted_handback import HandbackFixture as HubFixture
     from tests.test_hosted_publication import png, wav
 else:
@@ -222,7 +223,7 @@ class NativeHubTests(HubFixture):
 
             def forward(self):
                 body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
-                action = self.path.rsplit("/", 1)[-1] if self.command != "GET" else "poll"
+                action = self.path.rsplit("/", 1)[-1] if self.command != "GET" else "poll" if "/reviews/" in self.path else "features"
                 fixture.requests.append((self.server.server_port, self.command, action, self.headers["Host"]))
                 headers = [(key, self.headers[key]) for key in
                            ("Authorization", "Content-Type", "Content-Length", "X-Hosted-Revision")
@@ -233,13 +234,15 @@ class NativeHubTests(HubFixture):
                     self.send_header("Location", f"https://redirect.example.ts.net:{fixture.proxies[-1]}/capture")
                     self.end_headers()
                     return
-                status, _, result = fixture.via_socket("producer", self.path, self.command, headers, body)
+                status, reply, result = fixture.via_socket("producer", self.path, self.command, headers, body)
                 if override == "drop":
                     self.close_connection = True
                     return
                 if callable(override):
                     result = override(result)
                 self.send_response(status)
+                if "X-Hosted-Features" in reply and override != "earlier":
+                    self.send_header("X-Hosted-Features", reply["X-Hosted-Features"])
                 self.send_header("Content-Length", str(len(result)))
                 self.end_headers()
                 self.wfile.write(result)
@@ -611,6 +614,48 @@ class NativeHubTests(HubFixture):
                               "--project", "alpha", "--installation", "desk", "--owner", OWNER, *picks)
         path, _ = self.endpoints(consumer, result)
         self.assertEqual(self.decision(path, "Proof", version=0, outcome="accept")[0], 200)
+
+    def test_comparison_asks_the_hub_before_freezing_and_returns_its_verdict(self):
+        before, after, render = test_compare.scene()
+        pictures = [(label, test_compare.encoded(picture)) for label, picture in (("Before", before), ("After", after), ("Render", render))]
+        wide = {"kind": "image", "url": f"data:image/png;base64,{base64.b64encode(png()).decode()}", "label": "Wide shot"}
+        consumer = self.consumer("compare", test_compare.question(pictures, media=[wide]), card("Plain", kind="decision", document="Copy"), version=3)
+        consumer.run("ready", "shader", "--evidence", "Synthetic fixture")
+
+        self.actions["features"] = "earlier"
+        self.assertIn("Nothing was saved", consumer.publish("shader", code=1)["error"])
+        self.assertEqual([action for _, _, action, _ in self.requests], ["features"])
+        with consumer.database() as db:
+            self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='hosted_package'").fetchone())
+
+        receipt = consumer.publish("shader")
+        with consumer.database() as db:
+            item, = json.loads(db.execute("SELECT manifest FROM hosted_package").fetchone()[0])["items"]
+        self.assertEqual([entry["label"] for entry in item["compare"]], ["Before", "After", "Render"])
+        self.assertEqual([entry["label"] for entry in item["media"]], ["Wide shot"])
+        path, _ = self.endpoints(consumer, receipt)
+        if test_compare.BROWSER and shutil.which("node"):
+            with serve_fixture(self.socket_path("collaboration"), COLLABORATION, OWNER, "tag:review-collaboration") as port:
+                job = self.root / "job.json"
+                job.write_text(json.dumps({
+                    "live": f"http://127.0.0.1:{port}/#alpha/{receipt['review']}/shader", "screenshot": os.environ.get("REVIEW_TEST_SCREENSHOT"),
+                    "expected": {**test_compare.expected(before, after), "block": [list(before[95][149]), list(after[95][149])]}}))
+                trial = subprocess.run(["node", str(SKILL / "tests/compare_browser.js"), test_compare.BROWSER, str(job)],
+                                       capture_output=True, text=True, timeout=60)
+                self.assertEqual(trial.returncode, 0, trial.stdout + trial.stderr)
+        self.assertEqual(self.decision(path, "shader", version=0, outcome="accept", note="Grain is gone")[0], 200)
+        self.assertEqual(self.freeze(path, receipt["revision"])[0], 200)
+        self.assertEqual(consumer.run("hosted-poll")["state"], "delivered")
+        answer = json.loads((consumer.state / "session.json").read_text())["candidates"]["shader"]
+        self.assertEqual((answer["decision"]["outcome"], len(answer["compare"])), ("accept", 3))
+
+    def test_a_package_without_a_comparison_never_asks(self):
+        consumer = self.consumer("plain", card("Proof"))
+        self.actions["features"] = "earlier"
+        self.assertEqual(consumer.publish("Proof")["state"], "committed")
+        self.assertEqual(self.requests[0][1], "PUT")
+        with consumer.database() as db:
+            self.assertNotIn(b"compare", db.execute("SELECT manifest FROM hosted_package").fetchone()[0])
 
     def test_actual_hub_offline_publication_and_durable_handback(self):
         assets = [("image/png", png(), "image"), ("audio/wav", wav(), "audio")]

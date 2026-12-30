@@ -22,6 +22,29 @@ context. Only include navigation when that is what the reviewer tests. Put
 copyable input in the step's `value`. Keep IDs, revisions and file facts in
 `metadata`. Reviewed text and media have no prose budget.
 
+## Compare pictures of one view
+
+Put before-and-after shots of a model, texture, shader or renderer change in
+`compare`, not in `reference` and `now`. The page opens with a draggable line
+between the first two pictures. The reviewer can also flip between them, see a
+pixel difference and magnify one spot in every picture.
+
+```json
+{"compare": [{"url": "data:image/png;base64,…", "label": "Before"},
+             {"url": "data:image/png;base64,…", "label": "After"},
+             {"url": "data:image/png;base64,…", "label": "Blender render"}]}
+```
+
+- Give two to six pictures. Put the pair that decides the answer first. A
+  reference render or a repeated capture is another entry.
+- Capture every picture at one pixel size from one fixed camera. Pause animation
+  and particles, fix random seeds and hide the interface.
+- Use PNG. JPEG artefacts show up as differences.
+- Put a picture with another framing in `reference`, `now` or `media`. If the
+  camera or scene moved, recapture it: a comparison would mislead.
+- Look at the comparison before sharing it. The page warns when a quarter of the
+  picture changed, which usually means something moved.
+
 ## Rules
 
 Run `check --manifest FILE`. Version 3 refuses unwaived violations on `init`.
@@ -49,15 +72,16 @@ Versions 1 and 2 report unchecked legacy format. For field shapes consult
 | `no-tracker-id` | Keep tracker IDs out of titles, why and criteria. Standards like UTF-8 are allowed |
 | `kind-required` | A supported kind, mandatory |
 | `build-launch` | Launch on the question or its shared setup |
-| `build-now-image` | Current image |
-| `build-reference` | Approved images or `"none"` |
+| `build-now-image` | Current image, or `compare` |
+| `build-reference` | Approved images, `compare` or `"none"` |
 | `design-image` | At least one image |
-| `design-option-image` | One Now image labelled with each `option` |
+| `design-option-image` | One Now or compared image labelled with each `option` |
+| `compare-size` | One pixel size for every compared picture, mandatory |
 | `decision-material` | At least two options or a document |
 
 ### Waivers
 
-Only the three mandatory rules cannot be waived. Put a specific visible
+The mandatory rules cannot be waived. Put a specific visible
 reason in the question's `waivers` map. It binds the fingerprint.
 For example, `{"build-now-image": "The change is a keyboard shortcut."}`.
 
