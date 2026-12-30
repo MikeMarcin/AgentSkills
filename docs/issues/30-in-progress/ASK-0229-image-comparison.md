@@ -2,7 +2,7 @@
 schema: "implement-rfc.card.v1"
 id: "ASK-0229"
 title: "Compare pictures of one view in attended review"
-status: "Ready"
+status: "In Progress"
 rfcs: ["RFC-ASK-0037"]
 depends_on: []
 metadata: {"covers":["RFC-ASK-0037-AC01","RFC-ASK-0037-AC02","RFC-ASK-0037-AC03","RFC-ASK-0037-AC04","RFC-ASK-0037-AC05"]}
