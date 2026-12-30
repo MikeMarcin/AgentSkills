@@ -120,5 +120,5 @@ interface, to prefer PNG, and to put anything unaligned outside the comparison.
 ## Delivery
 
 [ASK-0229](../issues/60-done/ASK-0229-image-comparison.md) builds the format, viewer and
-publisher. [ASK-0230](../issues/10-backlog/ASK-0230-close-image-comparison.md) closes out.
+publisher. [ASK-0230](../issues/20-ready/ASK-0230-close-image-comparison.md) closes out.
 AttendedReviewHub owns the hub side as ARH-0016 on its own board.
