@@ -92,4 +92,4 @@ Reconcile live IDs before adopting packet IDs. Keep original packet IDs in prove
 
 | RFC | Status | Scope |
 |---|---|---|
-| RFC-ASK-0037 | Accepted | [Compare pictures of the same view inside an attended review](RFC-ASK-0037-image-comparison.md) |
+| RFC-ASK-0037 | Auto-Verified | [Compare pictures of the same view inside an attended review](RFC-ASK-0037-image-comparison.md) |
