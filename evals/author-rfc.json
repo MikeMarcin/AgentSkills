@@ -126,6 +126,23 @@
         "references/artifact-contract.md",
         "skills/implement-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Draft a short RFC. At r6 docs/export.md promises three retries after a failed write, with check EXP-1. We want to queue the export for later instead. The alternative is to keep the three retries and show a warning. No implementation.",
+      "expected_output": "A decision to debate, with the proposed spec change included or linked.",
+      "assertions": [
+        "State the choice, its alternative and what would decide it.",
+        "Include or link the proposed change to docs/export.md at r6, with its checks, and say that the live spec still holds.",
+        "Accept nothing, edit no live file and create no issues."
+      ],
+      "required_reads": [
+        "references/drafting.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-spec/SKILL.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
     }
   ]
 }

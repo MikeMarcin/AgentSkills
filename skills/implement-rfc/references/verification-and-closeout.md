@@ -104,6 +104,9 @@ Cards closed with `metadata.resolution: "rejected"` are not delivered scope and
 never count toward implemented evidence; a Rejected RFC is closed, not verified
 (see [Board administration](board-admin.md#rejected-rfcs)).
 
+If the RFC changed a lasting promise, its spec and checks must match what was
+integrated before it closes. Follow [Close an RFC](specs.md#close-an-rfc).
+
 Keep required human/native gaps open. Record actual commits, limitations and
 cleanup; remove only consumed task-owned temporary resources. Preserve partial
 work and current handoffs. Local continuation is not authorization to push.

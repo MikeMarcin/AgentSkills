@@ -66,7 +66,10 @@ read [Board administration](board-admin.md).
 
 `decision` is `done` (requires passing records) or `human-pending` (stores
 partial evidence, parks on `human-review`, does not close RFC). Evidence kinds:
-`command`, `observation`, `artifact`, `freeform`. `record_evidence.py
+`command`, `observation`, `artifact`, `freeform`. For a card with `metadata.specs`,
+`done` is refused while a change to the linked spec since the claim is unsettled. Follow
+[When the spec changes during work](specs.md#when-the-spec-changes-during-work) and add the
+`"specs_reviewed"` value it gives you. `record_evidence.py
 --repo-root ROOT --criterion AC1 [--output NEW_FILE] -- COMMAND ARG ...`
 captures revision, exit code, elapsed time and output tails without a shell
 (exit 0 proves command success, not semantic acceptance).
@@ -82,7 +85,8 @@ refuse; inspect Git status on failure without resetting unrelated work.
 
 Resolve the selected roots first. For project or personal Git, the main integrator
 runs `python3 scripts/file_issue.py --repo-root ROOT DRAFT [--area AREA]` on a
-saved author-issue draft. Keep private drafts outside product trees. Check the
+saved author-issue draft. It keeps the draft's spec links and lists missing or repeated
+checks as `spec_problems`. Keep private drafts outside product trees. Check the
 reported mode, roots, ID and digest. With filing authority repeat with `--apply`.
 At `commit-reservation`, review and commit just the reported counter and receipt
 in the selected workflow repository. Repeat with `--apply` to write the

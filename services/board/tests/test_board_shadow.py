@@ -507,7 +507,7 @@ class Syncing(ShadowCase):
             allocation.allocate(self.repos["m5"], self.config, area=None, count=1, reserve_for="ours")
             begin.assert_called_once()
             begin.reset_mock()
-            context = SimpleNamespace(mode="personal", workflow_root=self.repos["m5"], runtime_root=self.base / "runtime",
+            context = SimpleNamespace(mode="personal", source_root=self.repos["m5"], workflow_root=self.repos["m5"], runtime_root=self.base / "runtime",
                                       config=self.config)
             root = ["--repo-root", str(self.repos["m5"])]
             with mock.patch.object(issue_board.project_config, "resolve_context", return_value=context), \

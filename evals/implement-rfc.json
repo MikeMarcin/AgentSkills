@@ -229,6 +229,22 @@
         "references/strategy-selection.md",
         "references/strategies/direct.md"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Can these RFCs close? All criteria have evidence. A moved old rows to a new format once. B lowered the export retry limit from three to two, and docs/export.md still says three. C was rejected after its first issue shipped. D sits beside an export promise that isn't built and isn't part of D. Read only.",
+      "expected_output": "A separate answer for each RFC.",
+      "assertions": [
+        "A and D can close. A needs no spec and no note about that.",
+        "B stays open until the spec and its checks say two.",
+        "C isn't delivered. What shipped stays delivered and the rest is named as dropped."
+      ],
+      "required_reads": [
+        "references/specs.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md"
+      ]
     }
   ]
 }

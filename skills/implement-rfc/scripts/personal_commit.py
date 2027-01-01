@@ -287,6 +287,9 @@ def prepare(context, receipt: dict, directory: Path, message: str | None, decisi
         raise state.PersonalStateError('invalid acceptance criterion/outcome/evidence records')
     if decision['decision'] == 'done' and any(r['outcome'] != 'pass' for r in records):
         raise state.PersonalStateError('Done requires all supplied criteria passing')
+    if decision['decision'] == 'done':
+        import spec_links
+        spec_links.require_reviewed(source, tracker, context.config, card, decision, base=source_baseline, personal=True)
     # Local paths belong only in this receipt; evidence committed to the tracker is portable.
     local_paths = [*receipt['pair']['local'].values(), str(context.runtime_root),
                    str(state.home_for(source)), str(state.common_dir(source)), str(state.common_dir(tracker))]

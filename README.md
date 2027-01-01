@@ -28,7 +28,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [design-spec](skills/design-spec/SKILL.md) | Talk through a feature, compare options and change direction before drafting. |
 | [author-spec](skills/author-spec/SKILL.md) | Draft or revise a standing specification with a proposed diff and checks. |
-| [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue through the shared workflow. |
+| [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue, then stop. |
 | [implement-spec](skills/implement-spec/SKILL.md) | Implement an approved standing spec change or resume its adopted plan. |
 | [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
@@ -112,14 +112,15 @@ Open alternatives and the test that would distinguish them travel with it.
 You can also start directly with `author-spec`.
 
 `design-spec` works alone. For the drafting handoff install `author-spec`
-and `author-rfc` too. For an existing toolkit, preview
+too. For an existing toolkit, preview
 `mask bundle upgrade agentskills/spec-toolkit --dry-run --json` after fetching
 the new catalog. See the [toolkit guide](skills/implement-rfc/references/toolkit.md).
 
 Use `implement-issue` for one existing issue, `implement-spec` for an approved
-standing spec change and `implement-rfc` for RFCs and packs. The issue and spec
-entry points use the installed `implement-rfc` workflow and the same consumer
-configuration.
+standing spec change and `implement-rfc` for RFCs and packs. Each has its own
+steps and stops when its own job is done. All three use the scripts in the installed
+`implement-rfc` package and the same consumer configuration.
+[Specs, RFCs and issues](docs/specs/specs-rfcs-issues.md) says what each one is for.
 
 To [find existing capabilities](skills/agent-docs/SKILL.md#find-an-existing-capability)
 before choosing an implementation, try

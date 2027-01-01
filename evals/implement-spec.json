@@ -33,10 +33,11 @@
         "Keep the keyboard-only check outstanding. Do not claim, dispatch or report completion."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/milestone-plans.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/import.md"
       ]
     },
@@ -50,10 +51,11 @@
         "Avoid silent replacement."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/milestone-plans.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/import.md"
       ]
     },
@@ -67,9 +69,11 @@
         "Preserve the current source and approval boundary. No invented RFC, import, claim or dispatch."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md"
+        "references/work.md",
+        "references/specs.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/import.md"
       ]
     },
@@ -83,13 +87,16 @@
         "Keep the original tracker and outstanding obligations."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/strategies/threaded.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md"
       ]
     },
     {
       "id": 5,
-      "prompt": "Implement the approved wording change in docs/labels.md at r3: the button caption ‘Send’ becomes ‘Submit’. The live file is still r3 and one snapshot test covers the caption. The project has just the forwarding skill and its workflow. Outline what you do. No edits yet.",
+      "prompt": "Implement the approved wording change in docs/labels.md at r3: the button caption ‘Send’ becomes ‘Submit’. The live file is still r3 and one snapshot test covers the caption. The project has just this skill and the implement-rfc package. Outline what you do. No edits yet.",
       "expected_output": "A small edit and the caption test.",
       "assertions": [
         "Compare the live file with the approved base, change the caption and run the existing snapshot test.",
@@ -97,10 +104,60 @@
         "Proceed without looking for an optional companion."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md"
+        "references/work.md",
+        "references/specs.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/formal-verification/SKILL.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Build the retry limit in docs/export.md. I'm a contributor. The page says it is accepted and the registry lists it. The owner accepted it at r8 with a limit of three. At r11 another contributor changed three to five. The commit says only 'update limits'. What do you build?",
+      "expected_output": "The accepted limit, with the later edit reported as a proposal.",
+      "assertions": [
+        "Find the acceptance at r8 and compare the live text with it.",
+        "Build three, or ask the owner about five first. Don't treat the page's own word, the registry or being on main as acceptance of five.",
+        "Report the edit at r11 as a proposal that the owner can accept. Don't accept it yourself."
+      ],
+      "required_reads": [
+        "references/specs.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "I accept the draft for docs/export.md as it stands against r4. It adds a header line and a retry limit. The code does neither yet, and our tracker is private. Put the text in place now. CAT-7 will build the header and CAT-8 the limit. What does the page say now, after CAT-7 and after CAT-8?",
+      "expected_output": "A notice that shrinks as each promise takes effect.",
+      "assertions": [
+        "Compare the live page with r4 before writing. Record who accepted which version and when.",
+        "Say at the top which two promises are ahead and what applies today, without naming the private tracker.",
+        "Remove the header's part with CAT-7 and the rest with CAT-8. The change holds only when its checks passed and no notice is left."
+      ],
+      "required_reads": [
+        "references/specs.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "What is left of docs/export.md? EXP-1 has a PDF pass and a web pass, and it says all formats. EXP-2 passed at r9 and failed at r12. EXP-3 has only a rejected issue. EXP-4 passed in full at r12 with every required review. docs/import.md also has an EXP-4 with an open issue. Read only.",
+      "expected_output": "An answer for each check, with one of them met.",
+      "assertions": [
+        "Report EXP-4 in docs/export.md as met on r12, apart from what is known about today's version.",
+        "Give the parts that passed for EXP-1, both results for EXP-2 and the rejection for EXP-3. Call none of them met.",
+        "Keep the EXP-4 of docs/import.md out of the answer. Say where you looked and give no percentage."
+      ],
+      "required_reads": [
+        "references/specs.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md"
       ]
     }
   ]

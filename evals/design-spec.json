@@ -86,9 +86,10 @@
       ],
       "required_reads": [
         "skills/author-spec/SKILL.md",
-        "skills/author-rfc/SKILL.md"
+        "skills/author-spec/references/drafting.md"
       ],
       "forbidden_reads": [
+        "skills/author-rfc/SKILL.md",
         "skills/author-rfc/assets/rfc.template.md",
         "skills/implement-rfc/SKILL.md"
       ]

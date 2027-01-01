@@ -337,17 +337,17 @@ def move(root: Path, config: dict, args, runtime_root: Path | None = None) -> di
         return result
 
 
-def commit_transition(root: Path, config: dict, args, runtime_root: Path | None = None) -> dict:
+def commit_transition(root: Path, config: dict, args, runtime_root: Path | None = None, source_root: Path | None = None) -> dict:
     """Agent selects acceptance; this command owns only the explicit Git slice."""
     with board_shadow.watch(root, config, args.command, args.id, skip=args.dry_run or runtime_root is not None,
                             acceptance=getattr(args, 'acceptance', None)) as seen:
-        result = _commit_transition(root, config, args, runtime_root)
+        result = _commit_transition(root, config, args, runtime_root, source_root or root)
         if not args.dry_run:
             seen.done('committed', commit=result['commit'])
         return result
 
 
-def _commit_transition(root: Path, config: dict, args, runtime_root: Path | None) -> dict:
+def _commit_transition(root: Path, config: dict, args, runtime_root: Path | None, source_root: Path) -> dict:
     from allocation import git
     with board_lock(root, runtime_root):
         if git(root, 'diff', '--cached', '--name-only').stdout.strip():
@@ -383,6 +383,9 @@ def _commit_transition(root: Path, config: dict, args, runtime_root: Path | None
                 raise board.BoardError(args.acceptance, 'acceptance', 'supply nonempty criterion/outcome/revision/evidence records')
             if decision['decision'] == 'done' and any(r['outcome'] != 'pass' for r in records):
                 raise board.BoardError(args.acceptance, 'acceptance', 'Done requires all supplied criteria passing')
+            if decision['decision'] == 'done':
+                import spec_links
+                spec_links.require_reviewed(source_root, root, config, card, decision, personal=runtime_root is not None)
             lane = config['lanes']['done'] if decision['decision'] == 'done' else config['lanes']['parked']
             parked = 'human-review' if decision['decision'] == 'human-pending' else None
         changes, originals = plan_move(root, config, args.id, lane, parked, None, cards=cards)
@@ -488,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
             code = 0
         elif args.command in {'claim', 'finish'}:
             result = commit_transition(root, config, args,
-                context.runtime_root if context.mode == 'personal' else None); code = 0
+                context.runtime_root if context.mode == 'personal' else None, context.source_root); code = 0
         else:
             result = move(root, config, args,
                 context.runtime_root if context.mode == 'personal' else None); code = 0

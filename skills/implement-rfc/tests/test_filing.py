@@ -36,6 +36,8 @@ class Filing(unittest.TestCase):
                         "audit",
                         "--epic",
                         "cleanup",
+                        "--spec",
+                        "docs/guide.md#DOC-1,DOC-2",
                     ],
                     check=True,
                     capture_output=True,
@@ -98,7 +100,9 @@ class Filing(unittest.TestCase):
                 )
                 self.assertEqual(cap["workflow"], str(tracker))
                 self.assertFalse(cap["operations"]["export"]["allowed"])
-                self.assertEqual(call("file_issue", draft)["state"], "preview")
+                preview = call("file_issue", draft)
+                self.assertEqual(preview["state"], "preview")
+                self.assertEqual(preview["spec_problems"], ["docs/guide.md is not in the product repository"])
 
                 def file():
                     return call("file_issue", draft, "--apply")
@@ -127,6 +131,8 @@ class Filing(unittest.TestCase):
                     )
 
                 self.assertIn("Broken guide link", inspect()["body"])
+                self.assertEqual(inspect()["fields"]["metadata"]["specs"],
+                                 [{"path": "docs/guide.md", "checks": ["DOC-1", "DOC-2"]}])
                 self.assertEqual(inspect()["fields"]["rfcs"], [])
                 self.assertEqual(inspect()["dependencies"], [])
                 path = tracker / card["path"]

@@ -1,23 +1,23 @@
 ---
 name: author-spec
 description: Draft or revise a standing behavior specification, including a proposed diff and observable checks.
-metadata:
-  forwards-to: author-rfc
 ---
 
 # Author a specification
 
-Resolve `author-rfc` by name in the selected installation. Read its SKILL.md
-and follow **Requested artifact** with the original arguments, sources,
-consumer and any design conversation or handoff. If the companion is
-missing or ambiguous, preserve the draft and context, report the gap
-and leave the installation unchanged.
+A spec says what people and callers can rely on, when, and how they could tell.
+It holds no open choices, progress, assignments or history. Propose a change
+to one and stop before the live spec changes.
 
-Default to a standing specification. Identify the current path and revision.
-For a first specification, identify the proposed path and show an addition.
-Return a proposed Markdown diff with checks. Keep open choices and their
-evidence alongside the diff, outside the proposed contract. Preserve
-unaffected cases. When dropping behavior, state why and how existing callers
-should migrate. Leave live guidance unchanged. For an explicit issue or
-proposal, use that artifact's path instead. Drafting grants no execution
-authority.
+Follow [Ground a draft](references/drafting.md) with the original request,
+sources, consumer and any design conversation or handoff. Return the proposed
+diff with its checks as described under **Propose a change to a spec**. Save
+files only where the user asked for them.
+
+If the user names another artifact, draft that instead. Use `author-issue` for
+an issue and `author-rfc` for a decision that needs debate. If that skill is
+missing or ambiguous, keep the draft and context, name the gap and leave the
+installation unchanged.
+
+A draft grants no authority to build, file or accept anything. Add no RFC
+number, template or launch prompt.

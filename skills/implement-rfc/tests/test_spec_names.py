@@ -1,7 +1,6 @@
-"""Resolve the installed skill instructions and execute their portable public helpers."""
+"""The specification commands run on the installed implement-rfc scripts, with their own instructions."""
 
 import json
-import re
 import subprocess
 import sys
 import unittest
@@ -22,14 +21,12 @@ class Names(unittest.TestCase):
             )
 
     def resolve(self, root, name):
+        """The package whose scripts a command uses. Its own instructions say where to find them."""
         path = root / ".agents/skills" / name
-        text = (path / "SKILL.md").read_text()
-        self.assertIn(f"name: {name}\n", text)
-        forward = re.search(r"^  forwards-to: (\S+)$", text, re.M)
-        if forward:
-            self.assertIn("Resolve `" + forward[1] + "`", text)
-            return self.resolve(root, forward[1])
-        return path
+        self.assertIn(f"name: {name}\n", (path / "SKILL.md").read_text())
+        if name != "implement-rfc":
+            self.assertIn("installed `implement-rfc` package", (path / "references/work.md").read_text())
+        return root / ".agents/skills/implement-rfc"
 
     def run_helper(self, root, name, script, *args, code=0):
         r = subprocess.run(
@@ -44,14 +41,9 @@ class Names(unittest.TestCase):
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return json.loads(r.stdout)
 
-    def test_forwarding_and_restart(self):
+    def test_same_results_and_restart(self):
         for root in self.roots:
-            self.link(root, "author-rfc", "implement-spec", "author-spec")
-
-            for action in ("author", "implement"):
-                self.assertEqual(
-                    self.resolve(root, action + "-spec"), self.resolve(root, action + "-rfc")
-                )
+            self.link(root, "implement-spec")
 
             def run(name, *args, **kwargs):
                 return self.run_helper(root, name, "milestone_plan.py", *args, **kwargs)

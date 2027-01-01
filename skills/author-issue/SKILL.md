@@ -22,11 +22,17 @@ python3 "$SKILL_DIR/scripts/draft.py" "$DRAFT" --title "Fix Settings help" \
   --check "Open Settings > Help and verify the Settings guide appears"
 ```
 
-Optional flags are `--origin`, `--epic` and `--initiative`. Return the saved
+Optional flags are `--origin`, `--epic` and `--initiative`. If the issue serves
+a spec, add `--spec docs/export.md#EXP-1,EXP-3` with the checks it delivers, or
+only the path for related work. Repeat it for another spec. Return the saved
 path and `filing_id`. A draft needs no tracker, parent RFC or spec.
+
+An issue never holds a new or changed promise. Draft that with `author-spec`,
+or name it as missing.
 
 Only for requested filing, resolve `implement-rfc` by name and follow
 **Individual filing** in its bookkeeping reference on the selected writer.
 On timeout reuse the original bytes and UUID, even if a title matches another
-card. If the writer or companion is unavailable, keep the draft and report
-the unresolved filing. Filing grants no claim or implementation authority.
+card. If the writer or companion is unavailable, or an older one refuses the
+spec link, keep the draft unchanged and report what it can't do. Never drop the
+link to get it filed. Filing grants no claim or implementation authority.

@@ -12,6 +12,7 @@ import board_model as board
 import board_shadow
 import issue_board
 import project_config
+import spec_links
 
 
 def file_issue(ctx, draft, area, apply):
@@ -33,9 +34,11 @@ def file_issue(ctx, draft, area, apply):
         != {"schema", "id", "title", "status", "rfcs", "depends_on", "metadata"}
         or board.schema_errors(fields, draft, config)
         or not isinstance(fields["metadata"], dict)
-        or set(fields["metadata"]) - {"filing_id", "origin", "epic", "initiative"}
+        or set(fields["metadata"])
+        - {"filing_id", "origin", "epic", "initiative", "specs"}
     ):
         raise ValueError("expected one independent author-issue draft")
+    specs = spec_links.links(fields["metadata"])
     key = "file-" + uuid.UUID(fields["metadata"]["filing_id"]).hex
     digest = hashlib.sha256(data).hexdigest()
     purpose = json.dumps([config["project"], area, digest])
@@ -62,6 +65,8 @@ def file_issue(ctx, draft, area, apply):
         workflow=str(root),
         runtime=str(ctx.runtime_root),
     )
+    if specs:
+        info["spec_problems"] = spec_links.problems(ctx.source_root, specs)
     if "receipt" not in result:
         return dict(
             info,

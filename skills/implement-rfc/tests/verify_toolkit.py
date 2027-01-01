@@ -87,13 +87,8 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
         assert before == (registry.read_bytes(), contract.read_bytes())
 
     def check_issue(root, skill, active):
-        check_installed(skill)
-        companion, = [
-            line.split(": ", 1)[1] for line in (skill / "SKILL.md").read_text().splitlines()
-            if line.startswith("  forwards-to: ")
-        ]
-        assert companion == "implement-rfc"
-        scripts = skill.parent / companion / "scripts"
+        check_installed(skill, "references/work.md", "references/specs.md")
+        scripts = skill.parent / "implement-rfc/scripts"
         snapshot = active.read_bytes()
         args = ("--repo-root", root)
         selected = json.loads(invoke(root, scripts / "issue_board.py", *args, "inspect", "APP-0001", "--json"))
@@ -246,7 +241,7 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
     issue_links = issue_root / ".agents/skills"
     assert {p.name for p in issue_links.iterdir()} == {"implement-issue"}
     assert (issue_links / "implement-issue").is_symlink()
-    check_installed(issue_links / "implement-issue")
+    check_installed(issue_links / "implement-issue", "references/work.md", "references/specs.md")
     print("standalone implement-issue", flush=True)
 
     for name in CORES:
@@ -373,11 +368,8 @@ def exercise(base, mask, revision, rfc_revision, upgrade_toolkit):
     apply(root, "bundle", "install", BUNDLE)
     assert cli(root, "status", "--check")["healthy"]
     assert {p.name for p in links.iterdir()} == expected
-    for action in ("author", "implement"):
-        assert (
-            "forwards-to: " + action + "-rfc"
-            in (links / (action + "-spec") / "SKILL.md").read_text()
-        )
+    check_installed(links / "author-spec", "references/drafting.md")
+    check_installed(links / "implement-spec", "references/work.md", "references/specs.md")
     for action, code in [("guidance", 0), ("review", 2), ("history", 2)]:
         invoke(
             root,

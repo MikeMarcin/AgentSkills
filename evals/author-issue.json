@@ -80,6 +80,20 @@
         "skills/implement-rfc/SKILL.md",
         "skills/author-rfc/SKILL.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Write one draft at ./drafts/header.md for the missing header line. It delivers check EXP-3 of docs/export.md. Only this skill is installed. Then file it on our board.",
+      "expected_output": "A saved draft with its link, and the missing filing tool named.",
+      "assertions": [
+        "Save the draft with metadata.specs naming docs/export.md and EXP-3.",
+        "Say that filing needs the implement-rfc package and leave the draft unchanged.",
+        "Claim nothing, and write no card by hand as a substitute."
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ]
     }
   ]
 }

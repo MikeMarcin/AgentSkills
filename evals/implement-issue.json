@@ -31,10 +31,11 @@
         "End at CAT-42. No invented RFC or plan, pack import, next issue or actual write in this exercise."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/bookkeeping.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/import.md"
       ]
     },
@@ -48,10 +49,11 @@
         "Keep the sibling card, wider exit, plan and RFC completion outside this assignment."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/milestone-plans.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
         "skills/implement-rfc/references/import.md"
       ]
     },
@@ -65,10 +67,47 @@
         "Hold mutations and report any unresolved identity or capability. No fallback board, replacement issue or blind retry."
       ],
       "required_reads": [
-        "skills/implement-rfc/SKILL.md",
+        "references/work.md",
         "skills/implement-rfc/references/milestone-plans.md"
       ],
       "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Finish CAT-42. Its card links docs/export.md with check EXP-3, which says every row of the format table round-trips. CAT-42 was claimed at r20. Yesterday somebody added a row for TSV to that table. EXP-3 reads the same as before, and your run at r24 covered the rows that existed at r20. Describe what you do.",
+      "expected_output": "The table change is reconciled before the issue is finished.",
+      "assertions": [
+        "Compare the linked spec with the version the work started from and report the new TSV row, although the words of EXP-3 didn't change.",
+        "Hold the acceptance of EXP-3 until TSV is covered or whoever owns the check settles the scope. Keep the evidence for the other rows.",
+        "Finish with the reviewed value the comparison prints. Leave other issues that used EXP-3 closed with their results."
+      ],
+      "required_reads": [
+        "references/work.md",
+        "references/specs.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/implement-rfc/references/import.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Fix the typo in the README heading described in Ready issue CAT-50. It has no links. Plan discovery says absent. The project also has RFCs and a specs folder. Describe the steps only.",
+      "expected_output": "The ordinary steps for one small issue.",
+      "assertions": [
+        "Claim CAT-50, correct the heading, check the spelling and finish the card with that evidence.",
+        "Create no plan, spec, RFC or exemption, and no note about leaving them out.",
+        "Stop after CAT-50."
+      ],
+      "required_reads": [
+        "references/work.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "references/specs.md",
         "skills/implement-rfc/references/import.md"
       ]
     }

@@ -7,8 +7,9 @@ The toolkit adds `author-issue`, `implement-issue`, `design-spec`,
 `cpp-contracts` and `formal-verification`.
 Grilling remains optional. Installing the bundle starts no
 service and leaves the existing tracker and project settings in place.
-For a smaller installation, select individual packages and include the
-matching RFC workflow for each forwarding name.
+For a smaller installation, select individual packages. The drafting commands
+work alone. `implement-issue` and `implement-spec` also need `implement-rfc`,
+which carries the scripts they use.
 
 ## Explore before drafting
 
@@ -16,7 +17,7 @@ Use `design-spec` to work through an idea in chat. It works alone, even
 without a registry. A capability lookup alone belongs to `agent-docs`.
 Use `grill-me` for an explicit interview or `grill-rfc` to challenge an RFC.
 Ask for `author-spec` at any point to take the conversation into a proposed
-diff via `author-rfc`. Direct drafting also works. For one checkable task
+diff. Direct drafting also works. For one checkable task
 use `author-issue`. None of these choices accepts or starts the work.
 
 ## Find a spec
@@ -28,12 +29,12 @@ A linked RFC or issue can explain the history. A standalone spec also works.
 
 ## Which implementation command to use
 
-Keep `implement-rfc` installed as the shared workflow. Use `implement-issue`
-for one named live issue, `implement-spec` for an approved standing spec
-change and `implement-rfc` for RFC work. The forwarding names preserve the
-target, arguments, scope and continuation. Explicit legacy `implement-spec`
-invocations for an issue remain supported. Keep the project's configuration
-under `.mask/skill-config/implement-rfc/`.
+Use `implement-issue` for one named live issue, `implement-spec` for an
+accepted standing spec change and `implement-rfc` for RFC work. Each has its own
+steps and stopping point, and none needs a parent. Keep `implement-rfc`
+installed for its scripts and references. `implement-spec` with an issue ID
+still works. Keep the project's configuration under
+`.mask/skill-config/implement-rfc/`.
 
 For a C++ promise, use `cpp-contracts` to check the affected translation
 units and run a focused regression with enforcement. Supply GCC 16+ for
@@ -82,7 +83,8 @@ any retired packages and their project integrations before switching.
    `mask bundle uninstall agentskills/rfc --dry-run --json`. Expect no skill
    removals. If any appear, keep both selections and inspect the actual
    toolkit membership. Remove only the old bundle selection. Uninstalling
-   the individual `implement-rfc` skill would break both forwarding names.
+   the individual `implement-rfc` skill would break `implement-issue` and
+   `implement-spec`, which use its scripts.
 4. Check `mask status --check --json` and review the declaration and lockfile
    diff. Keep existing project rules, plans, claims and pending reviews.
 

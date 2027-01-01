@@ -40,25 +40,11 @@ Stop at the requested operation. Skip implementation dispatch.
 
 ## Specification targets
 
-For `implement-spec`, bind the approved spec path, base revision, diff, checks
-and any authorized adopted group. Follow consumer rules and preserve open
-decisions. For `implement-issue` or an explicit legacy `implement-spec`
-invocation scoped to one issue, use the single-issue boundary below.
+`implement-spec` and `implement-issue` have their own steps. If an older
+version of either sent you here, follow [Start, bound and hand over work](references/work.md)
+for its target, with [Working with a spec](references/specs.md) for a spec
+change and **One issue** for a single issue. Keep that command's stopping point.
 RFC invocations retain RFC scope and semantics.
-
-### Single-issue boundary
-
-Inspect the exact live card on the selected tracker. Reconcile its owner,
-dependencies and previous work. [Discover the plan](references/milestone-plans.md#resolve-and-bind).
-A standalone card with no plan uses the board. For adopted work carry the
-issue's [projected binding](references/milestone-plans.md#bind-one-issue)
-into the selected recipe. Any dispatch or recovery handoff must include this
-issue boundary, the live ID, projection if applicable, and existing
-checkpoint. Apply the recipe's ownership, review and recovery rules within
-that assignment. Use the issue checkpoint for return and acceptance.
-Claim, verify and finish only the authorized issue. Stop after its result or
-blocker. Leave enclosing plan acceptance, RFC closeout and subsequent work
-to their own mandates.
 
 ## Import, execute, resume or close out
 
@@ -69,6 +55,9 @@ Read the [Engineering contract](references/engineering-contract.md), then
 
 - For new or interrupted intake, follow [Import](references/import.md).
   An import-only request ends after verifying the import, before any claim.
+- If the accepted RFC includes or links to a spec change, put it in place first
+  as in [Working with a spec](references/specs.md). Use its comparison for every
+  card that names a spec.
 - For an adopted plan bind the milestone. A designated integrator under
   `coordinator-integrator` follows [Milestone integration](references/milestone-integration.md).
 - For required human review follow [Attendance](references/attendance.md)
@@ -81,3 +70,7 @@ Preserve the mandate, amendments, outcomes, evidence and remaining obligations
 across commits and context resets. Continue to acceptance or the user's stop
 boundary. Reconcile writers and record a new segment before changing strategy.
 Source rendering alone cannot demonstrate host loading.
+
+The RFC is delivered when the project's closing steps pass and **Close an RFC** in
+[Working with a spec](references/specs.md) is settled. For a requested part,
+stop when that part is delivered and leave the RFC open.

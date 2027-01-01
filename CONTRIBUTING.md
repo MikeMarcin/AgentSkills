@@ -14,6 +14,9 @@ When changing shared skill content, edit the canonical AgentSkills source throug
 
 ## Shared specification tooling
 
+What a spec, an RFC, an issue and a plan are each for, and what each command does, is in
+[Specs, RFCs and issues](docs/specs/specs-rfcs-issues.md). Read it before you change one of these skills.
+
 [`spec-toolkit-core`](spec-toolkit-core/README.md) is the shared library behind authoring and
 implementation. It has no user command. The
 [offline authoring validator](skills/implement-rfc/examples/milestone-plans/validate.py)
@@ -22,15 +25,15 @@ use the same [plan contract](spec-toolkit-core/scripts/milestone_plan_contract.p
 
 Keep schemas, validation, project discovery, tracker operations, continuation
 and evidence handling shared. Each entry point defines what the user asked
-to draft or deliver. An issue can stand alone, and an RFC can stand without
-a parent spec. `implement-issue` forwards one live issue and its scoped
-continuation to the shared engine. The optional `improve` skill owns its
-experiments and can hand a finding to `author-issue`.
+to draft or deliver, and never sends its reader to another command's `SKILL.md`.
+An issue can stand alone, and an RFC can stand without a parent spec. The optional
+`improve` skill owns its experiments and can hand a finding to `author-issue`.
 
-Edit shared code only in `spec-toolkit-core/`. MASK installs each skill alone and has no
-dependencies between skills, so `implement-rfc` carries a generated copy. Run
+Edit shared code and shared instructions only in `spec-toolkit-core/`. MASK installs each
+skill alone and has no dependencies between skills, so `implement-rfc` carries a generated
+copy of the code, and each command carries copies of the instructions it uses. Run
 `python3 -B scripts/sync_toolkit_core.py --write` after an edit; without `--write` it checks
-the copy. Before making the library a package of its own, verify that a standalone RFC
+the copies and names any that differ. Before making the library a package of its own, verify that a standalone RFC
 install can still run its scripts and that existing projects can resume with their original
 settings, claims and plans.
 Keep `.mask/skill-config/implement-rfc/` and the existing schema IDs stable.
