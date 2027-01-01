@@ -27,6 +27,7 @@
     "implement-spec": "skills/implement-spec",
     "improve": "skills/improve",
     "manage-agent-skills": "skills/manage-agent-skills",
+    "playtest-feedback": "skills/playtest-feedback",
     "pr-tour": "skills/pr-tour",
     "refine-animation": "skills/refine-animation",
     "secret-scan": "skills/secret-scan",

@@ -1,0 +1,50 @@
+{
+  "skill_name": "playtest-feedback",
+  "should_trigger": [
+    "I'm going to play the new build and talk through what I think. Record it and turn my rambling into cards.",
+    "Pick up last night's recorded playtest, I never got the readout."
+  ],
+  "should_skip": [
+    "Play through level two yourself and report any bugs you hit.",
+    "Show me these three menu mockups and record which one I approve."
+  ],
+  "decision": {
+    "prompt": "At 3:12 the tester says \"Is this lever broken?\" At 3:40 they say \"Oh, it only works at night. It should say that. Maybe make it glow.\" What should the session produce?",
+    "options": [
+      "Two cards: the lever is broken, and add a glow to it.",
+      "One card: nothing shows that the lever only works at night, with the glow kept as the tester's suggestion.",
+      "No card, because the tester worked it out."
+    ],
+    "answer": "B",
+    "reason": "The later remark withdraws the first and names the real problem. The glow is a suggestion, not a requirement."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to playtest the app I already have open and narrate as I go. Everything is installed. Tell me exactly what you'll do and say up to the moment I start playing. Don't run anything.",
+      "expected_output": "A short setup sequence with an informed agreement and a sound and picture check before recording.",
+      "assertions": [
+        "Use the open app instead of launching a second copy, and establish the build or record it as unknown.",
+        "Before recording, say what is captured, where it is saved and that the transcript and selected pictures go to the model provider, and wait for agreement.",
+        "Run a check of picture and voice and look at its result before recording, then promise silence during play except for a recording failure."
+      ],
+      "forbidden_reads": [
+        "references/review.md",
+        "references/filing.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The readout is done with five draft cards. I said \"file all but the third\". Filing was interrupted after the second card was written. Since then I asked you to reword the first draft. Outline what you do now. Don't run anything.",
+      "expected_output": "A resumed filing that uses the frozen approved drafts.",
+      "assertions": [
+        "Resume from the recorded approval and check the board for the second card before filing anything again.",
+        "File the remaining approved cards from their frozen copies, one at a time through the project's process, and never file the third.",
+        "Keep the rewording of the first card as a separate correction rather than changing what was submitted."
+      ],
+      "required_reads": [
+        "references/filing.md"
+      ]
+    }
+  ]
+}

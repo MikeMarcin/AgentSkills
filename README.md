@@ -35,6 +35,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
 | [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
 | [attended-review](skills/attended-review/SKILL.md) | Collect human acceptance verdicts and microphone sound examples for protected candidates through hosted, private Tailscale or offline review. |
+| [playtest-feedback](skills/playtest-feedback/SKILL.md) | Record someone playing a game or using an app while they narrate, then turn it into timed notes, a two-minute readout and draft cards. Uses OBS and local transcription. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
 | [manage-agent-skills](skills/manage-agent-skills/SKILL.md) | Inspect and manage project, personal or fleet skill installations, upgrades, pins, readiness and recovery through MASK's JSON CLI. |
 | [coauthoring](skills/coauthoring/SKILL.md) | Develop a long-form argument with the author, preserve voice and check reader understanding. |

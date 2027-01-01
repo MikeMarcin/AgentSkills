@@ -81,6 +81,7 @@ def main():
         ('refine-animation', 'tests', 'test_*.py'),
         ('acquire-animation', 'tests', 'test_*.py'),
         ('acquire-audio', 'tests', 'test_*.py'),
+        ('playtest-feedback', 'tests', 'test_*.py'),
         ('concept-art-approval-pipeline', 'scripts', 'test_build_art_review.py'),
     ):
         python = modern if skill == 'cpp-architecture-rules' else sys.executable

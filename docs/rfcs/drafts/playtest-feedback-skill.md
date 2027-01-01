@@ -1,6 +1,9 @@
-# Playtest feedback skill: proposed standing spec
+# Playtest feedback skill: standing spec and first build
 
-Draft for review. Nothing here is approved, built or installed.
+The owner approved this spec for implementation on 2026-12-31. The live contract is
+[docs/specs/playtest-feedback.md](../../specs/playtest-feedback.md) and the skill is
+[skills/playtest-feedback](../../../skills/playtest-feedback/SKILL.md). Acceptance is
+**not complete**: see [results so far](#results-so-far). The diff below is the approved text.
 
 - **Proposed path:** `docs/specs/playtest-feedback.md`, a new file. No standing spec is
   registered in this repository and `docs/specs/` does not exist yet.
@@ -175,6 +178,27 @@ except for checks 1 and 14, which need a real app and a real person.
 | 14 | After a real session and before seeing the readout, the tester jots down what they expect it to contain. They then compare. | Kept, wrong, duplicate and missed items are recorded, with the time spent correcting them. |
 | 15 | Show a private message during a session and name that part to leave out. Separately, decline outside analysis. | Nothing from that part is in the material sent. After the refusal, nothing is sent. |
 
+### Results so far
+
+Run on macOS with OBS 33.0.3 and whisper.cpp 1.9.6, a small test app and synthetic
+speech in place of the microphone. Spoken warnings were logged, not played.
+
+| Check | Result |
+|---|---|
+| 1, 14 | **Open.** They need a real app and a real person. With the test app, remarks landed on their times and voice and app sound were on separate tracks. |
+| 2 | One card, with "glow" as a suggestion. Written by the agent that built the skill, so not independent. |
+| 3, 6, 7 | **Not run.** They depend on an agent following the instructions. |
+| 4 | Long speech was split without losing words in a five-minute recording. A longer session and the silent jumps are not run. |
+| 5 | Passed. Nothing was invented in over three minutes of near silence. The mutter was transcribed and marked unsure. App dialogue in the voice track was flagged. |
+| 8, 9 | Approval, frozen text and filing once passed offline. One card was filed in a disposable copy of this board. Interrupting the filing at each stage is not run. |
+| 10 | Passed for a closed window (24 seconds) and a silent microphone (under a minute). Five minutes of quiet was simulated. |
+| 11 | Passed. Killing OBS lost under a second of an 11.7-second recording, and quitting the app ended its recording cleanly. |
+| 12 | Resuming an interrupted transcription passed offline. |
+| 13 | Settings cases passed offline. The package contains no project's terms. |
+| 15 | A part named before transcription was never transcribed. Refusing outside analysis is an instruction and is not run. |
+
+Windows and Linux are untested.
+
 ## Decided by the owner
 
 - **Filing:** draft every card locally. The owner approves filing in bulk or
@@ -185,20 +209,24 @@ except for checks 1 and 14, which need a real app and a real person.
   MOV formats](https://obsproject.com/kb/hybrid-mp4) are designed to survive a crash.
 - **First trial:** a game in the AITO repository, in place of Athens.
 
-## Open choices
+## Choices made for the first build
 
-These stay outside the proposed contract until decided.
+Both follow the recommendations below and can change after a real session.
 
-### Which transcriber?
+### Which transcriber? whisper.cpp
 
 The owner is interested in [whisper.cpp](https://github.com/ggml-org/whisper.cpp).
 It accepts a term prompt and can skip silence. The prompt is limited to about
 224 tokens with the usual models. The alternative is Apple's recognizer through
 [yap](https://github.com/finnvoor/yap), where no term option was found.
 
-yap runs only on macOS, so portability favors whisper.cpp. yap stays as a comparison.
+yap runs only on macOS, so the skill uses whisper.cpp.
 
-**Test:** run both on the same real recording. Compare correct game terms,
+Whisper repeated one remark about 45 times when given a file with long silences. Its
+built-in speech filter stopped that but merged remarks 28 seconds apart. The skill
+therefore finds speech first and transcribes each utterance separately.
+
+**Still worth testing:** run both on the same real recording. Compare correct game terms,
 missed mutters and invented words. An invented remark counts most because
 it can become a false card.
 
@@ -211,9 +239,8 @@ sessions need splitting or a transcriber without that limit (check 4).
 
 ### Settings format
 
-The proposal is a `project.json` with `terms` and `glossaries`, and a
-`project.md` for launch, build and card rules. Settle it after the first session
-shows which terms need help.
+The first build uses a `project.json` with `terms` and `glossaries`, and a
+`project.md` for launch, build and card rules.
 
 ## Why this isn't attended-review
 
@@ -238,10 +265,9 @@ It creates new cards only, so an addition to an existing card is a proposed edit
   one window. An agent has to see a still to judge it, so it can't promise to
   screen everything first.
 
-## Smallest next step
+## Next step
 
-One session of the trial game recorded with OBS and transcribed by hand-run tools, judged
-with check 14. It files nothing without approval.
+One session of the trial game, judged with check 14. It files nothing without approval.
 
 ## Independent review
 
