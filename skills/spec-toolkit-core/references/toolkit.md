@@ -71,8 +71,10 @@ No script is left at an old path. In the same change, edit the project's own fil
 | `implement-rfc` | `references/`, except `import.md` | `references/` |
 | `author-issue` | `scripts/draft.py` | `scripts/draft_issue.py` |
 
-Look in the verification commands of `.mask/skill-config/implement-rfc/project.json`, in CI and in
-the project's scripts. Settings paths such as `.mask/skill-config/implement-rfc/` don't change.
+Look in the commands of `.mask/skill-config/implement-rfc/project.json`, in CI and in
+the project's scripts. Edit that file before the upgrade, because a later edit needs the setup again.
+Also look for code that picks `implement-rfc` out of `.mask.lock.json` by its name to get the scripts.
+Settings paths such as `.mask/skill-config/implement-rfc/` don't change.
 If worktree setup was approved for `implement-rfc`, approve it again for `spec-toolkit-core` with
 `mask integration approve --linked-worktrees --reuse-setup spec-toolkit-core`.
 

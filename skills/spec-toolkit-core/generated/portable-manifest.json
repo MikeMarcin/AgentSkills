@@ -222,7 +222,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "d7b9fa875a4e99dc55b3b2f4f6b93e372dc6cbf9851efd180a9f46414b1b800d"
+      "sha256": "5a1013d33accb419477bf69b8cb1b7f7ddea2ac8cdbbd2d1997f91190a5b3244"
     },
     {
       "path": "references/usage-accounting.md",
@@ -745,6 +745,6 @@
       "sha256": "deef79acaddd38a9c4b29253f0fceee4e5dbe03d5d63ad110deb22244d35767d"
     }
   ],
-  "portable_digest": "f49b217b1dfca44c",
+  "portable_digest": "59fb07a1b420a925",
   "schema": "implement-rfc.portable-manifest.v1"
 }
