@@ -414,6 +414,7 @@ class Review(unittest.TestCase):
         self.assertTrue(self.problems(quote="The ferry leaves at midnight", passages=["v2", "v3-v4"]))
         self.assertTrue(self.problems(quote=None, suggestion="Add a tutorial"))
         self.assertTrue(self.problems(suggestion=None, passages=[], basis="said"))
+        self.assertEqual(self.problems(quote="I meant the timing", passages=["v3-v4"], basis="answered"), [])
 
     def test_a_correction_keeps_the_original(self):
         self.run_command("correct", "v5", "Dim the lamp")

@@ -20,7 +20,7 @@ import transcript
 CONFIG = ".mask/skill-config/playtest-feedback"
 SETTINGS = {"terms": list, "glossaries": list, "language": str}
 OUTCOMES = ("card", "addition", "question", "protect", "none")
-BASES = ("said", "seen", "inferred")
+BASES = ("said", "seen", "inferred", "answered")
 
 
 class PlaytestError(RuntimeError):
@@ -622,7 +622,8 @@ def notes_problems(folder, session):
         if note.get("basis") == "said" and not any(p.startswith("v") for p in cited):
             found.append(f"{name}: 'said' needs a passage in the tester's voice.")
         for field in ("quote", "suggestion"):
-            if quote := note.get(field):
+            # An answer given after the session isn't in the transcript to check against.
+            if (quote := note.get(field)) and note.get("basis") != "answered":
                 said = [squash(" ".join(filter(None, (by_id[p]["text"], by_id[p]["corrected"]))))
                         for p in cited if p in by_id and p.startswith("v") and not by_id[p].get("maybe_app")]
                 if not any(squash(piece) in " ".join(said) for piece in [quote]):

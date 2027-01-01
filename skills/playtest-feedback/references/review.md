@@ -46,8 +46,8 @@ Save it in the session folder. Every tester passage must be in a note or in
 }
 ```
 
-- `basis`: **said** by the tester, **seen** in the recording or **inferred** by
-  you. Something they only showed is never "said".
+- `basis`: **said** by the tester, **seen** in the recording, **inferred** by you
+  or **answered** by them afterwards. Something they only showed is never "said".
 - `quote` and `suggestion`: their exact words from the cited passages. A
   suggestion is an idea, not a requirement. Keep it apart from the problem.
 - `outcome`:
