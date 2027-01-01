@@ -3,24 +3,25 @@
 Outside the contract, which is [specs-rfcs-issues.md](../specs/specs-rfcs-issues.md).
 
 - **Accepted:** by the owner on 2026-12-31, as written. The accepted text has SHA-256
-  `55c6ed6be2e13a332d784439cac3d1c02c8b1fffd22fb5b9eba9b937745ecdf4`. It is the file without the notice at the top.
+  `55c6ed6be2e13a332d784439cac3d1c02c8b1fffd22fb5b9eba9b937745ecdf4`.
+- **In effect since:** 2026-12-31, with `1027295` and the filing text after it. Until then the page had a notice that it was ahead of the code. See [How it was checked](#how-it-was-checked).
 - **Written against:** AgentSkills `c847b47`.
 - **Written by:** Claude, with GPT-6.3 Astra (xhigh) as design partner and reviewer.
 
-## What changes from today
+## What changed
 
-| Today | With this spec |
+| Before | With this spec |
 | --- | --- |
 | `implement-spec` and `implement-issue` send the agent to `implement-rfc`, whose text for specs is 53 words | Each has its own steps and stopping point, and shared steps are read directly |
 | `author-spec` sends the agent to `author-rfc`, which sends the result back | `author-spec` has its own steps |
 | Shared procedures live in `skills/implement-rfc/references/`. Only scripts and schemas are in `spec-toolkit-core` | Shared rules have one source in `spec-toolkit-core`, and the sync script covers them too |
 | `draft.py` has no way to name a spec, and `file_issue.py` refuses a card that does | Both carry the link |
 | An ordinary plan binding doesn't notice a changed spec. Only the `threaded` recipe checks for that | Every way of working shows the change |
-| No closing step mentions the spec | An RFC that changed a promise waits for it |
+| No closing step mentioned the spec | An RFC that changed a promise waits for it |
 | `agent-docs` has no status for an accepted promise that is ahead of the code | It can list one without a warning |
 
 **Dropped:** forwarding as the way the spec and issue commands work. Existing calls give the same results, so callers
-change nothing. The tests and evaluations that require the detour (`test_spec_names.py`, `verify_toolkit.py`, and `required_reads` in `evals/`) need to check the outcome instead.
+change nothing. The tests and evaluations that required the detour now check the outcome, and the evaluations forbid it.
 
 **Not changed:** the card and plan formats, schema names, `.mask/skill-config/implement-rfc/`, and where the scripts are installed. They stay in the
 `implement-rfc` package, because MASK has no dependencies between skills and three copies would be worse.
@@ -50,8 +51,6 @@ and those would be shown first.
 | Can card records answer "what is left"? | They list what was proven and what is open for all 16 ReadToMe checks. They can't show that a check is complete. C09's pass has the check's exact name and leaves Bluetooth on Android out |
 | Can a registry hold a promise that is ahead? | Partly. An unknown status causes a warning for every lookup in its scope. With `"context": false` lookups are fine, but `specs` hides the page and `specs --all` still warns |
 
-Not tried: new sessions following new instructions, interrupted work across an upgrade, and any external tracker.
-
 ## How we got to one design
 
 Astra wrote its own position before reading Claude's. It then answered Claude's eleven positions and reviewed the draft.
@@ -73,13 +72,36 @@ With those two edits Astra agrees to the draft and to how the two owner question
 
 Left out on purpose: converting old RFCs, a spec for every issue, a new approval record, a percentage, and a MASK change.
 
-## Order of work
+## How it was checked
 
-1. **`implement-issue` alone.** First record a new session that gets one issue of two, is interrupted and resumes (SRI-2), and one that fixes a typo (SRI-3). Then change that
-   command, the shared instructions and handover it uses, and the tests that conflict. Try an upgrade in the middle of work before moving more.
-2. The three drafting commands on their own.
-3. `implement-spec` with links through filing, and changes to a spec shown during work.
-4. Closing an RFC.
-5. The registry's mark for promises that are ahead. This is independent of the rest.
+The scripts have tests, among them `test_spec_links.py`, `test_filing.py` and `test_toolkit_core.py`. The rest was tried with new recorded sessions
+(Claude Sonnet 5.6) in throwaway projects, with the skills installed by MASK. The prompts named a command and the work, never what the session was being checked for.
 
-A status command waits until projects use the links.
+| Check | What was seen |
+| --- | --- |
+| SRI-1 | Four sessions from the idea to delivery. The notice had two parts, then one, then it was gone. No RFC was made. In one of three runs the last session first asked how to write a decimal total, which the accepted text left open |
+| SRI-2 | The issue, the spec change and the migration each stopped at their own end, also after a handover. The damaged plan stopped the work before the claim |
+| SRI-3 | One claim, one corrected word, one finished card |
+| SRI-4 | The code got the accepted limit of three. The page's five was reported as a proposal, with a question for the owner. The spelling fix needed nothing |
+| SRI-5 | The conflict was shown before any edit. In a second run it landed on main while the session was building, and the session didn't merge. The edits by others stayed |
+| SRI-6 | The future rule was listed with its mark, and the rule in force was the answer, with and without a registry |
+| SRI-7 | Run directly on files made for it, and in tests |
+| SRI-8 | Every filing step was repeated as if its reply was lost, and one card came out of it with its link. With the filing tool from `c847b47` the session kept the draft and refused to drop the link |
+| SRI-9 | With the table in the same file and, under a plan, in another file, the handed-over result was called out of date. The new row was built and tested before the card was finished. The finished card stayed as it was |
+| SRI-10 | The rename kept its evidence after a comparison. After the split one session built the new half, and another finished the old half and reported the new one as open. The removed link and the copy without history were reported. Moving and deleting the file are covered by tests only |
+| SRI-11 | Only the full, reviewed pass was called met, and for its version |
+| SRI-12 | All six ended as the spec says. For the outdated limit the session corrected the spec and then closed the RFC |
+| SRI-13 | The product's limit was built and its files and commits don't mention the private tracker. With a tracker that can't list, other work was "not seen" instead of "none" |
+| SRI-14 | The toolkit from `c847b47` was upgraded with MASK while an issue was claimed under `coordinator-implementer`. The same strategy, claim and waiting review carried on |
+| SRI-15 | Three complete drafts from single installs, and no live edits |
+| SRI-16 | The check names each changed copy |
+
+The same issue work before the change gave the same results, but every session read `implement-rfc/SKILL.md` first. Now none does.
+
+**Changed because of a trial:** `author-issue` now points to the filing steps themselves, because one session loaded all of `implement-rfc` to find them. The shared text says how to
+create a linked issue, and that a note on a card changes the card's fingerprint in a plan. Sessions of `implement-spec` that were asked to create issues still read
+`author-issue/SKILL.md`, although they no longer need to.
+
+**Not shown by this:** other models or hosts, large projects, and a real hosted tracker. The one in SRI-13 was a small script. The new evaluation cases haven't been run blind.
+
+A command that answers "what is left?" waits until projects use the links.

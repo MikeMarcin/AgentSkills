@@ -1,10 +1,5 @@
 # Specs, RFCs and issues
 
-> **Accepted on 2026-12-31 and ahead of the code.** What applies today: `implement-spec` and `implement-issue` hand their work to
-> `implement-rfc`, and `author-spec` hands it to `author-rfc`. Issues can't be filed with a link to a spec, a changed spec isn't shown
-> during work, closing an RFC doesn't look at the spec, and a registry has no mark for promises that are ahead.
-> See [what is missing and in what order](../development/specs-rfcs-issues.md#order-of-work).
-
 An app retries a failed export three times. That promise is a spec. Somebody asks whether it should queue the
 export for later instead. That question is an RFC. Android ignores the limit of three. That bug is an issue.
 **Each of the three can exist without the others, and each has commands that do only its own job.**
