@@ -1,18 +1,20 @@
-# Playtest skill: proposed standing spec
+# Playtest feedback skill: proposed standing spec
 
 Draft for review. Nothing here is approved, built or installed.
 
-- **Proposed path:** `docs/specs/playtest.md`, a new file. No standing spec is
+- **Proposed path:** `docs/specs/playtest-feedback.md`, a new file. No standing spec is
   registered in this repository and `docs/specs/` does not exist yet.
-- **Base revision:** AgentSkills `027dda9`. The skill name `playtest` is provisional.
+- **Base revision:** AgentSkills `027dda9`. The skill is named
+  `playtest-feedback` because AITO already has a `playtest` skill, in which agents
+  play the game. Here a person plays and the agent takes notes.
 
 ## Proposed diff
 
 ```diff
 --- /dev/null
-+++ b/docs/specs/playtest.md
++++ b/docs/specs/playtest-feedback.md
 @@ -0,0 +1,136 @@
-+# Playtest sessions
++# Playtest feedback
 +
 +A tester plays a game or uses an app while talking. The agent records the
 +session, works out what the tester meant and turns it into notes and cards.
@@ -125,7 +127,7 @@ Draft for review. Nothing here is approved, built or installed.
 +
 +## Project settings
 +
-+- Settings live in the project under `.mask/skill-config/playtest/`. They can
++- Settings live in the project under `.mask/skill-config/playtest-feedback/`. They can
 +  supply unusual terms, glossary files, how to launch, how to identify
 +  the build and rules for writing cards.
 +- The skill itself contains no project's names, terms or launch steps.
