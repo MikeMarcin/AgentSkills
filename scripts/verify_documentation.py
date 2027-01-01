@@ -12,9 +12,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path.cwd())
     root = parser.parse_args().root.resolve()
-    assets = root / 'skills/implement-rfc'
+    assets = root / 'skills/spec-toolkit-core'
     if not (assets / 'scripts/board_model.py').is_file():
-        assets = root / '.agents/skills/implement-rfc'
+        assets = root / '.agents/skills/spec-toolkit-core'
     sys.path.insert(0, str(assets / 'scripts'))
     import board_model as board
     import project_config

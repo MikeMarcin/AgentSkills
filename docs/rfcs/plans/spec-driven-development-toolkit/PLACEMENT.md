@@ -42,7 +42,7 @@ the account, a different OS login and network clients remains unverified.
 
 ## Recovery and reversal
 
-The [switch exercise](../../../../skills/implement-rfc/tests/test_legacy_rehearsal.py)
+The [switch exercise](../../../../skills/spec-toolkit-core/tests/test_legacy_rehearsal.py)
 refused incomplete history and an unreconciled owner. It held the old Git
 writer lock, staged stable bodies separately, verified the reverse map and
 then enabled the selected store. Legacy allocation and moves failed while
@@ -67,7 +67,7 @@ history search warrants the extra cost. No production retirement is approved.
 
 ## Installation and limits
 
-MASK 0.3.0 at `1f5e9b7` exercised the [committed bundle](../../../../skills/implement-rfc/tests/verify_toolkit.py)
+MASK 0.3.0 at `1f5e9b7` exercised the [committed bundle](../../../../skills/spec-toolkit-core/tests/verify_toolkit.py)
 at `6c62cb7` with a disposable bare source and isolated home. Each of the
 six cores installed alone. Adding all eight packages and removing that bundle
 retained the independent AgentDocs selection, custom rules, tracker settings,

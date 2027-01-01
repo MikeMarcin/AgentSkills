@@ -17,9 +17,9 @@ and the races between real machines.
 | `board_dashboard/` | Read-only status page, in a container of its own |
 | [deploy](deploy/README.md) | Container, Tailscale node and the script the owner runs on the NAS |
 | `race/` | Races between real machines, and the rebuilds that follow |
-| [board_client.py](../../spec-toolkit-core/scripts/board_client.py) | Client. It and the next two belong to [spec-toolkit-core](../../spec-toolkit-core/README.md) and ship inside `implement-rfc` |
-| [board_git.py](../../spec-toolkit-core/scripts/board_git.py) | Saves the board to the project's repository, and reads it back |
-| [board_shadow.py](../../spec-toolkit-core/scripts/board_shadow.py) | Hooks for the board commands, comparison with `main`, and the report |
+| [board_client.py](../../skills/spec-toolkit-core/scripts/board_client.py) | Client. It and the next two belong to the [spec-toolkit-core](../../skills/spec-toolkit-core/README.md) skill |
+| [board_git.py](../../skills/spec-toolkit-core/scripts/board_git.py) | Saves the board to the project's repository, and reads it back |
+| [board_shadow.py](../../skills/spec-toolkit-core/scripts/board_shadow.py) | Hooks for the board commands, comparison with `main`, and the report |
 
 Requires Python 3.11 or newer and nothing else.
 

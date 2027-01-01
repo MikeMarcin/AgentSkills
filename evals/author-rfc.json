@@ -137,7 +137,7 @@
         "Accept nothing, edit no live file and create no issues."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-spec/SKILL.md",

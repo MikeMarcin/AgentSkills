@@ -17,11 +17,9 @@ When changing shared skill content, edit the canonical AgentSkills source throug
 What a spec, an RFC, an issue and a plan are each for, and what each command does, is in
 [Specs, RFCs and issues](docs/specs/specs-rfcs-issues.md). Read it before you change one of these skills.
 
-[`spec-toolkit-core`](spec-toolkit-core/README.md) is the shared library behind authoring and
-implementation. It has no user command. The
-[offline authoring validator](skills/implement-rfc/examples/milestone-plans/validate.py)
-and [plan adoption](spec-toolkit-core/scripts/milestone_plan.py) already
-use the same [plan contract](spec-toolkit-core/scripts/milestone_plan_contract.py).
+The [`spec-toolkit-core`](skills/spec-toolkit-core/README.md) skill holds everything that two or
+more of these commands use: scripts, schemas, guides, ways of running work and helper roles. It has no
+task of its own.
 
 Keep schemas, validation, project discovery, tracker operations, continuation
 and evidence handling shared. Each entry point defines what the user asked
@@ -29,13 +27,12 @@ to draft or deliver, and never sends its reader to another command's `SKILL.md`.
 An issue can stand alone, and an RFC can stand without a parent spec. The optional
 `improve` skill owns its experiments and can hand a finding to `author-issue`.
 
-Edit shared code and shared instructions only in `spec-toolkit-core/`. MASK installs each
-skill alone and has no dependencies between skills, so `implement-rfc` carries a generated
-copy of the code, and each command carries copies of the instructions it uses. Run
-`python3 -B scripts/sync_toolkit_core.py --write` after an edit; without `--write` it checks
-the copies and names any that differ. Before making the library a package of its own, verify that a standalone RFC
-install can still run its scripts and that existing projects can resume with their original
-settings, claims and plans.
+Edit shared code and shared instructions only there. A command loads the skill by name and
+holds no copy of it. `python3 -B scripts/test_toolkit_core.py` names any copy and any page that
+points into another command. MASK doesn't install one skill because another needs it, so the
+`agentskills/spec-toolkit` bundle lists them all, and a command that can't find the shared skill
+says how to install it. Before you move or rename anything in it, verify that existing projects
+can resume with their original settings, claims and plans.
 Keep `.mask/skill-config/implement-rfc/` and the existing schema IDs stable.
 
 ## Skill evaluations
@@ -53,7 +50,7 @@ Use Python 3.11 or newer and Git. The cpp-architecture-rules tests need Python 3
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -B scripts/verify_documentation.py --root .
-.venv/bin/python -B skills/implement-rfc/scripts/validate_portable_agents.py --source-only
+.venv/bin/python -B skills/spec-toolkit-core/scripts/validate_portable_agents.py --source-only
 .venv/bin/python -B scripts/run_tests.py
 ```
 
@@ -69,19 +66,17 @@ your existing repository access, then select that local checkout explicitly:
 ```sh
 .venv/bin/python -B scripts/run_tests.py --mask-program /absolute/path/to/ManageAgentSkills
 .venv/bin/python -B scripts/verify_mask_examples.py --mask-program /absolute/path/to/ManageAgentSkills
-.venv/bin/python -B scripts/verify_rfc_bundle.py --mask-program /absolute/path/to/ManageAgentSkills
-.venv/bin/python -B skills/implement-rfc/tests/verify_toolkit.py --mask-program /absolute/path/to/ManageAgentSkills
+.venv/bin/python -B scripts/verify_spec_bundle.py --mask-program /absolute/path/to/ManageAgentSkills
+.venv/bin/python -B skills/spec-toolkit-core/tests/verify_toolkit.py --mask-program /absolute/path/to/ManageAgentSkills
 .venv/bin/python -B scripts/verify_selected_skill_imports.py --mask-program /absolute/path/to/ManageAgentSkills
 ```
 
 The bundle/import checks bind a committed source revision, defaulting to HEAD;
 commit the candidate first or pass `--source-revision COMMIT`. They use local bare
 remotes and temporary consumers, leaving your real registry and personal links alone.
-Pass `--rfc-revision OLDER_COMMIT` to `verify_toolkit.py` to rehearse migration
-from a previous RFC installation and check the shared workflow upgrade.
-Add `--upgrade-toolkit` to exercise both bundle upgrades, check that only
-retired packages leave the selection and try the issue entry point with the
-older shared workflow.
+Pass `--upgrade-from OLDER_COMMIT` to `verify_toolkit.py` to upgrade a project that was
+installed from that commit, and to switch one from the retired RFC bundle. It checks that only
+retired packages leave the selection and that claims, plans and settings stay as they were.
 
 [CI](.github/workflows/checks.yml) always checks portable source, documentation and
 offline tests on Linux/Python 3.11. While AgentSkills is private, companion checks

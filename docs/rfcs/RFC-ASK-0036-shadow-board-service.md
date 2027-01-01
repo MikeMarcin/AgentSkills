@@ -9,7 +9,7 @@ status: Implementing
 ## Problem and grounded current behavior
 
 Board status lives in Git commits. `allocate` and `claim` in
-[issue_board.py](../../skills/implement-rfc/scripts/issue_board.py) take a lock
+[issue_board.py](../../skills/spec-toolkit-core/scripts/issue_board.py) take a lock
 inside one checkout and check only the refs that checkout has already fetched.
 Another machine learns of a claim or reservation after a push and a fetch.
 
@@ -28,7 +28,7 @@ no comparable receipt, so their number is unknown.
 
 [RFC-ASK-0028](RFC-ASK-0028-shared-state.md) designed the replacement: card text
 stays in Git, one service owns IDs, claims and status. Its
-[pilot](../../skills/implement-rfc/references/local-coordination.md) passes its
+[pilot](../../skills/spec-toolkit-core/references/local-coordination.md) passes its
 tests but cannot serve the fleet as built:
 
 - It listens on Unix sockets for one OS account, with sessions fixed in a file.

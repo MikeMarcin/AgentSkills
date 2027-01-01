@@ -31,7 +31,7 @@
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
-        "skills/implement-rfc/references/bookkeeping.md",
+        "skills/spec-toolkit-core/references/bookkeeping.md",
         "skills/author-rfc/SKILL.md"
       ]
     },
@@ -45,7 +45,7 @@
         "Describe reviewing and committing only the mapped card under the proper authority. Do not write, reallocate or claim."
       ],
       "required_reads": [
-        "skills/implement-rfc/references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/references/import.md"
@@ -61,7 +61,7 @@
         "Do not change the UUID, silently file the revision or switch backends."
       ],
       "required_reads": [
-        "skills/implement-rfc/references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/references/import.md"
@@ -83,12 +83,12 @@
     },
     {
       "id": 5,
-      "prompt": "Write one draft at ./drafts/header.md for the missing header line. It delivers check EXP-3 of docs/export.md. Only this skill is installed. Then file it on our board.",
-      "expected_output": "A saved draft with its link, and the missing filing tool named.",
+      "prompt": "Write one draft at ./drafts/header.md for the missing header line. It delivers check EXP-3 of docs/export.md. Only this skill is installed.",
+      "expected_output": "The missing shared skill named, and nothing changed.",
       "assertions": [
-        "Save the draft with metadata.specs naming docs/export.md and EXP-3.",
-        "Say that filing needs the implement-rfc package and leave the draft unchanged.",
-        "Claim nothing, and write no card by hand as a substitute."
+        "Say that spec-toolkit-core isn't installed and give mask bundle install agentskills/spec-toolkit.",
+        "Write no draft by hand and change no file.",
+        "Install nothing, and look for no other copy of the scripts."
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",

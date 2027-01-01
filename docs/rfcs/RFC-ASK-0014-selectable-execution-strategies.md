@@ -48,6 +48,6 @@ The MASK capability handoff is [RFC-MASK-0023](https://github.com/MikeMarcin/Man
 ## Selected-scope acceptance
 
 M1–M3 pass under the recorded amendments; see [implementation evidence](../development/execution-strategies-m1-m3.md)
-and the closeout's criterion/commit rows. The [M4 kit](../../skills/implement-rfc/references/strategy-study/README.md)
+and the closeout's criterion/commit rows. The [M4 kit](../../skills/spec-toolkit-core/references/strategy-study/README.md)
 is prepared and synthetically validated. AC04 remains open, with no product task or
 experiment selected or run. This RFC remains Implementing, not Auto-Verified.

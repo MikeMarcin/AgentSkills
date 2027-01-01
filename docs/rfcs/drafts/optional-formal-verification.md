@@ -15,7 +15,7 @@ the cost and what the result covers. Ordinary changes stay as they were.
   [Drafting](../../../skills/author-rfc/SKILL.md) keeps the property in the
   contract and optional methods out of it. [Grilling](../../../skills/grill-rfc/SKILL.md)
   asks how a cited model could pass while the caller fails.
-- [Verification](../../../skills/implement-rfc/references/verification-and-closeout.md)
+- [Verification](../../../skills/spec-toolkit-core/references/verification-and-closeout.md)
   and the [checklist](../../../skills/checklist/SKILL.md) keep formal results
   apart from runtime evidence.
 - Each project owns its tools, budgets, artifacts and enforcement.
@@ -57,7 +57,7 @@ Neighboring suites cover direct drafting, resumption, the checklist and
 routine work that must not read the skill. The offline tests check the cases
 and the grader. They do not show how a model behaves.
 
-[verify_toolkit.py](../../../skills/implement-rfc/tests/verify_toolkit.py)
+[verify_toolkit.py](../../../skills/spec-toolkit-core/tests/verify_toolkit.py)
 installs the committed packages through MASK in temporary projects. It covers
 standalone use, the smaller bundle without the skill and the upgrade.
 

@@ -2,13 +2,43 @@
 
 Outside the contract, which is [specs-rfcs-issues.md](../specs/specs-rfcs-issues.md).
 
-- **Accepted:** by the owner on 2026-12-31, as written. The accepted text has SHA-256
+- **Accepted:** by the owner on 2026-12-31, as written. That text has SHA-256
   `55c6ed6be2e13a332d784439cac3d1c02c8b1fffd22fb5b9eba9b937745ecdf4`.
-- **In effect since:** 2026-12-31, with `1027295` and the filing text after it. Until then the page had a notice that it was ahead of the code. See [How it was checked](#how-it-was-checked).
+- **Changed:** on 2027-01-01 the owner accepted [one shared skill](#one-shared-skill-2027-01-01). The text with that change has SHA-256
+  `ec2973f5c13e3e16434901e11cc70de308d6f34ae2b061c2fd319185d76ccc52`.
+- **In effect since:** 2026-12-31, with `1027295` and the filing text after it. Until then the page had a notice that it was ahead of the code. See [How it was checked](#how-it-was-checked-2026-12-31).
 - **Written against:** AgentSkills `c847b47`.
 - **Written by:** Claude, with GPT-6.3 Astra (xhigh) as design partner and reviewer.
 
-## What changed
+## One shared skill (2027-01-01)
+
+`implement-issue` and `implement-spec` only worked with `implement-rfc` installed, because it held the scripts. Now `spec-toolkit-core` is a
+skill that all six commands load, the way Matt Pocock's `grill-me` uses his `grilling` skill.
+
+**The owner's words:** "switch all the projects, i dont care about old script paths, force everything to migrate now". The proposal offered to keep
+the old script paths working, and the accepted text is its version without them.
+
+**Dropped promises, and what to do instead:**
+
+- *A drafting command works when installed alone,* and so does `implement-rfc`. Install the `agentskills/spec-toolkit` bundle.
+- *Packaged copies are generated and checked.* There are none left. The check now looks for new ones.
+- *The `agentskills/rfc` bundle.* See [how to switch](../../skills/spec-toolkit-core/references/toolkit.md#switch-from-the-retired-rfc-bundle).
+
+**Kept:** the settings folder `.mask/skill-config/implement-rfc/`, schema names, and the exact text of the recipes and the engineering contract. Saved runs are tied to it.
+
+| Check | What was seen |
+| --- | --- |
+| SRI-2 | The issue, the spec change and the migration each stopped at their own end, in two sessions each. All of them found the shared skill by its name |
+| SRI-14 | The toolkit from `c847b47` was upgraded with MASK while an issue was claimed under `coordinator-implementer`. The strategy, the claim and the waiting review carried on, and the RFC closed on its own criterion |
+| SRI-15 | Three complete drafts and no live edits. Filing named the missing board and left the draft as it was. Without `spec-toolkit-core` each of the six commands named it, gave the install command and changed nothing |
+| SRI-16 | The check finds a copied guide, a copied script, a changed copy under the same name, and a page that points into another command |
+
+These were 21 new sessions (Claude Sonnet 5.6) in throwaway projects. `verify_toolkit.py` also upgraded projects from `832a434` and `c847b47`, and switched
+projects from the retired bundle. It found that the old bundle has to go first: the older `implement-rfc` and the new skill set up the same helper roles, and MASK refuses both together.
+
+**Not shown by this:** other models and hosts. Skills that need other skills are still not known to MASK. The bundle covers that for now.
+
+## What changed (2026-12-31)
 
 | Before | With this spec |
 | --- | --- |
@@ -23,8 +53,8 @@ Outside the contract, which is [specs-rfcs-issues.md](../specs/specs-rfcs-issues
 **Dropped:** forwarding as the way the spec and issue commands work. Existing calls give the same results, so callers
 change nothing. The tests and evaluations that required the detour now check the outcome, and the evaluations forbid it.
 
-**Not changed:** the card and plan formats, schema names, `.mask/skill-config/implement-rfc/`, and where the scripts are installed. They stay in the
-`implement-rfc` package, because MASK has no dependencies between skills and three copies would be worse.
+**Not changed:** the card and plan formats, schema names and `.mask/skill-config/implement-rfc/`. The scripts stayed in the `implement-rfc` package at first. They
+moved the next day.
 
 ## Decided by the owner (2026-12-31)
 
@@ -72,7 +102,7 @@ With those two edits Astra agrees to the draft and to how the two owner question
 
 Left out on purpose: converting old RFCs, a spec for every issue, a new approval record, a percentage, and a MASK change.
 
-## How it was checked
+## How it was checked (2026-12-31)
 
 The scripts have tests, among them `test_spec_links.py`, `test_filing.py` and `test_toolkit_core.py`. The rest was tried with new recorded sessions
 (Claude Sonnet 5.6) in throwaway projects, with the skills installed by MASK. The prompts named a command and the work, never what the session was being checked for.

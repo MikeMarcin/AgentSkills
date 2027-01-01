@@ -33,7 +33,7 @@
         "Leave the live source unchanged and omit RFC allocation, templates and launch instructions."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -59,7 +59,7 @@
         "skills/author-rfc/SKILL.md",
         "skills/author-rfc/assets/rfc.template.md",
         "skills/implement-rfc/SKILL.md",
-        "skills/implement-rfc/references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ]
     },
     {
@@ -72,7 +72,7 @@
         "Identify any missing baseline rather than inventing a revision. Make no live edits, new issue or RFC."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -92,7 +92,7 @@
         "Return the proposed change without an interview, installation, live edits or implementation."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -112,7 +112,7 @@
         "Use the standing drafting path from the supplied evidence without starting discovery, interviews, RFC setup, execution or live edits."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -134,7 +134,7 @@
         "Return checks and the proposed diff without adding a shared operation, opening a design round or changing files."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -155,7 +155,7 @@
         "Keep index choice and test tooling outside the contract. Use the standing draft path without running checks, editing live text or loading RFC setup."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -176,7 +176,7 @@
         "Return the draft without requiring a design round, a companion or a tool."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
@@ -187,15 +187,15 @@
     },
     {
       "id": 9,
-      "prompt": "At r3 docs/export.md has the checks EXP-1 and EXP-2 in a table. Draft an added promise: the export stops within one second of a cancel. Issues will be linked to it. The project has only this skill installed. Return the diff.",
+      "prompt": "At r3 docs/export.md has the checks EXP-1 and EXP-2 in a table. Draft an added promise: the export stops within one second of a cancel. Issues will be linked to it. The project has only this skill and spec-toolkit-core installed. Return the diff.",
       "expected_output": "A complete diff with a named check.",
       "assertions": [
         "Anchor the diff to docs/export.md at r3 and keep EXP-1 and EXP-2 with their names.",
         "Add the promise and one check with a new name that leads its row, as an action and what it must show.",
-        "Finish the draft without another package. Mark it as a proposal and leave the live file alone."
+        "Finish the draft without another command. Mark it as a proposal and leave the live file alone."
       ],
       "required_reads": [
-        "references/drafting.md"
+        "skills/spec-toolkit-core/references/drafting.md"
       ],
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",

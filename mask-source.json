@@ -36,30 +36,10 @@
     "trellis-image-to-3d": "skills/trellis-image-to-3d",
     "ux-design": "skills/ux-design",
     "wizard": "skills/wizard",
-    "writing-for-agents": "skills/writing-for-agents"
+    "writing-for-agents": "skills/writing-for-agents",
+    "spec-toolkit-core": "skills/spec-toolkit-core"
   },
   "bundles": {
-    "rfc": {
-      "description": "Draft, grill and implement RFCs.",
-      "skills": [
-        {
-          "source": "agentskills",
-          "id": "author-rfc"
-        },
-        {
-          "source": "agentskills",
-          "id": "grill-rfc"
-        },
-        {
-          "source": "agentskills",
-          "id": "grill-me"
-        },
-        {
-          "source": "agentskills",
-          "id": "implement-rfc"
-        }
-      ]
-    },
     "art-review": {
       "description": "Produce concept art and host its human visual gates in attended review.",
       "skills": [
@@ -74,8 +54,12 @@
       ]
     },
     "spec-toolkit": {
-      "description": "Include every RFC bundle skill plus conversational design, issue and specification workflows, local guidance, review, improvement tools, C++ contract checks and optional formal verification guidance. Adapters require separate opt-in.",
+      "description": "Design, draft, challenge and implement specs, RFCs and issues, with the shared tools they use, local guidance, review, improvement tools, C++ contract checks and optional formal verification guidance. Adapters require separate opt-in.",
       "skills": [
+        {
+          "source": "agentskills",
+          "id": "spec-toolkit-core"
+        },
         {
           "source": "agentskills",
           "id": "author-issue"

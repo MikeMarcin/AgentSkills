@@ -37,7 +37,7 @@ claimed by deterministic route verification.
 ## Verified result, 2026-10-03
 
 Source revision: `01e94a2cf225ee2793d3e4b1d27b5219b10350ec`.
-The [active routes](../../../skills/implement-rfc/references/model-routing.md)
+The [active routes](../../../skills/spec-toolkit-core/references/model-routing.md)
 now request GPT-6 Luna xhigh for both Codex mechanical roles. The
 [selection evidence](../../../skills/implement-rfc/references/model-selection-evidence.md)
 records the effort-specific benchmark comparison and the owner's explicit cost

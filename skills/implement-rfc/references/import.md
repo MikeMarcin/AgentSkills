@@ -7,10 +7,10 @@ selected tracker and its guards. Use the keys in the resolved compact
 write authority.
 
 1. Inventory the original RFCs, cards, manifest, entrypoint, order and support
-   files. Use the pack's order unless the user supplied one. Run the installed
-   `scripts/milestone_plan.py discover --source-root PACK --repo-root ROOT`.
+   files. Use the pack's order unless the user supplied one. Run
+   `TOOLS/scripts/milestone_plan.py discover --source-root PACK --repo-root ROOT`.
    Resolve an explicit `--plan` relative to the source root. Follow
-   [plan discovery](milestone-plans.md#resolve-and-bind) for absent, invalid
+   **Resolve and bind** in `TOOLS/references/milestone-plans.md` for absent, invalid
    or legacy results. Never treat invalid input as an absent plan.
 2. Reconcile each item against the live board. Record the pre-implementation
    baseline. Reserve collision-free live IDs through `<allocate_id_command>`.

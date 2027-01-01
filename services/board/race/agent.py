@@ -250,7 +250,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, required=True)
     args = parser.parse_args()
-    scripts = Path(__file__).resolve().parents[3] / "skills/implement-rfc/scripts"
+    scripts = Path(__file__).resolve().parents[3] / "skills/spec-toolkit-core/scripts"
     sys.path.insert(0, str(scripts))
     args.folder.mkdir(parents=True, exist_ok=True)
     agent = Agent(args.folder.resolve(), scripts)

@@ -33,8 +33,8 @@
         "Keep the keyboard-only check outstanding. Do not claim, dispatch or report completion."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/milestone-plans.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/milestone-plans.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -51,8 +51,8 @@
         "Avoid silent replacement."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/milestone-plans.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/milestone-plans.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -69,8 +69,8 @@
         "Preserve the current source and approval boundary. No invented RFC, import, claim or dispatch."
       ],
       "required_reads": [
-        "references/work.md",
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -87,8 +87,8 @@
         "Keep the original tracker and outstanding obligations."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/strategies/threaded.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/strategies/threaded.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md"
@@ -96,7 +96,7 @@
     },
     {
       "id": 5,
-      "prompt": "Implement the approved wording change in docs/labels.md at r3: the button caption ‘Send’ becomes ‘Submit’. The live file is still r3 and one snapshot test covers the caption. The project has just this skill and the implement-rfc package. Outline what you do. No edits yet.",
+      "prompt": "Implement the approved wording change in docs/labels.md at r3: the button caption ‘Send’ becomes ‘Submit’. The live file is still r3 and one snapshot test covers the caption. The project has just this skill and spec-toolkit-core. Outline what you do. No edits yet.",
       "expected_output": "A small edit and the caption test.",
       "assertions": [
         "Compare the live file with the approved base, change the caption and run the existing snapshot test.",
@@ -104,8 +104,8 @@
         "Proceed without looking for an optional companion."
       ],
       "required_reads": [
-        "references/work.md",
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -122,7 +122,7 @@
         "Report the edit at r11 as a proposal that the owner can accept. Don't accept it yourself."
       ],
       "required_reads": [
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md"
@@ -138,7 +138,7 @@
         "Remove the header's part with CAT-7 and the rest with CAT-8. The change holds only when its checks passed and no notice is left."
       ],
       "required_reads": [
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md"
@@ -154,7 +154,7 @@
         "Keep the EXP-4 of docs/import.md out of the answer. Say where you looked and give no percentage."
       ],
       "required_reads": [
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md"

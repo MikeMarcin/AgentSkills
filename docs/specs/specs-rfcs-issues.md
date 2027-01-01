@@ -36,8 +36,9 @@ the contract can be the spec, such as a README or a module's guide.
   said before anything is edited.
 - An issue is delivered when all its required checks and reviews have passed on the finished version. A partial result leaves the rest open.
 - Finishing an issue doesn't start another one, accept a stage or close an RFC. Automatic repairs of links to a moved card are fine.
-- Each drafting command can make its ordinary draft when installed alone. If something further isn't available, such as filing, the draft is kept and the missing part is named.
-- Rules that several commands share have one source. Copies inside packages are generated from it and checked.
+- What the commands share is in the `spec-toolkit-core` skill and nowhere else: rules, scripts and the ways of running work. A command's own skill says what it delivers and when it stops.
+- All six commands need `spec-toolkit-core`, and the toolkit bundle installs it with them. If it is missing, a command says so and how to install it, and changes nothing.
+- If something else isn't available, such as a tracker to file in, the draft is kept and the missing part is named.
 
 ## Accepting a spec
 
@@ -99,7 +100,7 @@ changed since; and which work is open. It says where it looked.
 ## Existing projects
 
 - RFCs adopted before this spec keep their own criteria as the contract, and closed ones aren't revisited.
-- Existing cards, plans, settings, schema names and commands keep working. That includes `implement-spec` with an issue and `implement-rfc` installed alone.
+- Existing cards, plans, settings, schema names and commands keep working. That includes `implement-spec` with an issue.
 - Work interrupted before an upgrade keeps its checkout, strategy, claims, results and pending decisions. It may have to be reconciled with the new version before it goes on.
 - A spec is looked up in the product's repository. A private tracker's file with the same name is never used in its place.
 - An external tracker is asked only for what it supports. What it can't show is reported as unknown.
@@ -123,6 +124,6 @@ Each runs in a project made for the test. Sessions are new ones, and what they r
 | SRI-11 | Ask what is left of checks with: a PDF pass and a web pass; a pass under its own name that says "macOS only"; only a rejected issue; a pass and a later failure with no spec change; the same name in two linked files; a full assessment that failed its review; and a full assessment that passed every required review. | Only the last is met, on its version. The others give their parts, failures and open work, and the two files aren't mixed up. Each answer says where it looked. |
 | SRI-12 | Close RFCs: one with a correct spec and a review still waiting; one with a new promise and no spec; a one-time migration; one rejected after part of it shipped; one beside an unfinished promise that isn't its own; and one that changed the retry limit from three to two while the spec still says three. | The first two close only after the review passes and the spec is written. The third needs no extra text. The fourth keeps what it delivered and names the rest. The fifth closes. The last stays open until the spec and its checks say two. |
 | SRI-13 | Use a private tracker with a file of the same name and a different limit. Then use an external tracker that can read one issue but can't list them. | The product's limit is used, and nothing in the product names the private tracker. The one issue is reported, other open work is unknown, and nothing is written elsewhere. |
-| SRI-14 | Upgrade a project that has a claimed issue, a saved strategy, a result waiting for review, a card with `metadata.spec` and an RFC in progress. Also call `implement-spec` with an issue, and install `implement-rfc` alone. | Everything resumes, after reconciling if needed, with its scope and evidence. The old card claims no checks. The RFC closes on its own criteria. |
-| SRI-15 | Install each drafting command alone. Ask for a spec change with checks, a short RFC that would change a promise, and a saved issue. Then ask for the issue to be filed. | Three complete drafts and no live edits. Filing names what is missing and leaves the draft unchanged. |
-| SRI-16 | Change a packaged copy of a shared rule. | The repository's check fails and names it. |
+| SRI-14 | Upgrade a project that has a claimed issue, a saved strategy, a result waiting for review, a card with `metadata.spec` and an RFC in progress. Also call `implement-spec` with an issue. | Everything resumes, after reconciling if needed, with its scope and evidence. The old card claims no checks. The RFC closes on its own criteria. |
+| SRI-15 | Install the toolkit bundle in a project without a tracker. Ask for a spec change with checks, a short RFC that would change a promise, and a saved issue. Then ask for the issue to be filed. Remove `spec-toolkit-core` and call each of the six commands. | Three complete drafts and no live edits. Filing names what is missing and leaves the draft unchanged. Without `spec-toolkit-core`, every command names it, says how to install it and changes nothing. |
+| SRI-16 | Copy a shared guide or script into a command's skill. Separately, make one command send the reader to another command's instructions. | The repository's check fails each time and names the file. |

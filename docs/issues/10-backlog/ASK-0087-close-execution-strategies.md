@@ -27,7 +27,7 @@ Planned cards: ASK-0083, ASK-0084, ASK-0085, ASK-0086.
 
 Current frontier: M1–M3 accepted; M4 preparation delivered, execution not authorized.
 The [implementation evidence](../../development/execution-strategies-m1-m3.md) and
-[reusable kit](../../../skills/implement-rfc/references/strategy-study/README.md)
+[reusable kit](../../../skills/spec-toolkit-core/references/strategy-study/README.md)
 preserve the handoff. Task, baselines, budgets, exact judges and experimental worktree
 locations remain unset. Live qualification was explicitly omitted; native host
 behavior remains unverified until the future experiment. Keep this closeout open.

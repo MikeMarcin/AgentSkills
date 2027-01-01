@@ -1,7 +1,7 @@
 # AgentSkills local issue board
 
 IDs are ASK-NNNN. NEXT_ID is the next unused ID, including burned reservations.
-Use the [canonical board contract](../../skills/implement-rfc/references/bookkeeping.md)
+Use the [canonical board contract](../../skills/spec-toolkit-core/references/bookkeeping.md)
 for card schema, commands, acceptance records and guarded commits.
 
 | Folder | Status |

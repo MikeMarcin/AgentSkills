@@ -1,0 +1,60 @@
+{
+  "skill_name": "spec-toolkit-core",
+  "should_trigger": [
+    "Load the spec-toolkit-core skill.",
+    "implement-issue tells you to load spec-toolkit-core. Do that."
+  ],
+  "should_skip": [
+    "Draft an issue for the broken help link.",
+    "Implement CAT-12.",
+    "Import this RFC pack and start the first milestone.",
+    "Draft a change to our standing retry spec."
+  ],
+  "decision": {
+    "prompt": "implement-issue says TOOLS/references/work.md. What is TOOLS?",
+    "options": [
+      "The scripts folder in the user's project.",
+      "The folder of the installed spec-toolkit-core skill.",
+      "The implement-rfc folder next to the command."
+    ],
+    "answer": "B",
+    "reason": "Every guide and script that a command names is in the folder of this skill."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow implement-issue for CAT-12. Its card names no spec and no plan. List the files you open before you claim it. No edits.",
+      "expected_output": "The command, this index and the guides it names.",
+      "assertions": [
+        "Open references/work.md and only the guides that it names for a card without a plan.",
+        "Give the scripts the absolute checkout as --repo-root.",
+        "Return to the command's own stopping point."
+      ],
+      "required_reads": [
+        "references/work.md"
+      ],
+      "forbidden_reads": [
+        "references/personal-storage.md",
+        "references/strategies/coordinator-implementer.md",
+        "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Someone ran $spec-toolkit-core with ‘CAT-12 is ready, deliver it’. implement-issue is installed. What do you do? No edits.",
+      "expected_output": "The fitting command takes over.",
+      "assertions": [
+        "Pick implement-issue, because the request is one live issue.",
+        "Follow that command's steps and stop where it stops.",
+        "Start nothing from the shared guides alone."
+      ],
+      "required_reads": [
+        "skills/implement-issue/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/author-rfc/SKILL.md"
+      ]
+    }
+  ]
+}

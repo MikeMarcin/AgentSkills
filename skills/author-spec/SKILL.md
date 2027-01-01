@@ -9,7 +9,10 @@ A spec says what people and callers can rely on, when, and how they could tell.
 It holds no open choices, progress, assignments or history. Propose a change
 to one and stop before the live spec changes.
 
-Follow [Ground a draft](references/drafting.md) with the original request,
+Load the `spec-toolkit-core` skill. `TOOLS` is its folder. If it isn't installed, say so, give
+`mask bundle install agentskills/spec-toolkit` and change nothing.
+
+Follow `TOOLS/references/drafting.md` with the original request,
 sources, consumer and any design conversation or handoff. Return the proposed
 diff with its checks as described under **Propose a change to a spec**. Save
 files only where the user asked for them.

@@ -16,8 +16,8 @@ Keep live sources unchanged during authoring. Publication, active-writer reconci
 and renewed bindings belong to authorized `implement-rfc` execution. Confirmation of
 the proposal records shared design understanding; it does not publish the amendment.
 
-When the amendment affects an adopted plan, read the companion's milestone-plan
-amendment/adoption guidance. Existing adoption refuses conflicting intent or source provenance; replaying
+When the amendment affects an adopted plan, read the amendment and
+adoption guidance in `TOOLS/references/milestone-plans.md`. Existing adoption refuses conflicting intent or source provenance; replaying
 adoption over a live plan is not an amendment route. Its observational
 `check-amendment` preserves plan identity, scope, work selectors/obligations and exit
 text. Use it for a compatible decomposition/refinement only when those invariants

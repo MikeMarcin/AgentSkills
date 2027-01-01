@@ -10,16 +10,16 @@ follow the consumer's draft conventions. Make their pointers explicit in the ove
 and entrypoint so raw intake can discover the plan. Preserve originals outside the
 editable working draft and record their source/version.
 
-Use the discovered `implement-rfc` package's `examples/milestone-plans/README.md`,
-`milestone-plan.json`, `IMPLEMENTATION_PROMPT.md`, offline `validate.py` and
-`schemas/milestone-plan.schema.json` as authoritative. Copy the plan example,
+Use `TOOLS/examples/milestone-plans/README.md`, its
+`milestone-plan.json`, `IMPLEMENTATION_PROMPT.md` and offline `validate.py`, and
+`TOOLS/schemas/milestone-plan.schema.json` as authoritative. Copy the plan example,
 entrypoint and schema into the pack, then edit the plan and render `MILESTONES.md`
 with that validator. Run it against the exact final JSON; save validation results
 as draft checks, never invented implementation evidence. The renderer's stdout is
 the generated view. The offline helper checks structure/identity/cycles/overlap;
 consumer discovery/adoption/binding later resolves actual live selectors and context.
 Distributing the optional helper requires its existing relative contract module;
-normally use it from the discovered companion without copying a second engine.
+normally use it from `TOOLS` without copying a second engine.
 
 When checking a pack for consistency, trace each changed criterion to its
 card, verification and milestone exit. Compare units, limits and conditions
@@ -35,7 +35,7 @@ Keep the core skill's unique criterion-label convention for consumer binding. Af
 change, update affected artifacts and render the milestone view from JSON.
 
 Use [the card template](../assets/card.template.md) and canonical
-`implement-rfc.card.v1` fields/statuses from the companion's bookkeeping reference.
+`implement-rfc.card.v1` fields/statuses from `TOOLS/references/bookkeeping.md`.
 Relationships are arrays. Use the provisional IDs defined in `SKILL.md`; reconcile
 actual IDs during authorized import. Proposed
 cards normally use `Backlog`; execution establishes eligibility/Ready. Each RFC has

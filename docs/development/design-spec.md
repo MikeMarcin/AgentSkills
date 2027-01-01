@@ -5,7 +5,7 @@ The [conversation](../../skills/design-spec/SKILL.md) and the
 have different jobs. Explore the choice in chat. At drafting time, check
 which parts can actually enter the contract. A direct author skips the
 conversation. [Capability discovery](../../skills/agent-docs/SKILL.md#find-an-existing-capability)
-owns search, and [implementation verification](../../skills/implement-rfc/references/verification-and-closeout.md#verify-the-behavior)
+owns search, and [implementation verification](../../skills/spec-toolkit-core/references/verification-and-closeout.md#verify-the-behavior)
 owns proof against the delivered path.
 
 When local rules could change a choice, use the same consumer path and task
@@ -71,7 +71,7 @@ Provider token counts were unavailable. For a comparison use
 [separate fresh trials](../../evals/README.md#run-a-comparison) and include
 tool reads and failed decisions in the cost.
 
-With MASK at `46840e9`, [the disposable toolkit check](../../skills/implement-rfc/tests/verify_toolkit.py)
+With MASK at `46840e9`, [the disposable toolkit check](../../skills/spec-toolkit-core/tests/verify_toolkit.py)
 upgraded `c0bc48c` to `8b1a621` using `--rfc-revision c0bc48c --upgrade-toolkit`.
 It also verified standalone selection, adding both authors, bundle removal
 and preservation of the consumer's active work. The [authoring package

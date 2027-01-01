@@ -19,7 +19,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 SERVICE = ROOT / "services/board"
-SCRIPTS = ROOT / "spec-toolkit-core/scripts"
+SCRIPTS = ROOT / "skills/spec-toolkit-core/scripts"
 sys.path[:0] = [str(SERVICE), str(SCRIPTS)]
 
 from board_client import BoardClient  # noqa: E402

@@ -38,8 +38,8 @@ was involved. Raw journals, routing data and human feedback remain private.
 The [inbox tests](../../../../skills/attended-review/tests/test_review_inbox.py)
 separately published a corrected candidate, checked that the original
 verdict stayed with its original bytes and refused conflicting delivery.
-The [coordination tests](../../../../skills/implement-rfc/tests/test_shared_board.py)
+The [coordination tests](../../../../skills/spec-toolkit-core/tests/test_shared_board.py)
 cover changed source, rejected intake, offline edits and stale bindings.
-The [evidence exercise](../../../../skills/implement-rfc/tests/test_evidence.py)
+The [evidence exercise](../../../../skills/spec-toolkit-core/tests/test_evidence.py)
 uses synthetic withdrawal and landing. Those controls never change the
 person's session or decide the timestamp question.

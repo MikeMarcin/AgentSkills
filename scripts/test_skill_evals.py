@@ -26,23 +26,16 @@ class SkillEvals(unittest.TestCase):
         cls.cases = runner.catalog()
         cls.packages = set(json.loads((runner.ROOT / 'mask-source.json').read_text())['packages'])
 
-    def test_spec_toolkit_extends_every_rfc_binding(self):
+    def test_spec_toolkit_lists_the_shared_skill_and_every_command(self):
         bundles = json.loads((runner.ROOT / 'mask-source.json').read_text())['bundles']
-        rfc = bundles['rfc']['skills']
-        toolkit = bundles['spec-toolkit']['skills']
-        for binding in rfc:
-            self.assertIn(binding, toolkit)
-        coordinates = {(entry['source'], entry['id']) for entry in toolkit}
-        self.assertEqual(len(coordinates), len(toolkit))
-        self.assertGreater(len(toolkit), len(rfc))
-        self.assertIn(('agentskills', 'design-spec'), coordinates)
-        self.assertNotIn('design-spec', {entry['id'] for entry in rfc})
-        self.assertIn(('agentskills', 'cpp-contracts'), coordinates)
-        self.assertNotIn('cpp-contracts', {entry['id'] for entry in rfc})
-        self.assertIn(('agentskills', 'formal-verification'), coordinates)
-        self.assertNotIn('formal-verification', {entry['id'] for entry in rfc})
-        self.assertIn(('agentskills', 'improve'), coordinates)
-        self.assertNotIn(('agentskills', 'improvement'), coordinates)
+        self.assertNotIn('rfc', bundles)
+        toolkit = [(entry['source'], entry['id']) for entry in bundles['spec-toolkit']['skills']]
+        self.assertEqual(len(set(toolkit)), len(toolkit))
+        for name in ('spec-toolkit-core', 'author-issue', 'author-rfc', 'author-spec', 'implement-issue',
+                     'implement-rfc', 'implement-spec', 'design-spec', 'grill-rfc', 'grill-me', 'agent-docs',
+                     'attended-review', 'improve', 'cpp-contracts', 'formal-verification'):
+            self.assertIn(('agentskills', name), toolkit)
+        self.assertEqual(len(toolkit), 15)
 
     def test_whole_catalog_and_blind_export(self):
         all_skills = {p.parent.name for p in (runner.ROOT / 'skills').glob('*/SKILL.md')}
@@ -195,7 +188,7 @@ class SkillEvals(unittest.TestCase):
         cases = {case_id: pair}
         all_skills = {req['skill'] for req, _ in self.cases.values()}
         row = example_row(*pair)
-        row['reads'].append('references/milestone-plans.md')
+        row['reads'].append('skills/spec-toolkit-core/references/milestone-plans.md')
         self.assertFalse(runner.score(cases, [row], known_skills=all_skills)['failures'])
 
         # Empty reads list must be rejected (cannot bypass forbidden_reads)

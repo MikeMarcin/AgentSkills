@@ -212,7 +212,7 @@ The first real session found three faults, fixed since:
 ## Decided by the owner
 
 - **Filing:** draft every card locally. The owner approves filing in bulk or
-  through attended-review. The [filing process](../../../skills/implement-rfc/references/bookkeeping.md#individual-filing)
+  through attended-review. The [filing process](../../../skills/spec-toolkit-core/references/bookkeeping.md#individual-filing)
   takes one card at a time with two commits each, so bulk approval still means
   one filing per card.
 - **Recorder:** OBS, because the skill should be portable. [Its hybrid MP4 and

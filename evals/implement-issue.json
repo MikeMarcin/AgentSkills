@@ -31,8 +31,8 @@
         "End at CAT-42. No invented RFC or plan, pack import, next issue or actual write in this exercise."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -49,8 +49,8 @@
         "Keep the sibling card, wider exit, plan and RFC completion outside this assignment."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/milestone-plans.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/milestone-plans.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -67,8 +67,8 @@
         "Hold mutations and report any unresolved identity or capability. No fallback board, replacement issue or blind retry."
       ],
       "required_reads": [
-        "references/work.md",
-        "skills/implement-rfc/references/milestone-plans.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/milestone-plans.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -85,8 +85,8 @@
         "Finish with the reviewed value the comparison prints. Leave other issues that used EXP-3 closed with their results."
       ],
       "required_reads": [
-        "references/work.md",
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/work.md",
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
@@ -103,11 +103,11 @@
         "Stop after CAT-50."
       ],
       "required_reads": [
-        "references/work.md"
+        "skills/spec-toolkit-core/references/work.md"
       ],
       "forbidden_reads": [
         "skills/implement-rfc/SKILL.md",
-        "references/specs.md",
+        "skills/spec-toolkit-core/references/specs.md",
         "skills/implement-rfc/references/import.md"
       ]
     }

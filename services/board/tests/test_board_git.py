@@ -14,7 +14,7 @@ from unittest import mock
 
 from test_board_service import ROOT, SCRIPTS, STATUSES, Case
 
-sys.path.insert(0, str(ROOT / "skills/implement-rfc/tests"))
+sys.path.insert(0, str(ROOT / "skills/spec-toolkit-core/tests"))
 import board_git  # noqa: E402
 import board_model  # noqa: E402
 from board_service.store import Store  # noqa: E402

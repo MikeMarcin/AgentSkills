@@ -1,0 +1,3 @@
+interface:
+  display_name: "Spec Toolkit Core"
+  short_description: "Shared scripts and guides for the spec, RFC and issue commands"

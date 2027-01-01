@@ -1,6 +1,6 @@
 ![AgentSkills — Shared instructions. Local context.](docs/assets/readme-header.svg)
 
-**[Skill catalog](#available-skills) · [Use a skill](#use-the-skills-in-a-project) · [Workflow context](#configure-implement-rfc) · [Author a skill](#author-a-skill) · [Provenance](#provenance-and-current-deployment)**
+**[Skill catalog](#available-skills) · [Use a skill](#use-the-skills-in-a-project) · [Workflow context](#configure-the-spec-rfc-and-issue-commands) · [Author a skill](#author-a-skill) · [Provenance](#provenance-and-current-deployment)**
 
 A collection of canonical agent skills shared across projects and personal installations. Each skill lives under `skills/<id>/`; projects keep their own requirements and configuration while using directory links to the shared instructions.
 
@@ -34,6 +34,7 @@ how to handle a consequential decision and what a successful result looks like.
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
 | [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
+| [spec-toolkit-core](skills/spec-toolkit-core/SKILL.md) | Scripts and guides that the spec, RFC and issue commands share. They load it. It has no task of its own. |
 | [attended-review](skills/attended-review/SKILL.md) | Collect human acceptance verdicts and microphone sound examples for protected candidates through hosted, private Tailscale or offline review. |
 | [playtest-feedback](skills/playtest-feedback/SKILL.md) | Record someone playing a game or using an app while they narrate, then turn it into timed notes, a two-minute readout and draft cards. Uses OBS and local transcription. |
 | [wizard](skills/wizard/SKILL.md) | Guide required manual steps one at a time with durable progress on native Windows and macOS. |
@@ -92,12 +93,12 @@ Commit `.mask.json`, `.mask.lock.json` and consumer context so other checkouts c
 
 For hosted art approvals, install the flat `agentskills/art-review` bundle. It selects `concept-art-approval-pipeline` and its required `attended-review` companion together. Run `mask bundle install agentskills/art-review --project /absolute/path/to/project --dry-run --json`, inspect the two selections, then apply the same command with `--approve-plan RETURNED_HASH` in place of `--dry-run`.
 
-### Optional specification toolkit
+### Specification toolkit
 
-`agentskills/spec-toolkit` includes all four skills in `agentskills/rfc`
-plus `author-issue`, `implement-issue`, `design-spec`, `author-spec`, `implement-spec`,
+`agentskills/spec-toolkit` holds the commands for specs, RFCs and issues, their shared
+`spec-toolkit-core` skill, `design-spec`, `grill-rfc`, `grill-me`,
 `agent-docs`, `attended-review`, `improve`, `cpp-contracts` and
-`formal-verification`. [Switching from the RFC bundle](skills/implement-rfc/references/toolkit.md#switch-from-the-rfc-bundle)
+`formal-verification`. [Switching from the retired RFC bundle](skills/spec-toolkit-core/references/toolkit.md#switch-from-the-retired-rfc-bundle)
 keeps both grilling skills available. Installing the
 toolkit leaves tracker selection unchanged and starts no services.
 Only the native C++ contract checks need GCC 16+. Supply the compiler separately.
@@ -111,15 +112,14 @@ Stop there, ask for a short note or say `author-spec` for a proposed diff.
 Open alternatives and the test that would distinguish them travel with it.
 You can also start directly with `author-spec`.
 
-`design-spec` works alone. For the drafting handoff install `author-spec`
-too. For an existing toolkit, preview
+`design-spec` works alone. The drafting handoff needs `author-spec` and `spec-toolkit-core`. For an existing toolkit, preview
 `mask bundle upgrade agentskills/spec-toolkit --dry-run --json` after fetching
-the new catalog. See the [toolkit guide](skills/implement-rfc/references/toolkit.md).
+the new catalog. See the [toolkit guide](skills/spec-toolkit-core/references/toolkit.md).
 
 Use `implement-issue` for one existing issue, `implement-spec` for an approved
 standing spec change and `implement-rfc` for RFCs and packs. Each has its own
-steps and stops when its own job is done. All three use the scripts in the installed
-`implement-rfc` package and the same consumer configuration.
+steps and stops when its own job is done. All three use the scripts and guides of the
+`spec-toolkit-core` skill and the same consumer configuration.
 [Specs, RFCs and issues](docs/specs/specs-rfcs-issues.md) says what each one is for.
 
 To [find existing capabilities](skills/agent-docs/SKILL.md#find-an-existing-capability)
@@ -147,50 +147,45 @@ consumer deployment. Keep consumer-specific paths and behavior in
 `.mask/skill-config/<skill-id>/project.md`. Bundled scripts resolve relative to the
 installed skill, while consumer paths resolve relative to the consumer.
 
-## Configure implement-rfc
+## Configure the spec, RFC and issue commands
 
-For proposals, use `author-rfc`, optionally `grill-rfc`, then `implement-rfc` for
-authorized execution. `grill-me` supplies shared interview mechanics. Grilling is
-optional per task; drafting confirmation adds no implementation gate. Authoring
-defaults to one compact grounded RFC. Requested, supplied or repository-required
-portable packs use implement-rfc's existing offline kit. RFC grilling requires
-author-rfc and grill-me; resolve companions by skill name in the current host.
-The flat `agentskills/rfc` bundle selects `author-rfc`, `grill-rfc`,
-`grill-me` and `implement-rfc`. For earlier installations, see
-[retiring the old launcher](#retiring-the-old-launcher).
+Install the `agentskills/spec-toolkit` bundle. It holds the commands for specs, RFCs and issues, the
+`spec-toolkit-core` skill with the scripts and guides they share, and the optional tools around them.
+See [which command does what](skills/spec-toolkit-core/references/toolkit.md). Each command can also be
+installed by name, but all of them need `spec-toolkit-core` and say so when it is missing.
 
 After approving the tap and configuring the consumer context below, fetch its catalog
 and review this installation:
 
 ```sh
 mask tap fetch agentskills --json
-mask bundle show agentskills/rfc --json
-mask bundle install agentskills/rfc --project /absolute/path/to/project --dry-run --json
-mask bundle install agentskills/rfc --project /absolute/path/to/project --approve-plan RETURNED_HASH --json
+mask bundle show agentskills/spec-toolkit --json
+mask bundle install agentskills/spec-toolkit --project /absolute/path/to/project --dry-run --json
+mask bundle install agentskills/spec-toolkit --project /absolute/path/to/project --approve-plan RETURNED_HASH --json
 mask status --project /absolute/path/to/project --check --json
 # Remove this bundle contribution while retaining separately selected companions:
-mask bundle uninstall agentskills/rfc --project /absolute/path/to/project --dry-run --json
+mask bundle uninstall agentskills/spec-toolkit --project /absolute/path/to/project --dry-run --json
 ```
 
-The review includes implement-rfc's required native-role setup. Bundle install preserves
+The review includes the setup of the shared helper roles. Bundle install preserves
 manual selections and exact locks. Bundle uninstall removes only its local contribution,
 preserving separately selected, overlapping, held and locally edited members. Future
 definition changes and newer unheld skill versions are reviewed together with
-`mask bundle upgrade agentskills/rfc --dry-run`. Ordinary `mask upgrade`, including
+`mask bundle upgrade agentskills/spec-toolkit --dry-run`. Ordinary `mask upgrade`, including
 `--all`, includes installed bundles too. Pins, exact selectors, manual/overlapping
-membership and local edits are preserved; conflicting constraints need an explicit choice. Each skill remains individually
-installable with `mask install agentskills/SKILL`. The source index lists every existing
-package; adding this bundle does not change real project or personal selections here.
+membership and local edits are preserved; conflicting constraints need an explicit choice.
+The `agentskills/rfc` bundle has retired. See
+[switching from it](skills/spec-toolkit-core/references/toolkit.md#switch-from-the-retired-rfc-bundle).
 
 New runs default to `direct`: the current session plans, codes, checks, integrates and
 does the upkeep, and dispatches no agents. For work with several milestones, choose
 `--strategy coordinator-implementer`: a low-effort coordinator and one fresh
 provider-routed `sdd-implementer` per milestone or post-review engineering round. Explicit
 strategy choices and preserved runs retain their selection; see
-[strategy selection](skills/implement-rfc/references/strategy-selection.md).
+[strategy selection](skills/spec-toolkit-core/references/strategy-selection.md).
 
 > [!IMPORTANT]
-> `implement-rfc` needs the consumer’s own repository facts and rules. A deployed link alone does not configure the workflow.
+> These commands need the consumer’s own repository facts and rules. A deployed link alone does not configure them.
 
 The workflow reads exactly two consumer-specific files:
 
@@ -199,16 +194,16 @@ The workflow reads exactly two consumer-specific files:
 <project>/.mask/skill-config/implement-rfc/project.md
 ```
 
-Use this repository's [project configuration](.mask/skill-config/implement-rfc/project.json) and [project rules](.mask/skill-config/implement-rfc/project.md) as structural examples. Adapt the complete repository identity, paths, issue lanes, verification commands and rules to the consumer. Do not copy another project's facts unchanged or embed them in the shared skill. The [inherited example](skills/implement-rfc/examples/projects/sample-review/) is historical reference, not an active default.
+Use this repository's [project configuration](.mask/skill-config/implement-rfc/project.json) and [project rules](.mask/skill-config/implement-rfc/project.md) as structural examples. Adapt the complete repository identity, paths, issue lanes, verification commands and rules to the consumer. Do not copy another project's facts unchanged or embed them in the shared skill. The [inherited example](skills/spec-toolkit-core/examples/projects/sample-review/) is historical reference, not an active default.
 
-After configuring the consumer, deploy `implement-rfc` with the same preview/guard sequence above. Verify selection and inspect the board through the linked workflow:
+After configuring the consumer, verify the settings and inspect the board through the linked skill:
 
 ```sh
-python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/project_config.py --repo-root /absolute/path/to/project
-python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/audit_board.py --repo-root /absolute/path/to/project
+python3 /absolute/path/to/project/.agents/skills/spec-toolkit-core/scripts/project_config.py --repo-root /absolute/path/to/project
+python3 /absolute/path/to/project/.agents/skills/spec-toolkit-core/scripts/audit_board.py --repo-root /absolute/path/to/project
 ```
 
-The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/implement-rfc/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `direct` needs none, and `coordinator-implementer` requires the `sdd-implementer` adapter, prepared by MASK's reviewed setup. See the [workflow instructions](skills/implement-rfc/SKILL.md).
+The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/spec-toolkit-core/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `direct` needs none, and `coordinator-implementer` requires the `sdd-implementer` adapter, prepared by MASK's reviewed setup.
 
 ## Author a skill
 
@@ -236,7 +231,7 @@ fetched package, use `mask skill validate --all --json`.
 For changes to the shared workflow, run this check from the repository root:
 
 ```sh
-python3 -B skills/implement-rfc/scripts/validate_portable_agents.py --source-only
+python3 -B skills/spec-toolkit-core/scripts/validate_portable_agents.py --source-only
 ```
 
 Check the management procedure's public CLI examples against the selected MASK checkout with:
@@ -275,9 +270,8 @@ retired. MASK fleet management and provisioning are independent.
    unrelated hooks.
 2. Inspect `mask list --json` and the project declaration. After the
    updated catalog is available, run `mask tap fetch agentskills --json`.
-   For each installed bundle, preview
-   `mask bundle upgrade agentskills/rfc --dry-run --json` or
-   `mask bundle upgrade agentskills/spec-toolkit --dry-run --json`.
+   Preview `mask bundle upgrade agentskills/spec-toolkit --dry-run --json`. From the older
+   `agentskills/rfc` bundle, [switch](skills/spec-toolkit-core/references/toolkit.md#switch-from-the-retired-rfc-bundle) instead.
    Check versions, holds, local edits and setup. Review and apply one
    authorized plan at a time, replacing `--dry-run` with
    `--approve-plan HASH` using the returned `data.plan_hash`.

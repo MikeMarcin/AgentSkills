@@ -22,7 +22,7 @@ Primary engineers directly; no subagents or model orchestration for this impleme
 
 ## Preparation handoff
 
-The [M4 kit](../../../skills/implement-rfc/references/strategy-study/README.md) was
+The [M4 kit](../../../skills/spec-toolkit-core/references/strategy-study/README.md) was
 delivered with M3 at `9c29dd8` and validated using synthetic records only. It defaults
 to Direct Astra Max, Native Astra Ultra and the existing coordinated baseline;
 planner-worker is optional. Task, baselines, budgets, exact judge routes and source/

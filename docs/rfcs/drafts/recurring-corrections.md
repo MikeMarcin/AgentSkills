@@ -12,7 +12,7 @@ serious failure can justify the same attention. Keep ordinary changes cheap.
 [Design](../../../skills/design-spec/SKILL.md) can compare remedies.
 [Authoring](../../../skills/author-spec/SKILL.md) also works without a design
 conversation, so the proposal covers its shared grounding step.
-[Implementation](../../../skills/implement-rfc/SKILL.md) already routes
+[Implementation](../../../skills/spec-toolkit-core/SKILL.md) already routes
 engineering decisions and verification through common instructions. Put the
 choice there once for all strategies. Each project owns its tools, thresholds,
 exceptions and enforcement points.
@@ -103,7 +103,7 @@ the archive.
   test cannot establish scanner behavior. No lookup may resend a receipt.
 - **Integration and resumption.** Remove the regression test from selection
   while keeping the runner successful. The engineering owner reports the
-  uncovered claim. The [coordinator](../../../skills/implement-rfc/references/strategies/coordinator-implementer.md)
+  uncovered claim. The [coordinator](../../../skills/spec-toolkit-core/references/strategies/coordinator-implementer.md)
   can route the gap from the handoff without reading the transcript or
   redoing the review. Restore selection and rerun only affected checks.
 - **Proportionality.** A routine rename adds no report, review round or

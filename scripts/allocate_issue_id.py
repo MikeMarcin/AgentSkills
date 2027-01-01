@@ -11,7 +11,7 @@ p.add_argument('--count',type=int,default=1)
 p.add_argument('--reserve-for',required=True)
 p.add_argument('--dry-run',action='store_true')
 a=p.parse_args()
-script=a.root / 'skills/implement-rfc/scripts/issue_board.py'
+script=a.root / 'skills/spec-toolkit-core/scripts/issue_board.py'
 command=[sys.executable,str(script),'--repo-root',str(a.root.resolve()),'allocate','--count',str(a.count),'--reserve-for',a.reserve_for,'--json']
 if a.dry_run:command.append('--dry-run')
 sys.exit(subprocess.call(command))

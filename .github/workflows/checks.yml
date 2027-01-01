@@ -28,7 +28,7 @@ jobs:
       - name: Documentation and portable source
         run: |
           python -B scripts/verify_documentation.py --root .
-          python -B skills/implement-rfc/scripts/validate_portable_agents.py --source-only
+          python -B skills/spec-toolkit-core/scripts/validate_portable_agents.py --source-only
       - name: Private source preparation scope
         if: github.event.repository.private
         run: |
@@ -46,5 +46,5 @@ jobs:
         run: |
           python -B scripts/run_tests.py --mask-program .ci-mask
           python -B scripts/verify_mask_examples.py --mask-program .ci-mask
-          python -B scripts/verify_rfc_bundle.py --mask-program .ci-mask
+          python -B scripts/verify_spec_bundle.py --mask-program .ci-mask
           python -B scripts/verify_selected_skill_imports.py --mask-program .ci-mask

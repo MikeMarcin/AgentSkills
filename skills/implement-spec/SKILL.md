@@ -7,13 +7,16 @@ description: Implement or resume an approved standing specification change, incl
 
 Deliver one accepted change to a spec and stop when it holds. It needs no RFC.
 
-1. Follow **Start** in [Start, bound and hand over work](references/work.md).
+Load the `spec-toolkit-core` skill. `TOOLS` is its folder. If it isn't installed, say so, give
+`mask bundle install agentskills/spec-toolkit` and change nothing.
+
+1. Follow **Start** in `TOOLS/references/work.md`.
    A spec isn't a plan target. Look for a plan only through an issue or RFC in the scope.
 2. Identify the accepted change: the spec's path, the base version, the exact
    wording, its checks and who accepted it. Follow **Is this text accepted?** in
-   [Working with a spec](references/specs.md). If it isn't accepted, say so and stop.
+   `TOOLS/references/specs.md`. If it isn't accepted, say so and stop.
    Explicit permission to build from a draft lets you go on, and the draft stays a draft.
-3. Follow **Put an accepted change in place**. Integrate the text together with the
+3. Follow **Put an accepted change in place** there. Integrate the text together with the
    code, or ahead of it with a notice.
 4. Do the work in the selected way. Use the issues or plan already in the scope, one
    issue at a time as in **One issue**. Create issues only if the project requires them

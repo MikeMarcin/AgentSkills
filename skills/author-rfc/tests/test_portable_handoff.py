@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SKILL = ROOT / 'skills/implement-rfc'
+SKILL = ROOT / 'skills/spec-toolkit-core'
 PACK = Path(__file__).parent / 'fixtures/portable-pack'
 sys.path.insert(0, str(SKILL / 'tests'))
 from project_fixtures import git, init_repo, write_context
@@ -31,7 +31,7 @@ class PortableHandoffTests(unittest.TestCase):
                               reservations_dir=f'{docs}/items/_reservations',
                               next_id={'mode': 'single-file', 'path': f'{docs}/items/NEXT_ID'})
                 write_context(root, config=config)
-                link = root / '.agents/skills/implement-rfc'
+                link = root / '.agents/skills/spec-toolkit-core'
                 link.parent.mkdir(parents=True)
                 link.symlink_to(SKILL, target_is_directory=True)
                 source = base / (name + '-draft')
@@ -113,7 +113,7 @@ class PortableHandoffTests(unittest.TestCase):
             git(repository, 'config', 'user.name', 'fixture')
             git(repository, 'config', 'user.email', 'fixture@example.invalid')
             names = ('design-spec', 'author-spec', 'author-issue', 'author-rfc',
-                     'grill-rfc', 'grill-me', 'implement-rfc')
+                     'grill-rfc', 'grill-me', 'implement-rfc', 'spec-toolkit-core')
             for name in names:
                 shutil.copytree(ROOT / 'skills' / name, repository / 'skills' / name,
                                 ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))

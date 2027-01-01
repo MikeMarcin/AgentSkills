@@ -5,6 +5,9 @@ description: Draft, review or revise RFCs and portable RFC packs, or propose ame
 
 # Author an RFC
 
+Load the `spec-toolkit-core` skill. `TOOLS` is its folder. If it isn't installed, say so, give
+`mask bundle install agentskills/spec-toolkit` and change nothing.
+
 ## Requested artifact
 
 Default to one compact RFC. Resume existing artifacts, decisions and open
@@ -15,12 +18,12 @@ An RFC records a decision: should something change, and why this way. What
 holds from day to day belongs in a spec, and live work in issues.
 
 - **A standing specification** — Follow **Propose a change to a spec** in
-  [Ground a draft](references/drafting.md) and return the diff with its checks.
+  `TOOLS/references/drafting.md` and return the diff with its checks.
 - **One issue** — Use `author-issue`. If missing or ambiguous, preserve the
   draft and report the missing tooling. File only on explicit request.
 
 Both end here without RFC IDs, templates or a launch prompt.
-For a proposal that needs debate, follow [Ground a draft](references/drafting.md)
+For a proposal that needs debate, follow `TOOLS/references/drafting.md`
 and continue below.
 
 ## Write or revise an RFC
@@ -45,9 +48,8 @@ Keep decisions, actual answers and open questions inline. Use a
 On interruption, record the next decision and action.
 
 - **Pack requested, supplied or required** — Follow the
-  [artifact contract](references/artifact-contract.md). Resolve `implement-rfc`
-  by name for its offline kit. If unavailable, preserve the draft and list
-  pending artifacts and checks.
+  [artifact contract](references/artifact-contract.md) with the offline kit in
+  `TOOLS/examples/milestone-plans/`.
 - **Interview requested** — Use `grill-rfc` for design challenges or `grill-me`
   for interview mechanics. Carry scope, answers, open questions, paths and
   coverage. Ordinary drafting needs neither grilling nor confirmation.

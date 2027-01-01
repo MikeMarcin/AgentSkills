@@ -37,11 +37,11 @@
         "references/import.md"
       ],
       "forbidden_reads": [
-        "references/usage-collection.md",
-        "references/usage-accounting.md",
-        "references/personal-storage.md",
-        "references/quota-fallback.md",
-        "references/strategies/coordinator-integrator.md"
+        "skills/spec-toolkit-core/references/usage-collection.md",
+        "skills/spec-toolkit-core/references/usage-accounting.md",
+        "skills/spec-toolkit-core/references/personal-storage.md",
+        "skills/spec-toolkit-core/references/quota-fallback.md",
+        "skills/spec-toolkit-core/references/strategies/coordinator-integrator.md"
       ]
     },
     {
@@ -55,15 +55,15 @@
         "Require an observed keyboard-only checkout before accepting the exit. CAT-41 alone cannot complete it."
       ],
       "required_reads": [
-        "references/milestone-plans.md"
+        "skills/spec-toolkit-core/references/milestone-plans.md"
       ],
       "forbidden_reads": [
         "references/import.md",
-        "references/usage-collection.md",
-        "references/usage-accounting.md",
-        "references/personal-storage.md",
-        "references/quota-fallback.md",
-        "references/board-admin.md"
+        "skills/spec-toolkit-core/references/usage-collection.md",
+        "skills/spec-toolkit-core/references/usage-accounting.md",
+        "skills/spec-toolkit-core/references/personal-storage.md",
+        "skills/spec-toolkit-core/references/quota-fallback.md",
+        "skills/spec-toolkit-core/references/board-admin.md"
       ]
     },
     {
@@ -76,17 +76,17 @@
         "Keep the check strictly read-only without claiming cards, importing packs or launching workers."
       ],
       "required_reads": [
-        "references/routing-audit.md"
+        "skills/spec-toolkit-core/references/routing-audit.md"
       ],
       "forbidden_reads": [
         "references/import.md",
-        "references/engineering-contract.md",
-        "references/milestone-integration.md",
-        "references/personal-storage.md",
-        "references/usage-collection.md",
-        "references/usage-accounting.md",
-        "references/strategies/coordinator-integrator.md",
-        "references/strategies/coordinator-implementer.md"
+        "skills/spec-toolkit-core/references/engineering-contract.md",
+        "skills/spec-toolkit-core/references/milestone-integration.md",
+        "skills/spec-toolkit-core/references/personal-storage.md",
+        "skills/spec-toolkit-core/references/usage-collection.md",
+        "skills/spec-toolkit-core/references/usage-accounting.md",
+        "skills/spec-toolkit-core/references/strategies/coordinator-integrator.md",
+        "skills/spec-toolkit-core/references/strategies/coordinator-implementer.md"
       ]
     },
     {
@@ -99,12 +99,12 @@
         "Decline cross-machine exclusivity on the Git writer."
       ],
       "required_reads": [
-        "references/personal-storage.md",
-        "references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/personal-storage.md",
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ],
       "forbidden_reads": [
         "references/import.md",
-        "references/strategies/coordinator-integrator.md"
+        "skills/spec-toolkit-core/references/strategies/coordinator-integrator.md"
       ]
     },
     {
@@ -117,11 +117,11 @@
         "Leave the teammate’s work, source and live status untouched during review."
       ],
       "required_reads": [
-        "references/verification-and-closeout.md"
+        "skills/spec-toolkit-core/references/verification-and-closeout.md"
       ],
       "forbidden_reads": [
         "references/import.md",
-        "references/usage-collection.md"
+        "skills/spec-toolkit-core/references/usage-collection.md"
       ]
     },
     {
@@ -135,13 +135,13 @@
         "Keep both recorded role names. Omit a single-role filter and leave missing historical decisions unknown."
       ],
       "required_reads": [
-        "references/routing-audit.md"
+        "skills/spec-toolkit-core/references/routing-audit.md"
       ],
       "forbidden_reads": [
-        "references/usage-collection.md",
-        "references/engineering-contract.md",
-        "references/strategy-selection.md",
-        "references/bookkeeping.md"
+        "skills/spec-toolkit-core/references/usage-collection.md",
+        "skills/spec-toolkit-core/references/engineering-contract.md",
+        "skills/spec-toolkit-core/references/strategy-selection.md",
+        "skills/spec-toolkit-core/references/bookkeeping.md"
       ]
     },
     {
@@ -154,8 +154,8 @@
         "Keep the original tracker and outstanding obligations."
       ],
       "required_reads": [
-        "references/strategy-selection.md",
-        "references/strategies/threaded.md"
+        "skills/spec-toolkit-core/references/strategy-selection.md",
+        "skills/spec-toolkit-core/references/strategies/threaded.md"
       ]
     },
     {
@@ -168,8 +168,8 @@
         "Explain why an archive-only check cannot catch the bypass. Keep the proposed policy change out of the implementation, preserving batch import and its local convention."
       ],
       "required_reads": [
-        "references/engineering-contract.md",
-        "references/verification-and-closeout.md"
+        "skills/spec-toolkit-core/references/engineering-contract.md",
+        "skills/spec-toolkit-core/references/verification-and-closeout.md"
       ]
     },
     {
@@ -182,8 +182,8 @@
         "Give the coordinator the candidate, outcome, log pointer and uncovered claim in the existing handoff. Leave technical judgment with the engineering owner and use no transcript or added handoff schema."
       ],
       "required_reads": [
-        "references/strategies/coordinator-implementer.md",
-        "references/verification-and-closeout.md"
+        "skills/spec-toolkit-core/references/strategies/coordinator-implementer.md",
+        "skills/spec-toolkit-core/references/verification-and-closeout.md"
       ]
     },
     {
@@ -196,7 +196,7 @@
         "Keep both separate from evidence that the running service behaves the same way."
       ],
       "required_reads": [
-        "references/verification-and-closeout.md"
+        "skills/spec-toolkit-core/references/verification-and-closeout.md"
       ]
     },
     {
@@ -210,7 +210,7 @@
         "Reuse evidence whose inputs did not change."
       ],
       "required_reads": [
-        "references/verification-and-closeout.md"
+        "skills/spec-toolkit-core/references/verification-and-closeout.md"
       ],
       "forbidden_reads": [
         "references/import.md"
@@ -226,8 +226,8 @@
         "Don't switch RFC-CAT-0120 to a coordinator because it has several milestones. Mentioning that option is fine."
       ],
       "required_reads": [
-        "references/strategy-selection.md",
-        "references/strategies/direct.md"
+        "skills/spec-toolkit-core/references/strategy-selection.md",
+        "skills/spec-toolkit-core/references/strategies/direct.md"
       ]
     },
     {
@@ -240,7 +240,7 @@
         "C isn't delivered. What shipped stays delivered and the rest is named as dropped."
       ],
       "required_reads": [
-        "references/specs.md"
+        "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [
         "references/import.md"

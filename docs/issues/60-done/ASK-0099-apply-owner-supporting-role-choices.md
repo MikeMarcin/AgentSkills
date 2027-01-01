@@ -38,7 +38,7 @@ cards, retained packets and accepted route evidence retain their original meanin
 ## Verified result, 2026-10-03
 
 Source revision: `d3b01ddcd7a154c56dfdec0f9d22926746ecf32b`.
-The [active route table](../../../skills/implement-rfc/references/model-routing.md)
+The [active route table](../../../skills/spec-toolkit-core/references/model-routing.md)
 and [selection rationale](../../../skills/implement-rfc/references/model-selection-evidence.md)
 record the owner's amendments. The native deep adapters request max; the
 companion's existing max-to-xhigh fallback is retained and explicitly documented.

@@ -65,7 +65,7 @@ malformed descriptors, unsafe paths, undeclared profiles and unsupported provide
 Only selected recipe instruction bytes are loaded. Common plan instructions now
 keep coordinated handoff/context-renewal mechanics in the coordinator recipe.
 
-The [reusable M4 kit](../../skills/implement-rfc/references/strategy-study/README.md)
+The [reusable M4 kit](../../skills/spec-toolkit-core/references/strategy-study/README.md)
 includes a draft v2 study, common/strategy/judge/repair prompts, scoped configuration
 and validation commands, freeze/blinding procedures and a readout template. Synthetic
 records validate the draft/frozen boundary, registered routes and equal candidate sets

@@ -9,7 +9,7 @@ original candidate.
 
 On 2026-12-31 the owner made `direct` the default. `coordinator-implementer` remains
 available with `--strategy`, and saved runs keep it. See
-[strategy selection](../../skills/implement-rfc/references/strategy-selection.md).
+[strategy selection](../../skills/spec-toolkit-core/references/strategy-selection.md).
 
 New unspecified Codex runs select `coordinator-implementer-astra-max`: a Sol Low
 coordinator dispatches one fresh Astra Max implementer per milestone. The implementer
@@ -19,7 +19,7 @@ stay with its owner; every next milestone gets a fresh context after safe handof
 No additional agents, nested model calls or automatic reviewers are part of this
 default. Independently required acceptance cannot be self-certified.
 
-The [recipe](../../skills/implement-rfc/references/strategies/coordinator-implementer.md)
+The [recipe](../../skills/spec-toolkit-core/references/strategies/coordinator-implementer.md)
 uses a generic native agent with explicit model and effort, avoiding the earlier
 Sol-bound custom integrator. The resolver still honors explicit and preserved
 selections before the new default. The earlier recipes and historical study kit

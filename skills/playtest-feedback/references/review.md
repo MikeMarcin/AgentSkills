@@ -66,7 +66,7 @@ Notes describe one person's session. Don't write "players".
 
 First search the project's open and finished cards and its recorded decisions.
 Then write one draft per problem in the session's `cards/` folder. If the
-`author-issue` skill is available, use its `draft.py`. Otherwise write a title,
+`author-issue` skill is available, draft with it. Otherwise write a title,
 scope and check in Markdown.
 
 A developer without the recording should be able to act on it. Include the

@@ -96,7 +96,7 @@ The race settings file is private, because it names machines:
 
 `tunnel` is the SSH name of another machine. Through it, that machine reaches a synthetic
 Git remote which only this machine's loopback serves. Each machine needs a copy of
-`services/board` and `skills/implement-rfc`, Git and Python 3.11 or newer.
+`services/board` and `skills/spec-toolkit-core`, Git and Python 3.11 or newer.
 
 The race restarts the service and restores it from a backup. That needs Docker, so the owner
 leaves this running in a terminal. It accepts six fixed requests and nothing else, ends when

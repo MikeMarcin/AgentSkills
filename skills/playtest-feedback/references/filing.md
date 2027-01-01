@@ -4,8 +4,8 @@
    `approve SESSION --card card-1.md card-2.md`. For all of them, give
    `--all-except` no names. It freezes a copy of each in
    `approved/`. Silence, a skipped question or a timeout is not approval.
-2. File each path in `file_these` through the project's normal process. Where
-   the project uses `implement-rfc`, follow **Individual filing** in its
+2. File each path in `file_these` through the project's normal process. If
+   `spec-toolkit-core` is installed, follow **Individual filing** in its
    bookkeeping reference, one card at a time. Without a board, leave them.
 3. After each one is confirmed, run `filed SESSION card-1.md CARD-0042`.
 

@@ -64,7 +64,7 @@ def main():
     run('Checking skill evaluation coverage and scoring',
         sys.executable, '-B', str(root / 'scripts' / 'test_skill_evals.py'))
     for skill, directory, pattern in (
-        ('implement-rfc', 'tests', 'test_*.py'),
+        ('spec-toolkit-core', 'tests', 'test_*.py'),
         ('agent-docs', 'tests', 'test_*.py'),
         ('improve', 'tests', 'test_*.py'),
         ('attended-review', 'tests', 'test_*.py'),
@@ -88,8 +88,8 @@ def main():
         run(f'Testing {skill}', python, '-B', '-c', DISCOVER, str(root / 'skills' / skill / directory), pattern)
     run('Testing the board service', sys.executable, '-B', '-c', DISCOVER,
         str(root / 'services' / 'board' / 'tests'), 'test_*.py')
-    for check in ('sync_toolkit_core.py', 'test_toolkit_core.py', 'sync_cpp_lexer.py',
-                  'sync_animation.py', 'animation_course.py'):
+    for check in ('test_toolkit_core.py', 'sync_cpp_lexer.py', 'sync_animation.py',
+                  'animation_course.py'):
         run(f'Running {check}', sys.executable, '-B', str(root / 'scripts' / check))
     run('Checking shared package privacy', sys.executable, '-B',
         str(root / 'scripts' / 'check_package_privacy.py'), '--root', str(root))
