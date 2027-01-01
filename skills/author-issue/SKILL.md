@@ -30,8 +30,9 @@ path and `filing_id`. A draft needs no tracker, parent RFC or spec.
 An issue never holds a new or changed promise. Draft that with `author-spec`,
 or name it as missing.
 
-Only for requested filing, resolve `implement-rfc` by name and follow
-**Individual filing** in its bookkeeping reference on the selected writer.
+Only for requested filing, find the installed `implement-rfc` package by name and
+follow **Individual filing** in its `references/bookkeeping.md` on the selected
+writer. Open that file directly. The package's SKILL.md is for RFC work.
 On timeout reuse the original bytes and UUID, even if a title matches another
 card. If the writer or companion is unavailable, or an older one refuses the
 spec link, keep the draft unchanged and report what it can't do. Never drop the
