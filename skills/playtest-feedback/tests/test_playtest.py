@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import socket
 import struct
 import sys
@@ -226,7 +227,7 @@ class Watching(unittest.TestCase):
 class Transcripts(unittest.TestCase):
     def test_remarks_far_apart_stay_apart(self):
         self.assertEqual(transcript.utterances([(12, 14), (14.5, 15), (40, 44)], [0] * 600, 60),
-                         [(11.8, 15.2), (39.8, 44.2)])
+                         [(11.4, 15.2), (39.4, 44.2)])
 
     def test_long_speech_is_split_at_its_quietest_moment(self):
         levels = [0.5] * 700
@@ -237,13 +238,27 @@ class Transcripts(unittest.TestCase):
         self.assertTrue(all(a[1] == b[0] for a, b in zip(pieces, pieces[1:])))
 
     def test_left_out_parts_are_never_transcribed(self):
-        self.assertEqual(transcript.utterances([(10, 20)], [0] * 300, 30, [(12, 15)]), [(9.8, 12), (15, 20.2)])
+        self.assertEqual(transcript.utterances([(10, 20)], [0] * 300, 30, [(12, 15)]), [(9.4, 12), (15, 20.2)])
 
     def test_a_missed_mutter_is_listed(self):
         levels = [0.001] * 300
         levels[100:104] = [0.2] * 4
         levels[200:204] = [0.2] * 4
         self.assertEqual(transcript.unheard(levels, [(19, 21)]), [(10.0, 10.4)])
+
+    def test_rejected_but_audible_stretches_get_a_second_look(self):
+        levels = [0.03] * 300 + [0.001] * 300
+        self.assertEqual(transcript.second_look(levels, [(5, 10), (18, 30)], 60, [(0, 3)]),
+                         [(3, 5), (10, 16), (15, 18)])
+
+    def test_app_sound_in_the_microphone_is_measured(self):
+        noise = random.Random(1)
+        app = array.array("h", (noise.randint(-9000, 9000) for _ in range(transcript.RATE * 2)))
+        voice = array.array("h", (noise.randint(-900, 900) for _ in app))
+        self.assertLess(transcript.leak(voice, app), 0.1)
+        for i in range(800, len(app)):
+            voice[i] += app[i - 800] // 20
+        self.assertGreater(transcript.leak(voice, app), 0.3)
 
     def test_terms_that_do_not_fit_are_named(self):
         text, used, unused = transcript.prompt([f"Term{i:03}" for i in range(100)])
@@ -276,6 +291,7 @@ class Transcripts(unittest.TestCase):
                 "#!/bin/sh\n[ -e $(dirname $0)/../broken ] && exit 1\nwhile [ $# -gt 0 ]; do if [ \"$1\" = -f ]; then shift\n"
                 f"echo x >> {runs}\n"
                 "echo '{\"transcription\":[{\"tokens\":[{\"text\":\" Hello there\",\"p\":0.9}]}]}' > \"$1.json\"\nfi; shift; done\n")
+            (folder / "bin/ffmpeg").write_text("#!/bin/sh\nfor last; do :; done\ncp \"$5\" \"$last\"\n")
             for tool in (folder / "bin").iterdir():
                 tool.chmod(0o755)
             wav = folder / "part-1-voice.wav"
@@ -291,7 +307,7 @@ class Transcripts(unittest.TestCase):
                 self.assertEqual((passages, [g["what"] for g in gaps]), ([], ["could not be transcribed"] * 2))
                 (folder / "broken").unlink()
                 passages, gaps = go()
-                self.assertEqual([(p["start"], p["text"]) for p in passages], [(0.8, "Hello there"), (5.8, "Hello there")])
+                self.assertEqual([(p["start"], p["text"]) for p in passages], [(0.4, "Hello there"), (5.4, "Hello there")])
                 self.assertEqual(gaps, [])
                 go()
             self.assertEqual(len(runs.read_text().split()), 2)

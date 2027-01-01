@@ -318,8 +318,12 @@ def alive(pid):
 
 def warn(message):
     """Say it aloud: a tester in a full-screen game won't see a notification."""
+    tell(message, alarm=True)
+
+
+def tell(message, alarm=False):
     if MAC:
-        commands = [["afplay", "/System/Library/Sounds/Sosumi.aiff"], ["say", message]]
+        commands = [["afplay", "/System/Library/Sounds/Sosumi.aiff"]] * alarm + [["say", message]]
     elif WINDOWS:
         speech = ("Add-Type -AssemblyName System.Speech; [console]::beep(880,400); "
                   "(New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak($env:PLAYTEST_WARNING)")
@@ -377,7 +381,7 @@ def save(path, data):
     os.replace(temporary, path)
 
 
-def watch(record_path, speak=warn):
+def watch(record_path, speak=warn, tell=tell):
     """Follow one recording until it ends. Runs detached from the agent."""
     record = json.loads(record_path.read_text(encoding="utf-8"))
     stop_file = record_path.with_suffix(".stop")
@@ -416,6 +420,7 @@ def watch(record_path, speak=warn):
                     if closed or stop_file.exists():
                         path = finish(obs)
                         end("app closed" if closed else "stopped", path)
+                        tell("Recording saved.")
                         restore(obs, record["before"])
                         return
                     peak = meter(obs, 2).get(VOICE, (0, 1))[0]

@@ -25,7 +25,8 @@ Commands print JSON. `status SESSION` names the next step at any point, so
    If you can't tell which app to record, ask.
 3. Run `apps` for the app's ID and process, then
    `new --project ROOT --name NAME --app ID --build BUILD`. Identify the build
-   from the running app, not just the checkout. Omit `--build` if unsure.
+   from the running app, not just the checkout. If work on the app is split
+   across branches, tell the tester what this build lacks. Omit `--build` if unsure.
    Use `--whole-display` only if the app can't be recorded alone, and say so.
 
 ## Get agreement, then record
@@ -39,11 +40,14 @@ Tell the tester, in a few lines:
 
 Start only when they agree. Then:
 
-1. `check SESSION` while they say a sentence. Open its picture yourself. Fix
+1. `check SESSION` while they say a sentence and the app is making sound, not
+   paused in a menu. Open its picture yourself. Fix
    any problem and check again. Use `record --accept-gap` only if the tester
    accepts that gap.
-2. `record SESSION --pid PID`, then tell them to play. A separate process
-   watches the recording and warns them aloud if it fails.
+2. `record SESSION --pid PID`. They hear "Recording. Go ahead and play", and
+   "Recording saved" at the end, since they are looking at the app and not at
+   this chat. Tell them to expect both. A separate process watches the
+   recording and warns them aloud if it fails.
 3. `wait SESSION`, repeated if it returns `still_recording`. **Say nothing
    while they play**, even if you notice a bug. If OBS stops, tell them, and
    `record` again once they agree. It continues as the next recording.

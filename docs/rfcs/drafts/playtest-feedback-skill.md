@@ -185,7 +185,8 @@ speech in place of the microphone. Spoken warnings were logged, not played.
 
 | Check | Result |
 |---|---|
-| 1, 14 | **Open.** They need a real app and a real person. With the test app, remarks landed on their times and voice and app sound were on separate tracks. |
+| 1 | Passed on 2027-01-01 with a real game and the owner: picture, voice and app sound, with remarks at their times. |
+| 14 | **Partly done.** The owner played for 65 seconds. Their comparison with the readout is pending. |
 | 2 | One card, with "glow" as a suggestion. Written by the agent that built the skill, so not independent. |
 | 3, 6, 7 | **Not run.** They depend on an agent following the instructions. |
 | 4 | Long speech was split without losing words in a five-minute recording. A longer session and the silent jumps are not run. |
@@ -198,6 +199,15 @@ speech in place of the microphone. Spoken warnings were logged, not played.
 | 15 | A part named before transcription was never transcribed. Refusing outside analysis is an instruction and is not run. |
 
 Windows and Linux are untested.
+
+The first real session found three faults, fixed since:
+
+- The tester couldn't tell when recording began. Start and finish are now spoken.
+- The game played through speakers, and the sound check missed it because the game was
+  paused. The check now measures how much app sound reaches the microphone.
+- A quiet remark under music was missed with no gap listed. Quiet speech is now raised
+  before detection, and audible stretches that were rejected get a second look. Its
+  guesses are listed as gaps, because some are invented.
 
 ## Decided by the owner
 

@@ -264,8 +264,17 @@ def check(args):
         problems.append("No voice was recorded. Check the microphone and its permission.")
     if sound["app_sound"] < -70:
         problems.append("No app sound was recorded. That is fine if the app was silent or sound isn't wanted.")
+    tracks = [transcript.samples(transcript.extract(video, track, trial / f"{time.time_ns()}-{track}.wav")) for track in (1, 2)]
+    for spare in trial.glob("*.wav"):
+        spare.unlink()
+    leak = transcript.leak(*tracks)
+    if leak > 0.15:
+        problems.append("The app's sound is reaching the microphone. Headphones fix it. Otherwise quiet remarks get lost under it.")
+    elif sound["app_sound"] < -40:
+        problems.append("The app was nearly silent, so this couldn't test whether its sound reaches the microphone. Check again while it plays.")
     peak, silent = levels.get(capture.VOICE, (0, 1))
     result = {"picture": str(picture), "voice_db": sound["voice"], "app_sound_db": sound["app_sound"],
+              "leak": leak,
               "problems": problems, "mic_gated": peak > 0 and silent > 0.2}  # a few zeros are normal at startup
     if result["mic_gated"]:
         result["note"] = ("This microphone sends exact silence between words, so a microphone that "
@@ -326,6 +335,7 @@ def record(args):
     for _ in range(40):
         time.sleep(0.25)
         if read(path, {}).get("watcher"):
+            capture.tell("Recording. Go ahead and play.")  # they are looking at the app, not the chat
             return {"recording": True, "part": number,
                     "ends_when": "the app closes or you run stop" if args.pid else "you run stop"}
     raise PlaytestError(f"OBS is recording but nothing is watching it. See {path.with_suffix('.log')}.")
@@ -411,10 +421,15 @@ def transcribe(args):
         for who, track in (("voice", 1), ("app", 2)):
             wav = transcript.extract(part["video"], track, work / f"part-{number}-{who}.wav")
             heard[who], missed = transcript.transcribe(
-                wav, work, whisper, vad, settings["terms"], settings["language"], left_out(session, number), say)
+                wav, work, whisper, vad, settings["terms"], settings["language"], left_out(session, number),
+                who == "voice", say)
             if who == "voice":
                 gaps += [{"part": number, **gap} for gap in missed]
         transcript.mark_app_speech(heard["voice"], heard["app"])
+        guesses = [{**gap, "text": gap.pop("maybe")} for gap in gaps if gap["part"] == number and "maybe" in gap]
+        transcript.mark_app_speech(guesses, heard["app"])
+        echoes = {(g["start"], g["end"], g["what"]) for g in guesses if g["maybe_app"]}
+        gaps = [g for g in gaps if g["part"] != number or (g["start"], g["end"], g["what"]) not in echoes]
         passages += [{"who": who, "part": number, **p} for who in heard for p in heard[who]]
     passages.sort(key=lambda p: (p["part"], p["start"]))
     counts = {"voice": 0, "app": 0}

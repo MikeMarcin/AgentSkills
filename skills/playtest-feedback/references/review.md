@@ -10,6 +10,9 @@ that the thing is broken.
 1. Read all of `transcript.md`. Fix misheard names with
    `correct SESSION v12 "the right words"`, which keeps the original. Correct
    only what the context makes clear. Never complete a sentence for them.
+   Lines marked `gap` with "possibly" are guesses at quiet sounds. Some are real
+   remarks and some are invented from music. Check the picture at that time, and
+   ask the tester before treating one as theirs.
 2. Look at the picture for the whole session: `stills SESSION --every 10` makes
    sheets of nine with their times. Go closer with
    `--start 4:00 --end 5:00 --every 2` around each remark that points at
