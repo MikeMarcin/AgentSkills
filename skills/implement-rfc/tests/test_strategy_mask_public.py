@@ -68,7 +68,8 @@ class StrategyMaskPublicTests(unittest.TestCase):
                         ('claude', 'Agent', '.claude/agents/sdd-implementer.md'),
                         ('gemini', 'invoke_subagent', '.agents/agents/sdd-implementer.md')):
                     done = subprocess.run([sys.executable, '-B', str(script), '--repo-root', str(root),
-                                           '--mask', os.environ['MASK_TEST_PROGRAM'], '--agent', agent, '--json'],
+                                           '--mask', os.environ['MASK_TEST_PROGRAM'],
+                                           '--strategy', 'coordinator-implementer', '--agent', agent, '--json'],
                                           env=env, capture_output=True, text=True)
                     self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                     result = json.loads(done.stdout)
@@ -89,12 +90,13 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 self.assertTrue((root/'.gemini/skills/implement-rfc').is_symlink())
                 self.assertTrue((root/'.agents/skills.json').is_file())
                 self.assertFalse((root/'.agents/agents.json').exists())
-                # A plain invocation selects the provider-neutral default with its native role.
+                # A plain invocation selects the direct default, which needs no native role.
                 command=[sys.executable,'-B',str(script),'--repo-root',str(root),'--mask',os.environ['MASK_TEST_PROGRAM'],'--json']
                 done=subprocess.run(command,env=env,capture_output=True,text=True)
                 self.assertEqual(done.returncode,0,done.stdout+done.stderr)
                 result=json.loads(done.stdout)
-                self.assertEqual(result['selection']['strategy'],'coordinator-implementer')
+                self.assertEqual(result['selection']['strategy'],'direct')
+                self.assertEqual(result['roles'],[])
                 self.assertEqual(result['deployment_readiness'],'ready_pinned')
                 # Approved local authoring is explicitly unpinned, still observationally ready.
                 preview=mask('skill','dev-link','fixture/implement-rfc','--project',root,'--authoring-root',source,'--dry-run')
@@ -107,6 +109,11 @@ class StrategyMaskPublicTests(unittest.TestCase):
                 self.assertEqual(done.returncode,0,done.stdout+done.stderr)
                 result=json.loads(done.stdout)
                 self.assertEqual(result['state'], 'ready')
+                self.assertEqual(result['deployment_readiness'], 'ready_dev_link')
+                self.assertEqual(result['roles'],[])
+                done=subprocess.run([*command,'--strategy','coordinator-implementer'],env=env,capture_output=True,text=True)
+                self.assertEqual(done.returncode,0,done.stdout+done.stderr)
+                result=json.loads(done.stdout)
                 self.assertEqual(result['deployment_readiness'], 'ready_dev_link')
                 self.assertEqual({(row['agent'], row['name']) for row in result['roles']},
                                  {('codex', 'sdd-implementer'), ('claude', 'sdd-implementer'), ('gemini', 'sdd-implementer')})

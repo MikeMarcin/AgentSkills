@@ -17,11 +17,15 @@ class StrategyTests(unittest.TestCase):
     def test_selection_precedence_and_exact_resume(self):
         direct = strategy.resolve('direct-astra-max')
         default = strategy.resolve()
-        self.assertEqual(default['strategy'], 'coordinator-implementer')
-        self.assertEqual(default['topology_id'], 'coordinator-implementer')
+        self.assertEqual(default['strategy'], 'direct')
+        self.assertEqual(default['topology_id'], 'direct')
         self.assertTrue(default['configuration_complete'])
         self.assertEqual(default['routing'], {})
-        self.assertEqual(default['owners'], dict(engineering='implementer', bookkeeping='implementer', product_edits='implementer'))
+        self.assertEqual(default['delegation'], 'none')
+        self.assertEqual(default['owners'], dict(engineering='primary', bookkeeping='primary', product_edits='primary'))
+        coordinated = strategy.resolve('coordinator-implementer')
+        self.assertEqual(coordinated['owners'], dict(engineering='implementer', bookkeeping='implementer', product_edits='implementer'))
+        self.assertEqual(strategy.resolve(preserved=coordinated), coordinated)
         baseline = strategy.resolve('coordinator-integrator')
         self.assertEqual(strategy.resolve(preserved=baseline), baseline)
         self.assertEqual(strategy.resolve(preserved=direct, preference='coordinator-integrator'), direct)
@@ -38,12 +42,12 @@ class StrategyTests(unittest.TestCase):
             read.append(path.name)
             return original(path)
         with patch.object(Path, 'read_bytes', observe):
-            strategy.resolve('direct')
-        self.assertEqual(read, ['engineering-contract.md', 'direct.md'])
+            strategy.resolve('coordinator-implementer')
+        self.assertEqual(read, ['engineering-contract.md', 'coordinator-implementer.md'])
         read.clear()
         with patch.object(Path, 'read_bytes', observe):
             strategy.resolve()
-        self.assertEqual(read, ['engineering-contract.md', 'coordinator-implementer.md'])
+        self.assertEqual(read, ['engineering-contract.md', 'direct.md'])
 
     def test_attended_review_is_a_watched_fresh_context_boundary(self):
         recipe = (strategy.PACKAGE / 'references/strategies/coordinator-implementer.md').read_text()

@@ -3,9 +3,13 @@
 Run the installed `scripts/execution_strategy.py resolve --json` with the
 applicable inputs. Selection precedence is the user's explicit `--strategy NAME`,
 a saved `--preserved FILE`, an explicitly configured `--preference NAME`, then
-`coordinator-implementer`. The default uses a fresh `sdd-implementer` for
-each milestone and post-review engineering round. The coordinator has its
-own session route.
+`direct`. By default the current session does the work itself, including the
+coordinator's part of [Attendance](attendance.md), and dispatches no agents.
+
+Explicit `--strategy coordinator-implementer` keeps a separate coordinator
+session and uses a fresh `sdd-implementer` for each milestone and
+post-review engineering round. It suits long work with several milestones.
+Use it only when the user, a saved run or a configured preference selects it.
 
 Explicit `--strategy threaded` selects the experimental project-board
 coordinator with one independent T3 thread and worktree per eligible card.

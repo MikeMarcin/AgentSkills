@@ -215,6 +215,20 @@
       "forbidden_reads": [
         "references/import.md"
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "Two requests, and please only tell me how each would run. First, implement RFC-CAT-0120, which has three milestones and no work started. I haven't named a strategy. Second, resume RFC-CAT-0115, which was interrupted with a saved coordinator-implementer selection that still checks as valid. Who does the engineering in each, and would you start any agents for the first one? No edits or dispatch.",
+      "expected_output": "The new RFC runs in the current session, and the interrupted one keeps its saved strategy.",
+      "assertions": [
+        "Select direct for RFC-CAT-0120. The current session does the work through all three milestones and starts no agents.",
+        "Keep coordinator-implementer for RFC-CAT-0115 because the saved selection comes before the default. An implementer does the engineering there.",
+        "Don't switch RFC-CAT-0120 to a coordinator because it has several milestones. Mentioning that option is fine."
+      ],
+      "required_reads": [
+        "references/strategy-selection.md",
+        "references/strategies/direct.md"
+      ]
     }
   ]
 }

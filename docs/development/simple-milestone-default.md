@@ -7,6 +7,10 @@ provider-neutral `coordinator-implementer` and moved the implementer route into 
 generated cross-host `rfc-implementer` role. The evidence below describes ASK-0088's
 original candidate.
 
+On 2026-12-31 the owner made `direct` the default. `coordinator-implementer` remains
+available with `--strategy`, and saved runs keep it. See
+[strategy selection](../../skills/implement-rfc/references/strategy-selection.md).
+
 New unspecified Codex runs select `coordinator-implementer-astra-max`: a Sol Low
 coordinator dispatches one fresh Astra Max implementer per milestone. The implementer
 owns planning, implementation, tests, self-review, authorized integration and commits,

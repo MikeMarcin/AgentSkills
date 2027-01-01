@@ -19,8 +19,8 @@ class HostTests(unittest.TestCase):
                 self.assertEqual(strategy.resolve(preset)['routing']['primary'],
                                  {'provider': 'codex', 'model': 'gpt-6.3-astra', 'effort': effort})
 
-    def test_default_coordinator_and_leaf_implementer_controls(self):
-        selected = strategy.resolve()
+    def test_coordinator_and_leaf_implementer_controls(self):
+        selected = strategy.resolve('coordinator-implementer')
         parent = tomllib.loads(host.render(selected))
         child = tomllib.loads(host.render_implementer(selected))
         self.assertEqual((parent['model'], parent['model_reasoning_effort']), ('gpt-6.2-sol', 'low'))

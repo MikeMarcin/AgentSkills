@@ -180,11 +180,10 @@ membership and local edits are preserved; conflicting constraints need an explic
 installable with `mask install agentskills/SKILL`. The source index lists every existing
 package; adding this bundle does not change real project or personal selections here.
 
-New runs default to `coordinator-implementer`: a low-effort coordinator and one fresh
-provider-routed `sdd-implementer` per milestone or post-review engineering round.
-The implementer owns planning, coding, checks, integration and upkeep; the coordinator
-advances milestones and owns attended-review hand-back watches. No additional agents
-are dispatched. Explicit
+New runs default to `direct`: the current session plans, codes, checks, integrates and
+does the upkeep, and dispatches no agents. For work with several milestones, choose
+`--strategy coordinator-implementer`: a low-effort coordinator and one fresh
+provider-routed `sdd-implementer` per milestone or post-review engineering round. Explicit
 strategy choices and preserved runs retain their selection; see
 [strategy selection](skills/implement-rfc/references/strategy-selection.md).
 
@@ -207,7 +206,7 @@ python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/project_c
 python3 /absolute/path/to/project/.agents/skills/implement-rfc/scripts/audit_board.py --repo-root /absolute/path/to/project
 ```
 
-The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/implement-rfc/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `coordinator-implementer` requires the `sdd-implementer` adapter, prepared by MASK's reviewed setup. See the [workflow instructions](skills/implement-rfc/SKILL.md).
+The resolver selects an explicit `--repo-root` first, then `IMPLEMENT_RFC_PROJECT_ROOT`, then the invocation working directory's Git worktree root. Missing or mismatched context refuses. It does not select a consumer from the resolved skill symlink. Cards use the canonical multi-RFC schema; see the [board command contract](skills/implement-rfc/references/bookkeeping.md). Native role requirements depend on the selected strategy; the default `direct` needs none, and `coordinator-implementer` requires the `sdd-implementer` adapter, prepared by MASK's reviewed setup. See the [workflow instructions](skills/implement-rfc/SKILL.md).
 
 ## Author a skill
 

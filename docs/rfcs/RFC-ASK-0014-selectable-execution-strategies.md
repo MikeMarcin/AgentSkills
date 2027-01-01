@@ -32,6 +32,10 @@ Independent critical review found descriptor, route-precedence, schema and hand-
 watch defects in that first implementation. [ASK-0090](../issues/60-done/ASK-0090-repair-coordinator-implementer-review-findings.md)
 owns their verified repair.
 
+Subsequent owner change (2026-12-31): new runs default to `direct`, so the current
+session does the work. `coordinator-implementer` is unchanged and available by name.
+Saved runs keep their strategy. This is an owner preference, not an M4 result.
+
 ## Acceptance
 
 - **AC01 (M1):** One shared engineering/acceptance contract, passive recipe selection and direct public consumer paths with no bespoke roles; preserve recovery, authored grouping, storage and authority guards and coordinated defaults.

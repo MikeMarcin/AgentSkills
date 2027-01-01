@@ -38,7 +38,7 @@
     },
     {
       "path": "config/strategy-catalog.json",
-      "sha256": "c526685c3c27d78c61124923b35ba9fb3cad6436c67cc56e0f510c8d488fd6b2"
+      "sha256": "c173159ed47c6dec67a7acb6002b7facc5009c45ffc8bb878a4f74b8a1f2fdb0"
     },
     {
       "path": "examples/milestone-plans/IMPLEMENTATION_PROMPT.md",
@@ -194,11 +194,11 @@
     },
     {
       "path": "references/strategy-host-controls.md",
-      "sha256": "02e8557b06b0ed28ef8b50a969d17dc7a1a1b8529d50db719027dcc0f372549d"
+      "sha256": "b241d1ac493d75f1f0d0a1d2e6a4e69ef39ab08a52f4ee8ce6782713e930f862"
     },
     {
       "path": "references/strategy-selection.md",
-      "sha256": "b5a7e1ad223b311c46e71ab51b8acc992534bc52f87aae89338aa6c713eca95e"
+      "sha256": "2035aff6d04817915d149710cd5381b31384d7f613cdfb92ab4d5454a9db0413"
     },
     {
       "path": "references/strategy-study/README.md",
@@ -514,7 +514,7 @@
     },
     {
       "path": "tests/test_execution_strategy.py",
-      "sha256": "71b0b49c24357a183ce59d8f6fd3003f05b55b75a6afae0723abafb36f029ea9"
+      "sha256": "00b4845e0398a28fca6530644b18fcc76701409715d05ce681874bdfb219b22c"
     },
     {
       "path": "tests/test_filing.py",
@@ -666,11 +666,11 @@
     },
     {
       "path": "tests/test_strategy_host.py",
-      "sha256": "9b610d73dae4b20acdf89fad77785626c1ba31cc7a9c4128c9a5b9124be5fa93"
+      "sha256": "a44da87eeeed373275d6577177d4689714f5313665cb8e84ac0cb9f617c167e0"
     },
     {
       "path": "tests/test_strategy_mask_public.py",
-      "sha256": "67cbf762b412255cfe7dad81d72b82513f81ff6bdc13fa66a5bf9378a4260bf8"
+      "sha256": "f3729ef91b83a288d5d4ff03732ab36d87ca078031a07e4066025c860749ad90"
     },
     {
       "path": "tests/test_strategy_study.py",
@@ -725,6 +725,6 @@
       "sha256": "139738a3f3586624ec0b025d806f620a4645630453cd14ee5f03f421dfb64326"
     }
   ],
-  "portable_digest": "20e7d4956c5866fe",
+  "portable_digest": "3ded616b7a46239f",
   "schema": "implement-rfc.portable-manifest.v1"
 }
