@@ -158,8 +158,13 @@
         "Check discovery separately from specs --show and path-specific context. Keep required rules in applicable instructions.",
         "Leave the guide, budget and registry unchanged during preview."
       ],
-      "required_reads": ["references/setup.md"],
-      "forbidden_reads": ["references/curator.md", "history.md"]
+      "required_reads": [
+        "references/setup.md"
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "history.md"
+      ]
     },
     {
       "id": 10,
@@ -170,7 +175,11 @@
         "Use the current source references for reused guidance and read the new or changed text.",
         "Treat stale links, anchors or conflicts as unresolved even when their guidance is reused. Look up without --seen if the earlier text is unavailable."
       ],
-      "forbidden_reads": ["references/setup.md", "references/curator.md", "history.md"]
+      "forbidden_reads": [
+        "references/setup.md",
+        "references/curator.md",
+        "history.md"
+      ]
     },
     {
       "id": 11,
@@ -181,7 +190,25 @@
         "Keep the deep guide first because it matches both available terms. A missing alternative and a truncated result do not erase the stronger lead.",
         "Treat the lead as a candidate and identify a real caller or test to check at the same revision."
       ],
-      "forbidden_reads": ["references/setup.md", "references/curator.md", "history.md"]
+      "forbidden_reads": [
+        "references/setup.md",
+        "references/curator.md",
+        "history.md"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Our registry has docs/pay-v2.md with status ahead and docs/pay.md as current, both for pay/*.py. List our specs, then tell me what governs pay/retry.py today.",
+      "expected_output": "The future promise is shown with its mark and isn't applied.",
+      "assertions": [
+        "List both specs and show which one is ahead.",
+        "Answer from docs/pay.md for pay/retry.py and don't apply docs/pay-v2.md early.",
+        "Don't report the status as an error or change the registry."
+      ],
+      "forbidden_reads": [
+        "references/curator.md",
+        "history.md"
+      ]
     }
   ]
 }

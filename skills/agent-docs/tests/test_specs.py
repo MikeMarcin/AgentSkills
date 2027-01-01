@@ -56,6 +56,28 @@ class SpecBrowser(unittest.TestCase):
             if p.is_file()
         }
 
+    def test_a_promise_ahead_of_the_code_is_shown_but_never_applied(self):
+        (self.root / "retry.md").write_text("# Retries\n\nRule retries = three\n")
+        (self.root / "two.md").write_text("# Fewer retries\n\nRule retries = two\n")
+        self.sources = [dict(self.sources[0], anchors=[]),
+                        dict(self.sources[0], anchors=[], path="two.md", status="ahead"),
+                        dict(self.sources[-1], scope="other")]
+        self.save()
+        (self.root / "common.md").write_text("# Other\n")
+        rows = {row["path"]: row["status"] for row in self.browse()["specs"]}
+        self.assertEqual(rows, {"common.md": "current", "retry.md": "current", "two.md": "ahead"})
+        self.assertEqual(self.browse("--show", "two.md")["specs"][0]["status"], "ahead")
+        self.assertEqual([row["path"] for row in self.browse("--all", "--search", "two")["specs"]], ["two.md"])
+        for path, expected in (("lib/client", "retry.md"), ("other/file", "common.md")):
+            found = run(self.root, "context", path, "--task", "test")
+            self.assertEqual(({row["path"] for row in found["matches"]}, found["issues"]), ({expected}, []))
+        # Only a status that nobody defined is a problem, and only where it applies.
+        self.sources.append({"kind": "contract", "path": "proposal.md", "status": "soon", "scope": "lib"})
+        self.save()
+        found = run(self.root, "context", "lib/client", "--task", "test", code=2)
+        self.assertEqual(found["issues"], ["proposal.md: unclassified, review before use"])
+        self.assertEqual(run(self.root, "context", "other/file", "--task", "test")["issues"], [])
+
     def test_default_list_search_and_exact_show_do_not_write(self):
         before = self.snapshot()
         result = self.browse()

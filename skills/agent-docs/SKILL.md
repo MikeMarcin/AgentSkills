@@ -64,8 +64,9 @@ Use `--path lib/client.py` and `--task test` to narrow registrations.
 For governing instructions and task sections, use **Find applicable guidance**.
 
 The default lists current contracts in `.agent-docs.json`, including those
-with `context: false` reserved for browsing. Add `--all` for
-history and unclassified candidates. If the registry is absent or empty,
+with `context: false` reserved for browsing. It also lists `ahead` contracts,
+which are accepted but not in effect yet. `context` leaves those out, so it
+returns the rule that applies today. Add `--all` for history and unclassified candidates. If the registry is absent or empty,
 say so. Follow the project's own index if available. A filename or linked
 proposal alone cannot establish current behavior. Report unresolved matches
 and stale evidence. Browsing leaves the checkout unchanged.

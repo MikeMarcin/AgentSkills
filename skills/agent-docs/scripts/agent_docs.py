@@ -333,7 +333,7 @@ def specs(files, *, show=None, search=None, path=None, task=None, include_all=Fa
             raise ValueError("contract requires a path")
         if show is not None and name != show:
             continue
-        if (include_all or spec.get("status") == "current") and applies(
+        if (include_all or spec.get("status") in ("current", "ahead")) and applies(
             spec, path, task
         ):
             selected.append(spec)
@@ -368,7 +368,7 @@ def specs(files, *, show=None, search=None, path=None, task=None, include_all=Fa
             if hit is None:
                 continue
             row.update(hit)
-        if row["status"] not in ("current", "historical", "superseded"):
+        if row["status"] not in ("current", "ahead", "historical", "superseded"):
             issues.append(name + ": unclassified, review before use")
         if show is not None:
             row.update(text=text, links=links)
@@ -589,7 +589,8 @@ def context(files, path, task, *, seen=(), shown=None):
         if not applies(spec, path, task):
             continue
         name = spec["path"]
-        if spec.get("status") in ("historical", "superseded"):
+        # An accepted promise that is ahead of the code isn't a rule to follow yet.
+        if spec.get("status") in ("ahead", "historical", "superseded"):
             continue
         if spec.get("status") != "current":
             issues.append(name + ": unclassified, review before use")
