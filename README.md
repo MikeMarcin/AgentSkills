@@ -27,13 +27,13 @@ how to handle a consequential decision and what a successful result looks like.
 | [agent-docs](skills/agent-docs/SKILL.md) | Find capabilities to reuse or extend, browse standing specs, find task instructions and verify local references. |
 | [improve](skills/improve/SKILL.md) | Explore a problem within a budget, test an optimization or find earlier experiments by workload. |
 | [design-spec](skills/design-spec/SKILL.md) | Talk through a feature, compare options and change direction before drafting. |
-| [author-spec](skills/author-spec/SKILL.md) | Draft or revise a standing specification with a proposed diff and checks. |
+| [author-spec](skills/author-spec/SKILL.md) | Turn a design into a spec that is ready to build: the text with its checks, the RFCs that deliver it and their issues. |
 | [implement-issue](skills/implement-issue/SKILL.md) | Implement or resume one named live issue, then stop. |
-| [implement-spec](skills/implement-spec/SKILL.md) | Implement an approved standing spec change or resume its adopted plan. |
-| [author-rfc](skills/author-rfc/SKILL.md) | Draft grounded RFCs/packs, revise supplied designs or propose amendments with a portable implementation handoff. |
+| [implement-spec](skills/implement-spec/SKILL.md) | Build a whole spec to the end, or the RFCs and issues you name, with `implement-rfc` and `implement-issue` as its tools. |
+| [author-rfc](skills/author-rfc/SKILL.md) | Draft an RFC with its issues, revise supplied designs and packs, or propose amendments. |
 | [grill-rfc](skills/grill-rfc/SKILL.md) | Optionally challenge RFC designs while keeping decisions, acceptance and draft artifacts consistent. |
 | [grill-me](skills/grill-me/SKILL.md) | Stress-test plans, decisions or ideas through explicit-answer interviews, including nonsoftware topics. |
-| [implement-rfc](skills/implement-rfc/SKILL.md) | Import RFC packs, implement or resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
+| [implement-rfc](skills/implement-rfc/SKILL.md) | Work through one RFC's issues and close it, import RFC packs, resume milestones, check RFC board status or usage, prepare RFC human review and verify closeout. Requires consumer workflow context. |
 | [spec-toolkit-core](skills/spec-toolkit-core/SKILL.md) | Scripts and guides that the spec, RFC and issue commands share. They load it. It has no task of its own. |
 | [attended-review](skills/attended-review/SKILL.md) | Collect human acceptance verdicts and microphone sound examples for protected candidates through hosted, private Tailscale or offline review. |
 | [playtest-feedback](skills/playtest-feedback/SKILL.md) | Record someone playing a game or using an app while they narrate, then turn it into timed notes, a two-minute readout and draft cards. Uses OBS and local transcription. |
@@ -108,17 +108,20 @@ adds no solver, stage or required record, and the other workflows run without it
 For an early idea, try `$design-spec Could we let teachers share a reading
 list? Maybe send everyone a copy.` Change direction in the same conversation,
 for example, “Actually, corrections should reach everyone who saved it.”
-Stop there, ask for a short note or say `author-spec` for a proposed diff.
-Open alternatives and the test that would distinguish them travel with it.
+Stop there, ask for a short note or say `author-spec`. That writes a
+[package](skills/spec-toolkit-core/references/packages.md) with the spec text, the
+RFCs that deliver it and their issues. Open alternatives and the test that would
+distinguish them travel with it. It ends with one command, such as
+`/implement-spec /path/to/the/package`, which accepts the package and builds all of it.
 You can also start directly with `author-spec`.
 
 `design-spec` works alone. The drafting handoff needs `author-spec` and `spec-toolkit-core`. For an existing toolkit, preview
 `mask bundle upgrade agentskills/spec-toolkit --dry-run --json` after fetching
 the new catalog. See the [toolkit guide](skills/spec-toolkit-core/references/toolkit.md).
 
-Use `implement-issue` for one existing issue, `implement-spec` for an approved
-standing spec change and `implement-rfc` for RFCs and packs. Each has its own
-steps and stops when its own job is done. All three use the scripts and guides of the
+A spec is built by its RFCs and an RFC by its issues. `implement-spec` takes the whole
+spec, or any RFCs and issues you name, and hands them to `implement-rfc` and
+`implement-issue`. You can also start those two yourself for one RFC or one issue. All three use the scripts and guides of the
 `spec-toolkit-core` skill and the same consumer configuration.
 [Specs, RFCs and issues](docs/specs/specs-rfcs-issues.md) says what each one is for.
 

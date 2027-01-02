@@ -6,6 +6,9 @@ a saved `--preserved FILE`, an explicitly configured `--preference NAME`, then
 `direct`. By default the current session does the work itself, including the
 coordinator's part of [Attendance](attendance.md), and dispatches no agents.
 
+When `implement-spec` has several RFCs or issues and nobody chose a strategy, it gives each to a fresh helper that
+works it under `direct`. An explicit `direct` keeps everything in the current session.
+
 Explicit `--strategy coordinator-implementer` keeps a separate coordinator
 session and uses a fresh `sdd-implementer` for each milestone and
 post-review engineering round. It suits long work with several milestones.

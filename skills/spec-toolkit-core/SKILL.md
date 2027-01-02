@@ -13,7 +13,8 @@ Give every script the absolute checkout as `--repo-root`. The project's settings
 
 | Guide | Says how to |
 | --- | --- |
-| [work.md](references/work.md) | Start, bound and hand over work on an issue or a spec |
+| [packages.md](references/packages.md) | Lay out a spec with its RFCs and issues, accept it and bring it in |
+| [work.md](references/work.md) | Start, bound and hand over work on a spec, an RFC or an issue |
 | [specs.md](references/specs.md) | Tell what was accepted, link work to a spec, notice changes, say what is left |
 | [drafting.md](references/drafting.md) | Ground a draft and propose a change to a spec |
 | [bookkeeping.md](references/bookkeeping.md) | Inspect, file, claim, move and finish cards |

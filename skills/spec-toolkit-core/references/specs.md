@@ -11,7 +11,8 @@ Find that decision: the user's words in this task, or the commit, issue, RFC or 
 - Being on main, in a registry, under a revision number or marked "accepted" on the page proves nothing by itself.
 - Compare the live text with what was accepted, for example with `git log -p -- docs/export.md`. An edit that changes the promise
   and has no decision of its own is a proposal. Build from the accepted text and report the edit. A spelling fix needs no decision.
-- Permission to try or build something from a draft doesn't accept the draft.
+- Starting `implement-spec` on a [spec package](packages.md) accepts the text that is saved in it. The package says so.
+- Otherwise permission to try or build something from a draft doesn't accept the draft.
 - Record a new acceptance where the project keeps decisions, or in the message of the commit that puts the text in place: who, when, and
   the exact version.
 

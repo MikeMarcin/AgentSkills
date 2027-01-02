@@ -1,7 +1,8 @@
 # Portable pack contract
 
-Use this contract when a pack is requested, supplied, or required by the repository
-at this drafting stage. Ordinary compact RFCs follow `SKILL.md` and its RFC template.
+Use this contract when a portable pack is requested, supplied, or required by the repository
+at this drafting stage. It can be handed to somebody without this repository or toolkit. Ordinary compact RFCs follow
+`SKILL.md` and its RFC template. A spec package follows `TOOLS/references/packages.md`, which needs less.
 
 Keep an overview, RFCs, proposed implementation cards, one proposed closeout card per
 RFC, decision record, implementation entrypoint, canonical milestone JSON, generated

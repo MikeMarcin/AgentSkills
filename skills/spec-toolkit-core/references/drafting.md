@@ -43,5 +43,6 @@ a path and show an addition. If you can't find the version, say so.
   will refer to gets a name that stays, such as `EXP-3`, defined once in the
   file where it leads a table row or a bold list item. Keep existing names.
 - Put open choices and their evidence beside the diff, outside the proposed text.
+- In a [spec package](packages.md) save the whole proposed page, and show the diff in chat.
 - Leave the live spec as it is. The change is a proposal until somebody with
   that authority in the project accepts its exact wording, even if the page already says "accepted".

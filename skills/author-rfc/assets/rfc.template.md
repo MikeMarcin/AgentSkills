@@ -21,6 +21,10 @@ tradeoff or required behavior.
 
 ## Acceptance
 
-- **AC01:** A distinguishing success/failure observation, with a stable ID and a
-  short reference to defined behavior where useful. Keep criteria independent of
+- **AC01:** A distinguishing success/failure observation, with a stable ID. Where a spec
+  has the check, name it: `docs/export.md` EXP-3 passes. Keep criteria independent of
   one another and leave routine test-case inventories to implementation.
+
+## Issues
+
+Link the issues that deliver it, in order, with the criteria each one covers.

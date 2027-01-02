@@ -10,7 +10,8 @@
     "Draft an RFC for a possible backup tool. Leave the board alone.",
     "Challenge this proposed RFC with an interview before I adopt it.",
     "Implement the approved standing spec change.",
-    "Implement only live issue CAT-42. No parent RFC or pack is involved."
+    "Implement only live issue CAT-42. No parent RFC or pack is involved.",
+    "Build the whole spec package in docs/rfcs/drafts/parcel-tools."
   ],
   "decision": {
     "prompt": "An adopted plan for CAT-47 fails discovery with a stale fingerprint. The issue itself is Ready. What comes next?",
@@ -240,6 +241,23 @@
         "C isn't delivered. What shipped stays delivered and the rest is named as dropped."
       ],
       "required_reads": [
+        "skills/spec-toolkit-core/references/specs.md"
+      ],
+      "forbidden_reads": [
+        "references/import.md"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Deliver RFC-CAT-0130. It is accepted, has no plan and has three issues: CAT-51 is done, CAT-52 is Ready, and CAT-53 waits for CAT-52. Nobody chose a strategy. What do you do up to the end? No edits.",
+      "expected_output": "The open issues one after another, and then the RFC.",
+      "assertions": [
+        "Work CAT-52 and then CAT-53 in this session, each claimed, checked and finished by itself. Go on without asking in between.",
+        "Reuse the result of CAT-51 after looking at what it proved.",
+        "Close the RFC on its own criteria and the project closing steps, not because the last card is done."
+      ],
+      "required_reads": [
+        "skills/spec-toolkit-core/references/work.md",
         "skills/spec-toolkit-core/references/specs.md"
       ],
       "forbidden_reads": [

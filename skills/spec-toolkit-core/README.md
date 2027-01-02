@@ -27,6 +27,7 @@ projects, cards and runs stay valid.
 | `milestone_continuation`, `milestone_state` | Handing work over and resuming it |
 | `record_evidence` | Saving what a check showed |
 | `spec_links` | Finds named checks in a spec, and shows what changed in the specs a card links to |
+| `spec_package` | Checks that a spec package is complete, and lists its work in order |
 | `toolkit` | Preview of records from other skills |
 | `draft_issue` | Writes a draft card |
 | `execution_strategy`, `threaded`, `planner_worker`, `coordinator_handoff`, `milestone_checkpoint` | The ways of running work, and their checkpoints |

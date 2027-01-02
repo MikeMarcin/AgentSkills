@@ -1,7 +1,10 @@
 # Start, bound and hand over work
 
-For one issue or one accepted spec change. The command that sent you here says what to deliver and where to stop.
+For a spec, an RFC or an issue. The command that sent you here says what to deliver and where to stop.
 Its boundary holds wherever a file below describes a whole milestone or pack.
+
+A spec is built by its RFCs and an RFC by its issues: `implement-spec` uses `implement-rfc`, and both use `implement-issue`. The user's
+permission for the upper one covers what it hands down. A command never needs one above it.
 
 ## Start
 
@@ -14,6 +17,7 @@ installation as it is and stop before editing.
 2. Settle the way of working. An explicit `--strategy NAME` comes first, then the saved selection
    (`--preserved FILE`), then the default. Run `TOOLS/scripts/execution_strategy.py resolve --json` with what applies and keep the
    result with the work. Read the files in its `instruction_paths` and no other recipe.
+   `implement-spec` decides who gets each RFC. The strategy says how one RFC or issue is then worked.
 3. For a live issue or RFC, run `TOOLS/scripts/milestone_plan.py discover --repo-root ROOT --target ID --json`.
    - `absent` is normal. Use the target's own checks. Create no plan, spec, RFC, exemption or note about leaving them out.
    - For an adopted plan, follow `TOOLS/references/milestone-plans.md`. Its prerequisites and exits apply.
@@ -36,8 +40,9 @@ If this project requires an issue and you can't file one, say so before you edit
 5. Run every check and review the issue requires on the finished version. Finish just this issue through the guards
    (`issue_board.py --repo-root ROOT finish ID --acceptance FILE --paths ...`, described in `TOOLS/references/bookkeeping.md`). In personal
    storage use its paired commit procedure. A partial result or a waiting review leaves the issue open.
-6. Stop, even inside a larger plan. Other issues, the stage's exit, the plan and the RFC stay as they are. Automatic repairs of
-   links to the moved card are fine. Mention what you noticed outside the issue instead of fixing it.
+6. This issue ends here, even inside a larger plan. Other issues, the stage's exit, the plan and the RFC stay as they are. Automatic repairs of
+   links to the moved card are fine. Mention what you noticed outside the issue instead of fixing it. If the user asked for just this
+   issue, stop. If `implement-rfc` or `implement-spec` has you working through several, go back to it for the next one.
 
 ## Hand over
 
@@ -47,7 +52,9 @@ Give every assignment, handover and checkpoint:
 - the plan binding, the original spec link and the version the work started from, where they exist
 - the exact candidate, what was proven, what is still open, and commands or writers still running
 
-A helper gets the same boundary and needs no command's entry instructions. Keep this where the project keeps its
+- comparisons that are still open, with the test that decides them, and the existing code to use or extend
+
+A helper gets the same boundary and the command for its item, such as `implement-rfc` for an RFC. Pass paths and IDs instead of retelling what they say. Keep this where the project keeps its
 handovers, in a place a new session in another checkout can find. Without one, use the card or the saved selection's folder and say where.
 In an adopted plan a note on the card changes the card's fingerprint. Take the binding again after you add it, and say that the note is the only change.
 Continue to the stopping point, a real blocker or a requested stop. A link gives no permission to do more.

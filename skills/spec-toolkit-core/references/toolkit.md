@@ -17,9 +17,10 @@ changes nothing.
 Use `design-spec` to work through an idea in chat. It works alone, even
 without a registry. A capability lookup alone belongs to `agent-docs`.
 Use `grill-me` for an explicit interview or `grill-rfc` to challenge an RFC.
-Ask for `author-spec` at any point to take the conversation into a proposed
-diff. Direct drafting also works. For one checkable task
-use `author-issue`. None of these choices accepts or starts the work.
+Ask for `author-spec` at any point to turn the conversation into a [spec package](packages.md). It comes
+back with the spec text, its RFCs and their issues, and with the one command that builds them. Direct drafting also works.
+For one checkable task use `author-issue`, and for a change without a new promise `author-rfc`.
+None of these choices starts the work.
 
 ## Find a spec
 
@@ -30,9 +31,14 @@ A linked RFC or issue can explain the history. A standalone spec also works.
 
 ## Which implementation command to use
 
-Use `implement-issue` for one named live issue, `implement-spec` for an
-accepted standing spec change and `implement-rfc` for RFC work. Each has its own
-steps and stopping point, and none needs a parent. `implement-spec` with an
+A spec is built by its RFCs and an RFC by its issues. Each command uses the one below it, so one is enough:
+
+- `implement-spec` for a spec package, for an accepted spec that isn't true yet, or for several RFCs or issues at once. It hands each one
+  to the command below, in order, until everything holds.
+- `implement-rfc` for one RFC. It works through the RFC's issues and closes it.
+- `implement-issue` for one live issue.
+
+None needs a parent: a bug can be just an issue, and a one-time migration just an RFC. `implement-spec` with an
 issue ID still works. All of them read the project's configuration from
 `.mask/skill-config/implement-rfc/`, which keeps its name.
 

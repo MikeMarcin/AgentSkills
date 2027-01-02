@@ -1,6 +1,6 @@
 ---
 name: implement-rfc
-description: Import RFC packs, implement or resume RFC milestones, inspect board status or usage, prepare human acceptance and verify closeout.
+description: Implement or resume one RFC through its issues and close it. Also imports RFC packs, inspects board status or usage, prepares human acceptance and verifies closeout.
 ---
 
 # Implement an RFC
@@ -8,8 +8,11 @@ description: Import RFC packs, implement or resume RFC milestones, inspect board
 Load the `spec-toolkit-core` skill. `TOOLS` is its folder. If it isn't installed, say so, give
 `mask bundle install agentskills/spec-toolkit` and change nothing. `ROOT` is the absolute consumer checkout.
 
+Deliver one RFC and stop. Its issues build it, and each is worked the way the `implement-issue` skill works one.
+
 - For drafts use `author-rfc` and, when needed, the offline pack kit in
   `TOOLS/examples/milestone-plans/`. `grill-rfc` is optional.
+- For a whole spec, a spec package or several RFCs, use `implement-spec`. It comes back here for each RFC.
 - For usage alone, follow `TOOLS/references/routing-audit.md` for one-day role
   counts or `TOOLS/references/usage-collection.md` for metadata archives.
   Neither requires a board or execution preflight. Stop after reporting the
@@ -47,9 +50,14 @@ entrypoint**. It owns role checks and execution.
 
 - For new or interrupted intake, follow [Import](references/import.md).
   An import-only request ends after verifying the import, before any claim.
+  For one RFC of a spec package, follow **Bring it in** in `TOOLS/references/packages.md`.
 - If the accepted RFC includes or links to a spec change, put it in place first
-  as in `TOOLS/references/specs.md`. Use its comparison for every
-  card that names a spec.
+  as in `TOOLS/references/specs.md`. `implement-spec` has already done that for its RFCs. Use the
+  comparison there for every card that names a spec.
+- If the RFC has no issues yet, write them with `author-issue` and file them as the project does.
+- Work the issues in order, each as in **One issue** in `TOOLS/references/work.md`. When one is finished, go on to
+  the next without asking. A blocked issue holds only what depends on it. The RFC's own
+  criteria decide when it's done, not the last card.
 - For an adopted plan bind the milestone. A designated integrator under
   `coordinator-integrator` follows `TOOLS/references/milestone-integration.md`.
 - For required human review follow `TOOLS/references/attendance.md`
@@ -63,6 +71,6 @@ across commits and context resets. Continue to acceptance or the user's stop
 boundary. Reconcile writers and record a new segment before changing strategy.
 Source rendering alone cannot demonstrate host loading.
 
-The RFC is delivered when the project's closing steps pass and **Close an RFC** in
+The RFC is delivered when its criteria hold where people use the result, the project's closing steps pass and **Close an RFC** in
 `TOOLS/references/specs.md` is settled. For a requested part,
 stop when that part is delivered and leave the RFC open.

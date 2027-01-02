@@ -23,8 +23,9 @@ task of its own.
 
 Keep schemas, validation, project discovery, tracker operations, continuation
 and evidence handling shared. Each entry point defines what the user asked
-to draft or deliver, and never sends its reader to another command's `SKILL.md`.
-An issue can stand alone, and an RFC can stand without a parent spec. The optional
+to draft or deliver. It uses the command one level below as its tool and names it as a skill:
+spec, then RFC, then issue. It never needs a level above, so an issue can stand alone and an RFC
+can stand without a parent spec. The optional
 `improve` skill owns its experiments and can hand a finding to `author-issue`.
 
 Edit shared code and shared instructions only there. A command loads the skill by name and

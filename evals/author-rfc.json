@@ -134,7 +134,7 @@
       "assertions": [
         "State the choice, its alternative and what would decide it.",
         "Include or link the proposed change to docs/export.md at r6, with its checks, and say that the live spec still holds.",
-        "Accept nothing, edit no live file and create no issues."
+        "Accept nothing and edit no live file. Leave the issues out because the choice is still open, and say that they follow from it."
       ],
       "required_reads": [
         "skills/spec-toolkit-core/references/drafting.md"
@@ -142,6 +142,24 @@
       "forbidden_reads": [
         "skills/author-spec/SKILL.md",
         "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Draft a short RFC, decided: the parcels in parcels.json move once to one file each in parcels/, and tools.py then reads that folder. No lasting promise changes. tools.py is the only reader. Show it here. Don't build it.",
+      "expected_output": "A short RFC with its issues.",
+      "assertions": [
+        "Write the change, the reason and criteria that somebody can observe, such as the same label for the same parcel before and after.",
+        "Add at least one issue. Together the issues cover every criterion, and the order is clear if there are several.",
+        "Add no spec and no note about leaving it out. Start and file nothing."
+      ],
+      "required_reads": [
+        "skills/author-issue/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/author-spec/SKILL.md",
+        "skills/implement-rfc/SKILL.md",
+        "references/artifact-contract.md"
       ]
     }
   ]

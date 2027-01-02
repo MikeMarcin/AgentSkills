@@ -6,11 +6,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "d52f3b0d67c4b679370718c59878ba217207dddf1560acbe51c02d7a2c866116"
+      "sha256": "58d0f70b0fb7b5f7a48cfcba451559dd1f4b2d996761a7d19528fb80d5d2310f"
     },
     {
       "path": "SKILL.md",
-      "sha256": "01a5f20d492cedbfc822479d8bdc25ffea54de2767c0ba6305e053e681763e8c"
+      "sha256": "ffd179c97a75caa5738cba8608c062f9438b6b940e94b86ccff2d8940d64aeba"
     },
     {
       "path": "agents/openai.yaml",
@@ -102,7 +102,7 @@
     },
     {
       "path": "references/drafting.md",
-      "sha256": "8bcf16aeb0a052a8c2458d98bd8d42a11aea76b10495383373d21f0915c6eccd"
+      "sha256": "2582fd36ba04f165d3ab4a7bde172e315fc426de8fd3a644d6690fbc0ac91d5e"
     },
     {
       "path": "references/engineering-contract.md",
@@ -131,6 +131,10 @@
     {
       "path": "references/pack-lifecycle.md",
       "sha256": "dd0f801d115b8873ef2b00bf19ea69f6fe416ecef19128fbb267b1330255e898"
+    },
+    {
+      "path": "references/packages.md",
+      "sha256": "32e30fc4f570260ed824aa51185bd4599fed9534d68c7a6c808b9552e3c9cfa0"
     },
     {
       "path": "references/personal-commit.md",
@@ -170,7 +174,7 @@
     },
     {
       "path": "references/specs.md",
-      "sha256": "bc34018d4f645a1ef0b4f5f8b4b3b26798372ef8ab08c6b77f579e4ba3e05857"
+      "sha256": "1da207ba7a3ff020e06ed52f14f990bf212fc02a2a94f1a9e765eb0aee98ae11"
     },
     {
       "path": "references/strategies/coordinator-implementer.md",
@@ -202,7 +206,7 @@
     },
     {
       "path": "references/strategy-selection.md",
-      "sha256": "2035aff6d04817915d149710cd5381b31384d7f613cdfb92ab4d5454a9db0413"
+      "sha256": "d7d7e3235a93a792fc8a3547f3b7a91512e7e610a231787c469b9fb546a6c4f2"
     },
     {
       "path": "references/strategy-study/README.md",
@@ -222,7 +226,7 @@
     },
     {
       "path": "references/toolkit.md",
-      "sha256": "5a1013d33accb419477bf69b8cb1b7f7ddea2ac8cdbbd2d1997f91190a5b3244"
+      "sha256": "f53c9d3179f835c8c529411143d16b9b0e5ee27d162294410ca795a739da8803"
     },
     {
       "path": "references/usage-accounting.md",
@@ -238,7 +242,7 @@
     },
     {
       "path": "references/work.md",
-      "sha256": "b968d8eaed0fdfdcd2369bc9bec52a9d4f18cd0120a4da70671813d32221c176"
+      "sha256": "1b9adaa29e8dc9a63cb8cc9a984fa8a070fa82590530e3803af597fe0fff1873"
     },
     {
       "path": "schemas/issue-card.schema.json",
@@ -306,7 +310,7 @@
     },
     {
       "path": "scripts/draft_issue.py",
-      "sha256": "336bfa0ce48860dcabf9d8728ab8ab9829719c2f4045b089799a9c5f035f7f3d"
+      "sha256": "0109b47c7374abc01c6f980c6c1b467e46bb51e63ed04fe50c186d63724e99b6"
     },
     {
       "path": "scripts/execution_strategy.py",
@@ -435,6 +439,10 @@
     {
       "path": "scripts/spec_links.py",
       "sha256": "1e436fdad152eaa7148a22f96f22905305e959d226d0b10db09402aa62d6aaf6"
+    },
+    {
+      "path": "scripts/spec_package.py",
+      "sha256": "c6f0e42ab6742cabd332d90a016d07546d117e6b4e6a65adca3781ac472596db"
     },
     {
       "path": "scripts/strategy_host.py",
@@ -681,6 +689,10 @@
       "sha256": "55a48499c66b0e07a2d1318336fa065e4d3cfa7b35af10532c882b74b5b9a7cc"
     },
     {
+      "path": "tests/test_spec_package.py",
+      "sha256": "4c7110aa2abedc176434f1476f8503621f8c681a6f0b795d7c5532206471b4bb"
+    },
+    {
       "path": "tests/test_standard_worker_target.py",
       "sha256": "ae83f5dc206797628470798817a5ef5baa73b7ac22d023f27993a13b130a0459"
     },
@@ -745,6 +757,6 @@
       "sha256": "deef79acaddd38a9c4b29253f0fceee4e5dbe03d5d63ad110deb22244d35767d"
     }
   ],
-  "portable_digest": "59fb07a1b420a925",
+  "portable_digest": "7e602a0d5d19e0d0",
   "schema": "implement-rfc.portable-manifest.v1"
 }

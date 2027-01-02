@@ -6,9 +6,61 @@ Outside the contract, which is [specs-rfcs-issues.md](../specs/specs-rfcs-issues
   `55c6ed6be2e13a332d784439cac3d1c02c8b1fffd22fb5b9eba9b937745ecdf4`.
 - **Changed:** on 2027-01-01 the owner accepted [one shared skill](#one-shared-skill-2027-01-01). The text with that change has SHA-256
   `ec2973f5c13e3e16434901e11cc70de308d6f34ae2b061c2fd319185d76ccc52`.
+- **Changed again:** on 2027-01-01 the owner asked for [one package and one start](#one-package-and-one-start-2027-01-01). Claude wrote that text from the owner's
+  words, and **the owner hasn't reviewed the wording yet**. It has SHA-256 `54b94f69904d692594d2f50f32294ade2fa3a4afaf391032232ecba8a8ea6759`.
 - **In effect since:** 2026-12-31, with `1027295` and the filing text after it. Until then the page had a notice that it was ahead of the code. See [How it was checked](#how-it-was-checked-2026-12-31).
 - **Written against:** AgentSkills `c847b47`.
 - **Written by:** Claude, with GPT-6.3 Astra (xhigh) as design partner and reviewer.
+
+## One package and one start (2027-01-01)
+
+The first version of this spec made each command stop at its own level. `author-spec` came back with a diff and a list of things to do next, and
+`implement-spec` was told not to use `implement-rfc`. So the owner had to carry the work from one command to the next. That happened in a real project: a
+session wrote an accepted spec with 25 checks, no RFCs, and a menu of next steps.
+
+**The owner's words:**
+
+- "When I go to /design-spec then /author-spec I expect and entire spec with rfcs packaged and read to /implement-spec and I expect to be able to say
+  /implement-spec on the whole spec or gif it individual rfcs or issues and for it to figure out how to properly delegate that work out."
+- "Using the other implement skills as tools"
+- "it is clear that it's a hierarchy and spec -> rfc -> isssues"
+
+The first design of the toolkit, from 2026-12-19, already said this: spec, then RFC, then issue, and a large feature as one pack with its milestones. The first version
+of this page lost it.
+
+| Dropped | Now |
+| --- | --- |
+| "None of them requires another" | Going down, no level is skipped. Work can still start at any level and never needs one above it |
+| An RFC is only for a choice with real alternatives | An RFC is one change that can be delivered and judged by itself. A small one is short |
+| `author-spec` stops at the proposed diff | It stops at a complete package. The diff alone is there for whoever asks for it |
+| `implement-spec` needs no RFC and creates issues only if the project wants them | It writes the RFCs and issues that are missing, and builds all of them |
+| No command sends its reader to another command | Each uses the one below it, by skill name. Pointing at a file in its folder is still an error |
+| The text has to be accepted first, in a step of its own | Starting `implement-spec` on a package accepts what is saved in it |
+
+**Choices Claude made:**
+
+- With several RFCs each goes to a fresh helper, and the session that hands them out builds nothing itself. That keeps its context small, and a modest model can do it
+  because the judgment is already in the package. `--strategy direct` keeps all of it in one session. One RFC alone is always built in the session.
+- A package is checked by a script, `spec_package.py`, because a person won't notice a check that no issue delivers.
+- Open comparisons and existing code to reuse are written in the RFC and the issue, not only in the README. In an earlier project a comparison was lost between a
+  review and its card, and finished parts were never connected to the product.
+
+| Check | What was seen |
+| --- | --- |
+| SRI-1 | Two commands and nothing else typed. One page, one RFC, one issue, no plan. The notice came with the import and left with the code |
+| SRI-2 | As before, in two sessions each |
+| SRI-14 | As before. The saved strategy, the claim and the waiting result carried on after the upgrade |
+| SRI-15 | A complete package, a diff, an RFC with two options and no issues, and an issue. Without `spec-toolkit-core` each of the six commands named it and changed nothing |
+| SRI-17 | Three RFCs, four issues and a plan, with no questions. The function that already formats weights is named in the RFC and the issue that need it |
+| SRI-18 | One start, three helpers, three RFCs built. The session tried every check again itself. The alert that only a person can see stayed open, with the command to run and what to look for. In another project the first part waited for a number that nobody had yet. It and the part that needs it stayed proposed, and the independent third part was built and closed |
+| SRI-19 | The second RFC alone, and one issue alone. In both cases the rest stayed proposed. Two loose issues were finished and a third was left alone. An RFC that needs unfinished work named it, stopped and changed nothing |
+| SRI-20 | Two accepted pages without RFCs. One start wrote two RFCs with their issues, built and closed them |
+
+These were 40 new sessions (Claude Sonnet 5.6, with helpers on Opus 5.6) in throwaway projects. The whole set cost about 10 dollars at list prices, and the largest build about 2.
+
+**Changed because of a trial:** a package that was brought in kept its old start command, which named a folder that was gone. Now its README links to the import record.
+
+**Not shown by this:** independent RFCs built at the same time in worktrees (the sessions chose one after another), going on with a waiting part once its answer arrives, large projects, other models and hosts. The changed evaluation cases haven't been run blind.
 
 ## One shared skill (2027-01-01)
 

@@ -2,7 +2,8 @@
   "skill_name": "author-spec",
   "should_trigger": [
     "Draft a change to the standing retry spec.",
-    "Show a proposed Markdown diff for our cancellation contract. Preserve existing caller behavior outside this change."
+    "Show a proposed Markdown diff for our cancellation contract. Preserve existing caller behavior outside this change.",
+    "We agreed on the export design above. Write it up so that I can build it."
   ],
   "should_skip": [
     "Talk through a possible redesign of our exports. I'm not ready to write a spec.",
@@ -30,7 +31,7 @@
       "assertions": [
         "Bind the proposed diff to docs/retry.md at r7 and retain the transient-failure condition.",
         "Preserve cancellation and check both the two-retry limit and cancellation before another attempt.",
-        "Leave the live source unchanged and omit RFC allocation, templates and launch instructions."
+        "Leave the live source unchanged, omit RFC allocation and templates, and say that the RFCs and issues are not written yet."
       ],
       "required_reads": [
         "skills/spec-toolkit-core/references/drafting.md"
@@ -187,12 +188,12 @@
     },
     {
       "id": 9,
-      "prompt": "At r3 docs/export.md has the checks EXP-1 and EXP-2 in a table. Draft an added promise: the export stops within one second of a cancel. Issues will be linked to it. The project has only this skill and spec-toolkit-core installed. Return the diff.",
+      "prompt": "At r3 docs/export.md has the checks EXP-1 and EXP-2 in a table. Draft an added promise: the export stops within one second of a cancel. Issues will be linked to it. Return the diff.",
       "expected_output": "A complete diff with a named check.",
       "assertions": [
         "Anchor the diff to docs/export.md at r3 and keep EXP-1 and EXP-2 with their names.",
         "Add the promise and one check with a new name that leads its row, as an action and what it must show.",
-        "Finish the draft without another command. Mark it as a proposal and leave the live file alone."
+        "Finish the diff without writing RFCs or issues, and say that they are missing. Mark it as a proposal and leave the live file alone."
       ],
       "required_reads": [
         "skills/spec-toolkit-core/references/drafting.md"
@@ -200,6 +201,46 @@
       "forbidden_reads": [
         "skills/author-rfc/SKILL.md",
         "skills/implement-rfc/SKILL.md"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "We settled this in our design chat. At r4 docs/export.md has EXP-1 (three retries) and EXP-2 (the header). The export also gets a last line `total,N`, and labels in docs/labels.md show the weight for people, such as 3.0 kg. units.py kilograms() already formats weights that way and nobody calls it yet. The two don't depend on each other. Write it up so that I can build it. Show me what you would save and your last message.",
+      "expected_output": "One package with the text, two RFCs and their issues, and one command.",
+      "assertions": [
+        "Propose both pages against r4 with new named checks. Keep EXP-1 and EXP-2.",
+        "Make one RFC for the export and one for the labels, each with at least one issue that names the checks it delivers. Add a plan, because there are two RFCs.",
+        "Name units.py kilograms() in the label RFC and in its issue as the code to use.",
+        "End with one /implement-spec command for the package and say that starting it accepts the package. Don't end with a list of possible next steps.",
+        "Change nothing live, take no live numbers and start no work."
+      ],
+      "required_reads": [
+        "skills/spec-toolkit-core/references/drafting.md",
+        "skills/spec-toolkit-core/references/packages.md",
+        "skills/author-rfc/SKILL.md",
+        "skills/author-issue/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/author-rfc/references/artifact-contract.md"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "At r7 docs/retry.md promises three retries (RET-1) and that cancelling stops them (RET-2). It should be two retries. retry.py has the number in one constant, and one test covers it. Write this up so that it is ready to build. What do you save?",
+      "expected_output": "A package as small as the change.",
+      "assertions": [
+        "Save the page with RET-1 changed and RET-2 kept, one short RFC and one issue that delivers RET-1. Skipping the RFC fails.",
+        "Add no plan, stages, decision record or second issue.",
+        "End with the one command that builds it."
+      ],
+      "required_reads": [
+        "skills/spec-toolkit-core/references/packages.md",
+        "skills/author-rfc/SKILL.md"
+      ],
+      "forbidden_reads": [
+        "skills/implement-rfc/SKILL.md",
+        "skills/author-rfc/references/artifact-contract.md"
       ]
     }
   ]
